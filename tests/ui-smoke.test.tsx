@@ -1537,3 +1537,18 @@ describe('Màn Điều hành (2026-12-05): các lượt đang mở theo bước 
     expect(canOpenMenu(office.currentUser, 'DIEU_HANH')).toBe(true);
   });
 });
+
+describe('Ô tìm số cont đầu trang (2026-12-05): mọi màn → mở hồ sơ', () => {
+  it('gõ ≥ 3 ký tự mới tìm; cont trong bãi xếp trước; header có ô tìm', async () => {
+    const { searchContainers } = await import('../src/components/GlobalContainerSearch');
+    const demo = createDemoState();
+    const c = demo.containers[0];
+    expect(searchContainers(demo, 'AB')).toEqual([]);
+    expect(searchContainers(demo, c.containerNo).some((x) => x.id === c.id)).toBe(true);
+    const r = searchContainers(demo, c.containerNo.slice(4, 8));
+    expect(r.length).toBeLessThanOrEqual(8);
+    const firstOut = r.findIndex((x) => x.status === 'GATED_OUT');
+    if (firstOut >= 0) expect(r.slice(firstOut).every((x) => x.status === 'GATED_OUT')).toBe(true);
+    expect(renderToString(<App initialState={as(demo, 'usr-office')} />)).toContain('data-testid="global-search"');
+  });
+});

@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { DeptBackBar, DeptHome } from '../components/DeptHome';
 import { OperationsBoard } from '../features/dashboard/OperationsBoard';
+import { GlobalContainerSearch } from '../components/GlobalContainerSearch';
 import { K80InternalTicket, ROLE_LABELS, WorkspaceMenuId } from '../types/depot';
 import { DepotState, loadDepotState, resetDepotState, saveDepotState } from '../services/depotStore';
 import { createDemoState } from '../services/demoData';
@@ -579,6 +580,8 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
               </div>
             )}
             {!isSupabaseConfigured && <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">DEMO</span>}
+            {/* 2026-12-05: tìm số cont từ mọi màn → mở hồ sơ */}
+            <GlobalContainerSearch state={state} onOpenDossier={setActiveDossierCode} />
             {/* DEC-120: Góp ý — mọi người dùng */}
             <FeedbackButton state={state} onUpdateState={handleUpdateState} menuOptions={feedbackMenuOptions} />
             <AccountMenu
