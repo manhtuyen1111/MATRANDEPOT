@@ -2,7 +2,7 @@ import React from 'react';
 import { Check, Copy, Printer, X } from 'lucide-react';
 import { QrImage } from './Qr';
 import { printNow } from './printNow';
-import { InvoiceRequestBox, PrintFooter, PrintPortal, Signatures } from './ReceiptPrint';
+import { InvoiceRequestBox, PrintFooter, ReceiptSummaryCompact, PrintPortal, Signatures } from './ReceiptPrint';
 import { receiptCollectorName } from '../services/payments';
 import { K80InternalTicket, PaymentReceipt, VesselList, VesselListItem } from '../types/depot';
 import { conditionLabel } from '../types/depot';
@@ -125,6 +125,7 @@ export const CustomerSlipK80: React.FC<{ ticket: K80InternalTicket; state: Depot
     <TicketInfoRows ticket={ticket} />
     {/* 2026-12-05: bỏ khối PHIẾU THU — chỉ còn YÊU CẦU XUẤT HÓA ĐƠN (QR + link + mã bảo mật) cho phiếu gọn */}
     <div className="space-y-1.5 border-t-2 border-slate-800 pt-2">
+      {receipts.map((r) => <ReceiptSummaryCompact key={r.id} state={state} receipt={r} />)}
       {receipts.filter((r) => r.invoiceSecret).map((r) => <InvoiceRequestBox key={r.id} secret={r.invoiceSecret!} />)}
       {!receipts.some((r) => r.invoiceSecret) && <p className="text-center text-[10px]">{ticket.paymentLabel}</p>}
       {printNo && printNo > 1 && <p className="border-2 border-rose-600 py-0.5 text-center text-[11px] font-black text-rose-600">BẢN IN LẠI — LẦN {printNo}</p>}

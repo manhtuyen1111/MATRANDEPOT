@@ -411,7 +411,8 @@ describe('DEC-162: PHIẾU TRẢ KHÁCH HÀNG — gộp EEIR + phiếu thu, đ�
     expect(html).not.toContain('LỘ TRÌNH');
     // 2026-12-05: bỏ khối PHIẾU THU — chỉ còn YÊU CẦU XUẤT HÓA ĐƠN (QR + link + mã bảo mật)
     expect(html).not.toContain('>PHIẾU THU<');
-    expect(html).not.toContain(pack.receipts[0].receiptNo);
+    expect(html).toContain(pack.receipts[0].receiptNo); // + các khoản đã thanh toán + tổng (gồm VAT)
+    expect(html).toContain('TỔNG THANH TOÁN (gồm VAT)');
     expect(html).toContain('data-testid="invoice-request"');
     expect(html).toContain(pack.receipts[0].invoiceSecret!);
     expect(html).not.toContain('BẢN IN LẠI');

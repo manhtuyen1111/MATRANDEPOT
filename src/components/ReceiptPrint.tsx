@@ -182,6 +182,29 @@ export const ReceiptPaymentBody: React.FC<{ state: DepotState; receipt: PaymentR
   );
 };
 
+// TÓM TẮT THANH TOÁN GỌN cho chứng từ giao khách (2026-12-05): Số phiếu thu → các khoản đã thanh toán → TỔNG (đã gồm VAT)
+export const ReceiptSummaryCompact: React.FC<{ state: DepotState; receipt: PaymentReceipt }> = ({ state, receipt: r }) => {
+  const voucher = r.voucherId ? state.vouchers.find((v) => v.id === r.voucherId) : undefined;
+  const master = r.purpose === 'PREPAID_TOPUP' ? state.masterReceipts.find((m) => m.id === r.masterReceiptId || m.receiptCode === r.masterReceiptCode) : undefined;
+  const lines = master?.feeLines?.length ? master.feeLines : voucher?.feeLines || [];
+  return (
+    <div className="text-[10.5px]" data-testid="receipt-summary">
+      <p className="flex justify-between gap-2"><span>Số phiếu thu:</span><span className="font-black">{r.receiptNo}</span></p>
+      {lines.length > 0 && (
+        <ul className="mt-1 border-y border-dotted border-slate-500 py-0.5">
+          {lines.map((l) => (
+            <li key={l.id} className="flex justify-between gap-2">
+              <span className="min-w-0">{l.name}{(l.quantity || 1) > 1 ? ` ×${l.quantity}` : ''}</span>
+              <span className="shrink-0 font-mono">{formatVnd(l.amountInclVat)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="mt-0.5 flex justify-between gap-2 text-xs font-black"><span>TỔNG THANH TOÁN (gồm VAT)</span><span className="font-mono">{formatVnd(r.amount)}</span></p>
+    </div>
+  );
+};
+
 // KHỐI YÊU CẦU XUẤT HÓA ĐƠN GỌN (người dùng 2026-12-05) — dùng ở chứng từ Hạ vỏ / Cấp vỏ giao khách thay khối PHIẾU THU:
 //   QR (mở trang hóa đơn) | hướng dẫn 1 dòng + đường link + MÃ BẢO MẬT
 export const InvoiceRequestBox: React.FC<{ secret: string }> = ({ secret }) => {
