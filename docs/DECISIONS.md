@@ -1527,6 +1527,22 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-213 — Nhãn W-SURVEY + chứng từ giao khách gọn
+
+- Trạng thái: CONFIRMED (2026-12-05, người dùng: "sửa no survey thành w-survey"; "Chứng từ Hạ vỏ / Cấp vỏ không cần PHIẾU THU … Bổ sung Số phiếu thu, các khoản đã thanh toán + tổng tiền sau thuế").
+- Trạng thái W-SURVEY **hiển thị "W-SURVEY"** (thay "GIÁM ĐỊNH SAU" của DEC-204 — `DEFERRED_LABEL`); tab "Giám định sau" giữ tên.
+- **Phiếu trả khách hàng** (`CustomerSlipK80`, sửa DEC-162): bỏ khối PHIẾU THU đầy đủ — chỉ còn **Số phiếu thu → các khoản đã thanh toán → TỔNG THANH TOÁN (gồm VAT)** (`ReceiptSummaryCompact`) + khối **YÊU CẦU XUẤT HÓA ĐƠN** (QR + link + mã bảo mật — `InvoiceRequestBox`). Phiếu thu (K80) lẻ giữ nguyên.
+
+### DEC-212 — Sắp xếp lại app theo luồng bãi (web + mobile)
+
+- Trạng thái: CONFIRMED (2026-12-05, người dùng: "cảm thấy chồng chéo … tối ưu cả màn mobile + web"; gộp M&R "ok"; thu tiền "vẫn ở hạ vỏ – cấp vỏ"; Trả chứng từ "tùy, miễn tối ưu thao tác").
+- **Điều hành** (`DIEU_HANH`, OFFICE / MANAGER): 1 màn các lượt đang mở theo bước chờ (`operationStages` — chỉ đọc hàng chờ sẵn có). PC bảng cột có danh sách cont; điện thoại ô gọn 2 cột.
+- **Ô tìm số cont đầu trang** (`GlobalContainerSearch`) → mở hồ sơ từ mọi màn.
+- **M&R** = nhóm menu Báo giá + Sửa chữa (quyền từng màn giữ nguyên — DEC-086 không đổi luồng).
+- **Tài chính** = nhóm menu "Phiếu thu & hóa đơn" (phiếu thu, trả trước, thanh toán sau, xuất hóa đơn). **Thu tiền vẫn làm ở Văn phòng Hạ vỏ / Cấp vỏ** (DEC-047).
+- **Trả chứng từ giữ menu riêng** trong Văn phòng: là hàng chờ lái xe ở quầy (nhiều lượt Hạ + Cấp cùng lúc) — gộp vào lệnh làm tăng thao tác; đã có bước "Chờ trả chứng từ" ở Điều hành.
+- Điện thoại: thanh tab đáy theo bộ phận (Giám định | Văn phòng | Xe nâng | Vệ sinh | M&R); Giám định / Văn phòng / Xe nâng có màn ô vuông mỗi tác nghiệp 1 icon; Giám định Hạ vỏ (Đã giám định | Giám định sau) và Cấp vỏ tách 2 ô. Máy tính có nút **Web | Mobile** xem thử màn điện thoại.
+
 ### DEC-211 — Mọi hãng tàu giám định bằng ảnh thực tế theo nhóm (như app giám định)
 
 - Trạng thái: CONFIRMED (2026-12-05, người dùng: "app không giám định, chụp ảnh từng bước như app giám định … Bỏ mục Chọn lỗi hư hỏng hoặc nhập ghi chú … để chụp ảnh thực tế").

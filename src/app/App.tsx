@@ -122,7 +122,6 @@ const MENU: MenuGroup[] = [
     items: [
       { id: 'VP_HA_VO', label: 'Hạ vỏ' },
       { id: 'VP_CAP_VO', label: 'Cấp vỏ' },
-      { id: 'VP_PHIEU_THU', label: 'Phiếu thu' },
       { id: 'VP_TRA_CHUNG_TU', label: 'Trả chứng từ' },
       { id: 'VP_NHAP_TAU', label: 'Nhập tàu' },
       { id: 'VP_XUAT_TAU', label: 'Xuất tàu' },
@@ -140,8 +139,13 @@ const MENU: MenuGroup[] = [
       { id: 'XN_CHO_HA_VO', label: 'Nâng hạ', mobile: true },
     ],
   },
-  { key: 'BG', label: 'Báo giá', icon: Calculator, items: [{ id: 'BG_CHO_BAO_GIA', label: 'Chờ báo giá' }] },
-  { key: 'SC', label: 'Sửa chữa', icon: Wrench, items: [{ id: 'SC_CHO_SUA_CHUA', label: 'Chờ sửa chữa', mobile: true }] },
+  // DEC-212: M&R = Báo giá → Sửa chữa (1 luồng hư hỏng); TÀI CHÍNH = phiếu thu / trả trước / thanh toán sau / hóa đơn (thu tiền vẫn ở Hạ vỏ / Cấp vỏ)
+  { key: 'SC', label: 'M&R', icon: Wrench, items: [
+    { id: 'BG_CHO_BAO_GIA', label: 'Báo giá' },
+    { id: 'SC_CHO_SUA_CHUA', label: 'Sửa chữa', mobile: true },
+  ] },
+  { key: 'TC', label: 'Tài chính', icon: ReceiptText, items: [{ id: 'VP_PHIEU_THU', label: 'Phiếu thu & hóa đơn' }] },
+
   {
     key: 'BC',
     label: 'Báo cáo',
@@ -379,7 +383,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
 
   // Khung mobile theo MNR-V3 (2026-12-05): nút nổi cho các việc HIỆN TRƯỜNG vai trò được làm
   // 2026-12-05: thanh tab đáy theo BỘ PHẬN — Giám định | Văn phòng | Xe nâng | Vệ sinh | Sửa chữa (theo quyền)
-  const MOBILE_TABS: Record<string, string> = { GD: 'Giám định', VP: 'Văn phòng', XN: 'Xe nâng', VS: 'Vệ sinh', SC: 'Sửa chữa' };
+  const MOBILE_TABS: Record<string, string> = { GD: 'Giám định', VP: 'Văn phòng', XN: 'Xe nâng', VS: 'Vệ sinh', SC: 'M&R' };
   const activeGroup = MENU.find((g) => g.items.some((i) => i.id === activeMenu));
   const activeItem = activeGroup?.items.find((i) => i.id === activeMenu);
   const mobileItems: MobileNavItem[] = ['GD', 'VP', 'XN', 'VS', 'SC'].flatMap((key) => {
