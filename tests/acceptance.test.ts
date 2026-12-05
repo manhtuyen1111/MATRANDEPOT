@@ -2955,3 +2955,32 @@ describe('Quét số container (lấy từ app giám định) — chỉ nhận s
     expect(suggestPrefixes('MSKU')).toEqual([]);
   });
 });
+
+describe('DEC-210: QR chuyển khoản chuẩn VietQR (NAPAS) — đúng số tiền + nội dung', () => {
+  it('CRC-16/CCITT-FALSE chuẩn; chuỗi QR có BIN, số TK, số tiền, nội dung, CRC đúng', async () => {
+    const { crc16, buildVietQr } = await import('../src/services/vietQr');
+    expect(crc16('123456789')).toBe('29B1');
+    const qr = buildVietQr({ bankBin: '970436', accountNo: '0123456789', amount: 250000, content: 'HV-261205-001' });
+    expect(qr).toContain('0010A000000727');
+    expect(qr).toContain('0006970436011001234567890208QRIBFTTA');
+    expect(qr).toContain('5303704540625000058' + '02VN');
+    expect(qr).toContain('0813HV-261205-001');
+    expect(qr.slice(-4)).toBe(crc16(qr.slice(0, -4)));
+  });
+  it('nội dung không dấu, chữ hoa, bỏ ký tự lạ; thiếu cấu hình / số tiền sai → không tạo QR', async () => {
+    const { transferContent, vietQrProblem, buildVietQr } = await import('../src/services/vietQr');
+    expect(transferContent('pt-ttr-261205 thu tiền#1')).toBe('PT-TTR-261205 THU TIEN 1');
+    expect(vietQrProblem({ bankBin: '', accountNo: '0123', amount: 1, content: 'x' })).toMatch(/NGÂN HÀNG/);
+    expect(vietQrProblem({ bankBin: '970436', accountNo: '0123456789', amount: 0, content: 'x' })).toMatch(/số nguyên dương/);
+    expect(() => buildVietQr({ bankBin: '970436', accountNo: '', amount: 1000, content: 'x' })).toThrow(/SỐ TÀI KHOẢN/);
+  });
+  it('Admin lưu tài khoản nhận: BIN 6 số, cần đủ ngân hàng + số TK; tên chủ TK chữ hoa không dấu', async () => {
+    const { updateCompanyProfile } = await import('../src/services/depotOperations');
+    const admin = as(createDemoState(), 'usr-admin');
+    const base = admin.companyProfile;
+    const s = updateCompanyProfile(admin, { ...base, bankBin: '970436', bankAccountNo: '0123 456 789', bankAccountName: 'Công ty Matran' });
+    expect(s.companyProfile).toMatchObject({ bankBin: '970436', bankAccountNo: '0123456789', bankAccountName: 'CONG TY MATRAN' });
+    expect(() => updateCompanyProfile(admin, { ...base, bankBin: '9704', bankAccountNo: '0123456789' })).toThrow(/6 chữ số/);
+    expect(() => updateCompanyProfile(admin, { ...base, bankBin: '970436', bankAccountNo: '' })).toThrow(/cả NGÂN HÀNG và SỐ TÀI KHOẢN/);
+  });
+});

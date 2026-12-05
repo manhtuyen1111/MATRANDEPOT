@@ -880,6 +880,10 @@ export interface CompanyProfile {
   email: string;
   taxCode: string;
   bankAccount: string;
+  // DEC-210: tài khoản nhận tiền cho QR chuyển khoản VietQR (BIN NAPAS 6 số, số tài khoản, chủ tài khoản)
+  bankBin?: string;
+  bankAccountNo?: string;
+  bankAccountName?: string;
 }
 
 // ============================================================================

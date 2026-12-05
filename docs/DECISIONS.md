@@ -1527,6 +1527,14 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-210 — QR chuyển khoản chuẩn VietQR (đúng số tiền + nội dung)
+
+- Trạng thái: CONFIRMED (2026-12-05, người dùng: "màn thanh toán QR hiển thị QR thanh toán đúng với số tiền + nội dung thanh toán. App sẽ chờ hoàn thiện kết nối SePay hoặc API ngân hàng sau").
+- Yêu cầu chuyển khoản (TTTT chuyển khoản, nạp phiếu thu trả trước chuyển khoản) hiện **QR VietQR (NAPAS 247, EMVCo)**: quét bằng app ngân hàng bất kỳ → tự điền **ngân hàng + số tài khoản + số tiền + nội dung**. Nội dung = mã tham chiếu thanh toán (`paymentRef`), không dấu, chữ hoa. Kèm chữ to + nút sao chép từng dòng + **PHÓNG TO CHO KHÁCH QUÉT**.
+- Tài khoản nhận: **Danh mục chung → Công ty** — Ngân hàng (danh sách BIN NAPAS hay dùng / Khác nhập BIN), Số tài khoản, Chủ tài khoản; xem trước QR mẫu 10.000đ. Chưa cấu hình → màn chuyển khoản báo, không tạo QR.
+- **Tạo QR KHÔNG phải đã thu tiền** (DEC-031): giữ như cũ — Văn phòng đối chiếu sao kê rồi xác nhận tay (DEC-152 / DEC-154). **Báo có tự động (SePay / API ngân hàng — Q-032): làm sau**, đối chiếu theo nội dung = `paymentRef` + số tiền.
+- Nghiệp vụ: `src/services/vietQr.ts`; giao diện `src/components/TransferQr.tsx` (`PendingTransferPanel`); database migration `20261205000003_company_bank_qr` (pgTAP `0033`).
+
 ### DEC-209 — Giám định nhập chỗ hư 5 bước theo CODE CEDEX → Báo giá AEMS
 
 - Trạng thái: CONFIRMED (2026-12-05, người dùng: "Có chứ"; Bộ phận = thêm MÃ BỘ PHẬN; mã hư = chọn MÃ HƯ HỎNG, tự suy loại eEIR; "danh mục của app giám định … thêm vào app matran depot luôn").
