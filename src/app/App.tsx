@@ -567,7 +567,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
             <button type="button" onClick={() => setDrawerOpen(true)} aria-label="Mở menu" className="shrink-0 rounded-md border border-line p-1.5 text-ink-muted lg:hidden">
               <Menu className="h-4 w-4" />
             </button>
-            <p className={`truncate text-xs text-ink-muted ${mobileHomeGroup && homeGroup !== mobileHomeGroup.key ? 'hidden lg:block' : ''}`}>
+            <p className={`truncate text-xs text-ink-muted ${(mobileHomeGroup && homeGroup !== mobileHomeGroup.key) || (isForkliftMenu(activeMenu) && xnSub) ? 'hidden lg:block' : ''}`}>
               {activeGroup && activeGroup.items.length > 1 && <span>{activeGroup.label} / </span>}
               <span className="font-bold text-ink">{activeItem?.label}</span>
             </p>
