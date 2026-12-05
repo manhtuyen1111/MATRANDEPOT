@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { surveyCatalogOf } from '../../services/damageSteps';
 import { completeRackInspection, deleteGateInFieldRecord, recordGateInFieldStep } from '../../services/api';
 import { EMPTY_INSPECTION, InspectionFields, InspectionValue, inspectionRemarks, isInspectionComplete } from '../../components/InspectionFields';
 import { ContainerNo, LocationText, linkCls, PhotoGallery } from '../../components/shared';
@@ -317,7 +318,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                       onChange={setRackInsp}
                       hideCleaning
                       stuffingOptions={stuffingOptions(state, c.shippingLineCode)}
-                      survey={usesInspectionSurvey(c.shippingLineCode) ? { value: rackSurvey, onChange: setRackSurvey, fixedSize: c.size, hasDoorPhoto: true } : undefined}
+                      survey={usesInspectionSurvey(c.shippingLineCode) ? { value: rackSurvey, onChange: setRackSurvey, fixedSize: c.size, hasDoorPhoto: true, catalog: surveyCatalogOf(state, c.shippingLineCode) } : undefined}
                     />
                     {errorMsg && <div className="rounded-lg border border-red-200 bg-red-50 p-2.5 text-xs text-red-800">{errorMsg}</div>}
                     <button
@@ -799,7 +800,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                   progressive
                   hideCondition={mode === 'DEFERRED'}
                   stuffingOptions={lineStuffing}
-                  survey={surveyMode ? { value: survey, onChange: setSurvey } : undefined}
+                  survey={surveyMode ? { value: survey, onChange: setSurvey, catalog: surveyCatalogOf(state, lineCode) } : undefined}
                   value={{
                     condition: conditionClass || '',
                     damage: selectedDamageRemarks,

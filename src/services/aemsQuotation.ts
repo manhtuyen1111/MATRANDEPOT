@@ -29,11 +29,12 @@ export function containerSurvey(state: DepotState, c: ContainerRecord): Inspecti
   );
 }
 
-// Dòng gợi ý khi chưa có phiếu: chỗ hư bên thứ 3 → T (Loc sẵn); có ảnh hao mòn → 1 dòng W (Báo giá điền Loc)
+// Dòng gợi ý khi chưa có phiếu: chỗ hư bên thứ 3 → T (Loc + Damage Code + Pcs sẵn); có ảnh hao mòn → 1 dòng W (Báo giá điền Loc)
 export function aemsDraftLines(state: DepotState, c: ContainerRecord): AemsLineInput[] {
   if (c.aemsQuote) return c.aemsQuote.lines;
   const sv = containerSurvey(state, c);
-  const lines: AemsLineInput[] = (sv?.damages || []).map((d) => ({ damageCode: '', repairCode: '', locCode: d.location, tpi: 'T', pcs: 1 }));
+  // DEC-209: chỗ hư nhập 5 bước → Damage Code (MÃ HƯ HỎNG) + Pcs (số lượng) có sẵn; Repair Code Báo giá chọn theo bảng giá hãng
+  const lines: AemsLineInput[] = (sv?.damages || []).map((d) => ({ damageCode: d.damageCode || '', repairCode: '', locCode: d.location, tpi: 'T', pcs: d.qty && d.qty > 0 ? d.qty : 1 }));
   if (sv?.wearTearPhotos.length) lines.push({ damageCode: '', repairCode: '', locCode: '', tpi: 'W', pcs: 1 });
   return lines;
 }

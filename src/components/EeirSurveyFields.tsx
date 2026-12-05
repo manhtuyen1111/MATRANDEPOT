@@ -22,6 +22,8 @@ import {
 } from '../services/inspectionSurvey';
 import { PhotoCamera, Thumb } from './PhotoCamera';
 import { PhotoViewer } from './PhotoViewer';
+import { DamageSteps } from './DamageSteps';
+import { hasSurveyCatalog, rememberChoice, type SurveyCatalog } from '../services/damageSteps';
 import { inputCls, labelCls, primaryBtn, secondaryBtn } from './shared';
 
 // ============================================================================
@@ -86,7 +88,7 @@ const Group: React.FC<{ title: string; count?: string; children: React.ReactNode
 
 // SƠ ĐỒ LƯỚI VỊ TRÍ (như app eEIR): chạm ô để chọn / bỏ — mã CEDEX tự tính (cedexLocation, services/inspectionSurvey.ts).
 //   Vách / nóc / đáy / sàn: số ô theo SIZE CONT Giám định chọn trước (20' → 5 ô, 40' / 45' → 10 ô).
-export const CedexGridPicker: React.FC<{ side: EeirDamageSide; location: string; length?: ContainerLength; onChange: (location: string) => void }> = ({
+export const CedexGridPicker: React.FC<{ side: EeirDamageSide; location: string; length?: ContainerLength; onChange: (location: string, rows: string[]) => void }> = ({
   side,
   location,
   length = '40',
@@ -99,7 +101,8 @@ export const CedexGridPicker: React.FC<{ side: EeirDamageSide; location: string;
     const key = `${row}:${col}`;
     const next = cells.includes(key) ? cells.filter((c) => c !== key) : [...cells, key];
     setCells(next);
-    onChange(cedexLocation(side, next.map((c) => c.split(':')[0]), next.map((c) => Number(c.split(':')[1]))) || side);
+    const rows = [...new Set(next.map((c) => c.split(':')[0]))];
+    onChange(cedexLocation(side, next.map((c) => c.split(':')[0]), next.map((c) => Number(c.split(':')[1]))) || side, rows);
   };
   const doorCols = side === 'D' || side === 'F';
   const colTemplate = doorCols ? '1fr 3fr 3fr 1fr' : `repeat(${grid.cols}, minmax(0, 1fr))`;
@@ -145,17 +148,21 @@ export const EeirSurveyFields: React.FC<{
   onChange: (s: InspectionSurvey) => void;
   hasDoorPhoto?: boolean; // ảnh cửa cont đã chụp ở bước 1 → tính vào nhóm KHÔNG HƯ (Nhập tàu: không có — DEC-156)
   fixedSize?: string;     // Nhập tàu: size theo danh sách tàu — không cho chọn
-}> = ({ value: v, onChange, hasDoorPhoto = true, fixedSize }) => {
+  catalog?: SurveyCatalog; // DEC-209: CODE CEDEX của hãng (surveyCatalogOf) — có MÃ HƯ HỎNG → nhập chỗ hư 5 bước
+}> = ({ value: v, onChange, hasDoorPhoto = true, fixedSize, catalog }) => {
   const [camera, setCamera] = useState<CameraTarget>(null);
   const [draft, setDraft] = useState<InspectionDamageItem | null>(null);
   const [viewDamage, setViewDamage] = useState<number | null>(null);
   const noDamageMax = NO_DAMAGE_PHOTO_MAX - (hasDoorPhoto ? 1 : 0);
-  const problem = draft ? damageItemProblem(draft) : null;
+  const [pickRows, setPickRows] = useState<string[]>([]); // các hàng đã chạm trên lưới (vị trí X) → lọc bộ phận
+  const useSteps = hasSurveyCatalog(catalog); // DEC-209: hãng có danh mục CODE CEDEX → nhập 5 bước
+  const problem = draft ? damageItemProblem(draft) || (useSteps && !draft.damageCode ? 'Chọn MÃ HƯ HỎNG (bước 2).' : null) : null;
   const condition = surveyCondition(v);
 
   const saveDraft = () => {
     if (!draft || problem) return;
     const item = { ...draft, location: draft.location.toUpperCase(), id: draft.id || `dmg-${Date.now()}` };
+    if (useSteps) rememberChoice(item.location, item);
     onChange({ ...v, damages: draft.id ? v.damages.map((d) => (d.id === draft.id ? item : d)) : [...v.damages, item] });
     setDraft(null);
   };
@@ -250,8 +257,21 @@ export const EeirSurveyFields: React.FC<{
                 <span className="font-mono text-sm font-bold" data-testid="eeir-fixed-location">{draft.location}</span>
               </div>
             ) : (
-              <CedexGridPicker side={draft.side} location={draft.location} length={surveyLength(v.size)} onChange={(location) => setDraft({ ...draft, location })} />
+              <CedexGridPicker side={draft.side} location={draft.location} length={surveyLength(v.size)} onChange={(location, rows) => { setDraft({ ...draft, location }); setPickRows(rows); }} />
             )}
+            {useSteps ? (
+              /* DEC-209: 5 bước theo CODE CEDEX — chỉ hiện khi đã có vị trí (4 ký tự); loại hư eEIR tự suy theo MÃ HƯ HỎNG */
+              draft.location.length === 4 ? (
+                <>
+                  <DamageSteps key={draft.id || 'new'} catalog={catalog!} location={draft.location} rows={pickRows}
+                    value={{ component: draft.component, damageCode: draft.damageCode, method: draft.method, dimension: draft.dimension, qty: draft.qty }}
+                    onChange={(p) => setDraft((d) => (d ? { ...d, ...p } : d))} />
+                  {draft.damageCode && (
+                    <p className="text-[11px] text-ink-muted" data-testid="eeir-derived-type">Loại hư eEIR: <b className="text-ink">{damageTypeLabel(draft.damageType)}</b></p>
+                  )}
+                </>
+              ) : null
+            ) : (
             <label className="block">
               <span className={labelCls}>Loại hư *</span>
               <select value={draft.damageType || ''} onChange={(e) => setDraft({ ...draft, damageType: Number(e.target.value) })} className={inputCls}>
@@ -259,6 +279,7 @@ export const EeirSurveyFields: React.FC<{
                 {EEIR_DAMAGE_TYPES.map((t) => <option key={t.code} value={t.code}>{t.code} — {t.label}</option>)}
               </select>
             </label>
+            )}
             <label className="block">
               <span className={labelCls}>Bên gây hư *</span>
               <select value={draft.source || ''} onChange={(e) => setDraft({ ...draft, source: Number(e.target.value) })} className={inputCls}>
@@ -267,8 +288,8 @@ export const EeirSurveyFields: React.FC<{
               </select>
             </label>
             <label className="block">
-              <span className={labelCls}>Mô tả</span>
-              <textarea value={draft.description || ''} onChange={(e) => setDraft({ ...draft, description: e.target.value })} maxLength={DAMAGE_NOTE_MAX} rows={3} className={inputCls} />
+              <span className={labelCls}>{useSteps ? 'Mô tả · tự ghép khi chọn các bước (sửa tay được)' : 'Mô tả'}</span>
+              <textarea value={draft.description || ''} onChange={(e) => setDraft({ ...draft, description: useSteps ? e.target.value.toUpperCase() : e.target.value })} maxLength={DAMAGE_NOTE_MAX} rows={3} className={inputCls} />
               <span className="block text-right font-mono text-[11px] text-ink-muted">{(draft.description || '').length}/{DAMAGE_NOTE_MAX}</span>
             </label>
             {/* Ảnh đã chụp (bấm xem to) + 1 ô "Chụp" — không bày sẵn ô trống */}

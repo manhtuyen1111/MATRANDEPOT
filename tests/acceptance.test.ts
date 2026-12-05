@@ -2875,3 +2875,60 @@ describe('DEC-208: ERP lưu 60 / 60 / 5 ảnh giám định — gửi eEIR Maers
     expect(eeirPhotoCut({ size: '40', noDamagePhotos: ps('n', 5), wearTearPhotos: [], damages: [] }, 'door').note).toBeUndefined();
   });
 });
+
+describe('DEC-209: Giám định nhập chỗ hư 5 bước từ CODE CEDEX (MÃ BỘ PHẬN / MÃ HƯ HỎNG / MÃ PP SỬA CHỮA)', () => {
+  const demo = { ...createDemoState(), cedexCodes: [], repairCodes: [] };
+  const admin = as(demo, 'usr-admin');
+  const seeded = () => {
+    let s = upsertCedexCodes(admin, { shippingLineCode: 'MSK', kind: 'COMPONENT', rows: [
+      { code: 'paa', name: 'Tole ngoài', sides: ['l', 'R', 'D', 'F'], rows: ['T', 'B'], damageCodes: ['DT', 'CU'], methods: ['GS'] },
+      { code: 'LBR', name: 'Thanh bar', sides: ['D'], rows: ['T', 'B'], cols: ['2', '3'] },
+      { code: 'FPP', name: 'Ván sàn', sides: ['B'], rows: ['L', 'R'] },
+    ] });
+    s = upsertCedexCodes(s, { shippingLineCode: 'MSK', kind: 'DAMAGE', rows: [{ code: 'DT', name: 'Móp', eeirType: 5 }, { code: 'CU', name: 'Rách', eeirType: 3 }, { code: 'GD', name: 'Xước' }] });
+    s = upsertCedexCodes(s, { shippingLineCode: 'MSK', kind: 'METHOD', rows: [{ code: 'GS', name: 'Nắn' }, { code: 'RP', name: 'Thay mới' }] });
+    return s;
+  };
+
+  it('Admin lưu MÃ BỘ PHẬN (mặt / hàng / cột + mã hư / PP được dùng), MÃ HƯ HỎNG kèm loại eEIR, MÃ PP SỬA CHỮA', () => {
+    const s = seeded();
+    const paa = s.cedexCodes.find((c) => c.kind === 'COMPONENT' && c.code === 'PAA')!;
+    expect(paa.sides).toEqual(['D', 'F', 'L', 'R']);
+    expect(paa.damageCodes).toEqual(['CU', 'DT']);
+    expect(s.cedexCodes.find((c) => c.kind === 'DAMAGE' && c.code === 'DT')?.eeirType).toBe(5);
+    expect(s.cedexCodes.filter((c) => c.kind === 'METHOD')).toHaveLength(2);
+  });
+
+  it('từ chối: bộ phận thiếu mặt / mặt sai / cột sai; loại hư eEIR không có (15)', () => {
+    expect(() => upsertCedexCodes(admin, { shippingLineCode: 'MSK', kind: 'COMPONENT', rows: [{ code: 'PAA', name: 'x' }] })).toThrow(/Mặt xuất hiện/);
+    expect(() => upsertCedexCodes(admin, { shippingLineCode: 'MSK', kind: 'COMPONENT', rows: [{ code: 'PAA', name: 'x', sides: ['Z'] }] })).toThrow(/Mặt xuất hiện/);
+    expect(() => upsertCedexCodes(admin, { shippingLineCode: 'MSK', kind: 'COMPONENT', rows: [{ code: 'PAA', name: 'x', sides: ['L'], cols: ['11'] }] })).toThrow(/Cột gồm/);
+    expect(() => upsertCedexCodes(admin, { shippingLineCode: 'MSK', kind: 'DAMAGE', rows: [{ code: 'DT', name: 'x', eeirType: 15 }] })).toThrow(/eEIR không hợp lệ/);
+  });
+
+  it('lọc bộ phận theo vị trí, mã hư / PP theo bộ phận, tự suy loại eEIR, ghép mô tả', async () => {
+    const { surveyCatalogOf, componentsFor, damagesFor, methodsFor, eeirTypeOf, composeDescription } = await import('../src/services/damageSteps');
+    const cat = surveyCatalogOf(seeded(), 'MSK');
+    expect(componentsFor(cat.components, 'LT89').map((c) => c.code)).toEqual(['PAA']);
+    expect(componentsFor(cat.components, 'DT2N').map((c) => c.code).sort()).toEqual(['LBR', 'PAA']);
+    expect(componentsFor(cat.components, 'DT1N').map((c) => c.code)).toEqual(['PAA']); // LBR chỉ cột 2–3
+    expect(componentsFor(cat.components, 'DX2N', ['H']).map((c) => c.code)).toEqual([]); // hàng H không có
+    expect(componentsFor(cat.components, 'BR5N').map((c) => c.code)).toEqual(['FPP']);
+    expect(damagesFor(cat, 'PAA').map((d) => d.code).sort()).toEqual(['CU', 'DT']);
+    expect(damagesFor(cat, 'FPP')).toHaveLength(3); // không gán → tất cả
+    expect(methodsFor(cat, 'PAA').map((d) => d.code)).toEqual(['GS']);
+    expect(eeirTypeOf(cat, 'DT')).toBe(5);
+    expect(eeirTypeOf(cat, 'GD')).toBe(16); // không gán → Khác
+    expect(composeDescription({ component: 'PAA', damageCode: 'DT', method: 'GS', dimension: '30X20', qty: 1 })).toBe('PAA/GS/30X20/1');
+    expect(composeDescription({ component: 'LBR', damageCode: 'DT', method: 'RP' })).toBe('LBR/RP');
+  });
+
+  it('Báo giá AEMS nhận sẵn Damage Code + Pcs từ chỗ hư Giám định', async () => {
+    const { aemsDraftLines } = await import('../src/services/aemsQuotation');
+    const s = seeded();
+    const c = { ...s.containers[0], aemsQuote: undefined };
+    const sv = { size: '40', noDamagePhotos: [], wearTearPhotos: [], damages: [{ id: 'd', side: 'L' as const, location: 'LT89', damageType: 5, source: 2, photos: ['x'], damageCode: 'DT', qty: 2 }] };
+    const st = { ...s, gateInOrders: [{ ...(s.gateInOrders[0] || {}), masterDossierCode: c.masterDossierCode, survey: sv } as never] };
+    expect(aemsDraftLines(st, c)[0]).toMatchObject({ damageCode: 'DT', locCode: 'LT89', tpi: 'T', pcs: 2, repairCode: '' });
+  });
+});

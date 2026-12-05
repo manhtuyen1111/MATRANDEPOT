@@ -1306,6 +1306,26 @@ describe('DEC-203: tình trạng eEIR ở Giám định', () => {
   });
 });
 
+describe('DEC-209: nhập chỗ hư 5 bước theo CODE CEDEX', () => {
+  const code = (kind: 'COMPONENT' | 'DAMAGE' | 'METHOD', c: string, extra = {}) => ({ id: c, shippingLineCode: 'MSK', kind, code: c, name: c, isActive: true, ...extra });
+  const catalog = { components: [code('COMPONENT', 'PAA', { sides: ['L'], rows: ['T'] })], damages: [code('DAMAGE', 'DT', { eeirType: 5 })], methods: [code('METHOD', 'GS')] };
+  it('chỗ hư mới mở bước ① Bộ phận, thanh 1–5, bộ phận lọc theo vị trí', async () => {
+    const { DamageSteps } = await import('../src/components/DamageSteps');
+    const html = renderToString(<DamageSteps catalog={catalog} location="LT89" value={{}} onChange={noop} />).replace(/<!-- -->/g, '');
+    expect(html).toContain('data-testid="damage-steps"');
+    expect(html).toContain('1. Bộ phận');
+    expect(html).toContain('>PAA<');
+    expect(renderToString(<DamageSteps catalog={catalog} location="RT89" value={{}} onChange={noop} />).replace(/<!-- -->/g, '')).toContain('Chưa có mã bộ phận cho mặt R');
+  });
+  it('chỗ hư đã nhập → thu gọn, thanh số hiện mã đã chọn', async () => {
+    const { DamageSteps } = await import('../src/components/DamageSteps');
+    const html = renderToString(<DamageSteps catalog={catalog} location="LT89" value={{ component: 'PAA', damageCode: 'DT', method: 'GS', qty: 1 }} onChange={noop} />);
+    expect(html).not.toContain('1. Bộ phận');
+    expect(html).toContain('>PAA<');
+    expect(html).toContain('>DT<');
+  });
+});
+
 describe('DEC-203: sơ đồ lưới vị trí hư', () => {
   it('mặt trước F: ô đánh số trái → phải 4-3-2-1 (đứng ngoài nhìn vào); cửa D vẫn 1-2-3-4', async () => {
     const { CedexGridPicker } = await import('../src/components/EeirSurveyFields');

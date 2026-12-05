@@ -27,14 +27,22 @@ async function allRows<T>(page: (from: number, to: number) => PromiseLike<{ data
 
 export async function loadCatalogState(client: SupabaseClient, me: StaffSession): Promise<DepotState> {
   // DEC-206: CODE CEDEX / MÃ SỬA CHỮA (có thể hàng nghìn dòng) — chỉ tải cho người xem được Danh mục Sửa chữa, máy hiện trường không tải
-  const seesCedex = canOpenMenu({ id: me.id, staffCode: me.staffCode, fullName: me.fullName, email: me.email, roles: me.roles, isActive: me.isActive }, 'DM_SUA_CHUA');
+  const meUser = { id: me.id, staffCode: me.staffCode, fullName: me.fullName, email: me.email, roles: me.roles, isActive: me.isActive };
+  const seesCedex = canOpenMenu(meUser, 'DM_SUA_CHUA');
+  // DEC-209: máy Giám định tải phần nhỏ — MÃ BỘ PHẬN / MÃ HƯ HỎNG / MÃ PP SỬA CHỮA đang dùng (nhập chỗ hư 5 bước); không tải MÃ SỬA CHỮA
+  const surveyCedex = !seesCedex && (canOpenMenu(meUser, 'GD_HA_VO') || canOpenMenu(meUser, 'GD_NHAP_TAU'));
   const none = Promise.resolve([] as never[]);
+  const cedexCols = 'id, shipping_line_code, kind, code, name, note, is_active, side_codes, row_codes, col_codes, damage_codes, methods, eeir_type';
+  type CedexRow = {
+    id: string; shipping_line_code: string; kind: CedexCode['kind']; code: string; name: string; note: string | null; is_active: boolean;
+    side_codes: string[] | null; row_codes: string[] | null; col_codes: string[] | null; damage_codes: string[] | null; methods: string[] | null; eeir_type: number | null;
+  };
   const [cedex, repairCodes] = await Promise.all([
     seesCedex
-      ? allRows<{ id: string; shipping_line_code: string; kind: CedexCode['kind']; code: string; name: string; note: string | null; is_active: boolean }>(
-          (from, to) => client.from('cedex_codes').select('id, shipping_line_code, kind, code, name, note, is_active').order('id').range(from, to)
-        )
-      : none,
+      ? allRows<CedexRow>((from, to) => client.from('cedex_codes').select(cedexCols).order('id').range(from, to))
+      : surveyCedex
+        ? allRows<CedexRow>((from, to) => client.from('cedex_codes').select(cedexCols).in('kind', ['COMPONENT', 'DAMAGE', 'METHOD']).eq('is_active', true).order('id').range(from, to))
+        : none,
     seesCedex
       ? allRows<{ id: string; shipping_line_code: string; item_name: string; repair_mode: string; repair_name: string; max_qty: number | null; man_hour: number; repair_code: string; material_rate: number; is_active: boolean }>(
           (from, to) => client.from('repair_codes').select('id, shipping_line_code, item_name, repair_mode, repair_name, max_qty, man_hour, repair_code, material_rate, is_active').order('id').range(from, to)
@@ -90,7 +98,11 @@ export async function loadCatalogState(client: SupabaseClient, me: StaffSession)
     containerSizes: sizes.map((s) => s.code),
     containerTypes: types.map((t) => t.code),
     containerIsoCodes: isoCodes.map((r) => ({ size: r.size, type: r.type, isoCode: r.iso_code })),
-    cedexCodes: cedex.map((c): CedexCode => ({ id: c.id, shippingLineCode: c.shipping_line_code, kind: c.kind, code: c.code, name: c.name, note: c.note || undefined, isActive: c.is_active })),
+    cedexCodes: cedex.map((c): CedexCode => ({
+      id: c.id, shippingLineCode: c.shipping_line_code, kind: c.kind, code: c.code, name: c.name, note: c.note || undefined, isActive: c.is_active,
+      ...(c.kind === 'COMPONENT' ? { sides: c.side_codes || [], rows: c.row_codes || [], cols: c.col_codes || [], damageCodes: c.damage_codes || [], methods: c.methods || [] } : {}),
+      ...(c.kind === 'DAMAGE' && c.eeir_type != null ? { eeirType: c.eeir_type } : {}),
+    })),
     repairCodes: repairCodes.map((c): RepairCode => ({
       id: c.id, shippingLineCode: c.shipping_line_code, itemName: c.item_name, repairMode: c.repair_mode, repairName: c.repair_name,
       maxQty: c.max_qty ?? undefined, manHour: Number(c.man_hour), repairCode: c.repair_code, materialRate: Number(c.material_rate), isActive: c.is_active,

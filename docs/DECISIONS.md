@@ -1527,6 +1527,16 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-209 — Giám định nhập chỗ hư 5 bước theo CODE CEDEX → Báo giá AEMS
+
+- Trạng thái: CONFIRMED (2026-12-05, người dùng: "Có chứ"; Bộ phận = thêm MÃ BỘ PHẬN; mã hư = chọn MÃ HƯ HỎNG, tự suy loại eEIR; "danh mục của app giám định … thêm vào app matran depot luôn").
+- **CODE CEDEX** (DEC-206) thêm 2 loại: **MÃ BỘ PHẬN** (Mã | Tên | Mặt | Hàng | Cột | Mã hư hỏng dùng được | PP sửa chữa dùng được — trống = tất cả) và **MÃ PP SỬA CHỮA** (SN, IT, RP…). **MÃ HƯ HỎNG** thêm **Loại hư eEIR** (1–14, 16). Nhập Excel / xuất Excel cùng cột.
+- **Giám định eEIR** (hãng có MÃ HƯ HỎNG): sau khi chạm vị trí, nhập **chạm từng bước** như app giám định — ① Bộ phận (lọc theo mặt / hàng / cột của vị trí) → ② **Mã hư hỏng (bắt buộc)** — loại hư eEIR tự gán theo mã (không gán → 16 Khác) → ③ PP sửa chữa → ④ Kích thước (cm) → ⑤ Số lượng → **Mô tả tự ghép** `BỘPHẬN/PP/KÍCHTHƯỚC/SL` (VD `PAA/GS/30X20/1`, sửa tay được). Hay dùng lên đầu (học trên từng máy). Hãng chưa có danh mục → giữ ô chọn Loại hư như cũ.
+- **Báo giá AEMS** (DEC-207): phiếu mới tự có **Damage Code + Loc + Pcs** từ chỗ hư; **Repair Code** Báo giá chọn theo bảng giá hãng (MÃ SỬA CHỮA — PP sửa chữa CEDEX không tự đổi được sang mã giá số).
+- Máy Giám định tải MÃ BỘ PHẬN / MÃ HƯ HỎNG / MÃ PP SỬA CHỮA đang dùng (không tải MÃ SỬA CHỮA).
+- Danh mục ban đầu cho MSK: `supabase/test-data/03_danh_muc_giam_dinh_msk.sql` (30 bộ phận, 17 mã hư, 12 PP sửa — lấy từ app giám định 02/12/2026; GD / FZ → eEIR 16 Khác, WA / BT → 13 Cong).
+- Nghiệp vụ: `src/services/damageSteps.ts`, `cedexCatalog.ts`; giao diện `src/components/DamageSteps.tsx`; database migration `20261205000002_cedex_components` (pgTAP `0032`).
+
 ### DEC-208 — Số ảnh giám định theo app giám định (60 / 60 / 5)
 
 - Trạng thái: CONFIRMED (2026-12-05, người dùng: "theo app giám định nhé").

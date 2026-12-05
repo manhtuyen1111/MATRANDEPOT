@@ -166,8 +166,11 @@ export interface AemsQuote {
 }
 
 // CODE CEDEX theo hãng tàu (Danh mục chung → Sửa chữa — người dùng 2026-11-02, DEC-206)
-export type CedexCodeKind = 'LOCATION' | 'DAMAGE' | 'MATERIAL';
-export const CEDEX_CODE_KIND_LABELS: Record<CedexCodeKind, string> = { LOCATION: 'MÃ VỊ TRÍ', DAMAGE: 'MÃ HƯ HỎNG', MATERIAL: 'MÃ VẬT LIỆU' };
+// DEC-209: thêm MÃ BỘ PHẬN (COMPONENT) + MÃ PP SỬA CHỮA (METHOD) cho Giám định nhập chỗ hư 5 bước
+export type CedexCodeKind = 'LOCATION' | 'DAMAGE' | 'MATERIAL' | 'COMPONENT' | 'METHOD';
+export const CEDEX_CODE_KIND_LABELS: Record<CedexCodeKind, string> = {
+  COMPONENT: 'MÃ BỘ PHẬN', DAMAGE: 'MÃ HƯ HỎNG', METHOD: 'MÃ PP SỬA CHỮA', LOCATION: 'MÃ VỊ TRÍ', MATERIAL: 'MÃ VẬT LIỆU',
+};
 export interface CedexCode {
   id: string;
   shippingLineCode: string;
@@ -176,6 +179,14 @@ export interface CedexCode {
   name: string;
   note?: string;
   isActive: boolean;
+  // MÃ BỘ PHẬN: mặt / hàng / cột xuất hiện (cột '0' = cột 10) + mã hư / PP sửa dùng được (trống = tất cả)
+  sides?: string[];
+  rows?: string[];
+  cols?: string[];
+  damageCodes?: string[];
+  methods?: string[];
+  // MÃ HƯ HỎNG: loại hư eEIR Maersk tự gán khi Giám định chọn mã
+  eeirType?: number;
 }
 // MÃ SỬA CHỮA — đúng mẫu bảng giá hãng (Item Name, Repair Mode, Repair Name, Max Qty, Fixed man hour, Repair Code, Material Rate)
 export interface RepairCode {
@@ -265,6 +276,12 @@ export interface InspectionDamageItem {
   source: number;
   description?: string;
   photos: string[];      // 1–5 ảnh / chỗ hư (DEC-208)
+  // DEC-209: nhập 5 bước từ CODE CEDEX → Báo giá AEMS nhận sẵn (Damage Code, Pcs)
+  component?: string;    // MÃ BỘ PHẬN (VD PAA)
+  damageCode?: string;   // MÃ HƯ HỎNG (VD DT) — damageType eEIR tự suy theo mã
+  method?: string;       // MÃ PP SỬA CHỮA (VD GS)
+  dimension?: string;    // kích thước cm (VD 30X20)
+  qty?: number;          // số lượng
 }
 export interface InspectionSurvey {
   size?: string;             // SIZE CONT Giám định chọn trước khi giám định (20 / 40 / 45) — số ô sơ đồ lưới (người dùng 2026-11-01)

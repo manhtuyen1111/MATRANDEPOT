@@ -4,7 +4,7 @@ import { upsertCedexCodes, upsertRepairCodes } from '../../services/api';
 import type { DepotState } from '../../services/depotStore';
 import {
   activeText,
-  CEDEX_COLUMNS,
+  cedexColumns,
   cedexCodesOf,
   cedexSheetRows,
   ImportPreview,
@@ -16,13 +16,18 @@ import {
   type CedexCodeInput,
   type RepairCodeInput,
 } from '../../services/cedexCatalog';
-import { CEDEX_CODE_KIND_LABELS, type CedexCode, type CedexCodeKind, type RepairCode } from '../../types/depot';
+import { CEDEX_CODE_KIND_LABELS, EEIR_DAMAGE_TYPES, type CedexCode, type CedexCodeKind, type RepairCode } from '../../types/depot';
 import { CellText, CELL_MAX, DetailDrawer, ExportExcelButton, inputCls, labelCls, Pager, primaryBtn, secondaryBtn, usePageSize } from '../../components/shared';
 
 // DEC-206: Danh mục chung → Sửa chữa → CODE CEDEX theo hãng tàu. Chỉ Admin thêm / sửa / nhập Excel; khối Văn phòng xem.
 type Kind = CedexCodeKind | 'REPAIR';
 type Run = (fn: () => DepotState, message: string) => boolean;
-const KINDS: [Kind, string][] = [['LOCATION', CEDEX_CODE_KIND_LABELS.LOCATION], ['DAMAGE', CEDEX_CODE_KIND_LABELS.DAMAGE], ['MATERIAL', CEDEX_CODE_KIND_LABELS.MATERIAL], ['REPAIR', 'MÃ SỬA CHỮA']];
+// DEC-209: + MÃ BỘ PHẬN / MÃ PP SỬA CHỮA (Giám định nhập chỗ hư 5 bước)
+const KINDS: [Kind, string][] = [
+  ['COMPONENT', CEDEX_CODE_KIND_LABELS.COMPONENT], ['DAMAGE', CEDEX_CODE_KIND_LABELS.DAMAGE], ['METHOD', CEDEX_CODE_KIND_LABELS.METHOD],
+  ['LOCATION', CEDEX_CODE_KIND_LABELS.LOCATION], ['MATERIAL', CEDEX_CODE_KIND_LABELS.MATERIAL], ['REPAIR', 'MÃ SỬA CHỮA'],
+];
+const list = (a?: string[]) => (a?.length ? a.join(', ') : '-');
 const num2 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const num1 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
 
@@ -62,7 +67,7 @@ export const CedexCatalog: React.FC<{ state: DepotState; isAdmin: boolean; run: 
     setFileError(null);
     try {
       const buf = await f.arrayBuffer();
-      const data = isRepair ? await readRepairExcel(buf) : await readCedexExcel(buf);
+      const data = isRepair ? await readRepairExcel(buf) : await readCedexExcel(buf, kind as CedexCodeKind);
       setPreview({ kind, data, file: f.name });
     } catch (err) {
       setFileError(err instanceof Error ? err.message : 'Không đọc được file Excel.');
@@ -107,7 +112,7 @@ export const CedexCatalog: React.FC<{ state: DepotState; isAdmin: boolean; run: 
           disabled={!filtered.length}
           getSheets={() => [isRepair
             ? { name: 'MA SUA CHUA', columns: REPAIR_COLUMNS, rows: repairSheetRows(filtered as RepairCode[]) }
-            : { name: kindLabel, columns: CEDEX_COLUMNS, rows: cedexSheetRows(filtered as CedexCode[]) }]}
+            : { name: kindLabel, columns: cedexColumns(kind as CedexCodeKind), rows: cedexSheetRows(filtered as CedexCode[], kind as CedexCodeKind) }]}
         />
         {isAdmin && (
           <>
@@ -125,7 +130,7 @@ export const CedexCatalog: React.FC<{ state: DepotState; isAdmin: boolean; run: 
       </div>
       {isAdmin && (
         <p className="text-[11px] text-ink-muted">
-          File Excel cần dòng tiêu đề: {(isRepair ? REPAIR_COLUMNS.slice(0, 7) : CEDEX_COLUMNS).join(' | ')} (cột Trạng thái không bắt buộc). Mã đã có thì cập nhật, mã mới thì thêm.
+          File Excel cần dòng tiêu đề: {(isRepair ? REPAIR_COLUMNS.slice(0, 7) : cedexColumns(kind as CedexCodeKind)).join(' | ')} (cột Trạng thái không bắt buộc). Mã đã có thì cập nhật, mã mới thì thêm.
         </p>
       )}
       {fileError && <p className="rounded-md border border-danger-fg bg-danger-bg px-3 py-2 text-xs text-danger-fg">{fileError}</p>}
@@ -151,6 +156,8 @@ export const CedexCatalog: React.FC<{ state: DepotState; isAdmin: boolean; run: 
                 <tr>
                   <th className="px-3 py-2">Mã</th>
                   <th className="px-3 py-2">Tên</th>
+                  {kind === 'COMPONENT' && <><th className="px-3 py-2">Mặt</th><th className="px-3 py-2">Hàng</th><th className="px-3 py-2">Cột</th><th className="px-3 py-2">Mã hư hỏng</th><th className="px-3 py-2">PP sửa chữa</th></>}
+                  {kind === 'DAMAGE' && <th className="px-3 py-2">Loại hư eEIR</th>}
                   <th className="px-3 py-2">Ghi chú</th>
                   <th className="px-3 py-2">Trạng thái</th>
                 </tr>
@@ -173,6 +180,16 @@ export const CedexCatalog: React.FC<{ state: DepotState; isAdmin: boolean; run: 
                     <>
                       <td className="px-3 py-2 font-mono font-semibold">{c.code}</td>
                       <td className="px-3 py-2"><CellText text={c.name} max={CELL_MAX.LONG} /></td>
+                      {kind === 'COMPONENT' && (
+                        <>
+                          <td className="px-3 py-2 font-mono">{list(c.sides)}</td>
+                          <td className="px-3 py-2 font-mono">{list(c.rows)}</td>
+                          <td className="px-3 py-2 font-mono">{list(c.cols)}</td>
+                          <td className="px-3 py-2 font-mono"><CellText text={list(c.damageCodes)} max={CELL_MAX.MEDIUM} /></td>
+                          <td className="px-3 py-2 font-mono"><CellText text={list(c.methods)} max={CELL_MAX.MEDIUM} /></td>
+                        </>
+                      )}
+                      {kind === 'DAMAGE' && <td className="px-3 py-2"><CellText text={c.eeirType ? EEIR_DAMAGE_TYPES.find((x) => x.code === c.eeirType)?.label || String(c.eeirType) : '-'} max={CELL_MAX.MEDIUM} /></td>}
                       <td className="px-3 py-2"><CellText text={c.note} max={CELL_MAX.LONG} /></td>
                     </>
                   )}
@@ -238,7 +255,10 @@ const CodeForm: React.FC<{ editing: NonNullable<Editing>; readOnly: boolean; onS
     itemName: it?.itemName || '', repairMode: it?.repairMode || '', repairName: it?.repairName || '',
     maxQty: it?.maxQty != null ? String(it.maxQty) : '', manHour: it ? String(it.manHour ?? '') : '', repairCode: it?.repairCode || '',
     materialRate: it ? String(it.materialRate ?? '') : '', isActive: it?.isActive ?? true,
+    sides: (it?.sides || []).join(', '), rows: (it?.rows || []).join(', '), cols: (it?.cols || []).join(', '),
+    damageCodes: (it?.damageCodes || []).join(', '), methods: (it?.methods || []).join(', '), eeirType: it?.eeirType ? String(it.eeirType) : '',
   });
+  const split = (s: string) => s.split(/[,;\s]+/).map((x) => x.trim().toUpperCase()).filter(Boolean);
   const set = (p: Partial<typeof f>) => setF({ ...f, ...p });
   const field = (label: string, key: keyof typeof f, opts: { mono?: boolean; number?: boolean; lock?: boolean; area?: boolean } = {}) => (
     <label className="block">
@@ -261,7 +281,11 @@ const CodeForm: React.FC<{ editing: NonNullable<Editing>; readOnly: boolean; onS
         itemName: f.itemName, repairMode: f.repairMode, repairName: f.repairName, maxQty: f.maxQty.trim() ? Number(f.maxQty) : null,
         manHour: Number(f.manHour || 0), repairCode: f.repairCode, materialRate: Number(f.materialRate || 0), isActive: f.isActive,
       }
-    : { code: f.code, name: f.name, note: f.note, isActive: f.isActive };
+    : {
+        code: f.code, name: f.name, note: f.note, isActive: f.isActive,
+        ...(editing.kind === 'COMPONENT' ? { sides: split(f.sides), rows: split(f.rows), cols: split(f.cols), damageCodes: split(f.damageCodes), methods: split(f.methods) } : {}),
+        ...(editing.kind === 'DAMAGE' ? { eeirType: f.eeirType ? Number(f.eeirType) : null } : {}),
+      };
   return (
     <form onSubmit={(e) => { e.preventDefault(); onSave(row); }} className="space-y-3 text-xs" data-testid="cedex-form">
       {repair ? (
@@ -282,6 +306,27 @@ const CodeForm: React.FC<{ editing: NonNullable<Editing>; readOnly: boolean; onS
         <>
           {field('Mã *', 'code', { mono: true, lock: Boolean(it) })}
           {field('Tên *', 'name')}
+          {editing.kind === 'COMPONENT' && (
+            <>
+              <div className="grid grid-cols-3 gap-2">
+                {field('Mặt * (D F L R T U B)', 'sides', { mono: true })}
+                {field('Hàng (H T B G L R)', 'rows', { mono: true })}
+                {field('Cột (1–9, 0 = 10)', 'cols', { mono: true })}
+              </div>
+              {field('Mã hư hỏng dùng được (trống = tất cả)', 'damageCodes', { mono: true })}
+              {field('PP sửa chữa dùng được (trống = tất cả)', 'methods', { mono: true })}
+              <p className="text-[11px] text-ink-muted">Nhiều giá trị cách nhau dấu phẩy. Giám định chỉ thấy bộ phận này khi chạm ô đúng mặt / hàng / cột.</p>
+            </>
+          )}
+          {editing.kind === 'DAMAGE' && (
+            <label className="block">
+              <span className={labelCls}>Loại hư eEIR (tự gán khi Giám định chọn mã)</span>
+              <select value={f.eeirType} onChange={(e) => set({ eeirType: e.target.value })} disabled={readOnly} className={inputCls}>
+                <option value="">-- Không gán (16 Khác) --</option>
+                {EEIR_DAMAGE_TYPES.map((x) => <option key={x.code} value={x.code}>{x.code} — {x.label}</option>)}
+              </select>
+            </label>
+          )}
           {field('Ghi chú', 'note', { area: true })}
         </>
       )}

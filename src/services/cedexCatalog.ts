@@ -8,7 +8,7 @@
 // Dùng cho Báo giá theo AEMS (Damage Code + Repair Code + Repair Loc code) — bước sau (docs/design/BAO_GIA_AEMS.md).
 // ============================================================================
 import type { CedexCode, CedexCodeKind, RepairCode } from '../types/depot';
-import { CEDEX_CODE_KIND_LABELS } from '../types/depot';
+import { CEDEX_CODE_KIND_LABELS, EEIR_DAMAGE_TYPES } from '../types/depot';
 import type { DepotState } from './depotStore';
 import { appendAudit, newId } from './core';
 import { assertAdmin } from './depotOperations';
@@ -18,7 +18,15 @@ export const REPAIR_ITEM_RE = /^[A-Z0-9-]{1,20}$/;
 export const REPAIR_FIELD_RE = /^([A-Z0-9]{1,10}|-)$/; // Repair Mode / Repair Code: mã hoặc "-" (không áp dụng)
 export const CEDEX_NAME_MAX = 255;
 
-export type CedexCodeInput = { code: string; name: string; note?: string; isActive?: boolean };
+export type CedexCodeInput = {
+  code: string; name: string; note?: string; isActive?: boolean;
+  // DEC-209 — MÃ BỘ PHẬN: mặt / hàng / cột + mã hư / PP sửa dùng được; MÃ HƯ HỎNG: loại hư eEIR
+  sides?: string[]; rows?: string[]; cols?: string[]; damageCodes?: string[]; methods?: string[]; eeirType?: number | null;
+};
+export const COMPONENT_SIDES = ['D', 'F', 'L', 'R', 'T', 'U', 'B'];
+export const COMPONENT_ROWS = ['H', 'T', 'B', 'G', 'L', 'R'];
+export const COMPONENT_COLS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
+export const codeList = (a?: string[]) => [...new Set((a || []).map((s) => s.trim().toUpperCase()).filter(Boolean))].sort();
 export type RepairCodeInput = {
   itemName: string;
   repairMode: string;
@@ -38,10 +46,17 @@ function assertLine(state: DepotState, line: string) {
 }
 
 // Lỗi của 1 dòng (null = hợp lệ) — dùng cho xem trước khi nhập Excel và khi lưu
-export function cedexCodeProblem(r: CedexCodeInput): string | null {
+export function cedexCodeProblem(r: CedexCodeInput, kind?: CedexCodeKind): string | null {
   if (!CEDEX_CODE_RE.test(up(r.code))) return 'Mã gồm 1–10 chữ / số (không dấu cách).';
   if (!r.name?.trim()) return 'Thiếu tên.';
   if (r.name.trim().length > CEDEX_NAME_MAX || (r.note || '').trim().length > CEDEX_NAME_MAX) return `Tên / ghi chú tối đa ${CEDEX_NAME_MAX} ký tự.`;
+  if (kind === 'COMPONENT') {
+    const sides = codeList(r.sides);
+    if (!sides.length || sides.some((s) => !COMPONENT_SIDES.includes(s))) return 'Mặt xuất hiện gồm D / F / L / R / T / U / B (ít nhất 1).';
+    if (codeList(r.rows).some((s) => !COMPONENT_ROWS.includes(s))) return 'Hàng gồm H / T / B / G / L / R.';
+    if (codeList(r.cols).some((s) => !COMPONENT_COLS.includes(s))) return 'Cột gồm 0–9 (0 = cột 10).';
+  }
+  if (kind === 'DAMAGE' && r.eeirType != null && !EEIR_DAMAGE_TYPES.some((t) => t.code === r.eeirType)) return 'Loại hư eEIR không hợp lệ.';
   return null;
 }
 
@@ -74,10 +89,16 @@ export function upsertCedexCodes(state: DepotState, input: { shippingLineCode: s
   if (!CEDEX_CODE_KIND_LABELS[input.kind]) throw new Error('Loại mã không hợp lệ.');
   if (!input.rows.length) throw new Error('Không có dòng nào để lưu.');
   input.rows.forEach((r, i) => {
-    const p = cedexCodeProblem(r);
+    const p = cedexCodeProblem(r, input.kind);
     if (p) throw new Error(`Dòng ${i + 1} (${r.code || '-'}): ${p}`);
   });
-  const rows = input.rows.map((r) => ({ code: up(r.code), name: r.name.trim(), note: r.note?.trim() || undefined, isActive: r.isActive ?? true }));
+  const rows = input.rows.map((r) => ({
+    code: up(r.code), name: r.name.trim(), note: r.note?.trim() || undefined, isActive: r.isActive ?? true,
+    ...(input.kind === 'COMPONENT'
+      ? { sides: codeList(r.sides), rows: codeList(r.rows), cols: codeList(r.cols), damageCodes: codeList(r.damageCodes), methods: codeList(r.methods) }
+      : {}),
+    ...(input.kind === 'DAMAGE' && r.eeirType != null ? { eeirType: r.eeirType } : {}),
+  }));
   assertUnique(rows, (r) => r.code, 'Mã');
   let list = [...(state.cedexCodes || [])];
   for (const r of rows) {
@@ -131,13 +152,30 @@ const ACTIVE_TEXT = 'Đang dùng';
 const INACTIVE_TEXT = 'Ngừng dùng';
 export const activeText = (on: boolean) => (on ? ACTIVE_TEXT : INACTIVE_TEXT);
 
-export const cedexSheetRows = (codes: CedexCode[]) => codes.map((c) => [c.code, c.name, c.note || '', activeText(c.isActive)]);
+// DEC-209: cột riêng theo loại — MÃ BỘ PHẬN: Mặt | Hàng | Cột | Mã hư | PP sửa (nhiều giá trị cách nhau dấu phẩy); MÃ HƯ HỎNG: Loại hư eEIR (số)
+export const COMPONENT_EXTRA_COLUMNS = ['Mặt', 'Hàng', 'Cột', 'Mã hư hỏng', 'PP sửa chữa'];
+export const DAMAGE_EXTRA_COLUMNS = ['Loại hư eEIR'];
+export const cedexColumns = (kind?: CedexCodeKind) => [
+  'Mã', 'Tên', ...(kind === 'COMPONENT' ? COMPONENT_EXTRA_COLUMNS : kind === 'DAMAGE' ? DAMAGE_EXTRA_COLUMNS : []), 'Ghi chú', 'Trạng thái',
+];
+const joinList = (a?: string[]) => (a || []).join(', ');
+export const cedexSheetRows = (codes: CedexCode[], kind?: CedexCodeKind) =>
+  codes.map((c) => [
+    c.code, c.name,
+    ...(kind === 'COMPONENT' ? [joinList(c.sides), joinList(c.rows), joinList(c.cols), joinList(c.damageCodes), joinList(c.methods)] : kind === 'DAMAGE' ? [c.eeirType ?? ''] : []),
+    c.note || '', activeText(c.isActive),
+  ]);
 export const repairSheetRows = (codes: RepairCode[]) =>
   codes.map((c) => [c.itemName, c.repairMode, c.repairName, c.maxQty ?? '', c.manHour, c.repairCode, c.materialRate, activeText(c.isActive)]);
 
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]/g, '');
 // Tên cột chấp nhận (tiếng Việt / tiếng Anh, không phân biệt hoa thường, dấu cách, xuống dòng)
-const CEDEX_HEADERS: Record<string, string[]> = { code: ['ma', 'code'], name: ['ten', 'name', 'description'], note: ['ghichu', 'note', 'notes'], status: ['trangthai', 'status'] };
+const CEDEX_HEADERS: Record<string, string[]> = {
+  code: ['ma', 'code'], name: ['ten', 'name', 'description'], note: ['ghichu', 'note', 'notes'], status: ['trangthai', 'status'],
+  sides: ['mat', 'sides', 'side'], rows: ['hang', 'rows', 'row'], cols: ['cot', 'cols', 'col'],
+  damageCodes: ['mahuhong', 'mahu', 'damagecodes'], methods: ['ppsuachua', 'ppsua', 'methods'], eeirType: ['loaihueeir', 'eeirtype', 'loaihu'],
+};
+const splitList = (s: string) => s.split(/[,;\s]+/).map((x) => x.trim().toUpperCase()).filter(Boolean);
 const REPAIR_HEADERS: Record<string, string[]> = {
   itemName: ['itemname'], repairMode: ['repairmode', 'mode'], repairName: ['repairname'], maxQty: ['maxqtyperworkorder', 'maxqty'],
   manHour: ['fixedmanhourapplicableperworkorder', 'fixedmanhour', 'manhour'], repairCode: ['repaircode'],
@@ -193,9 +231,9 @@ function locate(grid: Grid, headers: Record<string, string[]>, required: string[
   return null;
 }
 
-export function parseCedexGrid(grid: Grid): ImportPreview<CedexCodeInput> {
-  const found = locate(grid, CEDEX_HEADERS, ['code', 'name']);
-  if (!found) throw new Error(`Không thấy dòng tiêu đề — file cần các cột: ${CEDEX_COLUMNS.join(' | ')}.`);
+export function parseCedexGrid(grid: Grid, kind?: CedexCodeKind): ImportPreview<CedexCodeInput> {
+  const found = locate(grid, CEDEX_HEADERS, kind === 'COMPONENT' ? ['code', 'name', 'sides'] : ['code', 'name']);
+  if (!found) throw new Error(`Không thấy dòng tiêu đề — file cần các cột: ${cedexColumns(kind).join(' | ')}.`);
   const { headerRow, idx } = found;
   const out: ImportPreview<CedexCodeInput> = { rows: [], errors: [] };
   const get = (r: string[], f: string) => (idx[f] === undefined ? '' : r[idx[f]] || '');
@@ -203,7 +241,9 @@ export function parseCedexGrid(grid: Grid): ImportPreview<CedexCodeInput> {
     const r = grid[n] || [];
     if (r.every((v) => !v)) continue;
     const row: CedexCodeInput = { code: up(get(r, 'code')), name: get(r, 'name'), note: get(r, 'note') || undefined, isActive: parseStatus(get(r, 'status')) };
-    const p = cedexCodeProblem(row);
+    if (kind === 'COMPONENT') Object.assign(row, { sides: splitList(get(r, 'sides')), rows: splitList(get(r, 'rows')), cols: splitList(get(r, 'cols')), damageCodes: splitList(get(r, 'damageCodes')), methods: splitList(get(r, 'methods')) });
+    if (kind === 'DAMAGE' && get(r, 'eeirType').trim()) row.eeirType = Number(get(r, 'eeirType'));
+    const p = cedexCodeProblem(row, kind);
     if (p) out.errors.push({ row: n + 1, message: `${row.code || '-'}: ${p}` });
     else if (out.rows.some((x) => x.code === row.code)) out.errors.push({ row: n + 1, message: `${row.code}: trùng mã trong file.` });
     else out.rows.push(row);
@@ -240,8 +280,8 @@ export function parseRepairGrid(grid: Grid): ImportPreview<RepairCodeInput> {
   return out;
 }
 
-export async function readCedexExcel(buffer: ArrayBuffer): Promise<ImportPreview<CedexCodeInput>> {
-  return parseCedexGrid(await readGrid(buffer));
+export async function readCedexExcel(buffer: ArrayBuffer, kind?: CedexCodeKind): Promise<ImportPreview<CedexCodeInput>> {
+  return parseCedexGrid(await readGrid(buffer), kind);
 }
 export async function readRepairExcel(buffer: ArrayBuffer): Promise<ImportPreview<RepairCodeInput>> {
   return parseRepairGrid(await readGrid(buffer));

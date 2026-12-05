@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { surveyCatalogOf } from '../../services/damageSteps';
 import { executeVesselExport, inspectVesselImportItem, updateContainerLocation } from '../../services/api';
 import { CheckCircle2, Circle, Clock, Search, Truck, X } from 'lucide-react';
 import {
@@ -260,7 +261,7 @@ export const VesselFieldMobile: React.FC<{
                   value={insp}
                   onChange={setInsp}
                   stuffingOptions={stuffingOptions(state, list?.shippingLineCode)}
-                  survey={surveyMode && item ? { value: { ...survey, size: item.size }, onChange: setSurvey, fixedSize: item.size, hasDoorPhoto: false } : undefined}
+                  survey={surveyMode && item ? { value: { ...survey, size: item.size }, onChange: setSurvey, fixedSize: item.size, hasDoorPhoto: false, catalog: surveyCatalogOf(state, list?.shippingLineCode) } : undefined}
                 />
               )}
 
