@@ -25,6 +25,8 @@ import { DeptBackBar, DeptHome } from '../components/DeptHome';
 import { CapVoIcon, HaVoIcon, NhapTauIcon, XuatTauIcon, type OpTone } from '../components/OpIcons';
 import { OperationsBoard } from '../features/dashboard/OperationsBoard';
 import { RepairMobile } from '../features/field-queues/RepairMobile';
+import { RepairPlacementList } from '../features/forklift/RepairPlacementList';
+import { pendingRepairPlacement } from '../services/repairPlacement';
 import { startTableCards } from '../lib/tableCards';
 import { GlobalContainerSearch } from '../components/GlobalContainerSearch';
 import { K80InternalTicket, ROLE_LABELS, WorkspaceMenuId } from '../types/depot';
@@ -42,7 +44,7 @@ import { pendingRackInspections } from '../services/depotOperations';
 import { pendingReleasePhotos } from '../services/releasePhoto';
 import { FeedbackButton } from '../components/FeedbackButton';
 import { AccountMenu } from '../components/AccountMenu';
-import { MobileSubTabs, MobileTabBar, type MobileNavItem } from '../components/MobileShell';
+import { MobileStatusBar, MobileSubTabs, MobileTabBar, type MobileNavItem } from '../components/MobileShell';
 import { ForkliftHome, FORKLIFT_TASKS, type ForkliftTaskId } from '../components/ForkliftHome';
 const isForkliftMenu = (id: string) => FORKLIFT_TASKS.some((t) => t.id === id);
 import { ScreenLoading } from '../components/LoadingScreens';
@@ -369,7 +371,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
   badges.VP_XUAT_TAU = openVesselLists(state, "XUAT_TAU").length;
   if (dbAlerts !== undefined) badges.DM_DATABASE = dbAlerts; // DEC-189
   // Màn Nâng hạ cần số chờ TỪNG việc; menu / nút nổi hiện TỔNG các việc xe nâng ở mục Nâng hạ
-  const forkliftBadges = { ...badges };
+  const forkliftBadges: Partial<Record<ForkliftTaskId, number>> = { ...badges, XN_HA_SC: pendingRepairPlacement(state).length }; // DEC-215
   badges.XN_CHO_HA_VO = FORKLIFT_TASKS.reduce((s, t) => s + (forkliftBadges[t.id] || 0), 0);
   // Việc hiện trường (mục mobile) đang chờ → nổi bật màu cam để bộ phận thấy ngay
   const urgent = (id: WorkspaceMenuId) => Boolean(MOBILE_MENU_IDS.has(id) && (badges[id] || 0) > 0);
@@ -619,7 +621,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
         </header>
 
         {/* pb-14: chừa thanh trạng thái đáy trên điện thoại */}
-        <main className={`flex-1 p-3 sm:p-4 lg:pb-4 ${mobileItems.length ? 'pb-20 sm:pb-20' : 'pb-4 sm:pb-4'}`}>
+        <main className={`flex-1 p-3 sm:p-4 lg:pb-4 ${mobileItems.length ? 'pb-24 sm:pb-24' : 'pb-8 sm:pb-8'}`}>
           {/* Điện thoại: bộ phận nhiều màn → dải tab con dính dưới header */}
           {/* Điện thoại — Giám định / Văn phòng: màn chính ô vuông mỗi tác nghiệp (như Nâng hạ); mở 1 tác nghiệp → thanh "‹ bộ phận" */}
           {mobileHomeGroup && homeGroup === mobileHomeGroup.key && (
@@ -658,12 +660,13 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
           {/* XE NÂNG theo app MNR-V3 (2026-12-05): 1 màn Nâng hạ — lưới ô vuông, bấm ô mở màn tác nghiệp sẵn có */}
           {isForkliftMenu(activeMenu) && (
             <ForkliftHome
-              tasks={FORKLIFT_TASKS.map((t) => t.id).filter((id) => canOpenMenu(state.currentUser, id))}
+              tasks={FORKLIFT_TASKS.map((t) => t.id).filter((id) => canOpenMenu(state.currentUser, id === 'XN_HA_SC' ? 'XN_DAO_CHUYEN' : id))}
               badges={forkliftBadges}
               active={xnSub}
               onOpen={setXnSub}
               renderTask={(id) =>
-                id === 'XN_DAO_CHUYEN' ? <YardShiftWorkspace state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />
+                id === 'XN_HA_SC' ? <RepairPlacementList state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />
+                : id === 'XN_DAO_CHUYEN' ? <YardShiftWorkspace state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />
                 : id === 'XN_NHAP_TAU' || id === 'XN_XUAT_TAU' ? <VesselFieldMobile key={id} kind={id} state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />
                 : <FieldQueueWorkspaces key={id} mode={id} state={state} onUpdateState={handleUpdateState} initialScannedQr={simulatedQr} onOpenDossier={setActiveDossierCode} />
               }
@@ -697,6 +700,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
           </Suspense>
           </div>
         </main>
+        <MobileStatusBar />
       </div>
       {phonePreview && !inFrame && (
         <div className="fixed inset-x-0 bottom-0 top-[45px] z-40 hidden items-center justify-center gap-6 bg-canvas/95 backdrop-blur lg:flex" data-testid="phone-preview">

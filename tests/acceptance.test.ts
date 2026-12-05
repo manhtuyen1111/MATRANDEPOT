@@ -2992,3 +2992,27 @@ describe('DEC-210: QR chuyển khoản chuẩn VietQR (NAPAS) — đúng số ti
     expect(() => updateCompanyProfile(admin, { ...base, bankBin: '970436', bankAccountNo: '' })).toThrow(/cả NGÂN HÀNG và SỐ TÀI KHOẢN/);
   });
 });
+
+describe('DEC-215: Xe nâng MNR LIST / CHỜ HẠ SC', () => {
+  it('cont có lệnh sửa chữa mở → chờ hạ SC; hạ sửa chữa (đảo chuyển ghi chú HẠ SỬA CHỮA) → rời danh sách', async () => {
+    const { pendingRepairPlacement, REPAIR_PLACE_NOTE } = await import('../src/services/repairPlacement');
+    const { shiftContainer } = await import('../src/services/depotOperations');
+    const demo = createDemoState();
+    const list = pendingRepairPlacement(demo);
+    expect(list.length).toBeGreaterThan(0);
+    const c = list[0];
+    expect(c.needsRepair).toBe(true);
+    const blocks = demo.yardBlocks.filter((b) => !b.isInspectionRack && !b.maxBay && !b.maxRow && !b.maxTier);
+    const b1 = blocks[0]; // block không chia ô → đảo chuyển chỉ cần Block
+    const big = demo.yardBlocks.find((b) => !b.isInspectionRack && b.maxBay > 0)!;
+    const p2 = (n: number) => String(n).padStart(2, '0');
+    const far = { blockCode: big.blockCode, bay: p2(big.maxBay), row: p2(big.maxRow), tier: p2(big.maxTier) }; // ô cuối cùng — trống
+    expect(b1 && big).toBeTruthy();
+    // đảo chuyển thường KHÔNG làm rời danh sách
+    const s1 = shiftContainer(as(demo, 'usr-forklift'), { containerId: c.id, ...(c.currentBlock === b1.blockCode ? far : { blockCode: b1.blockCode }) });
+    expect(pendingRepairPlacement(s1).some((x) => x.id === c.id)).toBe(true);
+    const now = s1.containers.find((x) => x.id === c.id)!;
+    const s2 = shiftContainer(as(s1, 'usr-forklift'), { containerId: c.id, ...(now.currentBlock === b1.blockCode ? far : { blockCode: b1.blockCode }), note: REPAIR_PLACE_NOTE });
+    expect(pendingRepairPlacement(s2).some((x) => x.id === c.id)).toBe(false);
+  });
+});

@@ -1527,6 +1527,13 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-215 — Xe nâng MNR LIST / CHỜ HẠ SỬA CHỮA
+
+- Trạng thái: CONFIRMED (2026-12-05, người dùng: "Bổ sung popup MNR LIST (CHỜ HẠ SC) — khi Báo giá xác nhận chờ sửa chữa thì hiển thị; biến mất khi hạ sửa chữa thành công hoặc đã nghiệm thu hoàn thành sửa chữa").
+- Danh sách = cont còn trong bãi, `needsRepair`, có lệnh REPAIR đang mở, **chưa** có đảo chuyển ghi chú `HẠ SỬA CHỮA` sau thời điểm lập lệnh (`pendingRepairPlacement`, `src/services/repairPlacement.ts`).
+- Hạ sửa chữa = đảo chuyển (`shiftContainer`, quyền FORKLIFT_OPS) với `note = 'HẠ SỬA CHỮA'` — chọn vị trí khu sửa chữa bằng `SlotPicker`. Không thêm cột database (lịch sử vị trí đã lưu ghi chú — RPC `shift_container p_note`).
+- Ô Xe nâng "MNR LIST / CHỜ HẠ SC" theo quyền Đảo chuyển; số chờ cộng vào mục Nâng hạ.
+
 ### DEC-214 — Giám định Hạ vỏ: 4 ảnh không hư bắt buộc; mobile chỉ việc hiện trường
 
 - Trạng thái: CONFIRMED (2026-12-05, người dùng: "Xóa phần chụp ẢNH CỬA CONT … bắt buộc ít nhất 4 ảnh không hư: 1 mặt cửa, 1 trong cont, 2 vách. Ảnh mặt cửa làm nền cho văn phòng xác định số cont"; "MOVETYPE luôn Hạ vỏ, xóa Gate out"; "M&R mobile chỉ Sửa chữa … Văn phòng, Tài chính chỉ làm trên PC").

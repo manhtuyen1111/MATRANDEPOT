@@ -321,7 +321,7 @@ export const OfficeHaVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateStat
                 ) : (
                   <>
                     <PaymentPanel state={state} value={payment} onChange={setPayment} />
-                    <button type="submit" disabled={!isPaymentChoiceComplete(payment)} className={`${primaryBtn} sticky bottom-16 z-10 w-full py-3 shadow-lg lg:static lg:shadow-none`}>
+                    <button type="submit" disabled={!isPaymentChoiceComplete(payment)} className={`${primaryBtn} sticky bottom-[84px] z-10 w-full py-3 shadow-lg lg:static lg:shadow-none`}>
                       {paymentSubmitLabel(payment)}
                     </button>
                   </>
@@ -726,7 +726,7 @@ export const OfficeCapVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateSta
           {part2Done && feeIds.length > 0 && (
             <>
               <PaymentPanel state={state} value={payment} onChange={setPayment} />
-              <button type="submit" disabled={!isPaymentChoiceComplete(payment)} className={`${primaryBtn} sticky bottom-16 z-10 w-full py-3 shadow-lg lg:static lg:shadow-none`}>
+              <button type="submit" disabled={!isPaymentChoiceComplete(payment)} className={`${primaryBtn} sticky bottom-[84px] z-10 w-full py-3 shadow-lg lg:static lg:shadow-none`}>
                 Lập lệnh cấp vỏ — {paymentSubmitLabel(payment)}
               </button>
             </>
