@@ -78,7 +78,7 @@ export const FieldQueueWorkspaces: React.FC<Props> = ({ mode, state, onUpdateSta
   const [scannedQr, setScannedQr] = useState(initialScannedQr);
   const [scanned, setScanned] = useState<ContainerRecord | null>(null);
   const [slot, setSlot] = useState<SlotValue>(EMPTY_SLOT);
-  const [showList, setShowList] = useState(false);
+  const [showList, setShowList] = useState(true); // mobile 2026-12-05: danh sách chờ mở sẵn — thấy ngay việc cần làm
   const [teamId, setTeamId] = useState('');
   const [memberIds, setMemberIds] = useState<string[]>([]);
   // DEC-176: ảnh HOÀN THÀNH SỬA CHỮA (đã nén < 200 KB khi chụp)
@@ -106,7 +106,7 @@ export const FieldQueueWorkspaces: React.FC<Props> = ({ mode, state, onUpdateSta
 
   useEffect(() => {
     setScanned(null);
-    setShowList(false);
+    setShowList(true);
     setError(null);
     setSuccess(null);
     setSlot(EMPTY_SLOT);
@@ -209,12 +209,12 @@ export const FieldQueueWorkspaces: React.FC<Props> = ({ mode, state, onUpdateSta
   const scannedRepair = scanned && isRepair ? repairWoOf(scanned) : undefined;
 
   return (
-    <div className="mx-auto w-full max-w-lg space-y-3 pb-16">
+    <div className="mx-auto w-full max-w-lg space-y-2.5 pb-4">
       <QueueHeader dept={title.dept} name={title.name} count={queue.length} />
       <Feedback error={error} success={success} onClose={() => (setError(null), setSuccess(null))} />
 
-      {isRepair ? (
-        <div className="space-y-2 rounded-lg border border-line bg-white p-4" data-testid="repair-search">
+      {scanned ? null : isRepair ? (
+        <div className="space-y-2 rounded-xl border border-line bg-white p-3" data-testid="repair-search">
           <span className="flex items-center gap-1.5 text-xs font-bold uppercase text-ink">
             <Search className="h-4 w-4 text-ink-muted" />
             Tìm theo số container
@@ -250,7 +250,7 @@ export const FieldQueueWorkspaces: React.FC<Props> = ({ mode, state, onUpdateSta
           )}
         </div>
       ) : (
-        <div className="space-y-3 rounded-lg border border-line bg-white p-4">
+        <div className="space-y-2 rounded-xl border border-line bg-white p-3">
           <span className="flex items-center gap-1.5 text-xs font-bold uppercase text-ink">
             <QrCode className="h-4 w-4 text-ink-muted" />
             Quét mã QR trên phiếu EEIR (K80)
@@ -260,7 +260,7 @@ export const FieldQueueWorkspaces: React.FC<Props> = ({ mode, state, onUpdateSta
       )}
 
       {scanned && (
-        <div className="space-y-3 rounded-lg border border-navy-900 bg-white p-4 text-xs">
+        <div className="space-y-3 rounded-xl border border-navy-900 bg-white p-3 text-xs">
           <div className="flex items-center justify-between">
             {isForklift ? (
               <OperationBadge state={state} container={scanned} large />
@@ -437,14 +437,17 @@ export const FieldQueueWorkspaces: React.FC<Props> = ({ mode, state, onUpdateSta
               onClose={() => setCameraOpen(false)}
             />
           )}
-          <button type="button" onClick={confirm} disabled={!canConfirm} className={`${primaryBtn} w-full py-3`}>
-            <CheckCircle2 className="h-4 w-4" />
-            Xác nhận hoàn tất
-          </button>
+          {/* Nút xác nhận dính đáy (trên thanh tab điện thoại) — không phải kéo xuống tìm */}
+          <div className="sticky bottom-[100px] z-10 -mx-3 -mb-3 rounded-b-xl border-t border-line bg-white/95 p-3 backdrop-blur lg:bottom-0">
+            <button type="button" onClick={confirm} disabled={!canConfirm} className={`${primaryBtn} w-full py-3 text-sm`}>
+              <CheckCircle2 className="h-4 w-4" />
+              Xác nhận hoàn tất
+            </button>
+          </div>
         </div>
       )}
 
-      <div className="overflow-hidden rounded-lg border border-line bg-white">
+      {!scanned && <div className="overflow-hidden rounded-xl border border-line bg-white">
         <button type="button" onClick={() => setShowList((v) => !v)} className="flex w-full items-center justify-between px-4 py-3 text-left text-xs font-bold text-ink hover:bg-canvas">
           <span>Danh sách chờ ({queue.length})</span>
           {showList ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
@@ -478,18 +481,19 @@ export const FieldQueueWorkspaces: React.FC<Props> = ({ mode, state, onUpdateSta
             )}
           </ul>
         )}
-      </div>
+      </div>}
     </div>
   );
 };
 
+// Tiêu đề màn hiện trường 1 dòng gọn: Bộ phận · tên màn | ô số đang chờ
 export const QueueHeader: React.FC<{ dept: string; name: string; count: number }> = ({ dept, name, count }) => (
-  <div className="flex items-center justify-between rounded-lg border border-line bg-white px-4 py-2.5">
-    <div>
-      <span className="block text-[11px] font-semibold uppercase text-ink-muted">{dept}</span>
-      <h2 className="text-sm font-bold text-ink">{name}</h2>
+  <div className="flex items-center justify-between gap-2 rounded-xl border border-line bg-white px-3 py-2">
+    <div className="flex min-w-0 items-baseline gap-2">
+      <h2 className="truncate text-sm font-bold text-ink">{name}</h2>
+      <span className="truncate text-[11px] font-semibold uppercase text-ink-muted">{dept}</span>
     </div>
-    <span className="rounded bg-navy-900 px-2.5 py-1 text-xs font-bold text-white">{count}</span>
+    <span className={`shrink-0 rounded-lg px-2.5 py-1 font-mono text-xs font-bold text-white ${count > 0 ? 'bg-amber-500' : 'bg-navy-900'}`}>{count} chờ</span>
   </div>
 );
 
