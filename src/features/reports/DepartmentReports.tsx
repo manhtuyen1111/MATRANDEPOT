@@ -65,7 +65,7 @@ const ReportFrame: React.FC<{
   children: React.ReactNode;
 }> = ({ title, filters, onSubmit, loading, applied, error, total, excel, children }) => (
   <div className="space-y-4">
-    <SectionCard title={title} icon={<Search className="h-4 w-4 text-ink-muted" />}>
+    <SectionCard title={title} icon={<Search className="h-4 w-4 text-ink-muted" />} collapsibleOnMobile>
       <form onSubmit={(e) => { e.preventDefault(); onSubmit(); }} className="grid grid-cols-2 gap-2 sm:grid-cols-6">
         {filters}
         <div className="col-span-2 flex flex-wrap items-center gap-2 sm:col-span-6">

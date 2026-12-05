@@ -3,6 +3,7 @@ import { CameraScanButton } from './Qr';
 import { TransferQrCard } from './TransferQr';
 import {
   CheckCircle2,
+  ChevronDown,
   FileSpreadsheet,
   Clock,
   CreditCard,
@@ -73,18 +74,28 @@ export const SectionCard: React.FC<{
   right?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
-}> = ({ title, icon, right, children, className = '' }) => (
-  <section className={`rounded-xl border border-line bg-surface ${className}`}>
-    <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
-      <h3 className="flex items-center gap-1.5 text-base font-semibold text-ink">
-        {icon}
-        {title}
-      </h3>
-      {right}
-    </header>
-    <div className="p-4">{children}</div>
-  </section>
-);
+  // DEC-212: khung BỘ LỌC — điện thoại thu gọn thành 1 dòng "Bộ lọc ▾" (bấm mở), máy tính luôn mở
+  collapsibleOnMobile?: boolean;
+}> = ({ title, icon, right, children, className = '', collapsibleOnMobile }) => {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <section className={`rounded-xl border border-line bg-surface ${className}`}>
+      <header className={`flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3 ${collapsibleOnMobile && !open ? 'max-lg:border-b-0' : ''}`}>
+        <h3 className="flex items-center gap-1.5 text-base font-semibold text-ink">
+          {icon}
+          {title}
+        </h3>
+        {right}
+        {collapsibleOnMobile && (
+          <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="inline-flex items-center gap-1 rounded-lg border border-line-strong px-2.5 py-1 text-xs font-semibold text-ink lg:hidden">
+            Bộ lọc <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? 'rotate-180' : ''}`} />
+          </button>
+        )}
+      </header>
+      <div className={`p-4 ${collapsibleOnMobile && !open ? 'hidden lg:block' : ''}`}>{children}</div>
+    </section>
+  );
+};
 
 export const LockIcon: React.FC<{ reason?: string }> = ({ reason }) => (
   <span title={reason ? `Đang khóa: ${reason}` : 'Đang khóa'} className="inline-flex text-danger-fg">

@@ -141,7 +141,7 @@ export const ReceiptsWorkspace: React.FC<{
     <div className="space-y-4">
       <Feedback error={error || report.loadError} success={success} onClose={() => (setError(null), setSuccess(null))} />
 
-      <SectionCard title="Tra cứu phiếu thu" icon={<ReceiptText className="h-4 w-4 text-ink-muted" />}>
+      <SectionCard title="Tra cứu phiếu thu" icon={<ReceiptText className="h-4 w-4 text-ink-muted" />} collapsibleOnMobile>
         <form
           onSubmit={(e) => { e.preventDefault(); report.run(draft, () => { setApplied({ ...draft }); setPage(1); setSelectedTxId(''); }); }}
           className="grid grid-cols-2 gap-2 sm:grid-cols-6"

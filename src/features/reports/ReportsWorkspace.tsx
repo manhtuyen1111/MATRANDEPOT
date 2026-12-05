@@ -194,7 +194,7 @@ const OperationReport: React.FC<Props> = ({ state: live, section, onOpenDossier,
 
   return (
     <div className="space-y-4">
-      <SectionCard title={TITLES[section]} icon={<Search className="h-4 w-4 text-ink-muted" />}>
+      <SectionCard title={TITLES[section]} icon={<Search className="h-4 w-4 text-ink-muted" />} collapsibleOnMobile>
         <form onSubmit={(e) => { e.preventDefault(); setApplied({ ...draft }); setPage(1); }} className="grid grid-cols-2 gap-2 sm:grid-cols-6">
           <label className="col-span-2">
             <span className={labelCls}>Số container</span>
@@ -424,7 +424,7 @@ const RepairReport: React.FC<{ state: DepotState; onOpenDossier: (code: string) 
 
   return (
     <div className="space-y-4">
-      <SectionCard title="Báo cáo Sửa chữa" icon={<Search className="h-4 w-4 text-ink-muted" />}>
+      <SectionCard title="Báo cáo Sửa chữa" icon={<Search className="h-4 w-4 text-ink-muted" />} collapsibleOnMobile>
         <form onSubmit={(e) => { e.preventDefault(); setApplied({ ...draft }); setPage(1); }} className="grid grid-cols-2 gap-2 sm:grid-cols-6">
           <label className="col-span-2 sm:col-span-1">
             <span className={labelCls}>Số container</span>

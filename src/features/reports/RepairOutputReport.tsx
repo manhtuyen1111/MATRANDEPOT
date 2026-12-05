@@ -36,7 +36,7 @@ export const RepairOutputReport: React.FC<{ state: DepotState; onOpenDossier: (c
 
   return (
     <div className="space-y-4">
-      <SectionCard title="Sản lượng sửa chữa" icon={<Search className="h-4 w-4 text-ink-muted" />}>
+      <SectionCard title="Sản lượng sửa chữa" icon={<Search className="h-4 w-4 text-ink-muted" />} collapsibleOnMobile>
         <form onSubmit={(e) => { e.preventDefault(); report.run(draft, () => setApplied({ ...draft })); }} className="grid grid-cols-2 gap-2 sm:grid-cols-6">
           <DateRangeFilter value={draft} onChange={(r) => setDraft({ ...draft, ...r })} />
           <label>
