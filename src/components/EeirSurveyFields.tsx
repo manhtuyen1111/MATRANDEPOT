@@ -150,7 +150,8 @@ export const EeirSurveyFields: React.FC<{
   fixedSize?: string;     // Nhập tàu: size theo danh sách tàu — không cho chọn
   hideSize?: boolean;     // Size đã chọn ở màn thông tin (Giám định Hạ vỏ) → không hiện lại
   catalog?: SurveyCatalog; // DEC-209: CODE CEDEX của hãng (surveyCatalogOf) — có MÃ HƯ HỎNG → nhập chỗ hư 5 bước
-}> = ({ value: v, onChange, hasDoorPhoto = true, fixedSize, catalog, hideSize }) => {
+  noDamageSlots?: { node: React.ReactNode; count: number }; // DEC-214: 4 ô ảnh bắt buộc (Hạ vỏ) đặt đầu nhóm 1. KHÔNG HƯ
+}> = ({ value: v, onChange, hasDoorPhoto = true, fixedSize, catalog, hideSize, noDamageSlots }) => {
   const [camera, setCamera] = useState<CameraTarget>(null);
   const [draft, setDraft] = useState<InspectionDamageItem | null>(null);
   const [viewDamage, setViewDamage] = useState<number | null>(null);
@@ -202,12 +203,15 @@ export const EeirSurveyFields: React.FC<{
 
       {v.size && (
       <>
-      <Group title="1. KHÔNG HƯ" count={`${(hasDoorPhoto ? 1 : 0) + v.noDamagePhotos.length}/${NO_DAMAGE_PHOTO_MAX} ảnh`} testId="eeir-no-damage">
-        <p className="text-[11px] text-ink-muted">{hasDoorPhoto ? 'Ảnh cửa cont đã chụp được tính vào mục này. ' : ''}Chụp ảnh cont tốt (VD cửa, bên trong) làm bằng chứng.</p>
+      <Group title={noDamageSlots ? '1. KHÔNG HƯ *' : '1. KHÔNG HƯ'} count={`${(noDamageSlots ? noDamageSlots.count : hasDoorPhoto ? 1 : 0) + v.noDamagePhotos.length}/${NO_DAMAGE_PHOTO_MAX} ảnh`} testId="eeir-no-damage">
+        {noDamageSlots && <><p className="text-[11px] text-ink-muted">Bắt buộc 4 ảnh — bấm CHỤP ẢNH, camera hướng dẫn lần lượt: mặt cửa (rõ số cont) → trong cont → vách trái → vách phải.</p>{noDamageSlots.node}</>}
+        {!noDamageSlots && <p className="text-[11px] text-ink-muted">{hasDoorPhoto ? 'Ảnh cửa cont đã chụp được tính vào mục này. ' : ''}Chụp ảnh cont tốt (VD cửa, bên trong) làm bằng chứng.</p>}
         <Thumbs photos={v.noDamagePhotos} alt="Ảnh không hư" onRemove={(i) => onChange({ ...v, noDamagePhotos: v.noDamagePhotos.filter((_, k) => k !== i) })} />
-        <button type="button" onClick={() => setCamera('NO_DAMAGE')} disabled={v.noDamagePhotos.length >= noDamageMax} className={`${secondaryBtn} w-full`}>
-          <Camera className="h-4 w-4" />THÊM ẢNH
-        </button>
+        {!noDamageSlots && (
+          <button type="button" onClick={() => setCamera('NO_DAMAGE')} disabled={v.noDamagePhotos.length >= noDamageMax} className={`${secondaryBtn} w-full`}>
+            <Camera className="h-4 w-4" />THÊM ẢNH
+          </button>
+        )}
       </Group>
 
       <Group title="2. HAO MÒN (Wear & Tear)" count={`${v.wearTearPhotos.length}/${WEAR_TEAR_PHOTO_MAX} ảnh`} testId="eeir-wear-tear">

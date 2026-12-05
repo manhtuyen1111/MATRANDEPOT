@@ -16,6 +16,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Camera,
+  Check,
   CheckCircle2,
   Clock,
   Eye,
@@ -134,7 +135,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
   const stopCameraStream = () => { setCameraOpen(false); setSlotCam(null); };
   // 2026-12-05: ẢNH KHÔNG HƯ BẮT BUỘC — Mặt cửa (= ảnh cửa cont, Văn phòng đối chiếu số cont) + Trong cont + Vách trái + Vách phải
   const [slotPhotos, setSlotPhotos] = useState<{ INSIDE?: string; LEFT?: string; RIGHT?: string }>({});
-  const [slotCam, setSlotCam] = useState<null | 'DOOR' | 'INSIDE' | 'LEFT' | 'RIGHT'>(null);
+  const [slotCam, setSlotCam] = useState<null | 'DOOR' | 'INSIDE' | 'LEFT' | 'RIGHT' | 'EXTRA'>(null);
   const handleStartLiveCamera = () => {
     setErrorMsg(null);
     setCameraOpen(true);
@@ -327,6 +328,67 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
     }
   };
 
+  // 2026-12-05: ẢNH KHÔNG HƯ — 1 NÚT CHỤP, camera HƯỚNG DẪN lần lượt 4 ảnh bắt buộc (Mặt cửa → Trong cont → Vách trái → Vách phải),
+  //   đủ 4 thì chụp tiếp = ảnh không hư thêm. Ô nhỏ bên dưới chỉ để xem / bấm chụp lại đúng ảnh đó.
+  const SLOTS = ([['DOOR', 'Mặt cửa', 'rõ số container'], ['INSIDE', 'Trong cont', 'chụp từ cửa vào'], ['LEFT', 'Vách trái', 'toàn bộ vách'], ['RIGHT', 'Vách phải', 'toàn bộ vách']] as const)
+    .filter(([k]) => !isDeferred || k === 'DOOR');
+  type SlotKey = 'DOOR' | 'INSIDE' | 'LEFT' | 'RIGHT';
+  const slotUrl = (k: SlotKey, sp = slotPhotos, door = doorPhotoDataUrl) => (k === 'DOOR' ? door : sp[k]);
+  const nextSlot = (sp = slotPhotos, door = doorPhotoDataUrl) => SLOTS.find(([k]) => !slotUrl(k, sp, door));
+  const guidedRef = React.useRef(true); // true = đang chụp theo hướng dẫn; false = chụp lại 1 ảnh
+  const onSlotPhotos = (ps: string[]) => {
+    let sp = { ...slotPhotos };
+    let door = doorPhotoDataUrl;
+    let target = slotCam;
+    const extra: string[] = [];
+    for (const p of ps) {
+      if (target && target !== 'EXTRA') {
+        if (target === 'DOOR') door = p; else sp = { ...sp, [target]: p };
+        target = guidedRef.current ? (nextSlot(sp, door)?.[0] ?? (isDeferred ? null : 'EXTRA')) : null;
+      } else if (target === 'EXTRA') extra.push(p);
+    }
+    setDoorPhotoDataUrl(door);
+    setSlotPhotos(sp);
+    if (extra.length) setSurvey((s) => ({ ...s, noDamagePhotos: [...s.noDamagePhotos, ...extra] }));
+    setSlotCam(target as typeof slotCam);
+  };
+  const openGuided = () => { setErrorMsg(null); guidedRef.current = true; setSlotCam(nextSlot()?.[0] ?? (isDeferred ? 'DOOR' : 'EXTRA')); };
+  const camTitle = slotCam === 'EXTRA' ? 'Không hư · ảnh thêm' : (() => {
+    const idx = SLOTS.findIndex(([k]) => k === slotCam);
+    return idx >= 0 ? `${idx + 1}/${SLOTS.length} · ${SLOTS[idx][1]} — ${SLOTS[idx][2]}` : '';
+  })();
+  const next = nextSlot();
+  const renderSlots = () => (<>
+    <div className={`grid gap-1.5 ${SLOTS.length > 1 ? 'grid-cols-4' : 'grid-cols-4'}`}>
+      {SLOTS.map(([k, label]) => {
+        const url = slotUrl(k);
+        return (
+          <button key={k} type="button" data-testid={k === 'DOOR' ? 'inspector-door-photo' : `inspector-slot-${k}`} aria-label={`${url ? 'Chụp lại' : 'Chụp'} ${label}`}
+            onClick={() => { setErrorMsg(null); guidedRef.current = !url; setSlotCam(k); }}
+            className={`relative aspect-square overflow-hidden rounded-lg ${url ? 'ring-2 ring-success-fg' : 'border border-dashed border-line-strong bg-canvas text-ink-muted'}`}>
+            {url && <img src={url} alt={label} className="h-full w-full object-cover" />}
+            <span className={url ? 'absolute inset-x-0 bottom-0 bg-black/55 py-0.5 text-center text-[10px] font-semibold text-white' : 'flex h-full items-center justify-center px-1 text-center text-[10px] font-semibold leading-tight'}>{label}</span>
+            {url && <span className="absolute right-0.5 top-0.5 grid h-4 w-4 place-items-center rounded-full bg-success-fg text-white"><Check className="h-3 w-3" strokeWidth={3} /></span>}
+          </button>
+        );
+      })}
+    </div>
+    <button type="button" onClick={openGuided} data-testid="inspector-shoot"
+      className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-navy-900 text-sm font-bold text-white active:scale-[0.99]">
+      <Camera className="h-5 w-5" />
+      {next ? `CHỤP ẢNH · ${SLOTS.findIndex(([k]) => k === next[0]) + 1}/${SLOTS.length} ${next[1]}` : isDeferred ? 'CHỤP LẠI MẶT CỬA' : 'CHỤP THÊM ẢNH KHÔNG HƯ'}
+    </button>
+    {slotCam && (
+      <PhotoCamera title={camTitle} count={0} max={slotCam === 'EXTRA' ? 60 : 1} onAdd={onSlotPhotos} onClose={stopCameraStream} />
+    )}
+    {!doorPhotoDataUrl && !slotCam && (
+      <button type="button" onClick={() => {
+        const demo = 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80';
+        setDoorPhotoDataUrl(demo);
+        setSlotPhotos({ INSIDE: demo, LEFT: demo, RIGHT: demo });
+      }} className="text-[11px] text-ink-muted underline">Dùng ảnh mẫu (khi kiểm thử trên máy tính)</button>
+    )}
+  </>);
   return (
     <div className="relative mx-auto w-full max-w-lg space-y-4 pb-24">
       {/* TIÊU ĐỀ MÀN HẠ VỎ (TỐI ƯU MOBILE NGOÀI HIỆN TRƯỜNG) */}
@@ -832,6 +894,8 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
 
                 {/* 2026-12-05: bỏ khung ẢNH CỬA CONT riêng → ẢNH KHÔNG HƯ BẮT BUỘC (4 ô): Mặt cửa (Văn phòng đối chiếu số cont) · Trong cont · Vách trái · Vách phải.
                     W-SURVEY chỉ cần ảnh Mặt cửa. Ảnh không hư thêm chụp ở nhóm 1. KHÔNG HƯ bên dưới. */}
+                {/* W-SURVEY (hoặc chưa vào giám định trực tiếp): khung ảnh bắt buộc riêng; trực tiếp → nằm trong nhóm 1. KHÔNG HƯ */}
+                {!(surveyMode && mode === 'DIRECT' && survey.size) && (
                 <div className="space-y-2 rounded-xl border border-line bg-white p-3" data-testid="inspector-door-block">
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-semibold text-ink">ẢNH KHÔNG HƯ BẮT BUỘC *</span>
@@ -839,48 +903,10 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                       {(doorPhotoDataUrl ? 1 : 0) + (isDeferred ? 0 : Object.values(slotPhotos).filter(Boolean).length)}/{isDeferred ? 1 : 4} ảnh
                     </span>
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    {([['DOOR', 'Mặt cửa', doorPhotoDataUrl], ['INSIDE', 'Trong cont', slotPhotos.INSIDE], ['LEFT', 'Vách trái', slotPhotos.LEFT], ['RIGHT', 'Vách phải', slotPhotos.RIGHT]] as const)
-                      .filter(([k]) => !isDeferred || k === 'DOOR')
-                      .map(([k, label, url]) => (
-                        <button key={k} type="button" data-testid={k === 'DOOR' ? 'inspector-door-photo' : `inspector-slot-${k}`} onClick={() => { setErrorMsg(null); setSlotCam(k); }} aria-label={`Chụp ${label}`}
-                          className={`relative aspect-[4/3] overflow-hidden rounded-lg ${url ? 'border border-success-fg' : 'flex flex-col items-center justify-center gap-0.5 border-2 border-dashed border-line-strong bg-white text-navy-700 active:bg-navy-50'}`}>
-                          {url ? <img src={url} alt={label} className="h-full w-full object-cover" /> : <Camera className="h-6 w-6" />}
-                          <span className={url ? 'absolute inset-x-0 bottom-0 bg-black/55 px-1.5 py-0.5 text-[11px] font-semibold text-white' : 'text-xs font-semibold'}>
-                            {label}{k === 'DOOR' ? ' (rõ số cont)' : ''}{url ? ' · chụp lại' : ''}
-                          </span>
-                        </button>
-                      ))}
-                  </div>
-                  {slotCam && (
-                    <PhotoCamera
-                      title={slotCam === 'DOOR' ? 'Mặt cửa (rõ số cont)' : slotCam === 'INSIDE' ? 'Trong cont' : slotCam === 'LEFT' ? 'Vách trái' : 'Vách phải'}
-                      count={0}
-                      max={1}
-                      onAdd={(ps) => {
-                        if (ps[0]) {
-                          if (slotCam === 'DOOR') setDoorPhotoDataUrl(ps[0]);
-                          else setSlotPhotos((p) => ({ ...p, [slotCam]: ps[0] }));
-                        }
-                        setSlotCam(null);
-                      }}
-                      onClose={stopCameraStream}
-                    />
-                  )}
-                  {!doorPhotoDataUrl && !slotCam && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const demo = 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80';
-                        setDoorPhotoDataUrl(demo);
-                        setSlotPhotos({ INSIDE: demo, LEFT: demo, RIGHT: demo });
-                      }}
-                      className="text-[11px] text-ink-muted underline"
-                    >
-                      Dùng ảnh mẫu (khi kiểm thử trên máy tính)
-                    </button>
-                  )}
+                  {renderSlots()}
                 </div>
+                )}
+
 
                 {/* UI-02: form Giám định dùng chung (hiện lần lượt từng mục) */}
                 {mode && <InspectionFields
@@ -888,7 +914,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                   surveyDirect={surveyMode && mode === 'DIRECT'}
                   hideCondition={mode === 'DEFERRED'}
                   stuffingOptions={lineStuffing}
-                  survey={surveyMode ? { value: survey, onChange: setSurvey, catalog: surveyCatalogOf(state, lineCode), hideSize: true } : undefined}
+                  survey={surveyMode ? { value: survey, onChange: setSurvey, catalog: surveyCatalogOf(state, lineCode), hideSize: true, noDamageSlots: mode === 'DIRECT' ? { node: renderSlots(), count: (doorPhotoDataUrl ? 1 : 0) + Object.values(slotPhotos).filter(Boolean).length } : undefined } : undefined}
                   value={{
                     condition: conditionClass || '',
                     damage: selectedDamageRemarks,

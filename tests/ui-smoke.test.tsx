@@ -1375,7 +1375,7 @@ describe('Ô nhập số container (theo app giám định): 4 chữ + 7 số, g
     const html = renderToString(<ContainerNoInput value="" onChange={noop} onScan={noop} />);
     expect(html).toContain('aria-label="4 chữ tiếp đầu ngữ"');
     expect(html).toContain('input-xl');
-    expect(html).toContain('QUÉT SỐ CONT BẰNG CAMERA');
+    expect(html).toContain('aria-label="Quét số cont bằng camera"');
     expect(html).toContain('>MSKU<');
     const done = renderToString(<ContainerNoInput value="CSQU3054383" onChange={noop} />);
     expect(done).toContain('Đã nhập đủ số container');

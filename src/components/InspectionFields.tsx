@@ -75,7 +75,7 @@ export const InspectionFields: React.FC<{
   // DEC-166: mã Đóng hàng của hãng tàu (stuffingOptions trong services/stuffing.ts); rỗng → ẩn mục 2
   stuffingOptions: string[];
   // DEC-203: hãng MSK — mục 1 ghi tình trạng theo eEIR (Không hư / Hao mòn / Hư bên thứ 3), AV / DAMAGE tự tính
-  survey?: { value: InspectionSurvey; onChange: (s: InspectionSurvey) => void; fixedSize?: string; hasDoorPhoto?: boolean; catalog?: SurveyCatalog; hideSize?: boolean };
+  survey?: { value: InspectionSurvey; onChange: (s: InspectionSurvey) => void; fixedSize?: string; hasDoorPhoto?: boolean; catalog?: SurveyCatalog; hideSize?: boolean; noDamageSlots?: { node: React.ReactNode; count: number } };
   // Như app giám định (2026-12-05): đã chọn GIÁM ĐỊNH TRỰC TIẾP ở màn thông tin → hiện thẳng các nhóm ảnh eEIR, không cần bấm "GIÁM ĐỊNH THEO eEIR"
   surveyDirect?: boolean;
 }> = ({ value: v, onChange, progressive, allowDeferred, hideCleaning, hideCondition, stuffingOptions, survey, surveyDirect }) => {
@@ -103,7 +103,7 @@ export const InspectionFields: React.FC<{
   return (
     <div className="space-y-3">
       {hideCondition ? null : survey && surveyDirect ? (
-        <EeirSurveyFields value={survey.value} onChange={setSurvey} fixedSize={survey.fixedSize} hasDoorPhoto={survey.hasDoorPhoto} catalog={survey.catalog} hideSize={survey.hideSize} />
+        <EeirSurveyFields value={survey.value} onChange={setSurvey} fixedSize={survey.fixedSize} hasDoorPhoto={survey.hasDoorPhoto} catalog={survey.catalog} hideSize={survey.hideSize} noDamageSlots={survey.noDamageSlots} />
       ) : survey ? (
         <Section title={allowDeferred ? '1. TÌNH TRẠNG (eEIR Maersk) / W-SURVEY *' : '1. TÌNH TRẠNG (eEIR Maersk) *'}>
           <div className="grid grid-cols-2 gap-2">
@@ -129,7 +129,7 @@ export const InspectionFields: React.FC<{
           {deferred && (
             <p className="mt-1 text-xs text-ink-muted">Chưa giám định được ngay — chỉ chọn Vệ sinh rồi gửi. Xe nâng hạ cont lên kệ; Giám định bổ sung sau.</p>
           )}
-          {v.condition && !deferred && <EeirSurveyFields value={survey.value} onChange={setSurvey} fixedSize={survey.fixedSize} hasDoorPhoto={survey.hasDoorPhoto} catalog={survey.catalog} hideSize={survey.hideSize} />}
+          {v.condition && !deferred && <EeirSurveyFields value={survey.value} onChange={setSurvey} fixedSize={survey.fixedSize} hasDoorPhoto={survey.hasDoorPhoto} catalog={survey.catalog} hideSize={survey.hideSize} noDamageSlots={survey.noDamageSlots} />}
         </Section>
       ) : (
       <Section title={allowDeferred ? '1. TRẠNG THÁI : DAMAGE / AV / W-SURVEY *' : '1. TRẠNG THÁI : DAMAGE / AV *'}>

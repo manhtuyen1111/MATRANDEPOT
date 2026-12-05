@@ -93,7 +93,8 @@ export const ContainerNoInput: React.FC<{
 
   return (
     <div className="space-y-2" data-testid="container-no-input">
-      <div className="grid grid-cols-[4fr_6fr] gap-2">
+      {/* 2026-12-05: nút QUÉT nằm bên phải dòng số cont (ô vuông cùng chiều cao) — 2 ô chữ / số vẫn là trọng tâm */}
+      <div className={`grid gap-2 ${onScan ? 'grid-cols-[4fr_6fr_auto]' : 'grid-cols-[4fr_6fr]'}`}>
         <input ref={preRef} value={prefix} onChange={(e) => setPrefix(e.target.value)} placeholder="ABCU" data-testid="inspector-cont-no"
           autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} maxLength={4}
           aria-label="4 chữ tiếp đầu ngữ" className={cls(done)} />
@@ -110,6 +111,13 @@ export const ContainerNoInput: React.FC<{
             </button>
           )}
         </div>
+        {onScan && (
+          <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={onScan} data-testid="inspector-scan" aria-label="Quét số cont bằng camera" title="Quét số cont bằng camera"
+            className="flex aspect-square h-full min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl bg-navy-900 text-white active:scale-95">
+            <ScanLine className="h-6 w-6" />
+            <span className="text-[9px] font-bold uppercase leading-none">Quét</span>
+          </button>
+        )}
       </div>
       {done && (
         <p className="flex items-center gap-1 text-sm font-semibold text-success-fg">
@@ -125,12 +133,6 @@ export const ContainerNoInput: React.FC<{
             </button>
           ))}
         </div>
-      )}
-      {onScan && (
-        <button type="button" onClick={onScan} data-testid="inspector-scan"
-          className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-navy-900 bg-white text-sm font-bold text-navy-900 active:bg-navy-50">
-          <ScanLine className="h-5 w-5" /> QUÉT SỐ CONT BẰNG CAMERA
-        </button>
       )}
     </div>
   );
