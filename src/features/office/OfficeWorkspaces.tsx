@@ -186,9 +186,11 @@ export const OfficeHaVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateStat
           {pendingOrders.length === 0 ? (
             <p className="py-6 text-center text-xs text-ink-muted">Không có hồ sơ nào đang chờ.</p>
           ) : (
-            <ul className="space-y-1.5">
+            // DEC-212: điện thoại — hàng chờ là dải thẻ kéo ngang (form xử lý ngay bên dưới, không phải kéo xuống); máy tính — cột trái
+            <ul className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:mx-0 lg:block lg:space-y-1.5 lg:overflow-visible lg:px-0 lg:pb-0">
               {pendingOrders.map((o) => (
-                <li key={o.id}>
+                <li key={o.id} className="w-44 shrink-0 lg:w-auto">
+
                   <button
                     type="button"
                     onClick={() => selectOrder(o)}
