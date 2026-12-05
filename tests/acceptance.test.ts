@@ -1581,7 +1581,26 @@ describe('DEC-174 đơn giá cũ tính theo giá cũ', () => {
 });
 
 // DEC-176: thư mục ảnh theo ngày — ANH-GATE-IN/năm/tháng/ngày, ANH-SUA-CHUA/năm/tháng/ngày/tổ/số cont
-import { gateInPhotoPath, repairPhotoPath } from '../src/services/photo';
+import { gateInPhotoPath, repairPhotoPath, laplacianVariance, sharpenFor, fullFrame, CAPTURE, PHOTO_MAX_BYTES, SHARP_ENOUGH, SHARP_SOFT } from '../src/services/photo';
+
+describe('Ảnh chụp trong app (màn camera lấy từ app giám định — vẫn chuẩn kho DEC-176)', () => {
+  it('đo độ nét: ảnh phẳng = 0, ảnh có cạnh sắc > 0', () => {
+    expect(laplacianVariance(new Array(25).fill(128), 5, 5)).toBe(0);
+    const edge = Array.from({ length: 25 }, (_, i) => (i % 5 < 2 ? 0 : 255));
+    expect(laplacianVariance(edge, 5, 5)).toBeGreaterThan(0);
+  });
+  it('chỉ làm nét ảnh mềm: đủ nét giữ nguyên, hơi mềm làm nửa mức, mềm làm đủ mức', () => {
+    expect(sharpenFor(SHARP_ENOUGH)).toBe(0);
+    expect(sharpenFor(SHARP_SOFT)).toBe(CAPTURE.sharpen / 2);
+    expect(sharpenFor(10)).toBe(CAPTURE.sharpen);
+  });
+  it('ảnh lưu = trọn khung hình camera; zoom số cắt giữa; chuẩn kho < 200 KB, cạnh ≤ 1600', () => {
+    expect(fullFrame(1440, 1920)).toEqual({ x: 0, y: 0, w: 1440, h: 1920 });
+    expect(fullFrame(1440, 1920, 2)).toEqual({ x: 360, y: 480, w: 720, h: 960 });
+    expect(CAPTURE.maxBytes).toBe(PHOTO_MAX_BYTES);
+    expect(CAPTURE.maxSide).toBe(1600);
+  });
+});
 describe('DEC-176 đường dẫn ảnh', () => {
   const d = new Date(2026, 9, 29, 8, 5, 9);
   it('ảnh sửa chữa theo ngày / tổ / số cont; ảnh Gate in theo ngày; không có chữ có dấu', () => {
