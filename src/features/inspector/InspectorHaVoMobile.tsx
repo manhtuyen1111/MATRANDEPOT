@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
 import { surveyCatalogOf } from '../../services/damageSteps';
-import { completeRackInspection, deleteGateInFieldRecord, recordGateInFieldStep } from '../../services/api';
+import { completeRackInspection, deleteGateInFieldRecord, recordGateInFieldStep, recordReleasePhotos } from '../../services/api';
 import { EMPTY_INSPECTION, InspectionFields, InspectionValue, inspectionRemarks, isInspectionComplete } from '../../components/InspectionFields';
 import { ContainerNo, LocationText, linkCls, PhotoGallery } from '../../components/shared';
 import { EeirMoveLine } from '../../components/EeirMoveLine';
 import { PhotoCamera } from '../../components/PhotoCamera';
 import { ContainerNoInput, rememberPrefix } from '../../components/ContainerNoInput';
 import { ContainerScanner } from '../../components/ContainerScanner';
+import { PhotoThumbs } from '../../components/EeirSurveyFields';
+import { InspectionHistoryList } from './InspectionHistoryList';
+import { pendingReleasePhotos, RELEASE_PHOTO_MAX, RELEASE_PHOTO_MIN, releaseContainerOf } from '../../services/releasePhoto';
 import {
   ArrowLeft,
   ArrowRight,
@@ -24,6 +27,7 @@ import {
   FieldConditionClass,
   FieldStuffingClass,
   GateInOrder,
+  GateOutOrder,
 } from '../../types/depot';
 import { DepotState } from '../../services/depotStore';
 import { pendingRackInspections } from '../../services/depotOperations';
@@ -128,7 +132,29 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
   };
 
   // Bấm dấu (+) góc phải dưới màn hình -> Tạo Mã Hồ Sơ Chính tự động & Chỉ hiển thị màn chụp ảnh cửa cont
-  const handleCreateNewKey = () => {
+  // GATE OUT (gộp Giám định Cấp vỏ — DEC-198, người dùng 2026-12-05): cont Xe nâng đã cấp → chụp ảnh cấp vỏ
+  const releaseQueue = pendingReleasePhotos(state);
+  const [move, setMove] = useState<'IN' | 'OUT'>('IN');
+  const [outPhotos, setOutPhotos] = useState<string[]>([]);
+  const [outCamera, setOutCamera] = useState(false);
+  const outOrder = move === 'OUT' ? releaseQueue.find((o) => o.containerNo === containerNo) : undefined;
+  const outContainer = outOrder ? releaseContainerOf(state, outOrder) : undefined;
+  const saveOut = () => {
+    if (!outOrder) return;
+    setErrorMsg(null);
+    try {
+      onUpdateState(recordReleasePhotos(state, { gateOutOrderId: outOrder.id, photos: outPhotos }));
+      rememberPrefix(outOrder.containerNo);
+      setActiveKey(null);
+      setSuccessMsg(`Đã lưu ${outPhotos.length} ảnh GATE OUT cont ${outOrder.containerNo} (${outOrder.gateOutCode}). Lái xe về Văn phòng trả chứng từ.`);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Không lưu được ảnh cấp vỏ.');
+    }
+  };
+
+  const handleCreateNewKey = (m: 'IN' | 'OUT' = 'IN', cont = '') => {
+    setMove(m);
+    setOutPhotos([]);
     // Chỉ là mã dự kiến để hiển thị; mã thật do hệ thống cấp khi xác nhận (CR-07)
     const newKey = peekNextCode(state, 'HV');
     setSelectedOrder(null);
@@ -142,7 +168,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
     setCleaningItems([]);
     setManufactureYear('');
     setSurvey(EMPTY_SURVEY);
-    setContainerNo('');
+    setContainerNo(cont);
     setLookup(null);
     setInfoDone(false);
     setMode(null);
@@ -293,14 +319,14 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
       <div className="flex items-center justify-between rounded-lg border border-line bg-white px-4 py-2.5">
         <div>
           <span className="block text-[11px] font-semibold uppercase text-ink-muted">Bộ phận Giám định</span>
-          <h2 className="text-sm font-bold text-ink">Hạ vỏ</h2>
+          <h2 className="text-sm font-bold text-ink">Hạ vỏ / Cấp vỏ</h2>
         </div>
-        <span className="rounded bg-navy-900 px-2.5 py-1 text-xs font-bold text-white">{recentOrders.length + rackQueue.length}</span>
+        <span className="rounded bg-navy-900 px-2.5 py-1 text-xs font-bold text-white">{recentOrders.length + rackQueue.length + releaseQueue.length}</span>
       </div>
 
       {/* DEC-147: tab Hạ vỏ | Chờ giám định trên kệ */}
       <div className="grid grid-cols-2 gap-1 rounded-lg border border-line bg-white p-1" role="tablist">
-        {([['HA_VO', `Hạ vỏ (${recentOrders.length})`], ['TREN_KE', `Chờ giám định trên kệ (${rackQueue.length})`]] as const).map(([k, label]) => (
+        {([['HA_VO', `Giám định (${recentOrders.length + releaseQueue.length})`], ['TREN_KE', `Chờ giám định trên kệ (${rackQueue.length})`]] as const).map(([k, label]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} data-testid={`inspector-tab-${k}`} onClick={() => { setTab(k); setRackId(null); }}
             className={`rounded-md py-2.5 text-xs font-bold ${tab === k ? 'bg-navy-900 text-white' : k === 'TREN_KE' && rackQueue.length ? 'bg-amber-50 text-amber-800' : 'text-ink-muted'}`}>
             {label}
@@ -389,67 +415,17 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
         </div>
       )}
 
-      {/* BẢNG DANH SÁCH CÁC TÁC NGHIỆP GẦN NHẤT: SỐ PHIẾU - THỜI GIAN XÁC NHẬN GIÁM ĐỊNH - TRẠNG THÁI */}
+      {/* Người dùng 2026-12-05: gộp Giám định HẠ VỎ + CẤP VỎ — danh sách y như app giám định (ô IN / OUT, lọc, tìm số cont) */}
       {tab === 'HA_VO' && (<>
-      <div className="overflow-hidden rounded-lg border border-line bg-white">
-        <div className="grid grid-cols-12 border-b border-line bg-navy-50 px-4 py-2.5 text-xs font-bold text-ink">
-          <div className="col-span-4">Số phiếu (Mã Hồ Sơ Chính)</div>
-          <div className="col-span-5">Thời gian xác nhận giám định</div>
-          <div className="col-span-3 text-right">Trạng thái</div>
-        </div>
-
-        {recentOrders.length === 0 ? (
-          <div className="p-8 text-center text-xs text-ink-muted">
-            Chưa có tác nghiệp Hạ vỏ nào đang chờ. Bấm nút dấu (+) góc phải dưới màn hình để tạo tác nghiệp mới.
-          </div>
-        ) : (
-          <div className="divide-y divide-line">
-            {recentOrders.map((item, idx) => {
-              const isSelected = selectedOrder?.id === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() =>
-                    setSelectedOrder(isSelected ? null : item)
-                  }
-                  className={`grid w-full grid-cols-12 items-center px-4 py-3.5 text-left text-xs transition ${
-                    isSelected
-                      ? 'bg-navy-50/80 font-semibold'
-                      : 'hover:bg-canvas'
-                  }`}
-                >
-                  {/* Cột 1: Số phiếu */}
-                  <div className="col-span-4 flex items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-navy-700">
-                      {item.masterDossierCode || item.orderCode}
-                    </span>
-                  </div>
-
-                  {/* Cột 2: Thời gian xác nhận giám định */}
-                  <div className="col-span-5 flex items-center gap-1.5 text-ink">
-                    <Clock className="h-3.5 w-3.5 text-ink-muted shrink-0" />
-                    <span className="font-mono">
-                      {formatDateTime(item.fieldRecordedAt)}
-                    </span>
-                  </div>
-
-                  {/* Cột 3: Trạng thái */}
-                  <div className="col-span-3 flex items-center justify-end gap-2">
-                    <span
-                      className={`rounded px-2.5 py-1 text-xs font-bold ${conditionTone(item.conditionClass)}`}
-                    >
-                      {conditionLabel(item.conditionClass)}
-                    </span>
-                    <Eye className="h-3.5 w-3.5 text-ink-muted" />
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
+      <InspectionHistoryList
+        state={state}
+        onOpenDossier={onOpenDossier}
+        onOpen={(r) => {
+          if (r.kind === 'IN') setSelectedOrder(selectedOrder?.id === r.id ? null : (r.order as GateInOrder));
+          else if (!r.done) handleCreateNewKey('OUT', r.containerNo); // OUT đang chờ → mở Giám định mới GATE OUT cho cont này
+          else onOpenDossier?.((r.order as GateOutOrder).masterDossierCode || r.dossier);
+        }}
+      />
       {/* PANEL XEM CHI TIẾT KHI KÍCH VÀO 1 TÁC NGHIỆP TRONG DANH SÁCH */}
       {selectedOrder && (
         <div className="rounded-lg border border-line-strong bg-white p-4 shadow-xs">
@@ -595,7 +571,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
       {/* NÚT DẤU (+) BÊN PHẢI DƯỚI MÀN HÌNH ĐỂ TẠO TÁC NGHIỆP MỚI */}
       <button
         type="button"
-        onClick={handleCreateNewKey}
+        onClick={() => handleCreateNewKey()}
         title="Tạo tác nghiệp Hạ vỏ mới"
         className="sticky bottom-6 z-30 ml-auto flex h-14 w-14 items-center justify-center rounded-full bg-navy-900 text-white shadow-lg hover:bg-navy-700 active:scale-95 transition"
       >
@@ -619,7 +595,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
             >
               <X className="h-5 w-5" />
             </button>
-            <span className="flex-1 text-base font-bold">Giám định mới · Hạ vỏ</span>
+            <span className="flex-1 text-base font-bold">Giám định mới</span>
             <span className="font-mono text-[11px] text-white/70" title="Mã dự kiến — cấp chính thức khi lưu">{activeKey}</span>
           </div>
           <div className="mx-auto w-full max-w-lg space-y-3 p-3 pb-28">
@@ -650,10 +626,47 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                   {scanning && (
                     <ContainerScanner onClose={() => setScanning(false)} onResult={(no) => { setScanning(false); setContainerNo(no); setLookup(null); }} />
                   )}
-                  {!containerNo && <p className="text-[11px] text-ink-muted">Bỏ trống được — chụp ảnh cửa rõ số cont ở bước sau, Văn phòng nhập sau.</p>}
+                  {move === 'IN' && !containerNo && <p className="text-[11px] text-ink-muted">Bỏ trống được — chụp ảnh cửa rõ số cont ở bước sau, Văn phòng nhập sau.</p>}
                   {containerNo && !contNoOk && <p className="text-[11px] text-danger-fg">Số cont gồm 4 chữ + 7 số.</p>}
                 </div>
 
+                {/* MoveType như app giám định: GATE IN (giám định hạ vỏ) | GATE OUT (chụp ảnh cấp vỏ) */}
+                <div className="space-y-1.5 rounded-lg border border-line bg-white p-3">
+                  <span className="block text-xs font-bold text-ink">MOVETYPE *</span>
+                  <div className="grid grid-cols-2 gap-2" data-testid="inspector-move">
+                    {(['IN', 'OUT'] as const).map((m) => (
+                      <button key={m} type="button" aria-pressed={move === m} data-testid={`inspector-move-${m}`} onClick={() => { setMove(m); setOutPhotos([]); }}
+                        className={`h-10 rounded-lg border text-sm font-semibold ${move === m ? 'border-navy-900 bg-navy-900 text-white shadow-sm' : 'border-line-strong bg-white text-ink opacity-50 hover:opacity-80'}`}>
+                        GATE {m}{m === 'OUT' && releaseQueue.length > 0 ? ` (${releaseQueue.length} chờ)` : ''}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {move === 'OUT' && (
+                  <div className="space-y-1.5 rounded-lg border border-line bg-white p-3" data-testid="inspector-out-info">
+                    {outOrder ? (
+                      <dl className="grid grid-cols-2 gap-2 text-xs">
+                        <div className="rounded-md bg-canvas px-2.5 py-1.5"><dt className="text-ink-muted">Hãng tàu</dt><dd className="font-semibold">{outContainer?.shippingLineCode || '-'}</dd></div>
+                        <div className="rounded-md bg-canvas px-2.5 py-1.5"><dt className="text-ink-muted">Size / Type</dt><dd className="font-semibold">{outContainer ? `${outContainer.size}${outContainer.type}` : '-'}</dd></div>
+                        <div className="rounded-md bg-canvas px-2.5 py-1.5"><dt className="text-ink-muted">Số xe</dt><dd className="font-semibold">{outOrder.truckNo || '-'}</dd></div>
+                        <div className="rounded-md bg-canvas px-2.5 py-1.5"><dt className="text-ink-muted">Lệnh cấp</dt><dd className="font-mono font-semibold">{outOrder.gateOutCode}</dd></div>
+                      </dl>
+                    ) : (
+                      <>
+                        <p className="text-xs text-ink-muted">{containerNo.length === 11 ? `Cont ${containerNo} không có trong danh sách chờ chụp ảnh cấp vỏ (Xe nâng chưa cấp / hãng không cần ảnh / đã chụp).` : 'Nhập hoặc quét số cont Xe nâng vừa cấp — hoặc chọn bên dưới:'}</p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {releaseQueue.map((o) => (
+                            <button key={o.id} type="button" onClick={() => setContainerNo(o.containerNo)} className="h-9 rounded-lg border border-line-strong bg-white px-2.5 font-mono text-xs font-bold text-ink active:bg-navy-50">{o.containerNo}</button>
+                          ))}
+                          {!releaseQueue.length && <span className="text-xs text-ink-muted">Không có cont nào chờ chụp ảnh cấp vỏ.</span>}
+                        </div>
+                      </>
+                    )}
+                  </div>
+                )}
+
+                {move === 'IN' && (<>
                 {/* DEC-166: chọn HÃNG TÀU — quyết định bộ Phân loại đóng hàng + nguồn API */}
                 <div className="space-y-1.5 rounded-lg border border-line bg-white p-3">
                   <span className="block text-xs font-bold text-ink">HÃNG TÀU *</span>
@@ -717,15 +730,16 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                     </div>
                   </div>
                 )}
+                </>)}
 
                 <button
                   type="button"
                   data-testid="inspector-info-next"
-                  disabled={!lineCode || !contNoOk || !mode || (surveyMode && mode === 'DIRECT' && !survey.size)}
+                  disabled={move === 'OUT' ? !outOrder : !lineCode || !contNoOk || !mode || (surveyMode && mode === 'DIRECT' && !survey.size)}
                   onClick={() => { stopCameraStream(); setInfoDone(true); if (containerNo) rememberPrefix(containerNo); }}
                   className="flex w-full items-center justify-center gap-2 rounded-lg bg-navy-900 px-4 py-3 text-sm font-bold text-white hover:bg-navy-700 disabled:opacity-45"
                 >
-                  <span>TIẾP TỤC GIÁM ĐỊNH</span>
+                  <span>TIẾP TỤC</span>
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
@@ -745,13 +759,47 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                   <div className="min-w-0 flex-1">
                     <p className="font-mono text-base font-bold text-ink" data-testid="inspector-step2-cont">{containerNo || 'Chưa nhập số cont'}</p>
                     <div className="mt-0.5 flex flex-wrap gap-1.5">
-                      {[lineCode, mode === 'DEFERRED' ? 'GIÁM ĐỊNH SAU' : 'TRỰC TIẾP', surveyMode && survey.size ? `${survey.size}'` : ''].filter(Boolean).map((x) => (
+                      {(move === 'OUT'
+                        ? ['GATE OUT', outContainer?.shippingLineCode, outContainer ? `${outContainer.size}${outContainer.type}` : '']
+                        : ['GATE IN', lineCode, mode === 'DEFERRED' ? 'GIÁM ĐỊNH SAU' : 'TRỰC TIẾP', surveyMode && survey.size ? `${survey.size}'` : '']
+                      ).filter(Boolean).map((x) => (
                         <span key={x} className="inline-flex items-center rounded-md bg-navy-50 px-1.5 py-0.5 text-xs font-semibold text-navy-700">{x}</span>
                       ))}
                     </div>
                   </div>
                 </div>
 
+                {move === 'OUT' ? (
+                  /* GATE OUT (như app giám định): chỉ 1 nhóm CHỤP ẢNH GATE OUT → LƯU PHIẾU */
+                  <>
+                    {outContainer && isEeirLine(outContainer.shippingLineCode) && <EeirMoveLine state={state} source={outOrder?.releasePurpose === 'SALE' ? 'CAP_SALE' : 'CAP_VO'} />}
+                    <div className="space-y-2 rounded-xl border border-line bg-white p-3" data-testid="inspector-out-photos">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-semibold text-ink">CHỤP ẢNH GATE OUT</span>
+                        <span className="font-mono text-xs font-semibold text-ink-muted">{outPhotos.length}/{RELEASE_PHOTO_MAX} ảnh</span>
+                      </div>
+                      <p className="text-xs text-ink-muted">Chụp ảnh tình trạng cont khi xuất bãi (cửa, 2 vách, mặt trước, nóc, bên trong…).</p>
+                      <PhotoThumbs photos={outPhotos} alt="Ảnh GATE OUT" cols="grid-cols-4" onRemove={(i) => setOutPhotos((p) => p.filter((_, k) => k !== i))} />
+                      <button type="button" onClick={() => setOutCamera(true)} disabled={outPhotos.length >= RELEASE_PHOTO_MAX}
+                        className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-line-strong bg-white text-sm font-semibold text-ink disabled:opacity-45">
+                        <Camera className="h-4 w-4" /> THÊM ẢNH
+                      </button>
+                      {outCamera && (
+                        <PhotoCamera title="OUT" count={outPhotos.length} max={RELEASE_PHOTO_MAX} lastPhoto={outPhotos[outPhotos.length - 1]}
+                          onAdd={(ps) => setOutPhotos((p) => [...p, ...ps].slice(0, Math.max(RELEASE_PHOTO_MAX, p.length)))} onClose={() => setOutCamera(false)} />
+                      )}
+                    </div>
+                    <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-canvas/95 px-3 pt-2 backdrop-blur" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom, 0px))' }}>
+                      <div className="mx-auto w-full max-w-lg space-y-1">
+                        {outPhotos.length < RELEASE_PHOTO_MIN && <p className="text-center text-xs text-ink-muted">Chụp ít nhất {RELEASE_PHOTO_MIN} ảnh.</p>}
+                        <button type="button" data-testid="inspector-save-out" onClick={saveOut} disabled={outPhotos.length < RELEASE_PHOTO_MIN || !outOrder}
+                          className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-navy-900 px-4 text-sm font-bold text-white hover:bg-navy-700 disabled:opacity-45">
+                          <Send className="h-4 w-4" /> LƯU PHIẾU · {outPhotos.length} ảnh
+                        </button>
+                      </div>
+                    </div>
+                  </>
+                ) : (<>
                 {isEeirLine(lineCode) && <EeirMoveLine state={state} source="HA_VO" />}
 
                 {/* BƯỚC 2 = MÀN CHỤP: ảnh cửa cont trước (bắt buộc, nhìn rõ số cont) → giám định */}
@@ -839,6 +887,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                     </button>
                   </div>
                 </div>
+                </>)}
               </div>
             )}
           </div>

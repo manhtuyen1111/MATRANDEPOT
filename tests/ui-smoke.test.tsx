@@ -50,11 +50,11 @@ describe('UI smoke — render các màn hình với dữ liệu mẫu', () => {
     expect(html).toContain('MATRAN DEPOT');
     expect(html).toContain('Đảo chuyển');
     expect(html).not.toContain('HẠ SỬA CHỮA');
-    expect(html.match(/aria-label="Tác nghiệp mobile"/g)?.length).toBe(11); // DEC-198: + Giám định → Cấp vỏ
+    expect(html.match(/aria-label="Tác nghiệp mobile"/g)?.length).toBe(10); // 2026-12-05: Giám định Hạ vỏ + Cấp vỏ gộp 1 mục
     // DEC-075: việc hiện trường đang chờ được tô cam + chấm nhấp nháy
     expect(html).toContain('Có việc đang chờ');
     // DEC-078: biểu tượng mobile nằm trong cột cố định → thẳng hàng
-    expect(html.match(/flex w-6 shrink-0 justify-center"><span title="Tác nghiệp mobile"/g)?.length).toBe(11);
+    expect(html.match(/flex w-6 shrink-0 justify-center"><span title="Tác nghiệp mobile"/g)?.length).toBe(10);
     // DEC-190: chỉ mở 1 bộ phận một lúc — các nhóm khác thu gọn (danh sách ẩn)
     expect(html.match(/aria-expanded="true"/g)).toHaveLength(1);
     expect(html.match(/<ul hidden=""/g)!.length).toBeGreaterThanOrEqual(5); // các bộ phận còn lại đều thu gọn
@@ -1303,6 +1303,21 @@ describe('DEC-203: tình trạng eEIR ở Giám định', () => {
     expect(html).not.toContain('1. TÌNH TRẠNG');
     expect(html).toContain('3. TÌNH TRẠNG VỆ SINH');
     expect(html).not.toContain('4. AGE');
+  });
+});
+
+describe('Giám định gộp Hạ vỏ + Cấp vỏ (như app giám định): danh sách IN / OUT + MoveType', () => {
+  it('danh sách có bộ lọc Gate in / Gate out, bộ đếm cont, ô tìm; dòng IN từ phiếu Hạ vỏ', async () => {
+    const { InspectionHistoryList, inspectionRows } = await import('../src/features/inspector/InspectionHistoryList');
+    const html = renderToString(<InspectionHistoryList state={base} onOpen={noop} />).replace(/<!-- -->/g, '');
+    expect(html).toContain('data-testid="inspection-history"');
+    expect(html).toContain('>Gate in<');
+    expect(html).toContain('>Gate out<');
+    expect(html).toContain('placeholder="Tìm số container"');
+    expect(html).toContain('data-testid="inspection-count"');
+    const rows = inspectionRows(base);
+    expect(rows.some((r) => r.kind === 'IN')).toBe(true);
+    expect(rows.every((r, i) => i === 0 || (rows[i - 1].at || '') >= (r.at || ''))).toBe(true); // mới nhất trên cùng
   });
 });
 
