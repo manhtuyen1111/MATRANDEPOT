@@ -602,9 +602,9 @@ export const SlotPicker: React.FC<{
 };
 
 // NÚT + NỔI dùng chung mọi màn (2026-12-05): 1 vị trí cố định góc phải dưới, ngay trên thanh tab điện thoại
-export const fabCls = 'fixed bottom-10 right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-navy-900 text-white shadow-xl transition hover:bg-navy-700 active:scale-90 lg:bottom-8 lg:right-8';
+export const fabCls = 'fixed bottom-20 right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-navy-900 text-white shadow-xl transition hover:bg-navy-700 active:scale-90 lg:bottom-8 lg:right-8';
 
-// Phân trang gọn dùng chung toàn app (2026-12-05: thống nhất, nhỏ gọn) — 1 dòng:
+// Phân trang gọn dùng chung toàn app (2026-12-05: thống nhất, nhỏ gọn; ĐIỆN THOẠI: dính đáy màn, ngay trên dòng By MT) — 1 dòng:
 //   "1–20 / 96" + ô chọn số dòng | nhóm nút ‹ 1/5 › (nút vuông 32px, chữ ẩn cho trình đọc màn hình)
 export const Pager: React.FC<{
   page: number;
@@ -619,7 +619,7 @@ export const Pager: React.FC<{
   const to = pageSize ? Math.min(total, page * pageSize) : 0;
   const nav = 'inline-flex h-8 w-8 items-center justify-center text-ink hover:bg-canvas disabled:cursor-not-allowed disabled:text-ink-muted/40 disabled:hover:bg-transparent';
   return (
-    <div className="flex items-center justify-between gap-2 border-t border-line px-3 py-1.5 text-[11px] text-ink-muted" data-testid="pager">
+    <div className="flex items-center justify-between gap-2 border-t border-line px-3 py-1.5 text-[11px] text-ink-muted max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[calc(env(safe-area-inset-bottom,0px)+20px)] max-lg:z-20 max-lg:bg-white/95 max-lg:backdrop-blur" data-testid="pager">
       <span className="flex min-w-0 items-center gap-2 tabular-nums">
         <span className="whitespace-nowrap">
           {pageSize ? <><span className="font-semibold text-ink">{from}–{to}</span> / </> : null}

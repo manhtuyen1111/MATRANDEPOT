@@ -249,7 +249,7 @@ export const RepairMobile: React.FC<{ state: DepotState; onUpdateState: (s: Depo
         ))}
         {!shown.length && <li className="px-3 py-8 text-center text-xs text-ink-muted">Không có cont. Bấm + để nghiệm thu.</li>}
       </ul>
-      {shown.length > 0 && <div className="rounded-xl border border-line bg-white [&>div]:border-t-0"><Pager page={cur} pageCount={pages} total={shown.length} onPage={setPage} pageSize={pageSize} onPageSize={setPageSize} /></div>}
+      {shown.length > 0 && <Pager page={cur} pageCount={pages} total={shown.length} onPage={setPage} pageSize={pageSize} onPageSize={setPageSize} />}
       <button type="button" onClick={() => openForm()} aria-label="Chụp ảnh nghiệm thu MNR"
         className={fabCls}>
         <Plus className="h-8 w-8" strokeWidth={3} />

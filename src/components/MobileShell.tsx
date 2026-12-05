@@ -38,7 +38,7 @@ export const MobileTabBar: React.FC<{ items: MobileNavItem[]; active: string; on
   const waiting = items.some((i) => i.urgent);
   return (
     <nav aria-label="Bộ phận" data-testid="mobile-tab-bar"
-      className="pointer-events-none fixed bottom-[calc(env(safe-area-inset-bottom,0px)+40px)] left-0 z-30 flex items-end lg:hidden">
+      className="pointer-events-none fixed bottom-[calc(env(safe-area-inset-bottom,0px)+80px)] left-0 z-30 flex items-end lg:hidden">
       {hidden ? (
         <button type="button" onClick={toggle} aria-label="Hiện thanh bộ phận"
           className="pointer-events-auto relative flex h-14 w-6 items-center justify-center rounded-r-2xl border border-l-0 border-line bg-white text-ink-muted shadow-lg">
