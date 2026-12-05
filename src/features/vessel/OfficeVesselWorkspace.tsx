@@ -139,7 +139,27 @@ export const OfficeVesselWorkspace: React.FC<Props> = ({ mode, state, onUpdateSt
         {openLists.length === 0 ? (
           <p className="py-6 text-center text-xs text-ink-muted">Chưa có danh sách {modeLabel.toLowerCase()} nào đang thực hiện.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          {/* DEC-212: điện thoại — thẻ tàu gọn: tên tàu | số cont; thời gian · hãng · số xe; tiến độ. Bấm mở chi tiết */}
+          <ul className="-mx-1 space-y-2 lg:hidden" data-testid="vessel-cards">
+            {openLists.map((l) => (
+              <li key={l.id}>
+                <button type="button" onClick={() => { setError(null); setSuccess(null); setView({ kind: 'DETAIL', listId: l.id }); }} className="w-full space-y-1.5 rounded-xl border border-line px-3 py-2.5 text-left text-xs active:bg-canvas">
+                  <span className="flex items-center gap-2">
+                    <span className="min-w-0 truncate text-sm font-black text-navy-700">{l.vesselName}</span>
+                    <span className="ml-auto shrink-0 font-mono text-sm font-bold text-ink">{l.items.length} cont</span>
+                  </span>
+                  <span className="flex items-center gap-1.5 text-ink-muted">
+                    <span className="font-mono">{formatDateTime(l.plannedAt)}</span>
+                    {mode === 'NHAP_TAU' && l.shippingLineCode && <span>· {l.shippingLineCode}</span>}
+                    <span className="ml-auto">{l.truckNos.length} xe</span>
+                  </span>
+                  <span className="block"><VesselProgressInline list={l} /></span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto lg:block">
             <table className="data-table w-full whitespace-nowrap text-left text-xs">
               <thead className="border-b border-line text-[11px] uppercase text-ink-muted">
                 <tr>
@@ -169,6 +189,7 @@ export const OfficeVesselWorkspace: React.FC<Props> = ({ mode, state, onUpdateSt
               </tbody>
             </table>
           </div>
+          </>
         )}
       </SectionCard>
 
