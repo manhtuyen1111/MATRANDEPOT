@@ -581,9 +581,9 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
       {/* NÚT DẤU (+) BÊN PHẢI DƯỚI MÀN HÌNH ĐỂ TẠO TÁC NGHIỆP MỚI */}
       <button
         type="button"
-        onClick={() => handleCreateNewKey()}
+        onClick={() => handleCreateNewKey(section === 'CAP_VO' ? 'OUT' : 'IN')} // màn Cấp vỏ → vào thẳng GATE OUT
         title="Tạo tác nghiệp Hạ vỏ mới"
-        className="sticky bottom-6 z-30 ml-auto flex h-14 w-14 items-center justify-center rounded-full bg-navy-900 text-white shadow-lg hover:bg-navy-700 active:scale-95 transition"
+        className="sticky bottom-24 z-30 ml-auto flex h-14 w-14 lg:bottom-6 items-center justify-center rounded-full bg-navy-900 text-white shadow-lg hover:bg-navy-700 active:scale-95 transition"
       >
         <Plus className="h-7 w-7 stroke-[2.5]" />
       </button>

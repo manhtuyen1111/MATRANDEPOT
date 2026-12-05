@@ -257,7 +257,40 @@ export const YardFeature: React.FC<Props> = ({ state, onUpdateState, onOpenDossi
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-lg border border-line bg-white">
+      {/* DEC-212: điện thoại — mỗi cont 1 thẻ gọn (số cont | trạng thái; size/type · hãng · AGE | tiến độ; vị trí | lưu bãi; ghi chú).
+          Bấm thẻ mở hồ sơ; khóa / sửa vị trí / ghi chú làm trên máy tính hoặc trong hồ sơ. */}
+      <ul className="space-y-2 lg:hidden" data-testid="yard-cards">
+        {rows.length === 0 && <li className="rounded-xl border border-line bg-white p-6 text-center text-xs text-ink-muted">Không có container khớp bộ lọc.</li>}
+        {rows.map((c) => {
+          const cond = yardCondition(c);
+          const prog = yardProgress(state, c);
+          return (
+            <li key={c.id}>
+              <button type="button" onClick={() => onOpenDossier?.(c.masterDossierCode)} className="w-full space-y-1 rounded-xl border border-line bg-white px-3 py-2.5 text-left text-xs active:bg-canvas">
+                <span className="flex items-center gap-2">
+                  <span className="font-mono text-sm font-bold text-ink">{c.containerNo}</span>
+                  {c.isOnHold && <Lock className="h-3.5 w-3.5 text-rose-600" aria-label="Container đang bị khóa" />}
+                  <span className="ml-auto">{cond ? <YardStatusBadge status={cond} /> : null}</span>
+                </span>
+                <span className="flex items-center gap-2 text-ink-muted">
+                  <span className="font-mono">{c.size}{c.type}</span>
+                  <span>· {c.shippingLineCode}</span>
+                  {c.manufactureYear ? <span>· AGE {c.manufactureYear}</span> : null}
+                  {c.stuffingClass ? <span>· {c.stuffingClass}</span> : null}
+                  <span className="ml-auto">{prog ? <YardProgressBadge progress={prog} /> : null}</span>
+                </span>
+                <span className="flex items-center gap-2 font-mono text-[11px] text-ink-muted">
+                  <LocationText loc={c} />
+                  <span className="ml-auto">{c.masterDossierCode} · {storageDays(c.gateInAt, now)} ngày</span>
+                </span>
+                {c.officeNote?.trim() && <span className="block truncate rounded bg-yellow-200 px-1.5 py-0.5 text-[11px] text-ink">{c.officeNote}</span>}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="hidden overflow-x-auto rounded-lg border border-line bg-white lg:block">
         <table className="data-table w-full min-w-[1640px] text-left text-xs">
           <thead className="border-b border-line bg-canvas text-[11px] uppercase text-ink-muted">
             <tr>

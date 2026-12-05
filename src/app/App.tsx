@@ -621,7 +621,11 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
           {mobileHomeGroup && homeGroup === mobileHomeGroup.key && (
             <div className="lg:hidden">
               <DeptHome title={mobileHomeGroup.label} icon={mobileHomeGroup.icon} onOpen={(id) => { selectMenu(id as WorkspaceMenuId); setHomeGroup(null); }}
-                tasks={mobileHomeGroup.items.map((i) => ({ id: i.id, ...(DEPT_TASK_LOOK[i.id] || { top: i.label, bottom: '', icon: mobileHomeGroup.icon }), badge: badges[i.id] }))} />
+                tasks={[
+                  // DEC-212: Văn phòng điện thoại có ô ĐIỀU HÀNH đầu tiên
+                  ...(mobileHomeGroup.key === 'VP' && canOpenMenu(state.currentUser, 'DIEU_HANH') ? [{ id: 'DIEU_HANH', top: 'ĐIỀU', bottom: 'HÀNH', icon: LayoutDashboard }] : []),
+                  ...mobileHomeGroup.items.map((i) => ({ id: i.id, ...(DEPT_TASK_LOOK[i.id] || { top: i.label, bottom: '', icon: mobileHomeGroup.icon }), badge: badges[i.id] })),
+                ]} />
             </div>
           )}
           {mobileHomeGroup && homeGroup !== mobileHomeGroup.key && (

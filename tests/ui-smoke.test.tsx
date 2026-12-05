@@ -1563,3 +1563,12 @@ describe('DEC-212: bảng .data-table → thẻ trên điện thoại', () => {
     expect(css).toContain('content: attr(data-label)');
   });
 });
+
+describe('DEC-212: Tồn vỏ điện thoại = thẻ gọn, máy tính = bảng', () => {
+  it('có danh sách thẻ lg:hidden và bảng hidden lg:block', () => {
+    const demo = createDemoState();
+    const html = renderToString(<YardFeature state={as(demo, 'usr-office')} onUpdateState={noop} />);
+    expect(html).toContain('data-testid="yard-cards"');
+    expect(html).toContain('hidden overflow-x-auto rounded-lg border border-line bg-white lg:block');
+  });
+});
