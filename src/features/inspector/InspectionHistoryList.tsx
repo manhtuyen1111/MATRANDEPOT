@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Check, ChevronDown, Clock, FileText, Search } from 'lucide-react';
+import { Check, ChevronDown, Clock, Search } from 'lucide-react';
 import type { DepotState } from '../../services/depotStore';
 import type { GateInOrder, GateOutOrder } from '../../types/depot';
 import { conditionLabel } from '../../types/depot';
@@ -22,8 +22,6 @@ export type InspectionRow =
 const colPill = 'inline-flex w-[4.5rem] shrink-0 items-center justify-start rounded-md px-1.5 py-0.5 text-xs font-semibold';
 const condPill = (c: string) =>
   `${colPill} ${c === 'DAMAGE' ? 'bg-danger-bg text-danger-fg' : c === 'W-SURVEY' || c === 'CHỜ CHỤP' ? 'bg-amber-50 text-amber-800' : 'bg-success-bg text-success-fg'}`;
-const shortTime = (iso?: string) => { const t = formatDateTime(iso); return t ? `${t.slice(0, 5)} ${t.slice(11, 16)}` : '-'; }; // 30/11 19:42
-const COL1 = 'w-[6.5rem] shrink-0';
 const selectCls = 'h-9 w-full appearance-none rounded-lg border border-line-strong bg-white pl-2.5 pr-7 text-xs font-semibold text-ink focus:outline-hidden';
 
 // Ô VUÔNG IN / OUT + dấu nhỏ góc trên trái (như app giám định)
@@ -121,30 +119,23 @@ export const InspectionHistoryList: React.FC<{
 
       <ul className="divide-y divide-line rounded-xl border border-line bg-white">
         {rows.map((r) => (
-          <li key={`${r.kind}-${r.id}`} className={`flex items-center gap-2 px-3 py-2.5 ${!r.done && r.kind === 'OUT' ? 'bg-amber-50/40' : ''}`}>
-            <button type="button" onClick={() => onOpen(r)} className="flex min-w-0 flex-1 items-center gap-2 text-left" aria-label={`${r.kind} ${r.containerNo}`}>
+          // 2026-12-05: thẻ 2 dòng — số cont + hãng | trạng thái ; mã hồ sơ | thời gian đầy đủ (dd/MM/yyyy HH:mm:ss — DEC-054).
+          //   Không hiện người làm / nút hồ sơ: bấm thẻ để xem chi tiết.
+          <li key={`${r.kind}-${r.id}`} className={!r.done && r.kind === 'OUT' ? 'bg-amber-50/40' : ''}>
+            <button type="button" onClick={() => onOpen(r)} className="flex w-full min-w-0 items-center gap-2.5 px-3 py-2.5 text-left active:bg-canvas" aria-label={`${r.kind} ${r.containerNo}`}>
               <MoveBox move={r.kind} done={r.done} />
-              <div className="min-w-0 flex-1 space-y-1">
-                <div className="flex items-center gap-1.5 overflow-hidden whitespace-nowrap">
-                  <span className={`${COL1} font-mono text-[13px] font-bold text-ink`}>{r.containerNo}</span>
-                  <span className={condPill(r.condition)}>{r.condition === 'CHỜ CHỤP' ? r.condition : conditionLabel(r.condition)}</span>
+              <div className="min-w-0 flex-1 space-y-0.5">
+                <div className="flex items-center gap-2 whitespace-nowrap">
+                  <span className="font-mono text-sm font-bold tracking-wide text-ink">{r.containerNo}</span>
+                  {r.line && <span className="rounded bg-canvas px-1.5 py-px text-[10px] font-bold text-ink-muted">{r.line}</span>}
+                  <span className={`ml-auto ${condPill(r.condition)} justify-center`}>{r.condition === 'CHỜ CHỤP' ? r.condition : conditionLabel(r.condition)}</span>
                 </div>
-                <div className="flex items-center gap-1.5 overflow-hidden whitespace-nowrap">
-                  <span className={`${COL1} font-mono text-xs tabular-nums text-ink-muted`} title={formatDateTime(r.at)}>{shortTime(r.at)}</span>
-                  {r.line && <span className="min-w-0 truncate text-xs text-ink-muted">{r.line}</span>}
+                <div className="flex items-center gap-2 whitespace-nowrap text-[11px] text-ink-muted">
+                  <span className="min-w-0 truncate font-mono font-semibold">{r.dossier || '—'}</span>
+                  <span className="ml-auto shrink-0 font-mono tabular-nums">{formatDateTime(r.at) || '—'}</span>
                 </div>
-              </div>
-              <div className="w-20 shrink-0 text-right leading-tight sm:w-28">
-                <p className="truncate text-xs font-semibold text-ink" title={r.staff}>{r.staff}</p>
-                <p className="mt-0.5 truncate font-mono text-[11px] text-ink-muted">{r.dossier}</p>
               </div>
             </button>
-            {onOpenDossier && (
-              <button type="button" onClick={() => onOpenDossier(r.kind === 'IN' ? r.dossier : (r.order as GateOutOrder).masterDossierCode || r.dossier)} aria-label={`Hồ sơ ${r.containerNo}`} title="Xem hồ sơ"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line-strong bg-white text-success-fg active:bg-navy-50">
-                <FileText className="h-[18px] w-[18px]" />
-              </button>
-            )}
           </li>
         ))}
         {!rows.length && <li className="px-3 py-8 text-center text-xs text-ink-muted">Không có phiếu. Bấm + để giám định mới.</li>}

@@ -430,16 +430,18 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
         }}
       />
       {/* PANEL XEM CHI TIẾT KHI KÍCH VÀO 1 TÁC NGHIỆP TRONG DANH SÁCH */}
+      {/* 2026-12-05: chi tiết mở dạng tấm trượt từ đáy (điện thoại) / cửa sổ giữa (máy tính) — không phải kéo xuống tìm */}
       {selectedOrder && (
-        <div className="rounded-lg border border-line-strong bg-white p-4 shadow-xs">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center" role="dialog" aria-modal="true" aria-label="Chi tiết giám định" onClick={() => setSelectedOrder(null)}>
+        <div className="max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-4 shadow-xl sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2.5">
-            <div>
-              <span className="text-[11px] text-ink-muted block">
-                Chi tiết Mã Hồ Sơ Chính (Khởi tạo từ Giám định xuyên suốt đến khi Out bãi)
-              </span>
-              <h3 className="font-mono text-base font-bold text-navy-700">
+            <div className="min-w-0">
+              <h3 className="font-mono text-lg font-black tracking-wide text-ink">{selectedOrder.containerNo || selectedOrder.initialContainerHint || '—'}</h3>
+              <span className="block font-mono text-xs font-semibold text-navy-700">
                 {selectedOrder.masterDossierCode || selectedOrder.orderCode}
-              </h3>
+                {selectedOrder.shippingLineCode ? ` · ${selectedOrder.shippingLineCode}` : ''}
+                {selectedOrder.fieldStaffName ? ` · ${selectedOrder.fieldStaffName}` : ''}
+              </span>
             </div>
             <div className="flex items-center gap-2">
               {onOpenDossier && (
@@ -566,6 +568,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
               )}
             </div>
           )}
+        </div>
         </div>
       )}
 
