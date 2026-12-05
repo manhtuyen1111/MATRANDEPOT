@@ -275,6 +275,9 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
     if (key) setOpenGroup(key);
   }, [activeMenu]);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  // 2026-12-05: máy tính xem thử MÀN MOBILE (khung điện thoại 390×844 = iframe cùng app → giao diện mobile thật, khỏi test trên đt)
+  const inFrame = typeof window !== 'undefined' && window.self !== window.top;
+  const [phonePreview, setPhonePreview] = useState(false);
   // Màn Nâng hạ (MNR-V3): đang mở việc nào (null = màn chính). Mở từ link / K80 vào thẳng 1 việc xe nâng → mở đúng việc đó
   const [xnSub, setXnSub] = useState<ForkliftTaskId | null>(null);
   useEffect(() => {
@@ -539,6 +542,12 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
             )}
           </div>
           <div className="flex shrink-0 items-center gap-1.5 text-xs">
+            {!inFrame && (
+              <div className="hidden items-center rounded-lg border border-line p-0.5 lg:flex" role="group" aria-label="Chế độ xem">
+                <button type="button" onClick={() => setPhonePreview(false)} aria-pressed={!phonePreview} className={`rounded-md px-2 py-1 text-[11px] font-bold ${!phonePreview ? 'bg-navy-900 text-white' : 'text-ink-muted'}`}>Web</button>
+                <button type="button" onClick={() => setPhonePreview(true)} aria-pressed={phonePreview} className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-bold ${phonePreview ? 'bg-navy-900 text-white' : 'text-ink-muted'}`}><Smartphone className="h-3 w-3" />Mobile</button>
+              </div>
+            )}
             {!isSupabaseConfigured && <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">DEMO</span>}
             {/* DEC-120: Góp ý — mọi người dùng */}
             <FeedbackButton state={state} onUpdateState={handleUpdateState} menuOptions={feedbackMenuOptions} />
@@ -567,7 +576,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
         </header>
 
         {/* pb-14: chừa thanh trạng thái đáy trên điện thoại */}
-        <main className={`flex-1 p-3 sm:p-4 lg:pb-4 ${mobileItems.length ? 'pb-28 sm:pb-28' : 'pb-14 sm:pb-14'}`}>
+        <main className={`flex-1 p-3 sm:p-4 lg:pb-4 ${mobileItems.length ? 'pb-24 sm:pb-24' : 'pb-8 sm:pb-8'}`}>
           {/* Điện thoại: bộ phận nhiều màn → dải tab con dính dưới header */}
           {mobileItems.some((m) => m.top === activeGroup?.key) && <MobileSubTabs items={subTabs} active={activeMenu} onSelect={(id) => selectMenu(id as WorkspaceMenuId)} />}
           <Suspense fallback={<ScreenLoading />}>
@@ -626,6 +635,18 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
         </main>
         <MobileStatusBar />
       </div>
+      {phonePreview && !inFrame && (
+        <div className="fixed inset-x-0 bottom-0 top-[45px] z-40 hidden items-center justify-center gap-6 bg-canvas/95 backdrop-blur lg:flex" data-testid="phone-preview">
+          <div className="rounded-[2.5rem] border-[10px] border-ink bg-ink shadow-2xl">
+            <iframe title="Xem màn mobile" src={window.location.href} className="block h-[min(844px,calc(100vh-90px))] w-[390px] rounded-[1.8rem] bg-white" />
+          </div>
+          <div className="max-w-[14rem] space-y-2 text-xs text-ink-muted">
+            <p className="font-bold text-ink">Xem màn mobile (390 × 844)</p>
+            <p>Dùng chung dữ liệu và phiên đăng nhập với bản Web. Thao tác trong khung như trên điện thoại.</p>
+            <button type="button" onClick={() => setPhonePreview(false)} className="rounded-lg bg-navy-900 px-3 py-2 font-bold text-white">Về bản Web</button>
+          </div>
+        </div>
+      )}
       <MobileTabBar items={mobileItems} active={activeMenu} onSelect={(id) => selectMenu(id as WorkspaceMenuId)} />
 
       {/* Hồ sơ / phiếu K80 chỉ tải khi mở lần đầu */}

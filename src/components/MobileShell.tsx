@@ -1,5 +1,5 @@
 import React from 'react';
-import { Clock, WifiOff } from 'lucide-react';
+import { WifiOff } from 'lucide-react';
 
 // ============================================================================
 // KHUNG MOBILE THEO APP MNR-V3 (người dùng 2026-12-05) — chỉ hiện trên điện thoại / máy tính bảng (lg:hidden):
@@ -26,7 +26,7 @@ export const MobileTabBar: React.FC<{ items: MobileNavItem[]; active: string; on
   if (!items.length) return null;
   return (
     <nav aria-label="Bộ phận" data-testid="mobile-tab-bar"
-      className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+36px)] z-30 border-t border-line bg-white/95 backdrop-blur lg:hidden">
+      className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+20px)] z-30 border-t border-line bg-white/95 backdrop-blur lg:hidden">
       <div className="mx-auto grid h-14 max-w-lg" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
         {items.map((it) => {
           const on = it.id === active;
@@ -76,28 +76,6 @@ export const MobileSubTabs: React.FC<{ items: { id: string; label: string; badge
   );
 };
 
-// Giờ chạy theo giây — chỉ phần giờ vẽ lại; tab ẩn thì dừng
-const LiveClock: React.FC = React.memo(() => {
-  const [now, setNow] = React.useState(() => new Date());
-  React.useEffect(() => {
-    let t: number | undefined;
-    const start = () => { if (!t) { setNow(new Date()); t = window.setInterval(() => setNow(new Date()), 1000); } };
-    const stop = () => { if (t) { window.clearInterval(t); t = undefined; } };
-    const vis = () => (document.hidden ? stop() : start());
-    if (!document.hidden) start();
-    document.addEventListener('visibilitychange', vis);
-    return () => { stop(); document.removeEventListener('visibilitychange', vis); };
-  }, []);
-  const p = (n: number) => String(n).padStart(2, '0');
-  return (
-    <span className="inline-flex items-center gap-1 font-mono text-[11px] tabular-nums text-ink-muted">
-      <Clock className="h-3 w-3 shrink-0" />
-      <span className="font-semibold text-ink">{p(now.getHours())}:{p(now.getMinutes())}:{p(now.getSeconds())}</span>
-      <span className="hidden min-[380px]:inline">· {p(now.getDate())}/{p(now.getMonth() + 1)}</span>
-    </span>
-  );
-});
-
 export const MobileStatusBar: React.FC = () => {
   const [online, setOnline] = React.useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine));
   React.useEffect(() => {
@@ -109,21 +87,13 @@ export const MobileStatusBar: React.FC = () => {
   }, []);
   return (
     <footer data-testid="mobile-status-bar" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white lg:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
-      <div className="mx-auto grid h-9 w-full grid-cols-[1fr_auto_1fr] items-center gap-2 px-3">
-        <span className="flex select-none items-baseline gap-1 justify-self-start leading-none">
-          <span className="text-[9px] font-medium uppercase tracking-[0.22em] text-ink-muted/70">By</span>
-          <span className="text-[13px] font-extrabold italic tracking-tight text-navy-900">MT</span>
-        </span>
-        <span className="select-none whitespace-nowrap text-[10px] font-bold uppercase tracking-[0.16em] text-ink">
-          Matran <span className="text-navy-700">Depot</span>
-        </span>
-        <span className="flex items-center gap-2 justify-self-end">
-          <LiveClock />
-          <span className={`inline-flex items-center gap-1 text-[10px] font-semibold uppercase ${online ? 'text-success-fg' : 'text-danger-fg'}`} title={online ? 'Đã kết nối Internet' : 'Mất kết nối Internet'}>
-            {online ? <span className="h-1.5 w-1.5 rounded-full bg-success-fg" /> : <WifiOff className="h-3 w-3" />}
-            <span className="hidden sm:inline">{online ? 'Online' : 'Offline'}</span>
-          </span>
-        </span>
+      {/* 2026-12-05: chỉ "By MT · MATRAN DEPOT" — thanh mỏng 20px, nhường chỗ cho nội dung; mất mạng thì báo đỏ */}
+      <div className="mx-auto flex h-5 w-full select-none items-center justify-center gap-1.5 leading-none">
+        <span className="text-[8px] font-medium uppercase tracking-[0.22em] text-ink-muted/70">By</span>
+        <span className="text-[11px] font-extrabold italic tracking-tight text-navy-900">MT</span>
+        <span className="text-ink-muted/50">·</span>
+        <span className="whitespace-nowrap text-[9px] font-bold uppercase tracking-[0.16em] text-ink">Matran <span className="text-navy-700">Depot</span></span>
+        {!online && <span className="inline-flex items-center gap-0.5 text-[9px] font-bold uppercase text-danger-fg"><WifiOff className="h-3 w-3" />Offline</span>}
       </div>
     </footer>
   );
