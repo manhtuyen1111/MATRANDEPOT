@@ -19,7 +19,7 @@ export type InspectionRow =
   | { kind: 'IN'; id: string; containerNo: string; condition: string; at: string; line?: string; staff: string; done: boolean; dossier: string; order: GateInOrder }
   | { kind: 'OUT'; id: string; containerNo: string; condition: string; at: string; line?: string; staff: string; done: boolean; dossier: string; order: GateOutOrder };
 
-const colPill = 'inline-flex w-[4.5rem] shrink-0 items-center justify-start rounded-md px-1.5 py-0.5 text-xs font-semibold';
+const colPill = 'inline-flex min-w-[4.5rem] shrink-0 items-center justify-start whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-bold';
 const condPill = (c: string) =>
   `${colPill} ${c === 'DAMAGE' ? 'bg-danger-bg text-danger-fg' : c === 'W-SURVEY' || c === 'CHỜ CHỤP' ? 'bg-amber-50 text-amber-800' : 'bg-success-bg text-success-fg'}`;
 const selectCls = 'h-9 w-full appearance-none rounded-lg border border-line-strong bg-white pl-2.5 pr-7 text-xs font-semibold text-ink focus:outline-hidden';
