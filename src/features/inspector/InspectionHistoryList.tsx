@@ -73,7 +73,9 @@ export const InspectionHistoryList: React.FC<{
 }> = ({ state, onOpen, onOpenDossier, only }) => {
   const [moveSel, setMove] = useState<Move>('ALL');
   const move: Move = only || moveSel;
-  const [range, setRange] = useState<RangeKey>('TODAY');
+  // 2026-12-05: màn Hạ vỏ (only) không lọc thời gian — hiện mọi phiếu của cont còn trong bãi
+  const [range, setRange] = useState<RangeKey>(only ? 'ALL' : 'TODAY');
+  const outDossiers = useMemo(() => new Set(state.containers.filter((c) => c.status === 'GATED_OUT').map((c) => c.masterDossierCode)), [state.containers]);
   const [q, setQ] = useState('');
   const all = useMemo(() => inspectionRows(state), [state]);
   const { from, to } = useMemo(() => {
@@ -84,6 +86,7 @@ export const InspectionHistoryList: React.FC<{
   const term = q.trim().toUpperCase();
   const rows = all.filter((r) => {
     if (move !== 'ALL' && r.kind !== move) return false;
+    if (only === 'IN' && outDossiers.has(r.dossier)) return false; // cont đã OUT khỏi bãi → ẩn
     if (term && !r.containerNo.includes(term)) return false;
     // việc còn CHỜ luôn hiện (không bị lọc thời gian) — như hàng chờ app giám định
     if (!r.done || !from || !to) return true;
@@ -101,7 +104,7 @@ export const InspectionHistoryList: React.FC<{
   return (
     <div className="space-y-2" data-testid="inspection-history">
       {/* 1 dòng: MoveType · Thời gian (bộ đếm ở góc) */}
-      <div className="flex items-center gap-2">
+      {!only && <div className="flex items-center gap-2">
         {!only && <Select wrap="w-28 shrink-0" value={move} onChange={(e) => setMove(e.target.value as Move)} aria-label="Lọc MoveType" className={move !== 'ALL' ? 'border-navy-900 text-navy-900' : ''}>
           <option value="ALL">Tất cả</option>
           <option value="IN">Gate in</option>
@@ -117,9 +120,10 @@ export const InspectionHistoryList: React.FC<{
             <span className="rounded-full bg-navy-900 px-2 py-px text-[11px] font-bold text-white shadow-sm" data-testid="inspection-count">{rows.length} cont</span>
           </span>
         </div>
-      </div>
+      </div>}
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" aria-hidden />
+        {only && <span className="pointer-events-none absolute right-2 top-1/2 z-10 flex -translate-y-1/2 items-center gap-1">{waiting > 0 && <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-50 px-1.5 py-px text-[11px] font-semibold text-ink"><Clock className="h-3 w-3" />{waiting} chờ</span>}<span className="rounded-full bg-navy-900 px-2 py-px text-[11px] font-bold text-white" data-testid="inspection-count">{rows.length} cont</span></span>}
         <input value={q} onChange={(e) => { setQ(e.target.value.toUpperCase()); setPage(1); }} placeholder="Tìm số container" enterKeyHint="search"
           className="h-9 w-full rounded-lg border border-line-strong bg-white py-1 pl-9 pr-3 font-mono text-sm text-ink" />
       </div>
