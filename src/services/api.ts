@@ -335,6 +335,9 @@ export const addRepairTeam = wrap(ops.addRepairTeam, ([, i]) => async (c) => {
   await rpc(c, 'catalog_upsert_repair_team', { p_code: i.code, p_name: i.name, p_active: true });
 });
 // DEC-166: Danh mục PHÂN LOẠI ĐÓNG HÀNG theo hãng tàu + hãng ƯU TIÊN
+export const setShippingLineReleasePhoto = wrap(ops.setShippingLineReleasePhoto, ([, i]) => async (c) => {
+  await rpc(c, 'catalog_set_partner_release_photo', { p_code: i.code, p_required: i.required }); // DEC-216
+});
 export const setShippingLinePriority = wrap(ops.setShippingLinePriority, ([, i]) => async (c) => {
   await rpc(c, 'catalog_set_partner_priority', { p_code: i.code, p_priority: i.isPriority });
 });

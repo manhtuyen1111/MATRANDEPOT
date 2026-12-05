@@ -9,7 +9,13 @@ import { appendAudit, assertPermission, nowIso } from './core';
 import { formatDateTime } from './datetime';
 import { linesWith } from './carriers/registry';
 
+// Mặc định khi Danh mục hãng tàu chưa cấu hình (DEC-198); DEC-216: Admin bật / tắt theo hãng ở Danh mục chung → Hãng tàu
 export const RELEASE_PHOTO_LINES = linesWith('releasePhoto');
+export function lineRequiresReleasePhoto(state: Pick<DepotState, 'partners'>, lineCode?: string): boolean {
+  const code = lineCode || '';
+  const p = state.partners.find((x) => x.isShippingLine && x.code === code);
+  return p?.releasePhotoRequired ?? RELEASE_PHOTO_LINES.includes(code);
+}
 export const RELEASE_PHOTO_MIN = 1;
 export const RELEASE_PHOTO_MAX = 30;
 
@@ -19,7 +25,7 @@ export const releaseContainerOf = (state: DepotState, order: GateOutOrder): Cont
 // Lệnh cấp này có phải chụp ảnh cấp vỏ không (theo hãng của cont đang được cấp)
 export function needsReleasePhoto(state: DepotState, order: GateOutOrder | undefined): boolean {
   if (!order) return false;
-  return RELEASE_PHOTO_LINES.includes(releaseContainerOf(state, order)?.shippingLineCode || '');
+  return lineRequiresReleasePhoto(state, releaseContainerOf(state, order)?.shippingLineCode);
 }
 
 // Đã có ảnh cấp vỏ của ĐÚNG cont đang cấp

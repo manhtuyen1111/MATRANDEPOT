@@ -391,6 +391,7 @@ export interface Partner {
   isCustomer: boolean;
   allowTts: boolean;
   isPriority?: boolean; // DEC-166: hãng tàu ƯU TIÊN — Giám định Hạ vỏ chọn sẵn (chỉ 1 hãng)
+  releasePhotoRequired?: boolean; // DEC-216: hãng bắt buộc Giám định chụp ảnh cấp vỏ trước Trả chứng từ (trống = mặc định theo hãng: MSK)
 }
 
 export interface YardBlock {

@@ -1527,6 +1527,12 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-216 — Bắt buộc chụp ảnh cấp vỏ cấu hình theo hãng tàu
+
+- Trạng thái: CONFIRMED (2026-12-05, người dùng: "Chụp xong mới cho trả chứng từ … Cấu hình trong cấu hình Hãng tàu").
+- Danh mục chung → Hãng tàu: cột **Ảnh cấp vỏ** (Admin tích / bỏ). Tích = cont hãng đó sau Xe nâng cấp vào Danh sách chờ chụp ảnh cấp vỏ và **chưa chụp thì không Trả chứng từ** (DEC-198 giữ nguyên luồng). Chưa cấu hình = mặc định (MSK bắt buộc).
+- Service: `lineRequiresReleasePhoto`, `setShippingLineReleasePhoto`; database `partners.release_photo_required` + `release_photo_lines()` đọc từ partners + RPC `catalog_set_partner_release_photo` (migration `20261205000005_release_photo_by_line`).
+
 ### DEC-215 — Xe nâng MNR LIST / CHỜ HẠ SỬA CHỮA
 
 - Trạng thái: CONFIRMED (2026-12-05, người dùng: "Bổ sung popup MNR LIST (CHỜ HẠ SC) — khi Báo giá xác nhận chờ sửa chữa thì hiển thị; biến mất khi hạ sửa chữa thành công hoặc đã nghiệm thu hoàn thành sửa chữa").

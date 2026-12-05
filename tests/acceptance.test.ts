@@ -3016,3 +3016,19 @@ describe('DEC-215: Xe nâng MNR LIST / CHỜ HẠ SC', () => {
     expect(pendingRepairPlacement(s2).some((x) => x.id === c.id)).toBe(false);
   });
 });
+
+describe('DEC-216: bắt buộc ảnh cấp vỏ cấu hình theo hãng tàu', () => {
+  it('mặc định MSK bắt buộc; Admin tắt → không vào hàng chờ, trả chứng từ được; bật lại → bắt buộc; không phải Admin → từ chối', async () => {
+    const { setShippingLineReleasePhoto } = await import('../src/services/depotOperations');
+    const { lineRequiresReleasePhoto, pendingReleasePhotos: pending } = await import('../src/services/releasePhoto');
+    const demo = createDemoState();
+    expect(lineRequiresReleasePhoto(demo, 'MSK')).toBe(true);
+    const order = pending(demo)[0];
+    const off = setShippingLineReleasePhoto(as(demo, 'usr-admin'), { code: 'MSK', required: false });
+    expect(lineRequiresReleasePhoto(off, 'MSK')).toBe(false);
+    expect(pending(off).some((o) => o.id === order.id)).toBe(false);
+    const on = setShippingLineReleasePhoto(as(off, 'usr-admin'), { code: 'MSK', required: true });
+    expect(pending(on).some((o) => o.id === order.id)).toBe(true);
+    expect(() => setShippingLineReleasePhoto(as(demo, 'usr-office'), { code: 'MSK', required: false })).toThrow();
+  });
+});
