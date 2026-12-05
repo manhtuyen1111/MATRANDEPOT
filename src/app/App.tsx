@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { DeptBackBar, DeptHome } from '../components/DeptHome';
 import { OperationsBoard } from '../features/dashboard/OperationsBoard';
+import { startTableCards } from '../lib/tableCards';
 import { GlobalContainerSearch } from '../components/GlobalContainerSearch';
 import { K80InternalTicket, ROLE_LABELS, WorkspaceMenuId } from '../types/depot';
 import { DepotState, loadDepotState, resetDepotState, saveDepotState } from '../services/depotStore';
@@ -243,6 +244,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
     if (isRemote && initialState) setState(initialState);
   }, [initialState, isRemote]);
   useEffect(() => preloadScreens(), []);
+  useEffect(() => startTableCards(), []); // DEC-212: bảng → thẻ trên điện thoại (gắn nhãn cột)
   const [activeMenu, setActiveMenu] = useState<WorkspaceMenuId>('GD_HA_VO');
   const [activeK80Ticket, setActiveK80Ticket] = useState<K80InternalTicket | null>(null);
   const [activeDossierCode, setActiveDossierCode] = useState<string | null>(null);
@@ -383,10 +385,10 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
 
   // Khung mobile theo MNR-V3 (2026-12-05): nút nổi cho các việc HIỆN TRƯỜNG vai trò được làm
   // 2026-12-05: thanh tab đáy theo BỘ PHẬN — Giám định | Văn phòng | Xe nâng | Vệ sinh | Sửa chữa (theo quyền)
-  const MOBILE_TABS: Record<string, string> = { GD: 'Giám định', VP: 'Văn phòng', XN: 'Xe nâng', VS: 'Vệ sinh', SC: 'M&R' };
+  const MOBILE_TABS: Record<string, string> = { GD: 'Giám định', VP: 'Văn phòng', XN: 'Xe nâng', VS: 'Vệ sinh', SC: 'M&R', TC: 'Tài chính' };
   const activeGroup = MENU.find((g) => g.items.some((i) => i.id === activeMenu));
   const activeItem = activeGroup?.items.find((i) => i.id === activeMenu);
-  const mobileItems: MobileNavItem[] = ['GD', 'VP', 'XN', 'VS', 'SC'].flatMap((key) => {
+  const mobileItems: MobileNavItem[] = ['GD', 'VP', 'XN', 'VS', 'SC', 'TC'].flatMap((key) => {
     const g = visibleMenu.find((x) => x.key === key);
     if (!g) return [];
     return [{

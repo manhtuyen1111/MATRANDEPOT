@@ -1552,3 +1552,13 @@ describe('Ô tìm số cont đầu trang (2026-12-05): mọi màn → mở hồ 
     expect(renderToString(<App initialState={as(demo, 'usr-office')} />)).toContain('data-testid="global-search"');
   });
 });
+
+describe('DEC-212: bảng .data-table → thẻ trên điện thoại', () => {
+  it('CSS dưới 1024px ẩn tiêu đề, mỗi dòng 1 thẻ 2 cột có nhãn data-label', async () => {
+    const fs = await import('node:fs');
+    const css = fs.readFileSync('src/index.css', 'utf8');
+    expect(css).toContain('@media (max-width: 1023.98px)');
+    expect(css).toContain('.data-table > thead { display: none; }');
+    expect(css).toContain('content: attr(data-label)');
+  });
+});
