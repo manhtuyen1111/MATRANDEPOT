@@ -1606,13 +1606,14 @@ describe('Giám định Cấp vỏ (2026-12-05): ô tìm + Danh sách chờ ch�
   });
 });
 
-describe('Giám định Hạ vỏ (2026-12-05): không lọc thời gian, ẩn cont đã OUT', () => {
+describe('Giám định Hạ vỏ (2026-12-05): lọc thời gian mặc định Hôm nay, ẩn cont đã OUT', () => {
   it('only=IN: không có ô Thời gian; cont đã ra bãi không hiện', async () => {
     const { InspectionHistoryList } = await import('../src/features/inspector/InspectionHistoryList');
     const demo = createDemoState();
     const out = demo.containers.find((c) => c.status === 'GATED_OUT')!;
     const html = renderToString(<InspectionHistoryList state={demo} onOpen={noop} only="IN" />);
-    expect(html).not.toContain('aria-label="Thời gian"');
+    expect(html).toContain('aria-label="Thời gian"'); // 2026-12-05: lại có lọc thời gian cuối dòng tìm, mặc định Hôm nay
+    expect(html).toMatch(/<option value="TODAY" selected="">/);
     expect(out).toBeTruthy();
     expect(html).not.toContain(`>${out.masterDossierCode}<`);
   });

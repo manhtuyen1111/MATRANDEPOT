@@ -46,7 +46,8 @@ export const DeptBackBar: React.FC<{ dept: string; label: string; onBack: () => 
     <button type="button" onClick={onBack} aria-label={`Về màn ${dept}`} className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink hover:bg-canvas">
       <ArrowLeft className="h-[18px] w-[18px]" />
     </button>
-    <span className="truncate text-sm font-bold text-ink">{dept} · {label}</span>
+    <span className="min-w-0 flex-1 truncate text-sm font-bold text-ink">{dept} · {label}</span>
+    <span id="dept-back-actions" className="flex shrink-0 items-center gap-1.5" />
   </div>
 );
 

@@ -723,7 +723,8 @@ export const ExportExcelButton: React.FC<{
   getSheets: () => SheetData[] | Promise<SheetData[]>; // database: lấy dữ liệu theo đợt (DEC-178)
   fileName: string;
   disabled?: boolean;
-}> = ({ getSheets, fileName, disabled }) => {
+  iconOnly?: boolean; // nút vuông chỉ icon (thanh tiêu đề mobile)
+}> = ({ getSheets, fileName, disabled, iconOnly }) => {
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState<string | null>(null);
   const run = async () => {
@@ -745,9 +746,10 @@ export const ExportExcelButton: React.FC<{
   };
   return (
     <span className="inline-flex items-center gap-2">
-      <button type="button" onClick={run} disabled={disabled || busy} className={secondaryBtn}>
-        <FileSpreadsheet className="h-4 w-4 text-emerald-700" />
-        {busy ? 'Đang tạo file...' : 'Xuất Excel'}
+      <button type="button" onClick={run} disabled={disabled || busy} aria-label="Xuất Excel" title="Xuất Excel theo bộ lọc"
+        className={iconOnly ? 'inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line-strong bg-white text-emerald-700 active:bg-canvas disabled:opacity-40' : secondaryBtn}>
+        <FileSpreadsheet className={iconOnly ? 'h-5 w-5' : 'h-4 w-4 text-emerald-700'} />
+        {iconOnly ? null : busy ? 'Đang tạo file...' : 'Xuất Excel'}
       </button>
       {err && <span className="text-[11px] text-red-700">{err}</span>}
     </span>

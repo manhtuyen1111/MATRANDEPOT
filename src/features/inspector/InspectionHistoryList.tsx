@@ -5,7 +5,8 @@ import type { GateInOrder, GateOutOrder } from '../../types/depot';
 import { conditionLabel } from '../../types/depot';
 import { formatDateTime, parseDateTime, QUICK_RANGE_OPTIONS, quickRange, type QuickRangeKey } from '../../services/datetime';
 import { pendingReleasePhotos, releaseContainerOf } from '../../services/releasePhoto';
-import { Pager, usePageSize } from '../../components/shared';
+import { ExportExcelButton, Pager, usePageSize } from '../../components/shared';
+import { createPortal } from 'react-dom';
 
 // ============================================================================
 // DANH SÁCH GIÁM ĐỊNH HẠ VỎ + CẤP VỎ (người dùng 2026-12-05: gộp, hiển thị y như app giám định giamdinhMTD)
@@ -73,8 +74,8 @@ export const InspectionHistoryList: React.FC<{
 }> = ({ state, onOpen, onOpenDossier, only }) => {
   const [moveSel, setMove] = useState<Move>('ALL');
   const move: Move = only || moveSel;
-  // 2026-12-05: màn Hạ vỏ (only) không lọc thời gian — hiện mọi phiếu của cont còn trong bãi
-  const [range, setRange] = useState<RangeKey>(only ? 'ALL' : 'TODAY');
+  // 2026-12-05: lọc thời gian ở cuối dòng tìm kiếm, mặc định HÔM NAY
+  const [range, setRange] = useState<RangeKey>('TODAY');
   const outDossiers = useMemo(() => new Set(state.containers.filter((c) => c.status === 'GATED_OUT').map((c) => c.masterDossierCode)), [state.containers]);
   const [q, setQ] = useState('');
   const all = useMemo(() => inspectionRows(state), [state]);
@@ -122,12 +123,18 @@ export const InspectionHistoryList: React.FC<{
           </span>
         </div>
       </div>}
-      <div className="relative">
+      <div className="flex items-center gap-2">
+      <div className="relative min-w-0 flex-1">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" aria-hidden />
-        {only && <span className="pointer-events-none absolute right-2 top-1/2 z-10 flex -translate-y-1/2 items-center gap-1">{waiting > 0 && <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-50 px-1.5 py-px text-[11px] font-semibold text-ink"><Clock className="h-3 w-3" />{waiting} chờ</span>}<span className="rounded-full bg-navy-900 px-2 py-px text-[11px] font-bold text-white" data-testid="inspection-count">{rows.length} cont</span></span>}
         <input value={q} onChange={(e) => { setQ(e.target.value.toUpperCase()); setPage(1); }} placeholder="Tìm số container" enterKeyHint="search"
           className="h-9 w-full rounded-lg border border-line-strong bg-white py-1 pl-9 pr-3 font-mono text-sm text-ink" />
       </div>
+      {only && <Select wrap="w-28 shrink-0" value={range} onChange={(e) => { setRange(e.target.value as RangeKey); setPage(1); }} aria-label="Thời gian">
+        {QUICK_RANGE_OPTIONS.filter((o) => o.key !== 'CUSTOM').map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
+        <option value="ALL">Tất cả</option>
+      </Select>}
+      </div>
+      {only === 'IN' && <ExportToBackBar rows={rows} state={state} waiting={waiting} />}
 
       <ul className="divide-y divide-line rounded-xl border border-line bg-white">
         {pageRows.map((r) => (
@@ -155,4 +162,31 @@ export const InspectionHistoryList: React.FC<{
       {rows.length > 0 && <Pager page={cur} pageCount={pages} total={rows.length} onPage={setPage} pageSize={pageSize} onPageSize={setPageSize} />}
     </div>
   );
+};
+
+// Nút XUẤT EXCEL (icon) đặt lên dòng "‹ Giám định · Hạ vỏ" (DeptBackBar #dept-back-actions) — full thông tin theo bộ lọc đang xem
+const ExportToBackBar: React.FC<{ rows: InspectionRow[]; state: DepotState; waiting: number }> = ({ rows, state, waiting }) => {
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  // thanh tiêu đề có thể xuất hiện SAU khi danh sách đã mở (từ màn ô vuông) → kiểm tra lại mỗi lần vẽ
+  React.useEffect(() => { const el = document.getElementById('dept-back-actions'); if (el !== slot) setSlot(el); });
+  const btn = (<span className="flex items-center gap-1.5">
+    {waiting > 0 && <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-50 px-1.5 py-px text-[11px] font-semibold text-ink"><Clock className="h-3 w-3" />{waiting}</span>}
+    <span className="rounded-full bg-navy-900 px-2 py-px text-[11px] font-bold text-white" data-testid="inspection-count">{rows.length} cont</span>
+    <ExportExcelButton iconOnly fileName={`GIAM-DINH-HA-VO-${new Date().toISOString().slice(0, 10)}.xlsx`} getSheets={() => [{
+      name: 'GIÁM ĐỊNH HẠ VỎ',
+      columns: ['Mã hồ sơ', 'Số container', 'Size', 'Type', 'Hãng tàu', 'Trạng thái', 'Đóng hàng', 'AGE', 'Vệ sinh', 'Hư hỏng / Remark', 'Ảnh không hư', 'Ảnh hao mòn', 'Số chỗ hư', 'Thời gian giám định', 'Người giám định', 'Văn phòng xác nhận'],
+      rows: rows.filter((r) => r.kind === 'IN').map((r) => {
+        const o = r.order as GateInOrder;
+        const c = state.containers.find((x) => x.masterDossierCode === o.masterDossierCode);
+        return [
+          o.masterDossierCode, r.containerNo, c?.size || o.size || '', c?.type || o.type || '', o.shippingLineCode || '', conditionLabel(o.conditionClass),
+          o.stuffingClass || '', o.manufactureYear || '', (o.cleaningItems || []).join(', '), (o.damageRemarks || []).join('; '),
+          (o.survey?.noDamagePhotos.length || 0) + (o.doorPhotoUrl ? 1 : 0), o.survey?.wearTearPhotos.length || 0, o.survey?.damages.length || 0,
+          formatDateTime(o.rackInspectedAt || o.fieldRecordedAt), o.fieldStaffName || '', o.officeVerifiedAt ? formatDateTime(o.officeVerifiedAt) : 'Chưa',
+        ];
+      }),
+    }]} />
+  </span>);
+  // điện thoại: trên thanh tiêu đề; máy tính (thanh tiêu đề ẩn): cuối dòng tìm kiếm
+  return <>{slot && createPortal(btn, slot)}<div className="hidden justify-end lg:flex">{btn}</div></>;
 };
