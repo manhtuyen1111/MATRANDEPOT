@@ -488,7 +488,7 @@ export const FieldQueueWorkspaces: React.FC<Props> = ({ mode, state, onUpdateSta
 
 // Tiêu đề màn hiện trường 1 dòng gọn: Bộ phận · tên màn | ô số đang chờ
 export const QueueHeader: React.FC<{ dept: string; name: string; count: number }> = ({ dept, name, count }) => (
-  <div className="flex items-center justify-between gap-2 rounded-xl border border-line bg-white px-3 py-2">
+  <div className="hidden items-center justify-between gap-2 rounded-xl border border-line bg-white px-3 py-2 lg:flex">
     <div className="flex min-w-0 items-baseline gap-2">
       <h2 className="truncate text-sm font-bold text-ink">{name}</h2>
       <span className="truncate text-[11px] font-semibold uppercase text-ink-muted">{dept}</span>

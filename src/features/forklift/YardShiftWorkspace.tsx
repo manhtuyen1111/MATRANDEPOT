@@ -82,7 +82,7 @@ export const YardShiftWorkspace: React.FC<{
 
   return (
     <div className="mx-auto w-full max-w-lg space-y-3 pb-16">
-      <div className="flex items-center justify-between rounded-lg border border-line bg-white px-4 py-2.5">
+      <div className="hidden items-center justify-between rounded-lg border border-line bg-white px-4 py-2.5 lg:flex">
         <div>
           <span className="block text-[11px] font-semibold uppercase text-ink-muted">Bộ phận Xe nâng</span>
           <h2 className="text-sm font-bold text-ink">Đảo chuyển</h2>

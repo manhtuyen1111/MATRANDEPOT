@@ -318,7 +318,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
     <div className="relative mx-auto w-full max-w-lg space-y-4 pb-24">
       {/* TIÊU ĐỀ MÀN HẠ VỎ (TỐI ƯU MOBILE NGOÀI HIỆN TRƯỜNG) */}
       {/* Đồng bộ tiêu đề với các màn mobile khác (Vệ sinh, Xe nâng, Sửa chữa) */}
-      <div className="flex items-center justify-between rounded-lg border border-line bg-white px-4 py-2.5">
+      <div className="hidden items-center justify-between rounded-lg border border-line bg-white px-4 py-2.5 lg:flex">
         <div>
           <span className="block text-[11px] font-semibold uppercase text-ink-muted">Bộ phận Giám định</span>
           <h2 className="text-sm font-bold text-ink">{section === 'CAP_VO' ? 'Cấp vỏ' : section === 'HA_VO' ? 'Hạ vỏ' : 'Hạ vỏ / Cấp vỏ'}</h2>
