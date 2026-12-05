@@ -196,7 +196,7 @@ export const RepairMobile: React.FC<{ state: DepotState; onUpdateState: (s: Depo
           )}
         </Step>
 
-        <div className="sticky bottom-[84px] z-10 lg:bottom-2">
+        <div className="sticky bottom-16 z-10 lg:bottom-2">
           <button type="button" onClick={save} disabled={!ready} data-testid="repair-save"
             className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-success-fg text-sm font-black uppercase tracking-wide text-white shadow-lg disabled:bg-ink-muted/40">
             HOÀN TẤT LƯU <Send className="h-4 w-4" />
@@ -249,9 +249,9 @@ export const RepairMobile: React.FC<{ state: DepotState; onUpdateState: (s: Depo
         ))}
         {!shown.length && <li className="px-3 py-8 text-center text-xs text-ink-muted">Không có cont. Bấm + để nghiệm thu.</li>}
       </ul>
-      {shown.length > 0 && <div className="rounded-xl border border-line bg-white"><Pager page={cur} pageCount={pages} total={shown.length} onPage={setPage} pageSize={pageSize} onPageSize={setPageSize} /></div>}
+      {shown.length > 0 && <div className="rounded-xl border border-line bg-white [&>div]:border-t-0"><Pager page={cur} pageCount={pages} total={shown.length} onPage={setPage} pageSize={pageSize} onPageSize={setPageSize} /></div>}
       <button type="button" onClick={() => openForm()} aria-label="Chụp ảnh nghiệm thu MNR"
-        className="fixed bottom-24 right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-navy-900 text-white shadow-xl active:scale-90 lg:bottom-8">
+        className="fixed bottom-20 right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-navy-900 text-white shadow-xl active:scale-90 lg:bottom-8">
         <Plus className="h-8 w-8" strokeWidth={3} />
       </button>
     </div>

@@ -491,7 +491,7 @@ describe('DEC-080: trang nhiều dữ liệu — chi tiết mở cửa sổ trư
     expect(renderToString(<DetailDrawer open={false} title="x" onClose={noop}>y</DetailDrawer>)).toBe('');
     const pager = renderToString(<Pager page={1} pageCount={3} total={120} onPage={noop} pageSize={50} onPageSize={noop} />).replace(/<!-- -->/g, '');
     expect(pager).toContain('Số dòng mỗi trang');
-    expect(pager).toContain('100 dòng / trang');
+    expect(pager).toContain('>100</option>');
   });
 });
 

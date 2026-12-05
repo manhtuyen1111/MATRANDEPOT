@@ -147,7 +147,7 @@ export const InspectionHistoryList: React.FC<{
         ))}
         {!rows.length && <li className="px-3 py-8 text-center text-xs text-ink-muted">Không có phiếu. Bấm + để giám định mới.</li>}
       </ul>
-      {rows.length > 0 && <div className="rounded-xl border border-line bg-white"><Pager page={cur} pageCount={pages} total={rows.length} onPage={setPage} pageSize={pageSize} onPageSize={setPageSize} /></div>}
+      {rows.length > 0 && <div className="rounded-xl border border-line bg-white [&>div]:border-t-0"><Pager page={cur} pageCount={pages} total={rows.length} onPage={setPage} pageSize={pageSize} onPageSize={setPageSize} /></div>}
     </div>
   );
 };

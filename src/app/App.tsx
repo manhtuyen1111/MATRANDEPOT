@@ -42,7 +42,7 @@ import { pendingRackInspections } from '../services/depotOperations';
 import { pendingReleasePhotos } from '../services/releasePhoto';
 import { FeedbackButton } from '../components/FeedbackButton';
 import { AccountMenu } from '../components/AccountMenu';
-import { MobileStatusBar, MobileSubTabs, MobileTabBar, type MobileNavItem } from '../components/MobileShell';
+import { MobileSubTabs, MobileTabBar, type MobileNavItem } from '../components/MobileShell';
 import { ForkliftHome, FORKLIFT_TASKS, type ForkliftTaskId } from '../components/ForkliftHome';
 const isForkliftMenu = (id: string) => FORKLIFT_TASKS.some((t) => t.id === id);
 import { ScreenLoading } from '../components/LoadingScreens';
@@ -618,7 +618,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
         </header>
 
         {/* pb-14: chừa thanh trạng thái đáy trên điện thoại */}
-        <main className={`flex-1 p-3 sm:p-4 lg:pb-4 ${mobileItems.length ? 'pb-24 sm:pb-24' : 'pb-8 sm:pb-8'}`}>
+        <main className={`flex-1 p-3 sm:p-4 lg:pb-4 ${mobileItems.length ? 'pb-20 sm:pb-20' : 'pb-4 sm:pb-4'}`}>
           {/* Điện thoại: bộ phận nhiều màn → dải tab con dính dưới header */}
           {/* Điện thoại — Giám định / Văn phòng: màn chính ô vuông mỗi tác nghiệp (như Nâng hạ); mở 1 tác nghiệp → thanh "‹ bộ phận" */}
           {mobileHomeGroup && homeGroup === mobileHomeGroup.key && (
@@ -694,7 +694,6 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
           </Suspense>
           </div>
         </main>
-        <MobileStatusBar />
       </div>
       {phonePreview && !inFrame && (
         <div className="fixed inset-x-0 bottom-0 top-[45px] z-40 hidden items-center justify-center gap-6 bg-canvas/95 backdrop-blur lg:flex" data-testid="phone-preview">

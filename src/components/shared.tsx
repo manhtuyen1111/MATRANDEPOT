@@ -4,6 +4,8 @@ import { TransferQrCard } from './TransferQr';
 import {
   CheckCircle2,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   FileSpreadsheet,
   Clock,
   CreditCard,
@@ -599,7 +601,8 @@ export const SlotPicker: React.FC<{
   );
 };
 
-// Phân trang gọn cho báo cáo / phiếu thu
+// Phân trang gọn dùng chung toàn app (2026-12-05: thống nhất, nhỏ gọn) — 1 dòng:
+//   "1–20 / 96" + ô chọn số dòng | nhóm nút ‹ 1/5 › (nút vuông 32px, chữ ẩn cho trình đọc màn hình)
 export const Pager: React.FC<{
   page: number;
   pageCount: number;
@@ -608,29 +611,39 @@ export const Pager: React.FC<{
   // DEC-080: người dùng chọn số dòng / trang
   pageSize?: number;
   onPageSize?: (n: number) => void;
-}> = ({ page, pageCount, total, onPage, pageSize, onPageSize }) => (
-  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-3 py-2 text-[11px] text-ink-muted">
-    <span className="flex items-center gap-2">
-      {total} bản ghi
-      {onPageSize && (
-        <select value={pageSize} onChange={(e) => { onPageSize(Number(e.target.value)); onPage(1); }} aria-label="Số dòng mỗi trang" className="rounded border border-line-strong bg-white px-1.5 py-1 text-[11px]">
-          {PAGE_SIZE_OPTIONS.map((n) => <option key={n} value={n}>{n} dòng / trang</option>)}
-        </select>
-      )}
-    </span>
-    <div className="flex items-center gap-1">
-      <button type="button" disabled={page <= 1} onClick={() => onPage(page - 1)} className={secondaryBtn}>
-        Trước
-      </button>
-      <span className="px-2 font-mono">
-        {page}/{pageCount}
+}> = ({ page, pageCount, total, onPage, pageSize, onPageSize }) => {
+  const from = pageSize ? (total ? (page - 1) * pageSize + 1 : 0) : 0;
+  const to = pageSize ? Math.min(total, page * pageSize) : 0;
+  const nav = 'inline-flex h-8 w-8 items-center justify-center text-ink hover:bg-canvas disabled:cursor-not-allowed disabled:text-ink-muted/40 disabled:hover:bg-transparent';
+  return (
+    <div className="flex items-center justify-between gap-2 border-t border-line px-3 py-1.5 text-[11px] text-ink-muted" data-testid="pager">
+      <span className="flex min-w-0 items-center gap-2 tabular-nums">
+        <span className="whitespace-nowrap">
+          {pageSize ? <><span className="font-semibold text-ink">{from}–{to}</span> / </> : null}
+          {total} bản ghi
+        </span>
+        {onPageSize && (
+          <select value={pageSize} onChange={(e) => { onPageSize(Number(e.target.value)); onPage(1); }} aria-label="Số dòng mỗi trang"
+            className="h-7 w-14 rounded-md border border-line-strong bg-white px-1 text-[11px] font-semibold text-ink">
+            {PAGE_SIZE_OPTIONS.map((n) => <option key={n} value={n}>{n}</option>)}
+          </select>
+        )}
+        {onPageSize && <span className="hidden whitespace-nowrap sm:inline">dòng / trang</span>}
       </span>
-      <button type="button" disabled={page >= pageCount} onClick={() => onPage(page + 1)} className={secondaryBtn}>
-        Sau
-      </button>
+      <div className="inline-flex shrink-0 items-center overflow-hidden rounded-lg border border-line-strong bg-white">
+        <button type="button" disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label="Trang trước" className={nav}>
+          <ChevronLeft className="h-4 w-4" /><span className="sr-only">Trước</span>
+        </button>
+        <span className="flex h-8 min-w-[3.25rem] items-center justify-center border-x border-line-strong px-2 font-mono text-[11px] font-semibold text-ink">
+          {page}/{pageCount}
+        </span>
+        <button type="button" disabled={page >= pageCount} onClick={() => onPage(page + 1)} aria-label="Trang sau" className={nav}>
+          <ChevronRight className="h-4 w-4" /><span className="sr-only">Sau</span>
+        </button>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 // DEC-054: mọi chỗ hiển thị thời gian dùng dd/MM/yyyy HH:mm:ss
 export function formatViTime(iso?: string): string {

@@ -438,7 +438,7 @@ export const FieldQueueWorkspaces: React.FC<Props> = ({ mode, state, onUpdateSta
             />
           )}
           {/* Nút xác nhận dính đáy (trên thanh tab điện thoại) — không phải kéo xuống tìm */}
-          <div className="sticky bottom-[84px] z-10 -mx-3 -mb-3 rounded-b-xl border-t border-line bg-white/95 p-3 backdrop-blur lg:bottom-0">
+          <div className="sticky bottom-16 z-10 -mx-3 -mb-3 rounded-b-xl border-t border-line bg-white/95 p-3 backdrop-blur lg:bottom-0">
             <button type="button" onClick={confirm} disabled={!canConfirm} className={`${primaryBtn} w-full py-3 text-sm`}>
               <CheckCircle2 className="h-4 w-4" />
               Xác nhận hoàn tất

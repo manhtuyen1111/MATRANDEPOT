@@ -62,7 +62,7 @@ export const ForkliftHome: React.FC<{
             Nhấn dấu <span className="text-navy-700">+</span> để đảo chuyển trong bãi
           </p>
           <button type="button" onClick={() => onOpen('XN_DAO_CHUYEN')} aria-label="Đảo chuyển trong bãi"
-            className="fixed bottom-24 right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-navy-900 text-white shadow-xl active:scale-90">
+            className="fixed bottom-20 right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-navy-900 text-white shadow-xl active:scale-90">
             <Plus className="h-8 w-8" strokeWidth={3} />
           </button>
         </>

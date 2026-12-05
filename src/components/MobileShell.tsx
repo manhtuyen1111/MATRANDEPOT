@@ -26,7 +26,7 @@ export const MobileTabBar: React.FC<{ items: MobileNavItem[]; active: string; on
   if (!items.length) return null;
   return (
     <nav aria-label="Bộ phận" data-testid="mobile-tab-bar"
-      className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+20px)] z-30 border-t border-line bg-white/95 backdrop-blur lg:hidden">
+      className="fixed inset-x-0 bottom-0 pb-[env(safe-area-inset-bottom,0px)] z-30 border-t border-line bg-white/95 backdrop-blur lg:hidden">
       <div className="mx-auto grid h-14 max-w-lg" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
         {items.map((it) => {
           const on = it.id === active;
