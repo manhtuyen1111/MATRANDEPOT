@@ -70,8 +70,10 @@ export const InspectionHistoryList: React.FC<{
   state: DepotState;
   onOpen: (row: InspectionRow) => void;      // bấm dòng
   onOpenDossier?: (code: string) => void;    // nút hồ sơ cuối dòng
-}> = ({ state, onOpen, onOpenDossier }) => {
-  const [move, setMove] = useState<Move>('ALL');
+  only?: 'IN' | 'OUT';                       // tab Hạ vỏ / Cấp vỏ: chỉ 1 loại, ẩn ô lọc MoveType
+}> = ({ state, onOpen, onOpenDossier, only }) => {
+  const [moveSel, setMove] = useState<Move>('ALL');
+  const move: Move = only || moveSel;
   const [range, setRange] = useState<RangeKey>('TODAY');
   const [q, setQ] = useState('');
   const all = useMemo(() => inspectionRows(state), [state]);
@@ -95,11 +97,11 @@ export const InspectionHistoryList: React.FC<{
     <div className="space-y-2" data-testid="inspection-history">
       {/* 1 dòng: MoveType · Thời gian (bộ đếm ở góc) */}
       <div className="flex items-center gap-2">
-        <Select wrap="w-28 shrink-0" value={move} onChange={(e) => setMove(e.target.value as Move)} aria-label="Lọc MoveType" className={move !== 'ALL' ? 'border-navy-900 text-navy-900' : ''}>
+        {!only && <Select wrap="w-28 shrink-0" value={move} onChange={(e) => setMove(e.target.value as Move)} aria-label="Lọc MoveType" className={move !== 'ALL' ? 'border-navy-900 text-navy-900' : ''}>
           <option value="ALL">Tất cả</option>
           <option value="IN">Gate in</option>
           <option value="OUT">Gate out</option>
-        </Select>
+        </Select>}
         <div className="relative min-w-0 flex-1">
           <Select wrap="block" value={range} onChange={(e) => setRange(e.target.value as RangeKey)} aria-label="Thời gian">
             {QUICK_RANGE_OPTIONS.filter((o) => o.key !== 'CUSTOM').map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}

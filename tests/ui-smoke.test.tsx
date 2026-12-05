@@ -983,7 +983,7 @@ describe('DEC-147: Giám định – Hạ vỏ có tab Chờ giám định trên
     const s = as(createDemoState(), 'usr-inspector');
     const html = renderToString(<InspectorHaVoMobile state={s} onUpdateState={noop} />).replace(/<!-- -->/g, '');
     expect(html).toContain('data-testid="inspector-tab-TREN_KE"');
-    expect(html).toMatch(/Chờ giám định trên kệ \([1-9]/);
+    expect(html).toMatch(/Giám định sau \([1-9]/);
     expect(html).toContain('max-w-lg');
   });
 });

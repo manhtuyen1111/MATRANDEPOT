@@ -106,7 +106,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
   const [mode, setMode] = useState<'DIRECT' | 'DEFERRED' | null>(null);
   const contNoOk = !containerNo || isContainerNoFormat(containerNo);
   // DEC-147: tab Chờ giám định trên kệ
-  const [tab, setTab] = useState<'HA_VO' | 'TREN_KE'>('HA_VO');
+  const [tab, setTab] = useState<'HA_VO' | 'CAP_VO' | 'TREN_KE'>('HA_VO');
   const rackQueue = pendingRackInspections(state);
   const [rackId, setRackId] = useState<string | null>(null);
   const [rackInsp, setRackInsp] = useState<InspectionValue>(EMPTY_INSPECTION);
@@ -325,10 +325,11 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
       </div>
 
       {/* DEC-147: tab Hạ vỏ | Chờ giám định trên kệ */}
-      <div className="grid grid-cols-2 gap-1 rounded-lg border border-line bg-white p-1" role="tablist">
-        {([['HA_VO', `Giám định (${recentOrders.length + releaseQueue.length})`], ['TREN_KE', `Chờ giám định trên kệ (${rackQueue.length})`]] as const).map(([k, label]) => (
+      {/* 3 tab theo dõi (người dùng 2026-12-05): Hạ vỏ | Cấp vỏ | Giám định sau (W-SURVEY trên kệ) */}
+      <div className="grid grid-cols-3 gap-1 rounded-lg border border-line bg-white p-1" role="tablist">
+        {([['HA_VO', `Hạ vỏ (${recentOrders.length})`], ['CAP_VO', `Cấp vỏ (${releaseQueue.length})`], ['TREN_KE', `Giám định sau (${rackQueue.length})`]] as const).map(([k, label]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} data-testid={`inspector-tab-${k}`} onClick={() => { setTab(k); setRackId(null); }}
-            className={`rounded-md py-2.5 text-xs font-bold ${tab === k ? 'bg-navy-900 text-white' : k === 'TREN_KE' && rackQueue.length ? 'bg-amber-50 text-amber-800' : 'text-ink-muted'}`}>
+            className={`rounded-md py-2.5 text-xs font-bold ${tab === k ? 'bg-navy-900 text-white' : (k === 'TREN_KE' && rackQueue.length) || (k === 'CAP_VO' && releaseQueue.length) ? 'bg-amber-50 text-amber-800' : 'text-ink-muted'}`}>
             {label}
           </button>
         ))}
@@ -336,7 +337,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
 
       {tab === 'TREN_KE' && (
         <div className="space-y-2" data-testid="rack-inspection-list">
-          {rackQueue.length === 0 && <div className="rounded-lg border border-line bg-white p-8 text-center text-xs text-ink-muted">Không có phiếu nào chờ giám định trên kệ.</div>}
+          {rackQueue.length === 0 && <div className="rounded-lg border border-line bg-white p-8 text-center text-xs text-ink-muted">Không có cont nào chờ giám định sau (trên kệ).</div>}
           {rackQueue.map((c) => {
             const open = rackId === c.id;
             const onRack = c.status === 'IN_YARD';
@@ -416,8 +417,10 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
       )}
 
       {/* Người dùng 2026-12-05: gộp Giám định HẠ VỎ + CẤP VỎ — danh sách y như app giám định (ô IN / OUT, lọc, tìm số cont) */}
-      {tab === 'HA_VO' && (<>
+      {(tab === 'HA_VO' || tab === 'CAP_VO') && (<>
       <InspectionHistoryList
+        key={tab}
+        only={tab === 'HA_VO' ? 'IN' : 'OUT'}
         state={state}
         onOpenDossier={onOpenDossier}
         onOpen={(r) => {
