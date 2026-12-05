@@ -2,7 +2,15 @@
 
 > Agent cập nhật file này sau mỗi việc (skill `matran-docs-sync`). Bạn chỉ cần đọc mục A, B và F.
 
-**▶ ĐIỂM BẮT ĐẦU MỚI 2026-12-05 — ĐỌC ĐẦU TIÊN:**
+**▶ ĐIỂM DỪNG 2026-12-05 (TỐI) — ĐỌC ĐẦU TIÊN** (Claude Code):
+- **Đã làm hôm nay** (DEC-208 → DEC-216, `develop` đã push, Vercel `matrandepot.vercel.app` build develop): giám định theo app giamdinhMTD (camera, số cont 4+7 + QUÉT bên phải, 5 bước CEDEX, mọi hãng chụp ảnh thực tế); QR VietQR; **sắp xếp lại app** (DEC-212: Điều hành, ô tìm số cont đầu trang, nhóm M&R, Tài chính); nhãn **W-SURVEY**, chứng từ giao khách gọn (DEC-213); **Hạ vỏ 4 ảnh không hư bắt buộc** — 1 nút CHỤP ẢNH, camera hướng dẫn Mặt cửa → Trong cont → 2 vách (DEC-214); **Xe nâng MNR LIST / CHỜ HẠ SC** (DEC-215); **ảnh cấp vỏ bật theo hãng tàu** ở Danh mục → Hãng tàu (DEC-216).
+- **Mobile (chỉ hiện trường):** thanh bộ phận dọc sát trái ẩn / hiện được (Giám định | Xe nâng | Vệ sinh | M&R); Văn phòng / Tài chính / Báo giá / Điều hành chỉ PC. Màn ô vuông + icon tác nghiệp chung (`OpIcons`), nút + 1 vị trí (`fabCls`), danh sách thẻ 2–3 dòng, **phân trang `Pager` gọn dính đáy trên dòng By MT**. Giám định: Hạ vỏ (Đã giám định — lọc thời gian mặc định Hôm nay, nút Excel icon trên thanh tiêu đề | Giám định sau) / Cấp vỏ (ô tìm + Danh sách chờ chụp, không có +). Xe nâng: + → Đảo chuyển (lịch sử đảo chuyển dạng thẻ). M&R: Danh sách M&R + nghiệm thu theo MNR-V3. Máy tính có nút **Web | Mobile** xem thử khung điện thoại.
+- **Database staging:** đã `db push` đủ tới **`20261205000005`** (kiểm tra `migration list` 05/12 tối — local = remote). Không có migration chờ.
+- **Kiểm thử:** vitest **340 pass / 14 bỏ qua**, build PASS; chụp màn hình bản Demo khổ 390×844 bằng Chrome headless (script ở scratchpad, không commit). **Chưa thử trên điện thoại thật / camera thật / database thật** cho các màn mới; pgTAP chưa chạy cho `20261205000005`.
+- **Chú ý:** (1) Cột mới database → phải `db push` TRƯỚC khi push develop (app đọc cột mới). (2) Ô tìm 7 số (Đảo chuyển, Cấp vỏ, MNR) dùng bàn phím số → không gõ được chữ tiếp đầu ngữ. (3) iPhone Safari có thể không tự bật bàn phím khi mở màn (con trỏ đã ở ô). (4) Hạ sửa chữa = đảo chuyển có ghi chú `HẠ SỬA CHỮA` — bắt buộc chọn vị trí (hỏi lại nếu người dùng muốn chỉ xác nhận). (5) `MobileFieldNav` cũ đã bỏ; thanh dọc là `MobileTabBar`.
+- **Kế hoạch tiếp:** người dùng thử trên điện thoại (Giám định Hạ vỏ 4 ảnh + camera hướng dẫn, Cấp vỏ, MNR LIST, nghiệm thu M&R, Đảo chuyển) → sửa theo ảnh chụp; danh sách chờ Vệ sinh / Xe nâng Hạ-Cấp / Tàu chuyển sang thẻ + `Pager`; thêm Excel cho các màn mobile khác nếu cần; nối SePay / API ngân hàng (Q-032); khi ổn → PR `develop` → `main` + database production.
+
+**▶ ĐIỂM BẮT ĐẦU MỚI 2026-12-05 (sáng):**
 - Database cũ `matran-test` **bỏ**. Database test mới **`matrandepot - staging`** (`mfyrbxkvnlewoxuvajie`): đã `db push` đủ 40/40 migration (tới `20261128000001`), deploy 3 Edge Function, tạo Admin (`admin`, email liên hệ ghi ở `staff.email`).
 - Nhánh làm việc: **`develop`** (tạo từ `main` `8b2844e`). Mỗi việc nhánh `agent/claude/<việc>` → PR vào **`develop`**. Sau test xong mới merge `develop` → `main` + dựng database production riêng.
 - Hướng dẫn nối database / Vercel: `docs/HUONG_DAN_DB_DEVELOP.md`. Kiểm thử 05/12: vitest 306 pass / 14 bỏ qua, build PASS.
