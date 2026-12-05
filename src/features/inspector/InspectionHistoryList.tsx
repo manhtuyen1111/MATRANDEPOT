@@ -48,7 +48,7 @@ export function inspectionRows(state: DepotState): InspectionRow[] {
   const ins: InspectionRow[] = state.gateInOrders
     .filter((o) => o.status !== 'CANCELLED')
     .map((o) => ({
-      kind: 'IN', id: o.id, containerNo: o.containerNo || o.initialContainerHint || '—', condition: o.conditionClass, at: o.fieldRecordedAt,
+      kind: 'IN', id: o.id, containerNo: o.containerNo || o.initialContainerHint || '—', condition: o.conditionClass, at: o.rackInspectedAt || o.fieldRecordedAt, // giám định sau xong → lên đầu
       line: o.shippingLineCode, staff: o.fieldStaffName, done: o.status === 'GATE_IN_OK', dossier: o.masterDossierCode, order: o,
     }));
   const pending = new Set(pendingReleasePhotos(state).map((o) => o.id));
@@ -87,6 +87,7 @@ export const InspectionHistoryList: React.FC<{
   const rows = all.filter((r) => {
     if (move !== 'ALL' && r.kind !== move) return false;
     if (only === 'IN' && outDossiers.has(r.dossier)) return false; // cont đã OUT khỏi bãi → ẩn
+    if (only === 'IN' && r.condition === 'W-SURVEY') return false; // còn chờ GIÁM ĐỊNH SAU → ở tab Giám định sau; xong mới sang Đã giám định
     if (term && !r.containerNo.includes(term)) return false;
     // việc còn CHỜ luôn hiện (không bị lọc thời gian) — như hàng chờ app giám định
     if (!r.done || !from || !to) return true;

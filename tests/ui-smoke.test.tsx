@@ -1617,3 +1617,17 @@ describe('Giám định Hạ vỏ (2026-12-05): không lọc thời gian, ẩn c
     expect(html).not.toContain(`>${out.masterDossierCode}<`);
   });
 });
+
+describe('Giám định sau (2026-12-05): thẻ như Đã giám định; xong thì sang Đã giám định', () => {
+  it('cont W-SURVEY chỉ ở tab Giám định sau (ô IN đồng hồ), không ở Đã giám định', async () => {
+    const { InspectionHistoryList } = await import('../src/features/inspector/InspectionHistoryList');
+    const { pendingRackInspections: pr } = await import('../src/services/depotOperations');
+    const demo = createDemoState();
+    const c = pr(demo)[0];
+    expect(c).toBeTruthy();
+    const done = renderToString(<InspectionHistoryList state={demo} onOpen={noop} only="IN" />);
+    expect(done).not.toContain(`>${c.containerNo}<`);
+    const html = renderToString(<InspectorHaVoMobile section="HA_VO" state={as(demo, 'usr-inspector')} onUpdateState={noop} />);
+    expect(html).toContain('data-testid="inspector-tab-TREN_KE"');
+  });
+});

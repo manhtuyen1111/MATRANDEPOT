@@ -9,7 +9,9 @@ import { PhotoCamera } from '../../components/PhotoCamera';
 import { ContainerNoInput, rememberPrefix } from '../../components/ContainerNoInput';
 import { ContainerScanner } from '../../components/ContainerScanner';
 import { PhotoThumbs } from '../../components/EeirSurveyFields';
-import { InspectionHistoryList } from './InspectionHistoryList';
+import { InspectionHistoryList, MoveBox } from './InspectionHistoryList';
+import { matchContainerNo } from '../../services/containerSearch';
+import { Pager, usePageSize } from '../../components/shared';
 import { ReleasePhotoQueue } from './ReleasePhotoQueue';
 import { pendingReleasePhotos, RELEASE_PHOTO_MAX, RELEASE_PHOTO_MIN, releaseContainerOf } from '../../services/releasePhoto';
 import {
@@ -17,6 +19,7 @@ import {
   ArrowRight,
   Camera,
   Check,
+  Search,
   CheckCircle2,
   Clock,
   Eye,
@@ -116,6 +119,14 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
   const [tab, setTab] = useState<'HA_VO' | 'CAP_VO' | 'TREN_KE'>(section === 'CAP_VO' ? 'CAP_VO' : 'HA_VO');
   const rackQueue = pendingRackInspections(state);
   const [rackId, setRackId] = useState<string | null>(null);
+  // Giám định sau: tìm + chia trang như Đã giám định
+  const [rackQ, setRackQ] = useState('');
+  const [rackPage, setRackPage] = useState(1);
+  const [rackSize, setRackSize] = usePageSize('giam-dinh-sau', 20);
+  const rackRows = rackQueue.filter((c) => matchContainerNo(c.containerNo, rackQ));
+  const rackPages = Math.max(1, Math.ceil(rackRows.length / rackSize));
+  const rackCur = Math.min(rackPage, rackPages);
+  const rackPageRows = rackRows.slice((rackCur - 1) * rackSize, rackCur * rackSize);
   const [rackInsp, setRackInsp] = useState<InspectionValue>(EMPTY_INSPECTION);
   const [rackSurvey, setRackSurvey] = useState<InspectionSurvey>(EMPTY_SURVEY); // DEC-204: cont MSK trên kệ theo eEIR
 
@@ -416,22 +427,36 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
 
       {tab === 'TREN_KE' && (
         <div className="space-y-2" data-testid="rack-inspection-list">
-          {rackQueue.length === 0 && <div className="rounded-lg border border-line bg-white p-8 text-center text-xs text-ink-muted">Không có cont nào chờ giám định sau (trên kệ).</div>}
-          {rackQueue.map((c) => {
+          {/* 2026-12-05: hiển thị như danh sách Đã giám định — ô IN có đồng hồ (đang chờ), số cont + hãng | W-SURVEY; mã hồ sơ | giờ hạ */}
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" aria-hidden />
+            <input value={rackQ} onChange={(e) => { setRackQ(e.target.value.toUpperCase()); setRackPage(1); }} placeholder="Tìm số container" aria-label="Tìm cont giám định sau"
+              className="h-9 w-full rounded-lg border border-line-strong bg-white py-1 pl-9 pr-24 font-mono text-sm text-ink" />
+            <span className="pointer-events-none absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1">
+              <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-50 px-1.5 py-px text-[11px] font-semibold text-ink"><Clock className="h-3 w-3" />{rackRows.length} chờ</span>
+            </span>
+          </div>
+          {rackRows.length === 0 && <div className="rounded-xl border border-line bg-white p-8 text-center text-xs text-ink-muted">Không có cont nào chờ giám định sau (trên kệ).</div>}
+          {rackPageRows.map((c) => {
             const open = rackId === c.id;
             const onRack = c.status === 'IN_YARD';
             return (
-              <div key={c.id} className={`rounded-lg border bg-white ${open ? 'border-navy-900' : 'border-line'}`}>
-                <button type="button" onClick={() => { setRackId(open ? null : c.id); setRackInsp(EMPTY_INSPECTION); setRackSurvey({ ...EMPTY_SURVEY, size: c.size }); setErrorMsg(null); }} className="grid w-full grid-cols-[1fr_auto] items-center gap-2 p-3 text-left text-xs">
-                  <span className="space-y-0.5">
-                    <span className="flex items-center gap-2"><ContainerNo no={c.containerNo} className="text-sm" /><span className="font-semibold">{c.size} {c.type}</span></span>
-                    <span className="block font-mono text-ink-muted">{c.masterDossierCode}</span>
+              <div key={c.id} className={`overflow-hidden rounded-xl border bg-white ${open ? 'border-navy-900' : 'border-line'}`}>
+                <button type="button" onClick={() => { setRackId(open ? null : c.id); setRackInsp(EMPTY_INSPECTION); setRackSurvey({ ...EMPTY_SURVEY, size: c.size }); setErrorMsg(null); }}
+                  className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left active:bg-canvas" aria-label={`IN ${c.containerNo}`}>
+                  <MoveBox move="IN" done={false} />
+                  <span className="min-w-0 flex-1 space-y-0.5">
+                    <span className="flex items-center gap-2 whitespace-nowrap">
+                      <span className="font-mono text-sm font-bold tracking-wide text-ink">{c.containerNo}</span>
+                      {c.shippingLineCode && <span className="rounded bg-canvas px-1.5 py-px text-[10px] font-bold text-ink-muted">{c.shippingLineCode}</span>}
+                      <span className={`ml-auto rounded-md px-1.5 py-0.5 text-[11px] font-bold ${onRack ? 'bg-amber-50 text-amber-800' : 'bg-canvas text-ink-muted'}`}>{onRack ? 'W-SURVEY' : 'CHỜ HẠ KỆ'}</span>
+                    </span>
+                    <span className="flex items-center gap-2 whitespace-nowrap text-[11px] text-ink-muted">
+                      <span className="min-w-0 truncate font-mono font-semibold">{c.masterDossierCode}</span>
+                      <span className="ml-auto shrink-0 font-mono tabular-nums">{formatDateTime(c.gateInAt)}</span>
+                    </span>
                   </span>
-                  <span className="text-right">
-                    {onRack ? <LocationText loc={c} className="font-mono font-semibold" /> : <span className="rounded bg-amber-100 px-2 py-1 font-bold text-amber-800">Chờ Xe nâng hạ kệ</span>}
-                  </span>
-                </button>
-                {open && (
+                </button>                {open && (
                   <div className="space-y-3 border-t border-line p-3">
                     {onDossierLink(c.masterDossierCode)}
                     {isEeirLine(c.shippingLineCode) && <EeirMoveLine state={state} source="HA_VO" />}
@@ -473,6 +498,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
               </div>
             );
           })}
+          {rackRows.length > 0 && <Pager page={rackCur} pageCount={rackPages} total={rackRows.length} onPage={setRackPage} pageSize={rackSize} onPageSize={setRackSize} />}
         </div>
       )}
 
