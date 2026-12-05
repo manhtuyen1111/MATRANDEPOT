@@ -1581,3 +1581,15 @@ describe('DEC-212: Tài chính điện thoại = thẻ gọn', () => {
     expect(src).toContain('<div className="hidden lg:block"><table className="data-table');
   });
 });
+
+describe('M&R Sửa chữa (theo tab MNR app MNR-V3): Danh sách M&R + nút + nghiệm thu', () => {
+  it('danh sách cont CHỜ SC + nút + Chụp ảnh nghiệm thu MNR', async () => {
+    const { RepairMobile } = await import('../src/features/field-queues/RepairMobile');
+    const demo = createDemoState();
+    const html = renderToString(<RepairMobile state={as(demo, 'usr-repair')} onUpdateState={noop} />).replace(/<!-- -->/g, '');
+    expect(html).toContain('data-testid="repair-mobile"');
+    expect(html).toContain('Danh sách M&amp;R');
+    expect(html).toContain('aria-label="Chụp ảnh nghiệm thu MNR"');
+    expect(html).toContain('CHỜ SC');
+  });
+});

@@ -41,11 +41,7 @@ export const ForkliftHome: React.FC<{
     );
   }
   const n = (id: ForkliftTaskId) => badges[id] || 0;
-  const chips = [
-    { label: 'CHỜ HẠ', value: n('XN_CHO_HA_VO'), cls: 'border-amber-200 bg-amber-50 text-amber-700', id: 'XN_CHO_HA_VO' as const },
-    { label: 'CHỜ CẤP', value: n('XN_CHO_CAP_VO'), cls: 'border-line bg-white text-ink', id: 'XN_CHO_CAP_VO' as const },
-    { label: 'TÀU', value: n('XN_NHAP_TAU') + n('XN_XUAT_TAU'), cls: 'border-success-fg/30 bg-success-bg text-success-fg', id: (tasks.includes('XN_NHAP_TAU') ? 'XN_NHAP_TAU' : 'XN_XUAT_TAU') as ForkliftTaskId },
-  ].filter((c) => tasks.includes(c.id));
+
   return (
     <div className="mx-auto w-full max-w-sm space-y-3 pb-24" data-testid="forklift-home">
       <div className="flex items-center gap-2 rounded-xl border border-line bg-white p-2.5">
@@ -54,16 +50,7 @@ export const ForkliftHome: React.FC<{
         <span className="ml-auto font-mono text-xs text-ink-muted">{shown.reduce((s, t) => s + n(t.id), 0)} việc chờ</span>
       </div>
 
-      {chips.length > 0 && (
-        <div className={`grid gap-1.5 ${chips.length === 3 ? 'grid-cols-3' : chips.length === 2 ? 'grid-cols-2' : 'grid-cols-1'}`}>
-          {chips.map((c) => (
-            <button key={c.label} type="button" onClick={() => onOpen(c.id)} className={`flex min-h-10 items-center justify-between rounded-lg border px-2 py-1.5 active:scale-95 ${c.cls}`}>
-              <span className="truncate text-[11px] font-semibold uppercase tracking-tight">{c.label}</span>
-              <span className="ml-1 font-mono text-sm font-bold">{c.value}</span>
-            </button>
-          ))}
-        </div>
-      )}
+      {/* 2026-12-05: bỏ 3 thẻ tóm tắt CHỜ HẠ / CHỜ CẤP / TÀU — số chờ đã có trên từng ô */}
 
       <div className="grid grid-cols-3 gap-x-2 gap-y-4 px-1 py-1">
         {shown.map((t) => <OpTile key={t.id} task={{ id: t.id, top: t.top, bottom: t.bottom, icon: t.icon, tone: t.tone, badge: n(t.id) }} onOpen={(id) => onOpen(id as ForkliftTaskId)} />)}

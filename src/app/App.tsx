@@ -24,6 +24,7 @@ import {
 import { DeptBackBar, DeptHome } from '../components/DeptHome';
 import { CapVoIcon, HaVoIcon, NhapTauIcon, XuatTauIcon, type OpTone } from '../components/OpIcons';
 import { OperationsBoard } from '../features/dashboard/OperationsBoard';
+import { RepairMobile } from '../features/field-queues/RepairMobile';
 import { startTableCards } from '../lib/tableCards';
 import { GlobalContainerSearch } from '../components/GlobalContainerSearch';
 import { K80InternalTicket, ROLE_LABELS, WorkspaceMenuId } from '../types/depot';
@@ -403,7 +404,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
   });
   const vg = visibleMenu.find((g) => g.key === activeGroup?.key && HOME_GROUPS.includes(g.key) && g.items.length > 1);
   const mobileHomeGroup = vg && mobileItems.some((m) => m.top === vg.key) ? vg : undefined;
-  const subTabs =(visibleMenu.find((g) => g.key === activeGroup?.key)?.items || []).map((i) => ({ id: i.id, label: i.label, badge: badges[i.id], urgent: urgent(i.id) }));
+  const subTabs = (visibleMenu.find((g) => g.key === activeGroup?.key)?.items || []).filter((i) => i.mobile).map((i) => ({ id: i.id, label: i.label, badge: badges[i.id], urgent: urgent(i.id) }));
 
   const renderNav = (rail: boolean) => (
     <nav aria-label="Menu tác nghiệp" className="space-y-1 text-xs">
@@ -668,7 +669,9 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
           {VESSEL_FIELD_MENUS.includes(activeMenu as VesselFieldMode) && !isForkliftMenu(activeMenu) && (
             <VesselFieldMobile key={activeMenu} kind={activeMenu as VesselFieldMode} state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />
           )}
-          {FIELD_QUEUE_MENUS.includes(activeMenu as FieldQueueMode) && !isForkliftMenu(activeMenu) && (
+          {/* M&R Sửa chữa (2026-12-05, theo tab MNR app MNR-V3): Danh sách M&R + nút + nghiệm thu */}
+          {activeMenu === 'SC_CHO_SUA_CHUA' && <RepairMobile state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />}
+          {FIELD_QUEUE_MENUS.includes(activeMenu as FieldQueueMode) && !isForkliftMenu(activeMenu) && activeMenu !== 'SC_CHO_SUA_CHUA' && (
             <FieldQueueWorkspaces
               mode={activeMenu as FieldQueueMode}
               state={state}
