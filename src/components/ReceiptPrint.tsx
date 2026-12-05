@@ -182,6 +182,24 @@ export const ReceiptPaymentBody: React.FC<{ state: DepotState; receipt: PaymentR
   );
 };
 
+// KHỐI YÊU CẦU XUẤT HÓA ĐƠN GỌN (người dùng 2026-12-05) — dùng ở chứng từ Hạ vỏ / Cấp vỏ giao khách thay khối PHIẾU THU:
+//   QR (mở trang hóa đơn) | hướng dẫn 1 dòng + đường link + MÃ BẢO MẬT
+export const InvoiceRequestBox: React.FC<{ secret: string }> = ({ secret }) => {
+  const url = invoicePortalUrl();
+  return (
+    <div className="flex items-center gap-2 border border-slate-800 px-1.5 py-1.5" data-testid="invoice-request">
+      <div className="shrink-0 bg-white"><QrImage value={url} size={64} /></div>
+      <div className="min-w-0 flex-1 leading-tight">
+        <p className="text-[11px] font-black uppercase tracking-wide">Yêu cầu xuất hóa đơn</p>
+        <p className="text-[9.5px]">Quét mã QR hoặc truy cập:</p>
+        <p className="break-all text-[9.5px] font-bold">{url.replace(/^https?:\/\//, '')}</p>
+        <p className="mt-1 text-[9.5px]">Mã bảo mật</p>
+        <p className="text-sm font-black tracking-[0.18em]">{secret}</p>
+      </div>
+    </div>
+  );
+};
+
 // ---------------------------------------------------------------------------
 // LỚP IN: gắn thẳng vào <body> để không bị cắt bởi cửa sổ (modal) đang mở; chỉ hiện khi in
 // ---------------------------------------------------------------------------

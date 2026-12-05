@@ -409,16 +409,15 @@ describe('DEC-162: PHIẾU TRẢ KHÁCH HÀNG — gộp EEIR + phiếu thu, đ�
     expect(html).toContain(`Mã QR ${t.qrCode}`); // QR tác nghiệp ở đầu phiếu như phiếu tác nghiệp
     expect(html).toContain(t.containerNo);
     expect(html).not.toContain('LỘ TRÌNH');
-    expect(html).toContain('>PHIẾU THU<');
-    expect(html).not.toContain('THÔNG TIN THANH TOÁN');
-    expect(html).toContain('Khách hàng');
-    expect(html).not.toContain('Bên thanh toán');
-    expect(html).toContain(pack.receipts[0].receiptNo);
-    expect(html).toContain('data-testid="invoice-secret"');
+    // 2026-12-05: bỏ khối PHIẾU THU — chỉ còn YÊU CẦU XUẤT HÓA ĐƠN (QR + link + mã bảo mật)
+    expect(html).not.toContain('>PHIẾU THU<');
+    expect(html).not.toContain(pack.receipts[0].receiptNo);
+    expect(html).toContain('data-testid="invoice-request"');
+    expect(html).toContain(pack.receipts[0].invoiceSecret!);
     expect(html).not.toContain('BẢN IN LẠI');
     const re = strip(renderToString(<CustomerSlipK80 state={demo} ticket={t} receipts={pack.receipts} printNo={2} />));
     expect(re).toContain('BẢN IN LẠI — LẦN 2');
-    expect(re.indexOf('BẢN IN LẠI')).toBeGreaterThan(re.indexOf('>PHIẾU THU<')); // nhãn in lại nằm dưới khối phiếu thu
+    expect(re.indexOf('BẢN IN LẠI')).toBeGreaterThan(re.indexOf('invoice-request')); // nhãn in lại nằm dưới khối hóa đơn
     // Đếm in = bộ đếm phiếu thu (lớn nhất của các phiếu thu kèm theo)
     expect(slipPrintCount([])).toBe(0);
     expect(slipPrintCount([{ ...pack.receipts[0], printLog: [{ at: 'x', by: 'a' }, { at: 'y', by: 'b' }] }])).toBe(2);
@@ -427,9 +426,8 @@ describe('DEC-162: PHIẾU TRẢ KHÁCH HÀNG — gộp EEIR + phiếu thu, đ�
     const s = createInitialState();
     const t = s.k80Tickets[0];
     const html = strip(renderToString(<CustomerSlipK80 state={s} ticket={t} receipts={[]} />));
-    expect(html).toContain('>PHIẾU THU<');
-    expect(html).toContain('không phát hành phiếu thu lượt này');
-    expect(html).not.toContain('data-testid="invoice-secret"');
+    expect(html).toContain(t.paymentLabel);
+    expect(html).not.toContain('data-testid="invoice-request"');
   });
 });
 

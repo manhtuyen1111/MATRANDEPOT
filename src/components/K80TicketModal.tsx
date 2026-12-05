@@ -2,7 +2,7 @@ import React from 'react';
 import { Check, Copy, Printer, X } from 'lucide-react';
 import { QrImage } from './Qr';
 import { printNow } from './printNow';
-import { PrintFooter, PrintPortal, ReceiptPaymentBody, Signatures } from './ReceiptPrint';
+import { InvoiceRequestBox, PrintFooter, PrintPortal, Signatures } from './ReceiptPrint';
 import { receiptCollectorName } from '../services/payments';
 import { K80InternalTicket, PaymentReceipt, VesselList, VesselListItem } from '../types/depot';
 import { conditionLabel } from '../types/depot';
@@ -123,25 +123,17 @@ export const CustomerSlipK80: React.FC<{ ticket: K80InternalTicket; state: Depot
   <div className="k80-sheet mx-auto border-2 border-dashed border-slate-800 bg-white px-2 py-2 font-mono text-[11px] leading-snug text-ink">
     <TicketHeader ticket={ticket} state={state} />
     <TicketInfoRows ticket={ticket} />
-    <div className="border-t-2 border-slate-800 pt-2">
-      <p className="text-center text-xs font-black tracking-wider">PHIẾU THU</p>
-      {receipts.length === 0 ? (
-        <p className="mt-1 text-center text-[10px]">{ticket.paymentLabel} — không phát hành phiếu thu lượt này.</p>
-      ) : (
-        receipts.map((r) => (
-          <div key={r.id} className="[&+&]:mt-2 [&+&]:border-t [&+&]:border-dotted [&+&]:border-line-strong">
-            <ReceiptPaymentBody state={state} receipt={r} inSlip />
-          </div>
-        ))
-      )}
-      {printNo && printNo > 1 && <p className="mt-2 border-2 border-rose-600 py-0.5 text-center text-[11px] font-black text-rose-600">BẢN IN LẠI — LẦN {printNo}</p>}
+    {/* 2026-12-05: bỏ khối PHIẾU THU — chỉ còn YÊU CẦU XUẤT HÓA ĐƠN (QR + link + mã bảo mật) cho phiếu gọn */}
+    <div className="space-y-1.5 border-t-2 border-slate-800 pt-2">
+      {receipts.filter((r) => r.invoiceSecret).map((r) => <InvoiceRequestBox key={r.id} secret={r.invoiceSecret!} />)}
+      {!receipts.some((r) => r.invoiceSecret) && <p className="text-center text-[10px]">{ticket.paymentLabel}</p>}
+      {printNo && printNo > 1 && <p className="border-2 border-rose-600 py-0.5 text-center text-[11px] font-black text-rose-600">BẢN IN LẠI — LẦN {printNo}</p>}
     </div>
     <Signatures
       left="Lái xe / Khách hàng"
       right="Văn phòng xác nhận"
       rightName={receipts[0] ? receiptCollectorName(state, receipts[0]) : state.currentUser.fullName}
     />
-    {state.companyProfile.bankAccount && receipts.length > 0 && <p className="mt-2 text-center text-[10px] text-ink-muted">TK ngân hàng: {state.companyProfile.bankAccount}</p>}
     <PrintFooter note={printNo ? `lần in thứ ${printNo}` : undefined} />
   </div>
 );
