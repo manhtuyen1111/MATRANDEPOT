@@ -626,18 +626,23 @@ export const Pager: React.FC<{
           {total} bản ghi
         </span>
         {onPageSize && (
-          <select value={pageSize} onChange={(e) => { onPageSize(Number(e.target.value)); onPage(1); }} aria-label="Số dòng mỗi trang"
-            className="h-7 w-14 rounded-md border border-line-strong bg-white px-1 text-[11px] font-semibold text-ink">
-            {PAGE_SIZE_OPTIONS.map((n) => <option key={n} value={n}>{n}</option>)}
-          </select>
+          // Ô chọn số dòng NHỎ: hiện nhãn gọn "20 ▾"; ô select thật trong suốt phủ lên (vẫn 16px → điện thoại không tự phóng to)
+          <label className="relative inline-flex h-6 items-center gap-0.5 rounded-md border border-line-strong bg-white px-1.5 text-[11px] font-semibold text-ink">
+            {pageSize}<ChevronDown className="h-3 w-3 text-ink-muted" />
+            <select value={pageSize} onChange={(e) => { onPageSize(Number(e.target.value)); onPage(1); }} aria-label="Số dòng mỗi trang"
+              className="absolute inset-0 h-full w-full cursor-pointer opacity-0">
+              {PAGE_SIZE_OPTIONS.map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
+          </label>
         )}
+
         {onPageSize && <span className="hidden whitespace-nowrap sm:inline">dòng / trang</span>}
       </span>
       <div className="inline-flex shrink-0 items-center overflow-hidden rounded-lg border border-line-strong bg-white">
         <button type="button" disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label="Trang trước" className={nav}>
           <ChevronLeft className="h-4 w-4" /><span className="sr-only">Trước</span>
         </button>
-        <span className="flex h-8 min-w-[3.25rem] items-center justify-center border-x border-line-strong px-2 font-mono text-[11px] font-semibold text-ink">
+        <span className="flex h-7 min-w-[2.75rem] items-center justify-center border-x border-line-strong px-2 font-mono text-[11px] font-semibold text-ink">
           {page}/{pageCount}
         </span>
         <button type="button" disabled={page >= pageCount} onClick={() => onPage(page + 1)} aria-label="Trang sau" className={nav}>
