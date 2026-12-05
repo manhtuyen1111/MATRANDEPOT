@@ -76,7 +76,9 @@ export const InspectionFields: React.FC<{
   stuffingOptions: string[];
   // DEC-203: hãng MSK — mục 1 ghi tình trạng theo eEIR (Không hư / Hao mòn / Hư bên thứ 3), AV / DAMAGE tự tính
   survey?: { value: InspectionSurvey; onChange: (s: InspectionSurvey) => void; fixedSize?: string; hasDoorPhoto?: boolean; catalog?: SurveyCatalog; hideSize?: boolean };
-}> = ({ value: v, onChange, progressive, allowDeferred, hideCleaning, hideCondition, stuffingOptions, survey }) => {
+  // Như app giám định (2026-12-05): đã chọn GIÁM ĐỊNH TRỰC TIẾP ở màn thông tin → hiện thẳng các nhóm ảnh eEIR, không cần bấm "GIÁM ĐỊNH THEO eEIR"
+  surveyDirect?: boolean;
+}> = ({ value: v, onChange, progressive, allowDeferred, hideCleaning, hideCondition, stuffingOptions, survey, surveyDirect }) => {
   const set = (patch: Partial<InspectionValue>) => onChange({ ...v, ...patch });
   const toggleCleaning = (item: FieldCleaningItem) => {
     if (item === 'KHÔNG VỆ SINH') return set({ cleaning: ['KHÔNG VỆ SINH'] });
@@ -100,7 +102,9 @@ export const InspectionFields: React.FC<{
 
   return (
     <div className="space-y-3">
-      {hideCondition ? null : survey ? (
+      {hideCondition ? null : survey && surveyDirect ? (
+        <EeirSurveyFields value={survey.value} onChange={setSurvey} fixedSize={survey.fixedSize} hasDoorPhoto={survey.hasDoorPhoto} catalog={survey.catalog} hideSize={survey.hideSize} />
+      ) : survey ? (
         <Section title={allowDeferred ? '1. TÌNH TRẠNG (eEIR Maersk) / GIÁM ĐỊNH SAU *' : '1. TÌNH TRẠNG (eEIR Maersk) *'}>
           <div className="grid grid-cols-2 gap-2">
             <button

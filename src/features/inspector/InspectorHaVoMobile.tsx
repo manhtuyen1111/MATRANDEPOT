@@ -196,6 +196,18 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
       (!surveyMode || isDeferred || Boolean(survey.size)) // cont MSK: chọn SIZE CONT trước khi giám định
   );
 
+  // Nút LƯU PHIẾU (như app giám định): số ảnh + câu nhắc còn thiếu gì
+  const photoCount = (doorPhotoDataUrl ? 1 : 0) + (surveyMode && !isDeferred
+    ? survey.noDamagePhotos.length + survey.wearTearPhotos.length + survey.damages.reduce((s, d) => s + d.photos.length, 0)
+    : 0);
+  const saveHint = !doorPhotoDataUrl ? 'Chụp ảnh cửa cont.'
+    : !conditionClass ? 'Chọn tình trạng giám định.'
+    : surveyMode && !isDeferred && !survey.size ? 'Chọn Size cont.'
+    : !isDamageValid ? 'Cont DAMAGE: ghi ít nhất 1 chỗ hư.'
+    : !isDeferred && !isStuffingValid ? 'Chọn Phân loại đóng hàng.'
+    : cleaningItems.length === 0 ? 'Chọn Tình trạng vệ sinh.'
+    : !isDeferred && !isYearValid ? 'Nhập AGE (năm sản xuất).' : '';
+
   const handleNextToConfirm = () => {
     setErrorMsg(null);
     if (!doorPhotoDataUrl) {
@@ -211,7 +223,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
         setErrorMsg('Vui lòng chọn TÌNH TRẠNG VỆ SINH.');
         return;
       }
-      setIsReadyToConfirmStep(true);
+      handleConfirmOperation(); // lưu thẳng như app giám định (không còn màn xác nhận riêng)
       return;
     }
     if (!isDamageValid) {
@@ -232,7 +244,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
       setErrorMsg('Vui lòng chọn hoặc nhập năm sản xuất AGE hợp lệ (4 chữ số, VD: 2018).');
       return;
     }
-    setIsReadyToConfirmStep(true);
+    handleConfirmOperation(); // lưu thẳng như app giám định
   };
 
   const handleConfirmOperation = () => {
@@ -592,63 +604,25 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
 
       {/* MODAL TẠO TÁC NGHIỆP MỚI THEO TỪNG BƯỚC (STEP-BY-STEP) */}
       {activeKey && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto">
-          <div className="my-auto w-full max-w-md rounded-lg border border-line bg-white p-4 shadow-xl max-h-[92vh] overflow-y-auto space-y-4">
-            {/* HEADER MÃ HỒ SƠ CHÍNH */}
-            <div className="flex items-center justify-between border-b border-line pb-2.5">
-              <div>
-                <span className="text-[11px] text-ink-muted block">
-                  MÃ HỒ SƠ HẠ VỎ (dự kiến — cấp chính thức khi xác nhận)
-                </span>
-                <span className="font-mono text-base font-bold text-navy-700">
-                  {activeKey}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  stopCameraStream();
-                  setActiveKey(null);
-                  setIsReadyToConfirmStep(false);
-                }}
-                className="rounded border border-line px-2.5 py-1 text-xs text-ink-muted hover:bg-canvas"
-              >
-                Đóng
-              </button>
-            </div>
-
-            {/* THANH TIẾN TRÌNH 3 BƯỚC RÕ RÀNG */}
-            <div className="grid grid-cols-3 gap-1.5 text-center text-[11px] font-bold">
-              <div
-                className={`rounded py-1.5 ${
-                  !infoDone
-                    ? 'bg-navy-900 text-white'
-                    : 'bg-emerald-100 text-emerald-800'
-                }`}
-              >
-                1. Số cont + Ảnh
-              </div>
-              <div
-                className={`rounded py-1.5 ${
-                  infoDone && !isReadyToConfirmStep
-                    ? 'bg-navy-900 text-white'
-                    : isReadyToConfirmStep
-                    ? 'bg-emerald-100 text-emerald-800'
-                    : 'bg-navy-50 text-ink-muted'
-                }`}
-              >
-                2. Giám định
-              </div>
-              <div
-                className={`rounded py-1.5 ${
-                  isReadyToConfirmStep
-                    ? 'bg-navy-900 text-white'
-                    : 'bg-navy-50 text-ink-muted'
-                }`}
-              >
-                3. Xác Nhận
-              </div>
-            </div>
+        // Người dùng 2026-12-05: GIÁM ĐỊNH MỚI toàn màn hình như app giám định — Thông tin → Chụp → LƯU PHIẾU
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-canvas" role="dialog" aria-label="Giám định mới" data-testid="inspector-new">
+          <div className="sticky top-0 z-10 flex items-center gap-2 bg-navy-900 px-3 pb-2 text-white" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top, 0px))' }}>
+            <button
+              type="button"
+              aria-label="Đóng"
+              onClick={() => {
+                stopCameraStream();
+                setActiveKey(null);
+                setIsReadyToConfirmStep(false);
+              }}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg hover:bg-white/10"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            <span className="flex-1 text-base font-bold">Giám định mới · Hạ vỏ</span>
+            <span className="font-mono text-[11px] text-white/70" title="Mã dự kiến — cấp chính thức khi lưu">{activeKey}</span>
+          </div>
+          <div className="mx-auto w-full max-w-lg space-y-3 p-3 pb-28">
 
             {errorMsg && (
               <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-2.5 text-xs text-red-800">
@@ -755,50 +729,54 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
-            ) : !isReadyToConfirmStep ? (
+            ) : (
               /* ==============================================================
                  BƯỚC 2: CHỌN GIÁM ĐỊNH TRỰC TIẾP / GIÁM ĐỊNH SAU (DEC-204)
                  YÊU CẦU NHẬP ĐỦ MỚI BẤM NEXT ĐẾN XÁC NHẬN TÁC NGHIỆP
                  ============================================================== */
               <div className="space-y-4">
                 {/* TÓM TẮT BƯỚC 1 + NÚT SỬA */}
-                <div className="flex items-center justify-between gap-2 rounded-lg border border-line bg-canvas p-2">
-                  <div className="flex items-center gap-2.5">
-                    <img src={doorPhotoDataUrl} alt="Ảnh cửa container" className="h-14 w-20 rounded border border-line-strong object-cover" />
-                    <div className="text-xs">
-                      <span className="block font-mono text-sm font-bold text-ink" data-testid="inspector-step2-cont">{containerNo || 'Chưa nhập số cont'}</span>
-                      <span className="text-[11px] text-ink-muted">Hãng {lineCode} • {mode === 'DEFERRED' ? 'Giám định sau' : 'Trực tiếp'}{surveyMode && survey.size ? ` • ${survey.size}'` : ''}</span>
+                {/* Như app giám định: ‹ quay lại bước thông tin • số cont • nhãn hãng / phương thức / size */}
+                <div className="flex items-center gap-3 rounded-xl border border-line bg-white px-3 py-2">
+                  <button type="button" onClick={() => setInfoDone(false)} aria-label="Quay lại bước thông tin"
+                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line-strong bg-white text-ink hover:bg-canvas">
+                    <ArrowLeft className="h-[18px] w-[18px]" />
+                  </button>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-mono text-base font-bold text-ink" data-testid="inspector-step2-cont">{containerNo || 'Chưa nhập số cont'}</p>
+                    <div className="mt-0.5 flex flex-wrap gap-1.5">
+                      {[lineCode, mode === 'DEFERRED' ? 'GIÁM ĐỊNH SAU' : 'TRỰC TIẾP', surveyMode && survey.size ? `${survey.size}'` : ''].filter(Boolean).map((x) => (
+                        <span key={x} className="inline-flex items-center rounded-md bg-navy-50 px-1.5 py-0.5 text-xs font-semibold text-navy-700">{x}</span>
+                      ))}
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setInfoDone(false)}
-                    className="inline-flex items-center gap-1 rounded border border-line-strong bg-white px-2.5 py-1.5 text-xs font-semibold text-ink hover:bg-navy-50"
-                  >
-                    <ArrowLeft className="h-3 w-3" />
-                    Sửa
-                  </button>
                 </div>
 
                 {surveyMode && <EeirMoveLine state={state} source="HA_VO" />}
 
                 {/* BƯỚC 2 = MÀN CHỤP: ảnh cửa cont trước (bắt buộc, nhìn rõ số cont) → giám định */}
-                <div className="space-y-1.5 rounded-lg border border-line bg-white p-3" data-testid="inspector-door-block">
-                  <span className="block text-xs font-bold text-ink">ẢNH CỬA CONT *</span>
-                  {doorPhotoDataUrl ? (
-                    <button type="button" data-testid="inspector-door-photo" onClick={handleStartLiveCamera} aria-label="Chụp lại ảnh cửa cont"
-                      className="relative block w-full overflow-hidden rounded-lg border border-success-fg">
-                      <img src={doorPhotoDataUrl} alt="Ảnh cửa container" className="h-44 w-full object-cover" />
-                      <span className="absolute bottom-1.5 right-1.5 rounded bg-black/60 px-2 py-1 text-[11px] font-semibold text-white">Chụp lại</span>
-                    </button>
-                  ) : (
-                    <button type="button" data-testid="inspector-door-photo" onClick={handleStartLiveCamera} aria-label="Chụp ảnh cửa cont"
-                      className="flex h-28 w-full flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-navy-900 bg-navy-50 text-navy-900">
-                      <Camera className="h-8 w-8" />
-                      <span className="text-sm font-bold">CHỤP ẢNH CỬA CONT</span>
-                      <span className="text-[11px] text-ink-muted">Nhìn rõ số container</span>
-                    </button>
-                  )}
+                {/* Nhóm ẢNH CỬA CONT cùng kiểu nhóm ảnh app giám định (tên nhóm + số ảnh, ô ảnh + ô Chụp) */}
+                <div className="space-y-2 rounded-xl border border-line bg-white p-3" data-testid="inspector-door-block">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-semibold text-ink">ẢNH CỬA CONT *</span>
+                    <span className="font-mono text-xs font-semibold text-ink-muted">{doorPhotoDataUrl ? 1 : 0}/1 ảnh</span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {doorPhotoDataUrl ? (
+                      <button type="button" data-testid="inspector-door-photo" onClick={handleStartLiveCamera} aria-label="Chụp lại ảnh cửa cont"
+                        className="relative col-span-2 aspect-[4/3] overflow-hidden rounded-lg border border-success-fg">
+                        <img src={doorPhotoDataUrl} alt="Ảnh cửa container" className="h-full w-full object-cover" />
+                        <span className="absolute bottom-1 right-1 rounded bg-black/60 px-1.5 py-0.5 text-[11px] font-semibold text-white">Chụp lại</span>
+                      </button>
+                    ) : (
+                      <button type="button" data-testid="inspector-door-photo" onClick={handleStartLiveCamera} aria-label="Chụp ảnh cửa cont"
+                        className="flex aspect-square flex-col items-center justify-center gap-0.5 rounded-lg border-2 border-dashed border-line-strong bg-white text-navy-700 active:bg-navy-50">
+                        <Camera className="h-6 w-6" />
+                        <span className="text-xs font-semibold">Chụp</span>
+                      </button>
+                    )}
+                  </div>
+                  {!doorPhotoDataUrl && <p className="text-xs text-ink-muted">Chụp cửa cont nhìn rõ số container.</p>}
                   {cameraOpen && (
                     <PhotoCamera
                       title="Ảnh cửa cont"
@@ -823,6 +801,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                 {/* UI-02: form Giám định dùng chung (hiện lần lượt từng mục) */}
                 {mode && <InspectionFields
                   progressive
+                  surveyDirect={surveyMode && mode === 'DIRECT'}
                   hideCondition={mode === 'DEFERRED'}
                   stuffingOptions={lineStuffing}
                   survey={surveyMode ? { value: survey, onChange: setSurvey, catalog: surveyCatalogOf(state, lineCode), hideSize: true } : undefined}
@@ -844,120 +823,21 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                   }}
                 />}
 
-                {/* NÚT TIẾP TỤC (NEXT) -> CHỈ HIỂN THỊ KHI ĐÃ NHẬP XONG ĐỦ CẢ 4 MỤC */}
-                {isAllFieldsValid && (
-                  <button
-                    type="button"
-                    onClick={handleNextToConfirm}
-                    className="flex w-full items-center justify-center gap-2 rounded-lg bg-navy-900 px-4 py-3 text-sm font-bold text-white transition hover:bg-navy-700 active:scale-98"
-                  >
-                    <span>TIẾP TỤC (NEXT) ĐẾN XÁC NHẬN TÁC NGHIỆP</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </button>
-                )}
-              </div>
-            ) : (
-              /* ==============================================================
-                 BƯỚC 3: ĐÃ NHẬP ĐỦ & BẤM NEXT -> HIỂN THỊ MÀN XÁC NHẬN TÁC NGHIỆP
-                 ============================================================== */
-              <div className="space-y-4">
-                <div className="rounded-lg border border-line bg-canvas p-3 space-y-2.5 text-xs">
-                  <img
-                    src={doorPhotoDataUrl}
-                    alt="Ảnh cửa container"
-                    className="h-40 w-full rounded object-cover border border-line-strong"
-                  />
-
-                  <div className="grid grid-cols-2 gap-2 pt-1">
-                    <div className="rounded bg-white p-2 border border-line">
-                      <span className="text-[10px] text-ink-muted block">SỐ CONTAINER</span>
-                      <span className="font-mono text-sm font-bold text-ink">{containerNo || 'Văn phòng nhập'}</span>
-                    </div>
-                    <div className="rounded bg-white p-2 border border-line">
-                      <span className="text-[10px] text-ink-muted block">GIÁM ĐỊNH</span>
-                      <span className="text-sm font-bold text-ink">{isDeferred ? 'SAU (lên kệ)' : 'TRỰC TIẾP'}</span>
-                    </div>
-                    <div className="rounded bg-white p-2 border border-line">
-                      <span className="text-[10px] text-ink-muted block">
-                        TRẠNG THÁI
-                      </span>
-                      <span
-                        className={`font-bold text-sm ${
-                          conditionClass === 'DAMAGE'
-                            ? 'text-rose-600'
-                            : isDeferred
-                            ? 'text-amber-700'
-                            : 'text-emerald-600'
-                        }`}
-                      >
-                        {conditionLabel(conditionClass)}
-                      </span>
-                      {conditionClass === 'DAMAGE' && (
-                        <p className="text-[11px] text-rose-700">
-                          {[...selectedDamageRemarks, customDamageNote.trim()]
-                            .filter(Boolean)
-                            .join(', ')}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="rounded bg-white p-2 border border-line">
-                      <span className="text-[10px] text-ink-muted block">
-                        ĐÓNG HÀNG & AGE
-                      </span>
-                      <span className="font-bold text-sm text-ink">
-                        {isDeferred ? 'Bổ sung trên kệ' : `${stuffingClass} • Năm ${manufactureYear}`}
-                      </span>
-                    </div>
-
-                    <div className="col-span-2 rounded bg-white p-2 border border-line">
-                      <span className="text-[10px] text-ink-muted block">
-                        TÌNH TRẠNG VỆ SINH
-                      </span>
-                      <span className="font-bold text-ink">
-                        {cleaningItems.join(', ')}
-                      </span>
-                    </div>
-                    {/* DEC-203: tóm tắt tình trạng eEIR (cont MSK) */}
-                    {surveyMode && !isDeferred && (
-                      <div className="col-span-2 space-y-1 rounded bg-white p-2 border border-line" data-testid="eeir-summary">
-                        <span className="text-[10px] text-ink-muted block">TÌNH TRẠNG eEIR</span>
-                        <span className="block font-semibold text-ink">
-                          Size {survey.size}' • Không hư {1 + survey.noDamagePhotos.length} ảnh • Hao mòn {survey.wearTearPhotos.length} ảnh • Hư bên thứ 3 {survey.damages.length} chỗ
-                        </span>
-                        {survey.damages.map((d) => (
-                          <span key={d.id} className="block text-[11px] text-danger-fg">
-                            <span className="font-mono font-bold">{d.location}</span> {damageTypeLabel(d.damageType)} • {damageSourceLabel(d.source)} • {d.photos.length} ảnh
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                    {isDeferred && (
-                      <div className="col-span-2 rounded border border-amber-500 bg-amber-50 p-2 text-center text-sm font-black text-amber-800">
-                        HẠ KỆ GIÁM ĐỊNH
-                      </div>
-                    )}
+                {/* Như app giám định: nút LƯU PHIẾU · n ảnh dính đáy màn — bấm là lưu (không còn bước xác nhận riêng) */}
+                <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-canvas/95 px-3 pt-2 backdrop-blur" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom, 0px))' }}>
+                  <div className="mx-auto w-full max-w-lg space-y-1">
+                    {!isAllFieldsValid && <p className="text-center text-xs text-ink-muted" data-testid="inspector-save-hint">{saveHint}</p>}
+                    <button
+                      type="button"
+                      data-testid="inspector-save"
+                      onClick={handleNextToConfirm}
+                      disabled={!isAllFieldsValid}
+                      className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-navy-900 px-4 text-sm font-bold text-white transition hover:bg-navy-700 disabled:opacity-45"
+                    >
+                      <Send className="h-4 w-4" />
+                      <span>LƯU PHIẾU · {photoCount} ảnh</span>
+                    </button>
                   </div>
-                </div>
-
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setIsReadyToConfirmStep(false)}
-                    className="inline-flex items-center justify-center gap-1 rounded-lg border border-line-strong bg-white px-3.5 py-3 text-xs font-bold text-ink hover:bg-canvas"
-                  >
-                    <ArrowLeft className="h-4 w-4" />
-                    Quay lại sửa
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleConfirmOperation}
-                    className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-700 active:scale-98"
-                  >
-                    <Send className="h-4 w-4" />
-                    XÁC NHẬN TÁC NGHIỆP
-                  </button>
                 </div>
               </div>
             )}
