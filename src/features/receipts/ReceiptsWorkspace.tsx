@@ -272,7 +272,34 @@ export const ReceiptsWorkspace: React.FC<{
             ) : (
               result && (
                 <>
-                  <table className="data-table w-full min-w-[1180px] whitespace-nowrap text-left text-xs">
+                  {/* DEC-212: điện thoại — thẻ gọn: mã phiếu thu | số tiền; tác nghiệp · số cont · phương thức | thời gian; 2 trạng thái. Bấm thẻ mở chi tiết */}
+                  <ul className="divide-y divide-line lg:hidden" data-testid="receipt-cards">
+                    {result.rows.map((row) => {
+                      const { transaction: t, receipt: r } = row;
+                      return (
+                        <li key={t.id}>
+                          <button type="button" onClick={() => setSelectedTxId(t.id)} className={`w-full space-y-1 px-3 py-2.5 text-left text-xs active:bg-canvas ${selectedTxId === t.id ? 'bg-navy-50' : ''}`}>
+                            <span className="flex items-center gap-2">
+                              <span className="font-mono text-[13px] font-bold text-navy-700">{r?.receiptNo || 'Chưa phát hành'}</span>
+                              <span className="ml-auto font-mono text-sm font-black text-ink">{formatVnd(t.amount)}</span>
+                            </span>
+                            <span className="flex items-center gap-1.5 text-ink-muted">
+                              <span className="font-semibold text-ink">{RECEIPT_OPERATION_LABELS[operationOf(row)]}</span>
+                              {t.containerNo && <span className="font-mono">· {t.containerNo}</span>}
+                              <span>· {PAYMENT_METHOD_LABELS[t.method]}</span>
+                              <span className="ml-auto font-mono text-[11px]">{formatViTime(t.createdAt)}</span>
+                            </span>
+                            <span className="flex items-center gap-1.5">
+                              <span className={`whitespace-nowrap rounded px-1.5 py-0.5 text-[11px] font-semibold ${STATUS_STYLE[t.status]}`}>{PAYMENT_TX_STATUS_LABELS[t.status]}</span>
+                              {r && <InvoiceBadge status={receiptInvoiceStatus(state, r)} label={receiptInvoiceLabel(state, r)} />}
+                              <span className="ml-auto min-w-0 truncate text-[11px] text-ink-muted">{t.payerName}</span>
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <div className="hidden lg:block"><table className="data-table w-full min-w-[1180px] whitespace-nowrap text-left text-xs">
                     <thead className="border-b border-line bg-canvas text-[11px] uppercase text-ink-muted">
                       <tr>
                         <th className="whitespace-nowrap px-2 py-2">Mã phiếu thu</th>
@@ -325,7 +352,7 @@ export const ReceiptsWorkspace: React.FC<{
                         );
                       })}
                     </tbody>
-                  </table>
+                  </table></div>
                   <Pager page={result.page} pageCount={result.pageCount} total={result.total} onPage={setPage} pageSize={pageSize} onPageSize={setPageSize} />
                 </>
               )

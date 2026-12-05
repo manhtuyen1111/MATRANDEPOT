@@ -1572,3 +1572,12 @@ describe('DEC-212: Tồn vỏ điện thoại = thẻ gọn, máy tính = bảng
     expect(html).toContain('hidden overflow-x-auto rounded-lg border border-line bg-white lg:block');
   });
 });
+
+describe('DEC-212: Tài chính điện thoại = thẻ gọn', () => {
+  it('có thẻ phiếu thu (lg:hidden) + bảng bọc hidden lg:block', async () => {
+    // danh sách tải sau (usePagedReport) → kiểm tra mã nguồn
+    const src = (await import('node:fs')).readFileSync('src/features/receipts/ReceiptsWorkspace.tsx', 'utf8');
+    expect(src).toContain('data-testid="receipt-cards"');
+    expect(src).toContain('<div className="hidden lg:block"><table className="data-table');
+  });
+});
