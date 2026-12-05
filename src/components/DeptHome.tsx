@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowLeft } from 'lucide-react';
+import { OP_TONE, type OpTone } from './OpIcons';
 
 // ============================================================================
 // MÀN CHÍNH BỘ PHẬN TRÊN ĐIỆN THOẠI (người dùng 2026-12-05): bộ phận nhiều tác nghiệp (Giám định, Văn phòng)
@@ -12,6 +13,7 @@ export interface DeptTask {
   bottom: string;
   icon: React.ComponentType<{ className?: string }>;
   badge?: number;
+  tone?: OpTone; // màu theo tác nghiệp (OpIcons)
 }
 
 export const DeptHome: React.FC<{
@@ -27,25 +29,7 @@ export const DeptHome: React.FC<{
       <span className="ml-auto font-mono text-xs text-ink-muted">{tasks.reduce((s, t) => s + (t.badge || 0), 0)} việc chờ</span>
     </div>
     <div className="grid grid-cols-3 gap-x-2 gap-y-4 px-1 py-1">
-      {tasks.map((t) => {
-        const Icon = t.icon;
-        return (
-          <button key={t.id} type="button" onClick={() => onOpen(t.id)} aria-label={`${t.top} ${t.bottom}`}
-            className="group flex flex-col items-center justify-start p-1.5 transition-transform active:scale-95">
-            <span className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-line bg-white text-navy-700 group-hover:bg-navy-50">
-              <Icon className="h-7 w-7" />
-              {(t.badge || 0) > 0 && (
-                <span className="absolute -right-1.5 -top-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full border-2 border-white bg-red-600 px-1 text-[10.5px] font-black text-white shadow-sm">
-                  {t.badge}
-                </span>
-              )}
-            </span>
-            <span className="mt-1.5 select-none text-center text-[11px] font-semibold uppercase leading-tight tracking-tight text-ink">
-              {t.top}<br /><span className="font-black text-navy-700">{t.bottom}</span>
-            </span>
-          </button>
-        );
-      })}
+      {tasks.map((t) => <OpTile key={t.id} task={t} onOpen={onOpen} />)}
     </div>
   </div>
 );
@@ -59,3 +43,25 @@ export const DeptBackBar: React.FC<{ dept: string; label: string; onBack: () => 
     <span className="truncate text-sm font-bold text-ink">{dept} · {label}</span>
   </div>
 );
+
+// Ô VUÔNG 1 TÁC NGHIỆP — dùng chung Giám định / Văn phòng / Xe nâng (cùng cỡ, nền màu theo tác nghiệp, số chờ đỏ góc)
+export const OpTile: React.FC<{ task: DeptTask; onOpen: (id: string) => void }> = ({ task: t, onOpen }) => {
+  const Icon = t.icon;
+  const tone = OP_TONE[t.tone || 'KHAC'];
+  return (
+    <button type="button" onClick={() => onOpen(t.id)} aria-label={`${t.top} ${t.bottom}`}
+      className="group flex flex-col items-center justify-start p-1.5 transition-transform active:scale-95">
+      <span className={`relative flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl ring-1 ring-black/5 ${tone}`}>
+        <Icon className="h-8 w-8" />
+        {(t.badge || 0) > 0 && (
+          <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-red-600 px-1 text-[10.5px] font-black text-white shadow-sm">
+            {t.badge}
+          </span>
+        )}
+      </span>
+      <span className="mt-1.5 select-none text-center text-[11px] font-bold uppercase leading-tight tracking-tight text-ink">
+        {t.top}<br /><span className="text-ink-muted">{t.bottom}</span>
+      </span>
+    </button>
+  );
+};

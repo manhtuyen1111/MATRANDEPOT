@@ -77,9 +77,9 @@ export const SectionCard: React.FC<{
   // DEC-212: khung BỘ LỌC — điện thoại thu gọn thành 1 dòng "Bộ lọc ▾" (bấm mở), máy tính luôn mở
   collapsibleOnMobile?: boolean;
 }> = ({ title, icon, right, children, className = '', collapsibleOnMobile }) => {
-  const [open, setOpen] = React.useState(false);
+  const [open, setOpen] = React.useState(true); // mở sẵn; bấm Tra cứu (submit) → tự thu gọn trên điện thoại để thấy kết quả
   return (
-    <section className={`rounded-xl border border-line bg-surface ${className}`}>
+    <section className={`rounded-xl border border-line bg-surface ${className}`} onSubmitCapture={collapsibleOnMobile ? () => setOpen(false) : undefined}>
       <header className={`flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3 ${collapsibleOnMobile && !open ? 'max-lg:border-b-0' : ''}`}>
         <h3 className="flex items-center gap-1.5 text-base font-semibold text-ink">
           {icon}

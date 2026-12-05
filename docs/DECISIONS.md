@@ -1527,6 +1527,14 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-214 — Giám định Hạ vỏ: 4 ảnh không hư bắt buộc; mobile chỉ việc hiện trường
+
+- Trạng thái: CONFIRMED (2026-12-05, người dùng: "Xóa phần chụp ẢNH CỬA CONT … bắt buộc ít nhất 4 ảnh không hư: 1 mặt cửa, 1 trong cont, 2 vách. Ảnh mặt cửa làm nền cho văn phòng xác định số cont"; "MOVETYPE luôn Hạ vỏ, xóa Gate out"; "M&R mobile chỉ Sửa chữa … Văn phòng, Tài chính chỉ làm trên PC").
+- Hạ vỏ giám định trực tiếp: 4 ô chụp **Mặt cửa** (= `doorPhotoUrl`, Văn phòng đối chiếu số cont) · **Trong cont** · **Vách trái** · **Vách phải**; 3 ảnh sau đứng đầu `survey.noDamagePhotos`. Service: `validateSurvey(…, { requireBasePhotos: true })` ở `recordGateInFieldStep` (≥ 3 ảnh nhóm KHÔNG HƯ). W-SURVEY chỉ cần ảnh Mặt cửa. Trên kệ / Nhập tàu không áp dụng.
+- Màn Giám định Hạ vỏ: MOVETYPE chỉ GATE IN (kèm tên move eEIR); màn Cấp vỏ chỉ GATE OUT.
+- Điện thoại: thanh tab chỉ **Giám định | Xe nâng | Vệ sinh | M&R (Sửa chữa)**. Văn phòng, Tài chính, Báo giá, Điều hành làm trên PC.
+- Icon tác nghiệp dùng chung `src/components/OpIcons.tsx` (container / tàu container + mũi tên, màu token op-*).
+
 ### DEC-213 — Nhãn W-SURVEY + chứng từ giao khách gọn
 
 - Trạng thái: CONFIRMED (2026-12-05, người dùng: "sửa no survey thành w-survey"; "Chứng từ Hạ vỏ / Cấp vỏ không cần PHIẾU THU … Bổ sung Số phiếu thu, các khoản đã thanh toán + tổng tiền sau thuế").

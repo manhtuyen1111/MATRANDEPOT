@@ -88,7 +88,7 @@ export const OperationsBoard: React.FC<{
                 <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${n ? 'bg-amber-50 text-amber-700' : 'bg-canvas text-ink-muted'}`}><Icon className="h-5 w-5" /></span>
                 <span className="min-w-0 flex-1 leading-tight">
                   <span className={`block text-[9.5px] font-bold uppercase tracking-wide ${PHASE_TONE[s.phase]}`}>{s.phase}</span>
-                  <span className="block truncate text-xs font-bold text-ink">{s.label}</span>
+                  <span className="block text-xs font-bold leading-tight text-ink lg:truncate">{s.label}</span>
                 </span>
                 <span className={`font-mono text-lg font-black ${n ? 'text-amber-700' : 'text-ink-muted/60'}`}>{n}</span>
               </button>

@@ -1,5 +1,7 @@
 import React from 'react';
-import { ArrowDownToLine, ArrowLeft, ArrowUpFromLine, Forklift, Plus, Shuffle, Ship } from 'lucide-react';
+import { ArrowLeft, Forklift, Plus } from 'lucide-react';
+import { CapVoIcon, DaoChuyenIcon, HaVoIcon, NhapTauIcon, XuatTauIcon, type OpTone } from './OpIcons';
+import { OpTile } from './DeptHome';
 
 // ============================================================================
 // MÀN NÂNG HẠ (XE NÂNG) THEO APP MNR-V3 (người dùng 2026-12-05):
@@ -8,12 +10,12 @@ import { ArrowDownToLine, ArrowLeft, ArrowUpFromLine, Forklift, Plus, Shuffle, S
 //   Nút + tròn: vào nhanh Chờ hạ vỏ (quét QR K80). Chỉ là khung — nghiệp vụ ở các màn tác nghiệp sẵn có.
 // ============================================================================
 export type ForkliftTaskId = 'XN_CHO_HA_VO' | 'XN_CHO_CAP_VO' | 'XN_DAO_CHUYEN' | 'XN_NHAP_TAU' | 'XN_XUAT_TAU';
-export const FORKLIFT_TASKS: { id: ForkliftTaskId; top: string; bottom: string; icon: React.ComponentType<{ className?: string }>; tone: string }[] = [
-  { id: 'XN_CHO_HA_VO', top: 'HẠ VỎ', bottom: 'CHỜ HẠ', icon: ArrowDownToLine, tone: 'text-amber-600' },
-  { id: 'XN_CHO_CAP_VO', top: 'CẤP VỎ', bottom: 'CHỜ CẤP', icon: ArrowUpFromLine, tone: 'text-navy-700' },
-  { id: 'XN_DAO_CHUYEN', top: 'ĐẢO', bottom: 'CHUYỂN', icon: Shuffle, tone: 'text-ink-muted' },
-  { id: 'XN_NHAP_TAU', top: 'NHẬP TÀU', bottom: 'CHỜ HẠ', icon: Ship, tone: 'text-success-fg' },
-  { id: 'XN_XUAT_TAU', top: 'XUẤT TÀU', bottom: 'CHỜ XUẤT', icon: Ship, tone: 'text-danger-fg' },
+export const FORKLIFT_TASKS: { id: ForkliftTaskId; top: string; bottom: string; icon: React.ComponentType<{ className?: string }>; tone: OpTone }[] = [
+  { id: 'XN_CHO_HA_VO', top: 'HẠ VỎ', bottom: 'CHỜ HẠ', icon: HaVoIcon, tone: 'HA_VO' },
+  { id: 'XN_CHO_CAP_VO', top: 'CẤP VỎ', bottom: 'CHỜ CẤP', icon: CapVoIcon, tone: 'CAP_VO' },
+  { id: 'XN_DAO_CHUYEN', top: 'ĐẢO CHUYỂN', bottom: 'TRONG BÃI', icon: DaoChuyenIcon, tone: 'KHAC' },
+  { id: 'XN_NHAP_TAU', top: 'NHẬP TÀU', bottom: 'CHỜ HẠ', icon: NhapTauIcon, tone: 'NHAP_TAU' },
+  { id: 'XN_XUAT_TAU', top: 'XUẤT TÀU', bottom: 'CHỜ XUẤT', icon: XuatTauIcon, tone: 'XUAT_TAU' },
 ];
 
 export const ForkliftHome: React.FC<{
@@ -64,25 +66,7 @@ export const ForkliftHome: React.FC<{
       )}
 
       <div className="grid grid-cols-3 gap-x-2 gap-y-4 px-1 py-1">
-        {shown.map((t) => {
-          const Icon = t.icon;
-          return (
-            <button key={t.id} type="button" onClick={() => onOpen(t.id)} aria-label={`${t.top} ${t.bottom}`}
-              className="group flex flex-col items-center justify-start p-1.5 transition-transform active:scale-95">
-              <span className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-line bg-white text-navy-700 group-hover:bg-navy-50">
-                <Icon className="h-7 w-7" />
-                {n(t.id) > 0 && (
-                  <span className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-white bg-red-600 px-1 text-[10.5px] font-black text-white shadow-sm">
-                    {n(t.id)}
-                  </span>
-                )}
-              </span>
-              <span className="mt-1.5 select-none text-center text-[11px] font-semibold uppercase leading-tight tracking-tight text-ink">
-                {t.top}<br /><span className={`font-black ${t.tone}`}>{t.bottom}</span>
-              </span>
-            </button>
-          );
-        })}
+        {shown.map((t) => <OpTile key={t.id} task={{ id: t.id, top: t.top, bottom: t.bottom, icon: t.icon, tone: t.tone, badge: n(t.id) }} onOpen={(id) => onOpen(id as ForkliftTaskId)} />)}
       </div>
 
       {tasks.includes('XN_CHO_HA_VO') && (

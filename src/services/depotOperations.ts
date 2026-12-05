@@ -172,7 +172,7 @@ export function recordGateInFieldStep(
 
   // DEC-203: cont Maersk ghi tình trạng theo eEIR — AV / DAMAGE tự suy (có hư bên thứ 3 → DAMAGE), remark hư lấy từ từng chỗ hư
   // DEC-211: MSK bắt buộc tình trạng bằng ảnh; hãng khác: có gửi tình trạng ảnh thì kiểm tra như MSK (màn hình luôn gửi)
-  const survey = !deferred && (isEeirLine(lineCode) || input.survey) ? validateSurvey(input.survey) : undefined;
+  const survey = !deferred && (isEeirLine(lineCode) || input.survey) ? validateSurvey(input.survey, { requireBasePhotos: true }) : undefined; // DEC-214
   if (survey && input.conditionClass !== surveyCondition(survey)) {
     throw new Error(`Trạng thái phải là ${surveyCondition(survey)} theo tình trạng eEIR (có hư do bên thứ 3 → DAMAGE, còn lại → AV).`);
   }

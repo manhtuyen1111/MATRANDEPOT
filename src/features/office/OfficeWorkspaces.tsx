@@ -189,7 +189,7 @@ export const OfficeHaVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateStat
             // DEC-212: điện thoại — hàng chờ là dải thẻ kéo ngang (form xử lý ngay bên dưới, không phải kéo xuống); máy tính — cột trái
             <ul className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:mx-0 lg:block lg:space-y-1.5 lg:overflow-visible lg:px-0 lg:pb-0">
               {pendingOrders.map((o) => (
-                <li key={o.id} className="w-44 shrink-0 lg:w-auto">
+                <li key={o.id} className="w-56 shrink-0 lg:w-auto">
 
                   <button
                     type="button"
@@ -199,11 +199,11 @@ export const OfficeHaVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateStat
                     }`}
                   >
                     <span>
-                      <span className="block font-mono font-bold text-ink">{o.masterDossierCode}</span>
+                      <span className="block whitespace-nowrap font-mono font-bold text-ink">{o.masterDossierCode}</span>
                       <span className="text-[11px] text-ink-muted">{formatViTime(o.fieldRecordedAt)}</span>
                     </span>
                     <span className="text-right">
-                      <span className={`block font-bold ${o.conditionClass === 'DAMAGE' ? 'text-rose-700' : 'text-emerald-700'}`}>
+                      <span className={`block whitespace-nowrap font-bold ${o.conditionClass === 'DAMAGE' ? 'text-rose-700' : 'text-emerald-700'}`}>
                         {conditionLabel(o.conditionClass)}
                       </span>
                       {o.toInspectionRack && <span className="block text-[10px] font-bold text-amber-700">HẠ KỆ GĐ</span>}

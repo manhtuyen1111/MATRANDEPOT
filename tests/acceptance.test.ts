@@ -2415,11 +2415,19 @@ import { addPartnerCatalogItem } from '../src/services/depotOperations';
 describe('DEC-203: tình trạng eEIR khi Giám định Hạ vỏ cont MSK', () => {
   const demo = createDemoState();
   const dmg = { id: 'd1', side: 'L' as const, location: 'lt89', damageType: 5, source: 2, description: 'Móp vách', photos: ['data:a'] };
+  const BASE3 = ['data:in', 'data:left', 'data:right'];
   const field = (survey0: InspectionSurvey | undefined, conditionClass: 'AV' | 'DAMAGE' = 'AV', line = 'MSK') =>
     recordGateInFieldStep(as(demo, 'usr-inspector'), {
       gateInType: 'CUSTOMER_RETURN', shippingLineCode: line, doorPhotoUrl: 'data:door', conditionClass, stuffingClass: 'E',
-      cleaningItems: ['KHÔNG VỆ SINH'], manufactureYear: 2019, survey: survey0 && { size: '40', ...survey0 },
+      cleaningItems: ['KHÔNG VỆ SINH'], manufactureYear: 2019, survey: survey0 && { size: '40', ...survey0, noDamagePhotos: [...BASE3, ...survey0.noDamagePhotos] }, // DEC-214: + trong cont + 2 vách
     });
+
+  it('DEC-214: Hạ vỏ trực tiếp thiếu 4 ảnh không hư bắt buộc (mặt cửa + trong cont + 2 vách) → từ chối', () => {
+    expect(() => recordGateInFieldStep(as(demo, 'usr-inspector'), {
+      gateInType: 'CUSTOMER_RETURN', shippingLineCode: 'MSK', doorPhotoUrl: 'data:door', conditionClass: 'AV', stuffingClass: 'E',
+      cleaningItems: ['KHÔNG VỆ SINH'], manufactureYear: 2019, survey: { size: '40', noDamagePhotos: ['data:in', 'data:left'], wearTearPhotos: [], damages: [] },
+    })).toThrow(/4 ảnh bắt buộc/);
+  });
 
   it('không hư / hao mòn → AV; có hư bên thứ 3 → DAMAGE, remark = vị trí + loại hư', () => {
     const av = field({ noDamagePhotos: ['data:1'], wearTearPhotos: ['data:2'], damages: [] });
@@ -2481,7 +2489,7 @@ describe('DEC-203: hồ sơ container có dòng Tình trạng eEIR', () => {
     const row = dossierHistory(demo, resolveDossier(demo, gi.masterDossierCode)!).rows.find((r) => r.operation === 'Giám định — Tình trạng eEIR')!;
     expect(row.dept).toBe('Giám định');
     expect(row.detail).toContain('LB34 Móp (Khách hàng — ');
-    expect(row.photos).toEqual(gi.survey!.damages.flatMap((d) => d.photos));
+    expect(row.photos).toEqual(expect.arrayContaining(gi.survey!.damages.flatMap((d) => d.photos)));
     expect(row.showPhotos).toBeFalsy();
   });
 });
@@ -2584,7 +2592,7 @@ describe('DEC-203: Văn phòng dùng size Giám định chọn', () => {
     const demo = createDemoState();
     const s0 = recordGateInFieldStep(as(demo, 'usr-inspector'), {
       gateInType: 'CUSTOMER_RETURN', shippingLineCode: 'MSK', doorPhotoUrl: 'data:door', conditionClass: 'AV', stuffingClass: 'E',
-      cleaningItems: ['KHÔNG VỆ SINH'], manufactureYear: 2019, survey: { size: '20', noDamagePhotos: [], wearTearPhotos: [], damages: [] },
+      cleaningItems: ['KHÔNG VỆ SINH'], manufactureYear: 2019, survey: { size: '20', noDamagePhotos: ['data:in', 'data:left', 'data:right'], wearTearPhotos: [], damages: [] },
     });
     const gi = s0.gateInOrders[0];
     const verify = (size: string) =>

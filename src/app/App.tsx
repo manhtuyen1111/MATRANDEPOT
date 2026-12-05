@@ -22,6 +22,7 @@ import {
   Ship,
 } from 'lucide-react';
 import { DeptBackBar, DeptHome } from '../components/DeptHome';
+import { CapVoIcon, HaVoIcon, NhapTauIcon, XuatTauIcon, type OpTone } from '../components/OpIcons';
 import { OperationsBoard } from '../features/dashboard/OperationsBoard';
 import { startTableCards } from '../lib/tableCards';
 import { GlobalContainerSearch } from '../components/GlobalContainerSearch';
@@ -182,18 +183,18 @@ const MENU: MenuGroup[] = [
 ];
 
 // Màn ô vuông trên điện thoại (2026-12-05): bộ phận nhiều tác nghiệp + hình ô của từng tác nghiệp
-const HOME_GROUPS = ['GD', 'VP'];
-const DEPT_TASK_LOOK: Partial<Record<WorkspaceMenuId, { top: string; bottom: string; icon: React.ComponentType<{ className?: string }> }>> = {
-  GD_HA_VO: { top: 'HẠ', bottom: 'VỎ', icon: ArrowDownToLine },
-  GD_CAP_VO: { top: 'CẤP', bottom: 'VỎ', icon: ArrowUpFromLine },
-  GD_NHAP_TAU: { top: 'NHẬP', bottom: 'TÀU', icon: Ship },
-  GD_XUAT_TAU: { top: 'XUẤT', bottom: 'TÀU', icon: Ship },
-  VP_HA_VO: { top: 'HẠ', bottom: 'VỎ', icon: ArrowDownToLine },
-  VP_CAP_VO: { top: 'CẤP', bottom: 'VỎ', icon: ArrowUpFromLine },
-  VP_PHIEU_THU: { top: 'PHIẾU', bottom: 'THU', icon: ReceiptText },
-  VP_TRA_CHUNG_TU: { top: 'TRẢ', bottom: 'CHỨNG TỪ', icon: FileCheck2 },
-  VP_NHAP_TAU: { top: 'NHẬP', bottom: 'TÀU', icon: Ship },
-  VP_XUAT_TAU: { top: 'XUẤT', bottom: 'TÀU', icon: Ship },
+// 2026-12-05: mobile chỉ các bộ phận HIỆN TRƯỜNG — Văn phòng / Tài chính / Báo giá / Điều hành làm trên PC
+const HOME_GROUPS = ['GD'];
+const DEPT_TASK_LOOK: Partial<Record<WorkspaceMenuId, { top: string; bottom: string; icon: React.ComponentType<{ className?: string }>; tone: OpTone }>> = {
+  GD_HA_VO: { top: 'HẠ VỎ', bottom: 'GATE IN', icon: HaVoIcon, tone: 'HA_VO' },
+  GD_CAP_VO: { top: 'CẤP VỎ', bottom: 'GATE OUT', icon: CapVoIcon, tone: 'CAP_VO' },
+  GD_NHAP_TAU: { top: 'NHẬP TÀU', bottom: 'GIÁM ĐỊNH', icon: NhapTauIcon, tone: 'NHAP_TAU' },
+  GD_XUAT_TAU: { top: 'XUẤT TÀU', bottom: 'GIÁM ĐỊNH', icon: XuatTauIcon, tone: 'XUAT_TAU' },
+  VP_HA_VO: { top: 'HẠ VỎ', bottom: 'XÁC NHẬN', icon: HaVoIcon, tone: 'HA_VO' },
+  VP_CAP_VO: { top: 'CẤP VỎ', bottom: 'LẬP LỆNH', icon: CapVoIcon, tone: 'CAP_VO' },
+  VP_TRA_CHUNG_TU: { top: 'TRẢ', bottom: 'CHỨNG TỪ', icon: FileCheck2, tone: 'KHAC' },
+  VP_NHAP_TAU: { top: 'NHẬP TÀU', bottom: 'DANH SÁCH', icon: NhapTauIcon, tone: 'NHAP_TAU' },
+  VP_XUAT_TAU: { top: 'XUẤT TÀU', bottom: 'DANH SÁCH', icon: XuatTauIcon, tone: 'XUAT_TAU' },
 };
 
 const FIELD_QUEUE_MENUS:FieldQueueMode[] = ['VS_CHO_VE_SINH', 'XN_CHO_HA_VO', 'XN_CHO_CAP_VO', 'BG_CHO_BAO_GIA', 'SC_CHO_SUA_CHUA'];
@@ -388,11 +389,11 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
   const MOBILE_TABS: Record<string, string> = { GD: 'Giám định', VP: 'Văn phòng', XN: 'Xe nâng', VS: 'Vệ sinh', SC: 'M&R', TC: 'Tài chính' };
   const activeGroup = MENU.find((g) => g.items.some((i) => i.id === activeMenu));
   const activeItem = activeGroup?.items.find((i) => i.id === activeMenu);
-  const mobileItems: MobileNavItem[] = ['GD', 'VP', 'XN', 'VS', 'SC', 'TC'].flatMap((key) => {
+  const mobileItems: MobileNavItem[] = ['GD', 'XN', 'VS', 'SC'].flatMap((key) => {
     const g = visibleMenu.find((x) => x.key === key);
     if (!g) return [];
     return [{
-      id: g.key === activeGroup?.key ? activeMenu : g.items[0].id,
+      id: g.key === activeGroup?.key ? activeMenu : (g.items.find((i) => i.mobile) || g.items[0]).id,
       top: g.key,
       bottom: MOBILE_TABS[key],
       icon: g.icon,
@@ -568,11 +569,12 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
               <Menu className="h-4 w-4" />
             </button>
             <p className={`truncate text-xs text-ink-muted ${(mobileHomeGroup && homeGroup !== mobileHomeGroup.key) || (isForkliftMenu(activeMenu) && xnSub) ? 'hidden lg:block' : ''}`}>
-              {activeGroup && activeGroup.items.length > 1 && <span>{activeGroup.label} / </span>}
-              <span className="font-bold text-ink">{activeItem?.label}</span>
+              {activeGroup && activeGroup.items.length > 1 && <span className={mobileHomeGroup && homeGroup === mobileHomeGroup.key ? 'hidden lg:inline' : undefined}>{activeGroup.label} / </span>}
+              {/* điện thoại đang ở màn ô vuông bộ phận → chỉ tên bộ phận */}
+              <span className="font-bold text-ink">{mobileHomeGroup && homeGroup === mobileHomeGroup.key ? <><span className="lg:hidden">{mobileHomeGroup.label}</span><span className="hidden lg:inline">{activeItem?.label}</span></> : activeItem?.label}</span>
             </p>
             {activeItem?.mobile && (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
+              <span className="hidden shrink-0 items-center gap-1 rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 lg:inline-flex">
                 <Smartphone className="h-3 w-3" />
                 <span className="hidden sm:inline">Mobile</span>
               </span>
@@ -623,7 +625,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
               <DeptHome title={mobileHomeGroup.label} icon={mobileHomeGroup.icon} onOpen={(id) => { selectMenu(id as WorkspaceMenuId); setHomeGroup(null); }}
                 tasks={[
                   // DEC-212: Văn phòng điện thoại có ô ĐIỀU HÀNH đầu tiên
-                  ...(mobileHomeGroup.key === 'VP' && canOpenMenu(state.currentUser, 'DIEU_HANH') ? [{ id: 'DIEU_HANH', top: 'ĐIỀU', bottom: 'HÀNH', icon: LayoutDashboard }] : []),
+                  ...(mobileHomeGroup.key === 'VP' && canOpenMenu(state.currentUser, 'DIEU_HANH') ? [{ id: 'DIEU_HANH', top: 'ĐIỀU HÀNH', bottom: 'BẢNG', icon: LayoutDashboard, tone: 'KHAC' as const }] : []),
                   ...mobileHomeGroup.items.map((i) => ({ id: i.id, ...(DEPT_TASK_LOOK[i.id] || { top: i.label, bottom: '', icon: mobileHomeGroup.icon }), badge: badges[i.id] })),
                 ]} />
             </div>

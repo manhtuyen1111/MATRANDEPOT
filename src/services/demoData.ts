@@ -133,7 +133,7 @@ interface GateInCase {
 
 // DEC-203: Nhập tàu hãng MSK — tình trạng eEIR (size lấy theo danh sách tàu; cont hư: 1 chỗ hư bên thứ 3 ở cửa)
 const ntSurvey = (damage: boolean) => ({
-  noDamagePhotos: [PHOTO], wearTearPhotos: [],
+  noDamagePhotos: [PHOTO, PHOTO, PHOTO], wearTearPhotos: [], // DEC-214: trong cont + 2 vách (mặt cửa = doorPhotoUrl)
   damages: damage ? [{ id: 'dmg-nt', side: 'D' as const, location: 'DB2N', damageType: 5, source: 3, description: 'Móp vách sau', photos: [PHOTO] }] : [],
 });
 
@@ -165,7 +165,7 @@ function gateIn(state: DepotState, c: GateInCase): DepotState {
       ? undefined
       : {
           size: c.size,
-          noDamagePhotos: [],
+          noDamagePhotos: [PHOTO, PHOTO, PHOTO], // DEC-214
           wearTearPhotos: [],
           damages: c.damage ? [{ id: `dmg-${c.containerNo}`, side: 'L', location: 'LB34', damageType: 5, source: 2, description: c.damage.join(', '), photos: [PHOTO] }] : [],
         },
