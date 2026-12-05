@@ -169,7 +169,7 @@ export const ReceiptsWorkspace: React.FC<{
             </select>
           </label>
           <label>
-            <span className={labelCls}>Trạng thái</span>
+            <span className={labelCls}>Trạng thái thanh toán</span>
             <select value={draft.status} onChange={(e) => setDraft({ ...draft, status: e.target.value as ReceiptQueryFilter['status'] })} className={inputCls}>
               <option value="ALL">Tất cả</option>
               {(Object.keys(PAYMENT_TX_STATUS_LABELS) as PaymentTransactionStatus[]).map((s) => (
@@ -178,7 +178,7 @@ export const ReceiptsWorkspace: React.FC<{
             </select>
           </label>
           <label>
-            <span className={labelCls}>Hóa đơn</span>
+            <span className={labelCls}>Trạng thái hóa đơn</span>
             <select value={draft.invoiceStatus || 'ALL'} onChange={(e) => setDraft({ ...draft, invoiceStatus: e.target.value as ReceiptQueryFilter['invoiceStatus'] })} className={inputCls}>
               <option value="ALL">Tất cả</option>
               {(Object.keys(INVOICE_STATUS_LABELS) as InvoiceStatus[]).map((s) => <option key={s} value={s}>{INVOICE_STATUS_LABELS[s]}</option>)}
@@ -284,8 +284,8 @@ export const ReceiptsWorkspace: React.FC<{
                         <th className="whitespace-nowrap px-2 py-2">Mã hồ sơ</th>
                         <th className="whitespace-nowrap px-2 py-2">Thời gian</th>
                         <th className="whitespace-nowrap px-2 py-2">Nhân viên</th>
-                        <th className="whitespace-nowrap px-2 py-2">Trạng thái</th>
-                        <th className="whitespace-nowrap px-2 py-2">Hóa đơn</th>
+                        <th className="whitespace-nowrap px-2 py-2">Trạng thái thanh toán</th>
+                        <th className="whitespace-nowrap px-2 py-2">Trạng thái hóa đơn</th>
                         <th className="whitespace-nowrap px-2 py-2 text-center">Đã in</th>
                       </tr>
                     </thead>

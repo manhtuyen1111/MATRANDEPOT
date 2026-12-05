@@ -111,8 +111,8 @@ describe('DEC-111: khách gửi yêu cầu → Kế toán cập nhật ĐÃ XHD'
     expect(rows('YEU_CAU_XHD')).toHaveLength(1);
     expect(rows('CHUA_XHD')).toHaveLength(0);
     const sheet = receiptsSheet(s, rows('ALL'));
-    const i = sheet.columns.indexOf('TRẠNG THÁI HĐ');
-    expect(sheet.columns.slice(i, i + 4)).toEqual(['TRẠNG THÁI HĐ', 'MÃ SỐ THUẾ', 'GMAIL NHẬN HĐ', 'TÊN CÔNG TY']);
+    const i = sheet.columns.indexOf('TRẠNG THÁI HÓA ĐƠN');
+    expect(sheet.columns.slice(i, i + 4)).toEqual(['TRẠNG THÁI HÓA ĐƠN', 'MÃ SỐ THUẾ', 'GMAIL NHẬN HĐ', 'TÊN CÔNG TY']);
     expect(sheet.rows[0][i]).toBe('YÊU CẦU XHD');
     expect(sheet.rows[0][i + 1]).toBe('0101234567');
     expect(sheet.columns).not.toContain('MÃ BẢO MẬT');

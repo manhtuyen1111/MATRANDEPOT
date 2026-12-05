@@ -571,11 +571,11 @@ export function receiptsSheet(state: DepotState, rows: ReceiptRow[]): SheetData 
   return {
     name: 'PHIẾU THU',
     columns: [
-      'MÃ PHIẾU THU', 'TÁC NGHIỆP', 'SỐ CONTAINER', 'TRẠNG THÁI', 'SỐ TIỀN', 'HÌNH THỨC TT', 'PHƯƠNG THỨC TT', 'BÊN THANH TOÁN', 'MÃ HỒ SƠ',
+      'MÃ PHIẾU THU', 'TÁC NGHIỆP', 'SỐ CONTAINER', 'TRẠNG THÁI THANH TOÁN', 'SỐ TIỀN', 'HÌNH THỨC TT', 'PHƯƠNG THỨC TT', 'BÊN THANH TOÁN', 'MÃ HỒ SƠ',
       'PHIẾU THU TRẢ TRƯỚC', 'MÃ THAM CHIẾU', 'MÃ GD NGÂN HÀNG', 'TẠO LÚC', 'NGƯỜI TẠO',
       'XÁC NHẬN THU LÚC', 'NGƯỜI XÁC NHẬN', 'LÝ DO HỦY', 'SỐ LẦN IN', 'IN GẦN NHẤT',
       // DEC-111: xuất hóa đơn
-      'TRẠNG THÁI HĐ', 'MÃ SỐ THUẾ', 'GMAIL NHẬN HĐ', 'TÊN CÔNG TY', 'ĐỊA CHỈ', 'GHI CHÚ HĐ', 'SỐ HÓA ĐƠN', 'CẬP NHẬT XHD',
+      'TRẠNG THÁI HÓA ĐƠN', 'MÃ SỐ THUẾ', 'GMAIL NHẬN HĐ', 'TÊN CÔNG TY', 'ĐỊA CHỈ', 'GHI CHÚ HĐ', 'SỐ HÓA ĐƠN', 'CẬP NHẬT XHD',
       'SỐ LƯỢT ĐÃ DÙNG (TTR)', 'CÒN LẠI (TTR)',
     ],
     rows: rows.map(({ transaction: t, receipt: r }) => [

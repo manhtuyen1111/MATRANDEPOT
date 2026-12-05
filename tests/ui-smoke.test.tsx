@@ -756,7 +756,8 @@ describe('DEC-111: xuất hóa đơn từ phiếu thu', () => {
   });
   it('Phiếu thu có cột / lọc Hóa đơn; Kế toán thấy nút Đã xuất hóa đơn khi khách đã yêu cầu', async () => {
     const html = renderToString(<ReceiptsWorkspace state={as(demo, 'usr-acc')} onUpdateState={noop} />).replace(/<!-- -->/g, '');
-    expect(html).toContain('>Hóa đơn<');
+    expect(html).toContain('>Trạng thái hóa đơn<');
+    expect(html).toContain('>Trạng thái thanh toán<');
     expect(html).toContain('YÊU CẦU XHD');
     const req = demo.paymentReceipts.find((x) => x.invoiceStatus === 'YEU_CAU_XHD')!;
     const panel = renderToString(<InvoicePanel receipt={req} canIssue onIssue={noop} />);
