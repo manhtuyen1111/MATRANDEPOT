@@ -1,5 +1,5 @@
 import React from 'react';
-import { WifiOff } from 'lucide-react';
+import { ChevronLeft, ChevronRight, WifiOff } from 'lucide-react';
 
 // ============================================================================
 // KHUNG MOBILE THEO APP MNR-V3 (người dùng 2026-12-05) — chỉ hiện trên điện thoại / máy tính bảng (lg:hidden):
@@ -18,40 +18,61 @@ export interface MobileNavItem {
 }
 
 // ----------------------------------------------------------------------------
-// THANH TAB ĐÁY THEO BỘ PHẬN (người dùng 2026-12-05): Giám định | Văn phòng | Xe nâng | Vệ sinh | Sửa chữa
-//   mỗi bộ phận vai trò được vào = 1 tab (icon + tên + số việc chờ, cam nhấp nháy khi có việc — DEC-075).
-//   Bấm tab mở màn đầu của bộ phận; bộ phận nhiều màn thì có dải tab con (MobileSubTabs) ngay dưới header.
+// THANH BỘ PHẬN DẠNG DỌC SÁT TRÁI (người dùng 2026-12-05): Giám định | Xe nâng | Vệ sinh | M&R
+//   mỗi bộ phận 1 nút vuông (icon + tên + số việc chờ, cam nhấp nháy khi có việc — DEC-075).
+//   Nút "‹" ẩn sang trái, nút "›" hiện lại khi cần (nhớ trên máy).
 // ----------------------------------------------------------------------------
+const HIDE_KEY = 'matran_mobile_nav_hidden';
+const readHidden = () => {
+  try { return typeof localStorage !== 'undefined' && localStorage.getItem(HIDE_KEY) === '1'; } catch { return false; }
+};
+
 export const MobileTabBar: React.FC<{ items: MobileNavItem[]; active: string; onSelect: (id: string) => void }> = ({ items, active, onSelect }) => {
+  const [hidden, setHidden] = React.useState(readHidden);
+  const toggle = () => {
+    const next = !hidden;
+    setHidden(next);
+    try { localStorage.setItem(HIDE_KEY, next ? '1' : '0'); } catch { /* bỏ qua */ }
+  };
   if (!items.length) return null;
+  const waiting = items.some((i) => i.urgent);
   return (
     <nav aria-label="Bộ phận" data-testid="mobile-tab-bar"
-      className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+20px)] z-30 border-t border-line bg-white/95 backdrop-blur lg:hidden">
-      <div className="mx-auto grid h-14 max-w-lg" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
-        {items.map((it) => {
-          const on = it.id === active;
-          const Icon = it.icon;
-          return (
-            <button key={it.id} type="button" onClick={() => onSelect(it.id)} aria-current={on ? 'page' : undefined} aria-label={it.bottom}
-              className={`relative flex flex-col items-center justify-center gap-0.5 transition-colors active:scale-95 ${on ? 'text-navy-900' : 'text-ink-muted'}`}>
-              {on && <span className="absolute inset-x-3 top-0 h-[3px] rounded-b-full bg-navy-900" aria-hidden />}
-              <span className="relative">
-                <Icon className={`h-[22px] w-[22px] ${on ? 'stroke-[2.5]' : ''}`} />
-                {(it.badge || 0) > 0 && (
-                  <span className={`absolute -right-3 -top-1.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full border-2 border-white px-1 font-mono text-[10px] font-bold leading-none text-white ${it.urgent ? 'animate-pulse bg-amber-500' : 'bg-navy-700'}`}>
-                    {it.badge! > 99 ? '99+' : it.badge}
-                  </span>
-                )}
-              </span>
-              <span className={`w-full truncate px-0.5 text-center text-[10.5px] leading-tight ${on ? 'font-bold' : 'font-semibold'}`}>{it.bottom}</span>
+      className="pointer-events-none fixed bottom-[calc(env(safe-area-inset-bottom,0px)+40px)] left-0 z-30 flex items-end lg:hidden">
+      {hidden ? (
+        <button type="button" onClick={toggle} aria-label="Hiện thanh bộ phận"
+          className="pointer-events-auto relative flex h-14 w-6 items-center justify-center rounded-r-2xl border border-l-0 border-line bg-white text-ink-muted shadow-lg">
+          <ChevronRight className="h-4 w-4" strokeWidth={3} />
+          {waiting && <span className="absolute -right-1.5 -top-1.5 h-3 w-3 animate-pulse rounded-full bg-amber-500" aria-label="Có việc đang chờ" />}
+        </button>
+      ) : (
+        <div className="pointer-events-auto flex items-end">
+          <div className="flex flex-col items-center gap-1 rounded-r-2xl border border-l-0 border-line bg-white/95 p-1.5 shadow-lg backdrop-blur">
+            {items.map((it) => {
+              const on = it.id === active;
+              const Icon = it.icon;
+              return (
+                <button key={it.id} type="button" onClick={() => onSelect(it.id)} aria-current={on ? 'page' : undefined} aria-label={it.bottom}
+                  className={`relative flex h-14 w-14 flex-col items-center justify-center gap-0.5 rounded-xl transition active:scale-90 ${on ? 'bg-navy-900 text-white shadow-sm' : 'text-ink-muted hover:bg-canvas'}`}>
+                  <Icon className={`h-5 w-5 ${on ? 'stroke-[2.5]' : ''}`} />
+                  <span className="w-full truncate px-0.5 text-center text-[9.5px] font-bold leading-tight">{it.bottom}</span>
+                  {(it.badge || 0) > 0 && (
+                    <span className={`absolute -right-1 -top-1 flex h-[17px] min-w-[17px] items-center justify-center rounded-full border-2 border-white px-1 font-mono text-[10px] font-bold leading-none text-white ${it.urgent ? 'animate-pulse bg-amber-500' : 'bg-navy-700'}`}>
+                      {it.badge! > 99 ? '99+' : it.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+            <button type="button" onClick={toggle} aria-label="Ẩn thanh bộ phận" className="flex h-7 w-14 items-center justify-center rounded-lg text-ink-muted hover:bg-canvas">
+              <ChevronLeft className="h-4 w-4" strokeWidth={3} />
             </button>
-          );
-        })}
-      </div>
+          </div>
+        </div>
+      )}
     </nav>
   );
 };
-
 // Dải tab con của 1 bộ phận (VD Giám định: Hạ vỏ / Cấp vỏ · Nhập tàu · Xuất tàu) — dính dưới header, chỉ điện thoại
 export const MobileSubTabs: React.FC<{ items: { id: string; label: string; badge?: number; urgent?: boolean }[]; active: string; onSelect: (id: string) => void }> = ({ items, active, onSelect }) => {
   if (items.length < 2) return null;

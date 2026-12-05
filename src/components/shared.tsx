@@ -602,7 +602,7 @@ export const SlotPicker: React.FC<{
 };
 
 // NÚT + NỔI dùng chung mọi màn (2026-12-05): 1 vị trí cố định góc phải dưới, ngay trên thanh tab điện thoại
-export const fabCls = 'fixed bottom-24 right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-navy-900 text-white shadow-xl transition hover:bg-navy-700 active:scale-90 lg:bottom-8 lg:right-8';
+export const fabCls = 'fixed bottom-10 right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-navy-900 text-white shadow-xl transition hover:bg-navy-700 active:scale-90 lg:bottom-8 lg:right-8';
 
 // Phân trang gọn dùng chung toàn app (2026-12-05: thống nhất, nhỏ gọn) — 1 dòng:
 //   "1–20 / 96" + ô chọn số dòng | nhóm nút ‹ 1/5 › (nút vuông 32px, chữ ẩn cho trình đọc màn hình)

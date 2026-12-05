@@ -55,7 +55,7 @@ export const RepairPlacementList: React.FC<{ state: DepotState; onUpdateState: (
             <span className="block font-bold text-ink">Vị trí khu sửa chữa *</span>
             <SlotPicker state={state} value={slot} onChange={setSlot} />
           </div>
-          <button type="button" onClick={place} disabled={!isSlotComplete(slot, state)} className={`${primaryBtn} sticky bottom-[84px] w-full py-3 text-sm shadow-lg lg:static lg:shadow-none`}>
+          <button type="button" onClick={place} disabled={!isSlotComplete(slot, state)} className={`${primaryBtn} sticky bottom-7 w-full py-3 text-sm shadow-lg lg:static lg:shadow-none`}>
             <Wrench className="h-4 w-4" /> HẠ SỬA CHỮA
           </button>
         </div>
