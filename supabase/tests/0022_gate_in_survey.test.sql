@@ -43,7 +43,7 @@ select throws_like($$ select public.record_gate_in_survey((select dmg from t),
   '%loại hư không hợp lệ%', 'Loại hư 15 không cho chọn');
 select throws_like($$ select public.record_gate_in_survey((select dmg from t),
   '{"size":"40","noDamagePhotos":[],"wearTearPhotos":[],"damages":[{"side":"L","location":"LT89","damageType":5,"source":2,"photos":[]}]}') $$,
-  '%1–3 ảnh%', 'Chỗ hư cần 1–3 ảnh');
+  '%1–5 ảnh%', 'Chỗ hư cần 1–5 ảnh (DEC-208)');
 select throws_like($$ select public.record_gate_in_survey((select av from t), '{"size":"40","noDamagePhotos":["x.jpg"],"wearTearPhotos":[],"damages":[]}') $$,
   '%không hợp lệ%', 'Chỉ nhận ảnh thư mục ANH-GATE-IN');
 select throws_like($$ select public.record_gate_in_survey((select one from t), (select ok_av from j)) $$, '%hãng Maersk%', 'Hãng khác không ghi tình trạng eEIR');

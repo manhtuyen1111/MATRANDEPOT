@@ -1,16 +1,18 @@
 // ============================================================================
 // DEC-203: TÌNH TRẠNG / HƯ HỎNG theo eEIR Maersk — Giám định Hạ vỏ cont MSK (thiết kế: docs/design/EEIR_GIAM_DINH.md).
-//   KHÔNG HƯ (tổng ≤ 20 ảnh, tính cả ảnh cửa cont) • HAO MÒN (≤ 20 ảnh) • HƯ DO BÊN THỨ 3 / XẾP DỠ (mỗi chỗ hư: CEDEX + loại + bên gây hư + 1–3 ảnh)
+//   KHÔNG HƯ (tổng ≤ 60 ảnh, tính cả ảnh cửa cont) • HAO MÒN (≤ 60 ảnh) • HƯ DO BÊN THỨ 3 / XẾP DỠ (mỗi chỗ hư: CEDEX + loại + bên gây hư + 1–5 ảnh) — DEC-208
 //   AV / DAMAGE tự suy: có ≥ 1 chỗ hư bên thứ 3 → DAMAGE, còn lại → AV.
 // Database khớp: record_gate_in_survey (migration 20261120000001).
 // ============================================================================
 import { EEIR_DAMAGE_SIDES, EEIR_DAMAGE_SOURCES, EEIR_DAMAGE_TYPES, EeirDamageSide, InspectionDamageItem, InspectionSurvey } from '../types/depot';
 import { carrierUses } from './carriers/registry';
 
-export const NO_DAMAGE_PHOTO_MAX = 20; // app eEIR: tối đa 20 ảnh "không hư" (ảnh app thật 2026-11-01; tính cả ảnh cửa cont)
-export const WEAR_TEAR_PHOTO_MAX = 20;
+// DEC-208 (người dùng 2026-12-05): theo app giám định — 60 / 60 / 5 (trước 20 / 20 / 3 theo app eEIR).
+// Gửi eEIR Maersk vẫn theo giới hạn Maersk: eeir.ts tự lấy 20 ảnh chung đầu + 3 ảnh đầu / chỗ hư. Database khớp: eeir_survey_check (20261205000001).
+export const NO_DAMAGE_PHOTO_MAX = 60; // tính cả ảnh cửa cont
+export const WEAR_TEAR_PHOTO_MAX = 60;
 export const DAMAGE_PHOTO_MIN = 1;
-export const DAMAGE_PHOTO_MAX = 3;
+export const DAMAGE_PHOTO_MAX = 5;
 export const DAMAGE_NOTE_MAX = 255;
 
 export const EMPTY_SURVEY: InspectionSurvey = { noDamagePhotos: [], wearTearPhotos: [], damages: [] };

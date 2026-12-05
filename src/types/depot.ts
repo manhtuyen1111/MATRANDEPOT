@@ -264,7 +264,7 @@ export interface InspectionDamageItem {
   damageType: number;
   source: number;
   description?: string;
-  photos: string[];      // 1–3 ảnh / chỗ hư
+  photos: string[];      // 1–5 ảnh / chỗ hư (DEC-208)
 }
 export interface InspectionSurvey {
   size?: string;             // SIZE CONT Giám định chọn trước khi giám định (20 / 40 / 45) — số ô sơ đồ lưới (người dùng 2026-11-01)

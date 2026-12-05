@@ -2439,8 +2439,8 @@ describe('DEC-203: tình trạng eEIR khi Giám định Hạ vỏ cont MSK', () 
     expect(() => field({ noDamagePhotos: [], wearTearPhotos: [], damages: [] }, 'DAMAGE')).toThrow(/phải là AV/);
     expect(() => field({ noDamagePhotos: [], wearTearPhotos: [], damages: [{ ...dmg, location: 'DX2N' }] }, 'DAMAGE')).toThrow(/bắt đầu bằng L/);
     expect(() => field({ noDamagePhotos: [], wearTearPhotos: [], damages: [{ ...dmg, photos: [] }] }, 'DAMAGE')).toThrow(/ít nhất 1 ảnh/);
-    expect(() => field({ noDamagePhotos: [], wearTearPhotos: [], damages: [{ ...dmg, photos: ['a', 'b', 'c', 'd'] }] }, 'DAMAGE')).toThrow(/Tối đa 3 ảnh/);
-    expect(() => field({ noDamagePhotos: Array(NO_DAMAGE_PHOTO_MAX).fill('x'), wearTearPhotos: [], damages: [] })).toThrow(/tối đa 20 ảnh/);
+    expect(() => field({ noDamagePhotos: [], wearTearPhotos: [], damages: [{ ...dmg, photos: ['a', 'b', 'c', 'd', 'e', 'f'] }] }, 'DAMAGE')).toThrow(/Tối đa 5 ảnh/); // DEC-208
+    expect(() => field({ noDamagePhotos: Array(NO_DAMAGE_PHOTO_MAX).fill('x'), wearTearPhotos: [], damages: [] })).toThrow(/tối đa 60 ảnh/);
     // 4 mặt không có lưới (app eEIR): vị trí cố định <mặt>XXX
     expect(field({ noDamagePhotos: [], wearTearPhotos: [], damages: [{ ...dmg, side: 'X', location: 'XXXX' }] }, 'DAMAGE').gateInOrders[0].survey?.damages[0].location).toBe('XXXX');
     expect(() => field({ noDamagePhotos: [], wearTearPhotos: [], damages: [{ ...dmg, side: 'E', location: 'E123' }] }, 'DAMAGE')).toThrow(/vị trí cố định EXXX/);
@@ -2555,10 +2555,10 @@ describe('DEC-203: Nhập tàu ghi tình trạng eEIR', () => {
     expect(dossierHistory(dmg, resolveDossier(dmg, it2.dossierCode!)!).rows.some((r) => r.operation === 'Giám định — Tình trạng eEIR')).toBe(true);
   });
 
-  it('từ chối: thiếu phần eEIR, trạng thái sai so với hư hỏng, quá 20 ảnh không hư', () => {
+  it('từ chối: thiếu phần eEIR, trạng thái sai so với hư hỏng, quá 60 ảnh không hư (DEC-208)', () => {
     expect(() => inspect(undefined)).toThrow(/TÌNH TRẠNG theo eEIR/);
     expect(() => inspect({ noDamagePhotos: [], wearTearPhotos: [], damages: [] }, 'DAMAGE')).toThrow(/phải là AV/);
-    expect(() => inspect({ noDamagePhotos: Array(21).fill('x'), wearTearPhotos: [], damages: [] })).toThrow(/tối đa 20 ảnh/);
+    expect(() => inspect({ noDamagePhotos: Array(61).fill('x'), wearTearPhotos: [], damages: [] })).toThrow(/tối đa 60 ảnh/);
   });
 });
 
@@ -2857,3 +2857,21 @@ describe('DEC-207: Báo giá AEMS', () => {
 function pendingQuotation(s: DepotState) {
   return s.containers.find((x) => x.needsQuotation && x.status !== 'GATED_OUT' && x.shippingLineCode === 'MSK' && !x.aemsQuote)!;
 }
+
+describe('DEC-208: ERP lưu 60 / 60 / 5 ảnh giám định — gửi eEIR Maersk lấy ảnh đầu theo giới hạn Maersk', () => {
+  it('ảnh chung (cửa + không hư + hao mòn) tối đa 20, mỗi chỗ hư 3 ảnh đầu, có ghi chú; đủ giới hạn thì không ghi chú', async () => {
+    const { eeirPhotoCut, EEIR_PHOTO_MAX, EEIR_DAMAGE_PHOTO_MAX } = await import('../src/services/carriers/maersk/eeir');
+    const ps = (p: string, n: number) => Array.from({ length: n }, (_, i) => `${p}${i}`);
+    const big = { size: '40', noDamagePhotos: ps('n', 30), wearTearPhotos: ps('w', 30), damages: [
+      { id: 'a', side: 'L' as const, location: 'LT89', damageType: 5, source: 2, photos: ps('d', 5) },
+      { id: 'b', side: 'R' as const, location: 'RT11', damageType: 5, source: 2, photos: ps('e', 2) },
+    ] };
+    const cut = eeirPhotoCut(big, 'door');
+    expect(cut.general).toHaveLength(EEIR_PHOTO_MAX);
+    expect(cut.general[0]).toBe('door'); // ảnh cửa + không hư đi trước
+    expect(cut.perDamage.map((x) => x.length)).toEqual([EEIR_DAMAGE_PHOTO_MAX, 2]);
+    expect(cut.note).toContain('ảnh chung gửi 20/61');
+    expect(cut.note).toContain('bỏ 2 ảnh chỗ hư');
+    expect(eeirPhotoCut({ size: '40', noDamagePhotos: ps('n', 5), wearTearPhotos: [], damages: [] }, 'door').note).toBeUndefined();
+  });
+});

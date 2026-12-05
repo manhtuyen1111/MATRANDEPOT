@@ -1281,7 +1281,7 @@ describe('DEC-203: tình trạng eEIR ở Giám định', () => {
     ).replace(/<!-- -->/g, '');
     for (const id of ['eeir-no-damage', 'eeir-wear-tear', 'eeir-third-party']) expect(html).toContain(`data-testid="${id}"`);
     for (const side of ['Cửa (D)', 'Mặt trước (F)', 'Vách trái (L)', 'Vách phải (R)', 'Nóc (T)', 'Khung đáy (U)', 'Sàn (B)', 'Mặt ngoài (E)', 'Bên trong (I)', 'Không xác định (N)', 'Toàn bộ cont (X)']) expect(html).toContain(side);
-    expect(html).toContain('2/20 ảnh'); // ảnh cửa + 1 ảnh không hư (app eEIR: 20)
+    expect(html).toContain('2/60 ảnh'); // ảnh cửa + 1 ảnh không hư (app eEIR: 20)
     expect(html).toMatch(/data-testid="eeir-condition"[^>]*>DAMAGE</);
     expect(html.match(/data-testid="eeir-damage-item"/g)?.length).toBe(1);
   });
@@ -1327,11 +1327,11 @@ describe('DEC-203: sơ đồ lưới vị trí hư', () => {
     expect(html).toContain('data-testid="eeir-size"');
     expect(html).not.toContain('data-testid="eeir-no-damage"');
   });
-  it('Nhập tàu: size cố định theo danh sách tàu, không có ảnh cửa (0/20)', () => {
+  it('Nhập tàu: size cố định theo danh sách tàu, không có ảnh cửa (0/60)', () => {
     const html = renderToString(<EeirSurveyFields value={{ size: '20', noDamagePhotos: [], wearTearPhotos: [], damages: [] }} onChange={noop} fixedSize="20" hasDoorPhoto={false} />).replace(/<!-- -->/g, '');
     expect(html).toContain('data-testid="eeir-fixed-size"');
     expect(html).toContain('(theo danh sách tàu)');
-    expect(html).toContain('0/20 ảnh');
+    expect(html).toContain('0/60 ảnh');
     expect(html).not.toContain('aria-pressed');
   });
   it('vách trái 40 = 10 cột × 4 hàng (H T B G), nóc 2 hàng, cửa 4 cột; mặt E không có lưới', () => {

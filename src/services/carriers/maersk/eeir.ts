@@ -9,7 +9,7 @@
 //   Xuất tàu (XT-)           → OUT-EMPTY-POSITION      (2 OUT, 1 POS) — TẠM CHƯA GỬI (người dùng 2026-11-01: Xuất tàu chưa chụp ảnh)
 export const EEIR_SEND_VESSEL_EXPORT = false;
 // Hư hỏng (mục 6.1.2): không hư → 0000 / tpIndicator 0; hao mòn → 0000 / tpIndicator 3; bên thứ 3 → mã CEDEX + loại hư +
-//   bên gây hư + 1–3 ảnh / chỗ hư — lấy từ Giám định Hạ vỏ (GateInOrder.survey — DEC-203).
+//   bên gây hư + 1–3 ảnh / chỗ hư (ERP lưu tới 5 — DEC-208, gửi 3 ảnh đầu) — lấy từ Giám định Hạ vỏ (GateInOrder.survey — DEC-203).
 // Hạng (Grade) lấy từ API 1 (smokeTested); chưa gọi được API 1 → "N" (đúng hướng dẫn tài liệu).
 // JSON là KHUNG theo bảng trường v4.3 — chỉnh khi có file inspectionDetails mẫu (Q-056).
 // ============================================================================
@@ -103,14 +103,31 @@ function checks(problems: string[], containerNo: string, truck: string, photos: 
   if (damaged) problems.push('Cont hư chưa ghi tình trạng theo eEIR (Hao mòn / Bên thứ 3 + CEDEX — DEC-203)');
 }
 
+export const EEIR_DAMAGE_PHOTO_MAX = 3; // Maersk: 1–3 ảnh / chỗ hư
+
+// DEC-208: ERP lưu tới 60 / 60 / 5 ảnh (theo app giám định) — gửi eEIR chỉ lấy ẢNH ĐẦU theo giới hạn Maersk
+//   (ảnh cửa + không hư trước, hao mòn sau: tối đa 20; mỗi chỗ hư 3 ảnh đầu). Ảnh đủ vẫn ở hồ sơ ERP.
+export function eeirPhotoCut(survey: InspectionSurvey | undefined, doorPhoto?: string): { general: string[]; perDamage: string[][]; note?: string } {
+  const all = [doorPhoto, ...(survey?.noDamagePhotos || []), ...(survey?.wearTearPhotos || [])].filter((x): x is string => Boolean(x));
+  const general = all.slice(0, EEIR_PHOTO_MAX);
+  const perDamage = (survey?.damages || []).map((d) => d.photos.slice(0, EEIR_DAMAGE_PHOTO_MAX));
+  const cutDamage = (survey?.damages || []).reduce((n, d) => n + Math.max(0, d.photos.length - EEIR_DAMAGE_PHOTO_MAX), 0);
+  const parts = [
+    all.length > general.length && `ảnh chung gửi ${general.length}/${all.length}`,
+    cutDamage > 0 && `bỏ ${cutDamage} ảnh chỗ hư (quá ${EEIR_DAMAGE_PHOTO_MAX} ảnh / chỗ)`,
+  ].filter(Boolean);
+  return { general, perDamage, note: parts.length ? `Giới hạn ảnh Maersk: ${parts.join(', ')} — ảnh đủ ở hồ sơ ERP` : undefined };
+}
+
 // DEC-203: nhóm ảnh chung (ảnh cửa nếu có + KHÔNG HƯ + HAO MÒN; có ảnh hao mòn → tpIndicator 3) + mỗi chỗ hư bên thứ 3 1 mục riêng
-function surveyDamages(survey: InspectionSurvey | undefined, doorPhoto?: string): { general: string[]; damages: EeirDamage[] } {
-  const general = [doorPhoto, ...(survey?.noDamagePhotos || []), ...(survey?.wearTearPhotos || [])].filter((x): x is string => Boolean(x));
+function surveyDamages(survey: InspectionSurvey | undefined, doorPhoto?: string): { general: string[]; damages: EeirDamage[]; note?: string } {
+  const { general, perDamage, note } = eeirPhotoCut(survey, doorPhoto);
   return {
     general,
+    note,
     damages: [
       { location: '0000', tpIndicator: survey?.wearTearPhotos.length ? 3 : 0, photos: general },
-      ...(survey?.damages || []).map((d) => ({ location: d.location, tpIndicator: 2 as const, damageType: d.damageType, source: d.source, description: d.description, photos: d.photos })),
+      ...(survey?.damages || []).map((d, i) => ({ location: d.location, tpIndicator: 2 as const, damageType: d.damageType, source: d.source, description: d.description, photos: perDamage[i] })),
     ],
   };
 }
@@ -125,7 +142,7 @@ export function eeirInspections(state: DepotState, range: { from: Date; to: Date
     if (!c.masterDossierCode.startsWith('HV-') || !isEeirContainer(c) || !inRange(c.gateInAt, from, to)) continue;
     const gi = state.gateInOrders.find((g) => g.masterDossierCode === c.masterDossierCode);
     const survey = gi?.survey;
-    const { general, damages } = surveyDamages(survey, gi?.doorPhotoUrl);
+    const { general, damages, note } = surveyDamages(survey, gi?.doorPhotoUrl);
     const truck = truckOf(gi?.truckNo || c.truckNo);
     const problems: string[] = [];
     if (c.conditionClass === 'W-SURVEY') problems.push('Chưa giám định (GIÁM ĐỊNH SAU)');
@@ -134,7 +151,7 @@ export function eeirInspections(state: DepotState, range: { from: Date; to: Date
       key: `IN-${c.id}`, source: 'HA_VO', dossierCode: c.masterDossierCode, containerNo: c.containerNo, size: c.size, type: c.type,
       isoCode: containerIsoCode(state, c), ...EEIR_SOURCE_MOVE.HA_VO, moveTypeConfirmed: true, at: c.gateInAt, bookingNo: '',
       grade: 'N', productionYear: c.manufactureYear, truckRegNo: truck, driverPhone: gi?.driverPhone || c.driverPhone,
-      photos: damages.flatMap((d) => d.photos), damages, problems, notes: [GRADE_NOTE], // Hạ vỏ = IN-EMPTY-IMPORT_RETURN (app eEIR thật — Q-058)
+      photos: damages.flatMap((d) => d.photos), damages, problems, notes: [GRADE_NOTE, ...(note ? [note] : [])], // Hạ vỏ = IN-EMPTY-IMPORT_RETURN (app eEIR thật — Q-058)
     });
   }
 
@@ -166,7 +183,7 @@ export function eeirInspections(state: DepotState, range: { from: Date; to: Date
       if (!inRange(at, from, to)) continue;
       const c = state.containers.find((x) => x.id === it.containerId);
       if (!c || !isEeirContainer(c)) continue;
-      const { general, damages } = surveyDamages(imp ? it.survey : undefined);
+      const { general, damages, note } = surveyDamages(imp ? it.survey : undefined);
       const truck = truckOf(it.truckNo);
       const problems: string[] = [];
       checks(problems, c.containerNo, truck, general, imp && it.conditionClass === 'DAMAGE' && !it.survey?.damages.length,
@@ -175,7 +192,7 @@ export function eeirInspections(state: DepotState, range: { from: Date; to: Date
         key: `${imp ? 'NT' : 'XT'}-${it.id}`, source: imp ? 'NHAP_TAU' : 'XUAT_TAU', dossierCode: it.dossierCode || c.masterDossierCode,
         containerNo: c.containerNo, size: c.size, type: c.type, isoCode: containerIsoCode(state, c),
         ...EEIR_SOURCE_MOVE[imp ? 'NHAP_TAU' : 'XUAT_TAU'], moveTypeConfirmed: true, at: at!, bookingNo: '', grade: 'N', productionYear: c.manufactureYear, truckRegNo: truck,
-        photos: damages.flatMap((d) => d.photos), damages, problems, notes: [GRADE_NOTE],
+        photos: damages.flatMap((d) => d.photos), damages, problems, notes: [GRADE_NOTE, ...(note ? [note] : [])],
       });
     }
   }

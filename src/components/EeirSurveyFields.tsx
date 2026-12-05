@@ -26,7 +26,7 @@ import { inputCls, labelCls, primaryBtn, secondaryBtn } from './shared';
 
 // ============================================================================
 // DEC-203: TÌNH TRẠNG / HƯ HỎNG theo app eEIR Maersk (User Guide v3.3 trang 16–18) — dùng ở Giám định (cont MSK).
-//   1 KHÔNG HƯ (ảnh) • 2 HAO MÒN (ảnh) • 3 HƯ DO BÊN THỨ 3 / XẾP DỠ: 7 mặt, mỗi chỗ hư = CEDEX + loại + bên gây hư + 1–3 ảnh.
+//   1 KHÔNG HƯ (ảnh) • 2 HAO MÒN (ảnh) • 3 HƯ DO BÊN THỨ 3 / XẾP DỠ: 7 mặt, mỗi chỗ hư = CEDEX + loại + bên gây hư + 1–5 ảnh (DEC-208).
 // Chỉ là giao diện nhập — kiểm tra ở services/inspectionSurvey.ts (validateSurvey khi lưu).
 // ============================================================================
 

@@ -1527,6 +1527,15 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-208 — Số ảnh giám định theo app giám định (60 / 60 / 5)
+
+- Trạng thái: CONFIRMED (2026-12-05, người dùng: "theo app giám định nhé").
+- Giám định eEIR (Hạ vỏ, Nhập tàu, Trên kệ): **KHÔNG HƯ ≤ 60 ảnh** (tính cả ảnh cửa cont), **HAO MÒN ≤ 60 ảnh**, **mỗi chỗ hư bên thứ 3: 1–5 ảnh**. Thay giới hạn 20 / 20 / 3 của DEC-203. Số chỗ hư không giới hạn.
+- **Gửi eEIR Maersk** vẫn theo giới hạn Maersk: tự lấy **20 ảnh chung đầu** (ảnh cửa + không hư trước, hao mòn sau) và **3 ảnh đầu / chỗ hư**, ghi chú trên phiếu eEIR số ảnh đã bỏ; ảnh đủ vẫn ở hồ sơ ERP (`eeirPhotoCut`, `src/services/carriers/maersk/eeir.ts`).
+- Kiểm tra: `src/services/inspectionSurvey.ts` (`NO_DAMAGE_PHOTO_MAX`, `WEAR_TEAR_PHOTO_MAX`, `DAMAGE_PHOTO_MAX`); database `eeir_survey_check` + `record_gate_in_survey` dùng chung hàm kiểm tra (migration `20261205000001`, pgTAP `0031`).
+- Size cont giữ theo hệ thống MATRAN DEPOT (20 / 40 / 45 + Type riêng) — không theo kiểu 20DC / 40HC của app giám định (người dùng 2026-12-05).
+- Màn chụp / xem ảnh lấy từ app giám định (2026-12-05): ảnh vẫn chuẩn kho DEC-176 (< 200 KB, cạnh ≤ 1600).
+
 ### DEC-207 — Báo giá theo AEMS Maersk (cont MSK)
 
 - Trạng thái: CONFIRMED (2026-11-02, người dùng trả lời 7 câu ở `docs/design/BAO_GIA_AEMS.md`). Thay một phần DEC-086 cho hãng bật `aemsQuotation` (hồ sơ hãng — MSK); hãng khác giữ màn cũ.

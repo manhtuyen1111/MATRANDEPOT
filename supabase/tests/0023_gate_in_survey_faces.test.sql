@@ -1,4 +1,4 @@
--- pgTAP — DEC-203 bổ sung: 20 ảnh không hư, 4 mặt E / I / N / X vị trí cố định <mặt>XXX.
+-- pgTAP — DEC-203 bổ sung (DEC-208: 60 ảnh không hư), 4 mặt E / I / N / X vị trí cố định <mặt>XXX.
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(4);
@@ -16,11 +16,11 @@ create temp table t as select
 grant select on t to authenticated;
 
 select lives_ok($$ select public.record_gate_in_survey((select av from t),
-  jsonb_build_object('size', '40', 'noDamagePhotos', (select jsonb_agg('ANH-GATE-IN/' || g || '.jpg') from generate_series(1, 19) g), 'wearTearPhotos', '[]'::jsonb, 'damages', '[]'::jsonb)) $$,
-  'Không hư: 19 ảnh thêm + ảnh cửa = 20 ảnh');
+  jsonb_build_object('size', '40', 'noDamagePhotos', (select jsonb_agg('ANH-GATE-IN/' || g || '.jpg') from generate_series(1, 59) g), 'wearTearPhotos', '[]'::jsonb, 'damages', '[]'::jsonb)) $$,
+  'Không hư: 59 ảnh thêm + ảnh cửa = 60 ảnh');
 select throws_like($$ select public.record_gate_in_survey((select av from t),
-  jsonb_build_object('size', '40', 'noDamagePhotos', (select jsonb_agg('ANH-GATE-IN/' || g || '.jpg') from generate_series(1, 20) g), 'wearTearPhotos', '[]'::jsonb, 'damages', '[]'::jsonb)) $$,
-  '%tối đa 20 ảnh%', 'Quá 20 ảnh không hư → chặn');
+  jsonb_build_object('size', '40', 'noDamagePhotos', (select jsonb_agg('ANH-GATE-IN/' || g || '.jpg') from generate_series(1, 60) g), 'wearTearPhotos', '[]'::jsonb, 'damages', '[]'::jsonb)) $$,
+  '%tối đa 60 ảnh%', 'Quá 60 ảnh không hư → chặn');
 select lives_ok($$ select public.record_gate_in_survey((select dmg from t),
   '{"size":"40","noDamagePhotos":[],"wearTearPhotos":[],"damages":[{"side":"X","location":"XXXX","damageType":1,"source":2,"photos":["ANH-GATE-IN/x.jpg"]}]}') $$,
   'Mặt X (toàn bộ cont): vị trí XXXX');
