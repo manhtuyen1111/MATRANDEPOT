@@ -30,6 +30,7 @@ import { pendingRackInspections } from '../services/depotOperations';
 import { pendingReleasePhotos } from '../services/releasePhoto';
 import { FeedbackButton } from '../components/FeedbackButton';
 import { AccountMenu } from '../components/AccountMenu';
+import { MobileFieldNav, MobileStatusBar, type MobileNavItem } from '../components/MobileShell';
 import { ScreenLoading } from '../components/LoadingScreens';
 import type { VesselFieldMode } from '../features/vessel/VesselFieldMobile';
 import type { CatalogTab } from '../features/catalog/MasterCatalogWorkspace';
@@ -340,6 +341,19 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
     setDrawerOpen(false);
   };
 
+  // Khung mobile theo MNR-V3 (2026-12-05): nút nổi cho các việc HIỆN TRƯỜNG vai trò được làm
+  const GROUP_SHORT: Record<string, string> = { GD: 'GĐ', VS: 'VS', XN: 'XN', SC: 'SC' };
+  const mobileItems: MobileNavItem[] = visibleMenu.flatMap((g) =>
+    g.items.filter((i) => i.mobile).map((i) => ({
+      id: i.id,
+      top: GROUP_SHORT[g.key] || g.label.toUpperCase(),
+      bottom: i.label.replace(/^Chờ\s+/i, '').toUpperCase(),
+      icon: g.icon,
+      badge: badges[i.id],
+      urgent: urgent(i.id),
+    }))
+  );
+
   const activeGroup = MENU.find((g) => g.items.some((i) => i.id === activeMenu));
   const activeItem = activeGroup?.items.find((i) => i.id === activeMenu);
 
@@ -545,7 +559,8 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
           </div>
         </header>
 
-        <main className="flex-1 p-3 sm:p-4">
+        {/* pb-14: chừa thanh trạng thái đáy trên điện thoại */}
+        <main className="flex-1 p-3 pb-14 sm:p-4 sm:pb-14 lg:pb-4">
           <Suspense fallback={<ScreenLoading />}>
           {activeMenu === 'TON_VO' && (
             <YardFeature state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} onOpenK80Ticket={setActiveK80Ticket} onOpenReceipt={openReceipt} />
@@ -588,7 +603,9 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
           {CATALOG_TABS[activeMenu] &&<MasterCatalogWorkspace state={state} onUpdateState={handleUpdateState} tab={CATALOG_TABS[activeMenu]} />}
           </Suspense>
         </main>
+        <MobileStatusBar />
       </div>
+      <MobileFieldNav items={mobileItems} active={activeMenu} onSelect={(id) => selectMenu(id as WorkspaceMenuId)} />
 
       {/* Hồ sơ / phiếu K80 chỉ tải khi mở lần đầu */}
       <Suspense fallback={null}>

@@ -1306,6 +1306,27 @@ describe('DEC-203: tình trạng eEIR ở Giám định', () => {
   });
 });
 
+describe('Khung mobile theo MNR-V3: menu nổi việc hiện trường + thanh trạng thái đáy', () => {
+  it('mỗi việc 1 nút vuông 2 dòng chữ, số việc chờ (cam nhấp nháy khi có việc), nút ẩn; thanh đáy có By MT + giờ', async () => {
+    const { MobileFieldNav, MobileStatusBar } = await import('../src/components/MobileShell');
+    const Icon = () => <svg />;
+    const html = renderToString(<MobileFieldNav active="GD_HA_VO" onSelect={noop} items={[
+      { id: 'GD_HA_VO', top: 'GĐ', bottom: 'HẠ VỎ', icon: Icon, badge: 3, urgent: true },
+      { id: 'GD_CAP_VO', top: 'GĐ', bottom: 'CẤP VỎ', icon: Icon, badge: 0 },
+    ]} />).replace(/<!-- -->/g, '');
+    expect(html).toContain('data-testid="mobile-field-nav"');
+    expect(html).toContain('lg:hidden');
+    expect(html).toContain('aria-label="GĐ HẠ VỎ"');
+    expect(html).toContain('aria-current="page"');
+    expect(html).toMatch(/animate-pulse bg-amber-500[^>]*>3</);
+    expect(html).toContain('Ẩn menu việc hiện trường');
+    expect(renderToString(<MobileFieldNav active="" onSelect={noop} items={[]} />)).toBe('');
+    const bar = renderToString(<MobileStatusBar />);
+    expect(bar).toContain('data-testid="mobile-status-bar"');
+    expect(bar).toContain('>MT<');
+  });
+});
+
 describe('Ô nhập số container (theo app giám định): 4 chữ + 7 số, gợi ý, nút QUÉT', () => {
   it('2 ô chữ lớn, gợi ý tiếp đầu ngữ, nút quét khi có onScan; đủ 11 ký tự → báo đã nhập đủ', async () => {
     const { ContainerNoInput } = await import('../src/components/ContainerNoInput');
