@@ -5,6 +5,8 @@ import { EMPTY_INSPECTION, InspectionFields, InspectionValue, inspectionRemarks,
 import { ContainerNo, LocationText, linkCls, PhotoGallery } from '../../components/shared';
 import { EeirMoveLine } from '../../components/EeirMoveLine';
 import { PhotoCamera } from '../../components/PhotoCamera';
+import { ContainerNoInput, rememberPrefix } from '../../components/ContainerNoInput';
+import { ContainerScanner } from '../../components/ContainerScanner';
 import {
   ArrowLeft,
   ArrowRight,
@@ -28,7 +30,7 @@ import { pendingRackInspections } from '../../services/depotOperations';
 import { peekNextCode } from '../../services/codes';
 import { formatDateTime } from '../../services/datetime';
 import { priorityShippingLine, stuffingOptions } from '../../services/stuffing';
-import { damageSourceLabel, damageTypeLabel, EMPTY_SURVEY, surveyCondition, usesInspectionSurvey } from '../../services/inspectionSurvey';
+import { damageSourceLabel, damageTypeLabel, EMPTY_SURVEY, SURVEY_SIZES, surveyCondition, usesInspectionSurvey } from '../../services/inspectionSurvey';
 import { equipmentPrefill, EquipmentLookup, hasEquipmentSource, isContainerNoFormat, lookupEquipment, cleanContainerNo } from '../../services/carriers/equipment';
 import type { InspectionSurvey } from '../../types/depot';
 import { conditionLabel } from '../../types/depot';
@@ -70,6 +72,8 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const [doorPhotoDataUrl, setDoorPhotoDataUrl] = useState<string>('');
   const [cameraOpen, setCameraOpen] = useState<boolean>(false);
+  const [scanning, setScanning] = useState(false); // quét số cont bằng camera (ContainerScanner)
+  const knownContainerNos = React.useMemo(() => state.containers.map((c) => c.containerNo), [state.containers]); // học tiếp đầu ngữ hay gặp
 
   // Khởi tạo rỗng để bắt buộc Giám định phải chọn đủ từng mục trước khi Next
   const [conditionClass, setConditionClass] =
@@ -660,53 +664,19 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
             {!infoDone ? (
               <div className="space-y-3 py-2">
                 {/* DEC-204: SỐ CONT trước (bỏ trống được — Văn phòng đọc từ ảnh cửa) → API hãng tàu điền sẵn thông tin */}
+                {/* Người dùng 2026-12-05 (theo app giám định): BƯỚC 1 = MÀN THÔNG TIN — số cont (4 chữ + 7 số, gợi ý, QUÉT) → hãng → phương thức → Size */}
                 <div className="space-y-1.5 rounded-lg border border-line bg-white p-3">
-                  <span className="block text-xs font-bold text-ink">SỐ CONTAINER + ẢNH CỬA CONT *</span>
-                  {/* Người dùng 2026-11-02: chụp ảnh cửa = icon nhỏ cùng dòng ô số cont (đã chụp → ảnh nhỏ, bấm để chụp lại) */}
-                  <div className="flex items-center gap-2">
-                    <input
-                      data-testid="inspector-cont-no"
-                      value={containerNo}
-                      onChange={(e) => { setContainerNo(cleanContainerNo(e.target.value).slice(0, 11)); setLookup(null); }}
-                      placeholder="VD MSKU1234567"
-                      autoCapitalize="characters"
-                      className="min-w-0 flex-1 rounded-lg border border-line-strong bg-white px-3 py-2.5 font-mono text-lg font-bold tracking-wider text-ink"
-                    />
-                    <button
-                      type="button"
-                      data-testid="inspector-door-photo"
-                      onClick={handleStartLiveCamera}
-                      aria-label={doorPhotoDataUrl ? 'Chụp lại ảnh cửa cont' : 'Chụp ảnh cửa cont'}
-                      title={doorPhotoDataUrl ? 'Chụp lại ảnh cửa cont' : 'Chụp ảnh cửa cont'}
-                      className={`relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border ${doorPhotoDataUrl ? 'border-success-fg' : 'border-navy-900 bg-navy-900 text-white'}`}
-                    >
-                      {doorPhotoDataUrl ? (
-                        <img src={doorPhotoDataUrl} alt="Ảnh cửa container" className="h-full w-full object-cover" />
-                      ) : (
-                        <Camera className="h-6 w-6" />
-                      )}
-                    </button>
-                  </div>
-                  {cameraOpen && (
-                    <PhotoCamera
-                      title="Ảnh cửa cont"
-                      count={0}
-                      max={1}
-                      lastPhoto={doorPhotoDataUrl || undefined}
-                      onAdd={(ps) => { if (ps[0]) setDoorPhotoDataUrl(ps[0]); setCameraOpen(false); }}
-                      onClose={stopCameraStream}
-                    />
+                  <span className="block text-xs font-bold text-ink">SỐ CONTAINER</span>
+                  <ContainerNoInput
+                    value={containerNo}
+                    onChange={(v) => { setContainerNo(cleanContainerNo(v).slice(0, 11)); setLookup(null); }}
+                    learnFrom={knownContainerNos}
+                    onScan={() => setScanning(true)}
+                  />
+                  {scanning && (
+                    <ContainerScanner onClose={() => setScanning(false)} onResult={(no) => { setScanning(false); setContainerNo(no); setLookup(null); }} />
                   )}
-                  {!doorPhotoDataUrl && !cameraOpen && (
-                    <button
-                      type="button"
-                      onClick={() => setDoorPhotoDataUrl('https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80')}
-                      className="text-[11px] text-ink-muted underline"
-                    >
-                      Dùng ảnh mẫu cửa Cont (khi kiểm thử trên máy tính)
-                    </button>
-                  )}
-                  {!containerNo && <p className="text-[11px] text-ink-muted">Bỏ trống được — chụp ảnh cửa rõ số cont, Văn phòng nhập sau.</p>}
+                  {!containerNo && <p className="text-[11px] text-ink-muted">Bỏ trống được — chụp ảnh cửa rõ số cont ở bước sau, Văn phòng nhập sau.</p>}
                   {containerNo && !contNoOk && <p className="text-[11px] text-danger-fg">Số cont gồm 4 chữ + 7 số.</p>}
                 </div>
 
@@ -737,12 +707,48 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                   )}
                 </div>
 
-                {!doorPhotoDataUrl && <p className="text-center text-[11px] text-ink-muted">Bấm icon máy ảnh để chụp ảnh cửa cont (nhìn rõ số cont).</p>}
+                {/* DEC-204: PHƯƠNG THỨC — GIÁM ĐỊNH TRỰC TIẾP (form eEIR / AV-DAMAGE) | GIÁM ĐỊNH SAU (W-SURVEY lên kệ — chỉ chọn Vệ sinh) */}
+                <div className="space-y-1.5 rounded-lg border border-line bg-white p-3">
+                  <span className="block text-xs font-bold text-ink">PHƯƠNG THỨC GIÁM ĐỊNH *</span>
+                  <div className="grid grid-cols-2 gap-2" data-testid="inspector-mode">
+                    {([['DIRECT', 'GIÁM ĐỊNH TRỰC TIẾP'], ['DEFERRED', 'GIÁM ĐỊNH SAU']] as const).map(([m, label]) => (
+                      <button
+                        key={m}
+                        type="button"
+                        data-testid={`inspector-mode-${m}`}
+                        aria-pressed={mode === m}
+                        onClick={() => chooseMode(m)}
+                        className={`rounded-lg border py-3 text-sm font-bold ${mode === m ? (m === 'DEFERRED' ? 'border-amber-500 bg-amber-500 text-ink' : 'border-navy-900 bg-navy-900 text-white') : 'border-line-strong bg-white text-ink hover:bg-canvas'}`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  {mode === 'DEFERRED' && (
+                    <p className="text-xs text-ink-muted">Lên kệ giám định: chỉ chọn Vệ sinh rồi xác nhận. Xe nâng hạ cont lên kệ; Giám định bổ sung ở tab Chờ giám định trên kệ.</p>
+                  )}
+                </div>
+
+                {/* DEC-203: cont MSK giám định trực tiếp — chọn SIZE CONT ngay ở màn thông tin (số ô sơ đồ vị trí hư) */}
+                {surveyMode && mode === 'DIRECT' && (
+                  <div className="space-y-1.5 rounded-lg border border-line bg-white p-3" data-testid="inspector-size">
+                    <span className="block text-xs font-bold text-ink">SIZE CONT *</span>
+                    <div className="grid grid-cols-3 gap-2">
+                      {SURVEY_SIZES.map((sz) => (
+                        <button key={sz} type="button" aria-pressed={survey.size === sz} onClick={() => setSurvey((s) => ({ ...s, size: sz }))}
+                          className={`rounded-lg border py-3 text-sm font-bold ${survey.size === sz ? 'border-navy-900 bg-navy-900 text-white' : 'border-line-strong bg-white text-ink hover:bg-canvas'}`}>
+                          {sz}'
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 <button
                   type="button"
                   data-testid="inspector-info-next"
-                  disabled={!doorPhotoDataUrl || !lineCode || !contNoOk}
-                  onClick={() => { stopCameraStream(); setInfoDone(true); }}
+                  disabled={!lineCode || !contNoOk || !mode || (surveyMode && mode === 'DIRECT' && !survey.size)}
+                  onClick={() => { stopCameraStream(); setInfoDone(true); if (containerNo) rememberPrefix(containerNo); }}
                   className="flex w-full items-center justify-center gap-2 rounded-lg bg-navy-900 px-4 py-3 text-sm font-bold text-white hover:bg-navy-700 disabled:opacity-45"
                 >
                   <span>TIẾP TỤC GIÁM ĐỊNH</span>
@@ -761,7 +767,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                     <img src={doorPhotoDataUrl} alt="Ảnh cửa container" className="h-14 w-20 rounded border border-line-strong object-cover" />
                     <div className="text-xs">
                       <span className="block font-mono text-sm font-bold text-ink" data-testid="inspector-step2-cont">{containerNo || 'Chưa nhập số cont'}</span>
-                      <span className="text-[11px] text-ink-muted">Hãng {lineCode}</span>
+                      <span className="text-[11px] text-ink-muted">Hãng {lineCode} • {mode === 'DEFERRED' ? 'Giám định sau' : 'Trực tiếp'}{surveyMode && survey.size ? ` • ${survey.size}'` : ''}</span>
                     </div>
                   </div>
                   <button
@@ -776,31 +782,50 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
 
                 {surveyMode && <EeirMoveLine state={state} source="HA_VO" />}
 
-                {/* DEC-204: GIÁM ĐỊNH TRỰC TIẾP (form eEIR / AV-DAMAGE) | GIÁM ĐỊNH SAU (W-SURVEY lên kệ — chỉ chọn Vệ sinh) */}
-                <div className="grid grid-cols-2 gap-2" data-testid="inspector-mode">
-                  {([['DIRECT', 'GIÁM ĐỊNH TRỰC TIẾP'], ['DEFERRED', 'GIÁM ĐỊNH SAU']] as const).map(([m, label]) => (
-                    <button
-                      key={m}
-                      type="button"
-                      data-testid={`inspector-mode-${m}`}
-                      aria-pressed={mode === m}
-                      onClick={() => chooseMode(m)}
-                      className={`rounded-lg border py-3 text-sm font-bold ${mode === m ? (m === 'DEFERRED' ? 'border-amber-500 bg-amber-500 text-ink' : 'border-navy-900 bg-navy-900 text-white') : 'border-line-strong bg-white text-ink hover:bg-canvas'}`}
-                    >
-                      {label}
+                {/* BƯỚC 2 = MÀN CHỤP: ảnh cửa cont trước (bắt buộc, nhìn rõ số cont) → giám định */}
+                <div className="space-y-1.5 rounded-lg border border-line bg-white p-3" data-testid="inspector-door-block">
+                  <span className="block text-xs font-bold text-ink">ẢNH CỬA CONT *</span>
+                  {doorPhotoDataUrl ? (
+                    <button type="button" data-testid="inspector-door-photo" onClick={handleStartLiveCamera} aria-label="Chụp lại ảnh cửa cont"
+                      className="relative block w-full overflow-hidden rounded-lg border border-success-fg">
+                      <img src={doorPhotoDataUrl} alt="Ảnh cửa container" className="h-44 w-full object-cover" />
+                      <span className="absolute bottom-1.5 right-1.5 rounded bg-black/60 px-2 py-1 text-[11px] font-semibold text-white">Chụp lại</span>
                     </button>
-                  ))}
+                  ) : (
+                    <button type="button" data-testid="inspector-door-photo" onClick={handleStartLiveCamera} aria-label="Chụp ảnh cửa cont"
+                      className="flex h-28 w-full flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-navy-900 bg-navy-50 text-navy-900">
+                      <Camera className="h-8 w-8" />
+                      <span className="text-sm font-bold">CHỤP ẢNH CỬA CONT</span>
+                      <span className="text-[11px] text-ink-muted">Nhìn rõ số container</span>
+                    </button>
+                  )}
+                  {cameraOpen && (
+                    <PhotoCamera
+                      title="Ảnh cửa cont"
+                      count={0}
+                      max={1}
+                      lastPhoto={doorPhotoDataUrl || undefined}
+                      onAdd={(ps) => { if (ps[0]) setDoorPhotoDataUrl(ps[0]); setCameraOpen(false); }}
+                      onClose={stopCameraStream}
+                    />
+                  )}
+                  {!doorPhotoDataUrl && !cameraOpen && (
+                    <button
+                      type="button"
+                      onClick={() => setDoorPhotoDataUrl('https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80')}
+                      className="text-[11px] text-ink-muted underline"
+                    >
+                      Dùng ảnh mẫu cửa Cont (khi kiểm thử trên máy tính)
+                    </button>
+                  )}
                 </div>
-                {mode === 'DEFERRED' && (
-                  <p className="text-xs text-ink-muted">Lên kệ giám định: chỉ chọn Vệ sinh rồi xác nhận. Xe nâng hạ cont lên kệ; Giám định bổ sung ở tab Chờ giám định trên kệ.</p>
-                )}
 
                 {/* UI-02: form Giám định dùng chung (hiện lần lượt từng mục) */}
                 {mode && <InspectionFields
                   progressive
                   hideCondition={mode === 'DEFERRED'}
                   stuffingOptions={lineStuffing}
-                  survey={surveyMode ? { value: survey, onChange: setSurvey, catalog: surveyCatalogOf(state, lineCode) } : undefined}
+                  survey={surveyMode ? { value: survey, onChange: setSurvey, catalog: surveyCatalogOf(state, lineCode), hideSize: true } : undefined}
                   value={{
                     condition: conditionClass || '',
                     damage: selectedDamageRemarks,

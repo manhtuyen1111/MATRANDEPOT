@@ -1306,6 +1306,20 @@ describe('DEC-203: tình trạng eEIR ở Giám định', () => {
   });
 });
 
+describe('Ô nhập số container (theo app giám định): 4 chữ + 7 số, gợi ý, nút QUÉT', () => {
+  it('2 ô chữ lớn, gợi ý tiếp đầu ngữ, nút quét khi có onScan; đủ 11 ký tự → báo đã nhập đủ', async () => {
+    const { ContainerNoInput } = await import('../src/components/ContainerNoInput');
+    const html = renderToString(<ContainerNoInput value="" onChange={noop} onScan={noop} />);
+    expect(html).toContain('aria-label="4 chữ tiếp đầu ngữ"');
+    expect(html).toContain('input-xl');
+    expect(html).toContain('QUÉT SỐ CONT BẰNG CAMERA');
+    expect(html).toContain('>MSKU<');
+    const done = renderToString(<ContainerNoInput value="CSQU3054383" onChange={noop} />);
+    expect(done).toContain('Đã nhập đủ số container');
+    expect(done).not.toContain('QUÉT SỐ CONT');
+  });
+});
+
 describe('DEC-209: nhập chỗ hư 5 bước theo CODE CEDEX', () => {
   const code = (kind: 'COMPONENT' | 'DAMAGE' | 'METHOD', c: string, extra = {}) => ({ id: c, shippingLineCode: 'MSK', kind, code: c, name: c, isActive: true, ...extra });
   const catalog = { components: [code('COMPONENT', 'PAA', { sides: ['L'], rows: ['T'] })], damages: [code('DAMAGE', 'DT', { eeirType: 5 })], methods: [code('METHOD', 'GS')] };

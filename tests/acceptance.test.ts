@@ -2932,3 +2932,26 @@ describe('DEC-209: Giám định nhập chỗ hư 5 bước từ CODE CEDEX (MÃ
     expect(aemsDraftLines(st, c)[0]).toMatchObject({ damageCode: 'DT', locCode: 'LT89', tpi: 'T', pcs: 2, repairCode: '' });
   });
 });
+
+describe('Quét số container (lấy từ app giám định) — chỉ nhận số đúng chữ số kiểm tra ISO 6346', () => {
+  it('chữ số kiểm tra + số hợp lệ', async () => {
+    const { checkDigit, isValidContainerNo } = await import('../src/services/containerOcr');
+    expect(checkDigit('CSQU305438')).toBe(3);
+    expect(isValidContainerNo('CSQU3054383')).toBe(true);
+    expect(isValidContainerNo('CSQU3054384')).toBe(false); // sai chữ số cuối
+    expect(isValidContainerNo('CSQX3054383')).toBe(false); // chữ thứ 4 phải U / J / Z
+  });
+  it('đọc số từ chữ OCR: nhiều dòng / khoảng trắng; sửa nhầm chữ ↔ số theo vị trí; không có số hợp lệ → null', async () => {
+    const { readContainerNo } = await import('../src/services/containerOcr');
+    expect(readContainerNo('CSQU 305438 3')).toEqual({ no: 'CSQU3054383', exact: true });
+    expect(readContainerNo('CSQU\n3O5438 3')).toEqual({ no: 'CSQU3054383', exact: false }); // O → 0
+    expect(readContainerNo('MSKU 123')).toBeNull();
+  });
+  it('gợi ý tiếp đầu ngữ: hay gặp ở depot lên trước, gõ dở thì lọc', async () => {
+    const { rankPrefixes, suggestPrefixes } = await import('../src/components/ContainerNoInput');
+    expect(rankPrefixes(['TGHU1', 'MSKU1', 'TGHU2', 'x'])).toEqual(['TGHU', 'MSKU']);
+    expect(suggestPrefixes('', [], ['TGHU'])[0]).toBe('TGHU');
+    expect(suggestPrefixes('MR')).toEqual(['MRKU', 'MRSU']);
+    expect(suggestPrefixes('MSKU')).toEqual([]);
+  });
+});

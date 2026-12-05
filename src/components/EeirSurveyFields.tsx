@@ -148,8 +148,9 @@ export const EeirSurveyFields: React.FC<{
   onChange: (s: InspectionSurvey) => void;
   hasDoorPhoto?: boolean; // ảnh cửa cont đã chụp ở bước 1 → tính vào nhóm KHÔNG HƯ (Nhập tàu: không có — DEC-156)
   fixedSize?: string;     // Nhập tàu: size theo danh sách tàu — không cho chọn
+  hideSize?: boolean;     // Size đã chọn ở màn thông tin (Giám định Hạ vỏ) → không hiện lại
   catalog?: SurveyCatalog; // DEC-209: CODE CEDEX của hãng (surveyCatalogOf) — có MÃ HƯ HỎNG → nhập chỗ hư 5 bước
-}> = ({ value: v, onChange, hasDoorPhoto = true, fixedSize, catalog }) => {
+}> = ({ value: v, onChange, hasDoorPhoto = true, fixedSize, catalog, hideSize }) => {
   const [camera, setCamera] = useState<CameraTarget>(null);
   const [draft, setDraft] = useState<InspectionDamageItem | null>(null);
   const [viewDamage, setViewDamage] = useState<number | null>(null);
@@ -176,6 +177,7 @@ export const EeirSurveyFields: React.FC<{
       </p>
 
       {/* Người dùng 2026-11-01: chọn SIZE CONT trước khi giám định — quyết định số ô sơ đồ (20' 5 ô, 40' / 45' 10 ô) */}
+      {!(hideSize && v.size) && (
       <Group title="SIZE CONT *" testId="eeir-size">
         {fixedSize ? (
           <p className="font-mono text-sm font-bold text-ink" data-testid="eeir-fixed-size">{fixedSize}' <span className="font-sans text-[11px] font-normal text-ink-muted">(theo danh sách tàu)</span></p>
@@ -196,6 +198,7 @@ export const EeirSurveyFields: React.FC<{
         )}
         {!v.size && <p className="text-[11px] text-ink-muted">Chọn size cont trước để giám định.</p>}
       </Group>
+      )}
 
       {v.size && (
       <>

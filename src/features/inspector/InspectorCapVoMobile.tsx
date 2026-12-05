@@ -6,6 +6,8 @@ import { formatDateTime } from '../../services/datetime';
 import { pendingReleasePhotos, RELEASE_PHOTO_MAX, RELEASE_PHOTO_MIN, releaseContainerOf } from '../../services/releasePhoto';
 import { PhotoCamera } from '../../components/PhotoCamera';
 import { PhotoThumbs } from '../../components/EeirSurveyFields';
+import { ContainerNoInput, rememberPrefix } from '../../components/ContainerNoInput';
+import { ContainerScanner } from '../../components/ContainerScanner';
 import { EeirMoveLine } from '../../components/EeirMoveLine';
 import { ContainerNo, Feedback, labelCls, linkCls, primaryBtn } from '../../components/shared';
 import { QueueHeader, QueueListRow } from '../field-queues/FieldQueueWorkspaces';
@@ -25,12 +27,28 @@ export const InspectorCapVoMobile: React.FC<{
 
   const order = queue.find((o) => o.id === selectedId);
   const container = order ? releaseContainerOf(state, order) : undefined;
+  // Người dùng 2026-12-05 (theo app giám định): nhập / QUÉT số cont để tìm nhanh trong hàng chờ — đủ 11 ký tự trúng cont → mở luôn
+  const [search, setSearch] = useState('');
+  const [scanning, setScanning] = useState(false);
+  const shown = search ? queue.filter((o) => o.containerNo.startsWith(search)) : queue;
 
   const select = (id: string) => {
     setSelectedId(id);
     setPhotos([]);
     setError(null);
     setSuccess(null);
+  };
+  const findCont = (no: string) => {
+    setSearch(no);
+    if (no.length < 11) return;
+    const hit = queue.find((o) => o.containerNo === no);
+    if (hit) {
+      select(hit.id);
+      rememberPrefix(no);
+      setSearch('');
+    } else {
+      setError(`Cont ${no} không có trong danh sách chờ chụp ảnh cấp vỏ.`);
+    }
   };
 
   const confirm = () => {
@@ -49,6 +67,14 @@ export const InspectorCapVoMobile: React.FC<{
     <div className="mx-auto w-full max-w-lg space-y-3 pb-16">
       <QueueHeader dept="Bộ phận Giám định" name="Cấp vỏ" count={queue.length} />
       <Feedback error={error} success={success} onClose={() => (setError(null), setSuccess(null))} />
+
+      {!order && queue.length > 0 && (
+        <div className="space-y-1.5 rounded-lg border border-line bg-white p-3" data-testid="release-find">
+          <span className="block text-xs font-bold text-ink">TÌM CONT CẦN CHỤP</span>
+          <ContainerNoInput value={search} onChange={(v) => findCont(v.toUpperCase())} learnFrom={queue.map((o) => o.containerNo)} onScan={() => setScanning(true)} />
+          {scanning && <ContainerScanner onClose={() => setScanning(false)} onResult={(no) => { setScanning(false); findCont(no); }} />}
+        </div>
+      )}
 
       {order && (
         <div className="space-y-3 rounded-lg border border-line bg-white p-4" data-testid="release-photo-form">
@@ -104,12 +130,12 @@ export const InspectorCapVoMobile: React.FC<{
       )}
 
       <div className="overflow-hidden rounded-lg border border-line bg-white">
-        <p className="px-4 py-3 text-xs font-bold text-ink">Chờ chụp ảnh cấp vỏ ({queue.length})</p>
+        <p className="px-4 py-3 text-xs font-bold text-ink">Chờ chụp ảnh cấp vỏ ({search ? `${shown.length}/${queue.length}` : queue.length})</p>
         <ul className="divide-y divide-line border-t border-line" data-testid="release-photo-queue">
-          {queue.length === 0 ? (
-            <li className="p-6 text-center text-xs text-ink-muted">Không có cont nào chờ chụp ảnh cấp vỏ.</li>
+          {shown.length === 0 ? (
+            <li className="p-6 text-center text-xs text-ink-muted">{queue.length ? `Không có cont bắt đầu bằng ${search}.` : 'Không có cont nào chờ chụp ảnh cấp vỏ.'}</li>
           ) : (
-            queue.map((o) => {
+            shown.map((o) => {
               const c = releaseContainerOf(state, o);
               return c ? (
                 <li key={o.id}>
