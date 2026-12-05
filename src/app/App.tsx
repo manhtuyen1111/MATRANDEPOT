@@ -15,12 +15,14 @@ import {
   Wrench,
   X,
   ArrowDownToLine,
+  LayoutDashboard,
   ArrowUpFromLine,
   FileCheck2,
   ReceiptText,
   Ship,
 } from 'lucide-react';
 import { DeptBackBar, DeptHome } from '../components/DeptHome';
+import { OperationsBoard } from '../features/dashboard/OperationsBoard';
 import { K80InternalTicket, ROLE_LABELS, WorkspaceMenuId } from '../types/depot';
 import { DepotState, loadDepotState, resetDepotState, saveDepotState } from '../services/depotStore';
 import { createDemoState } from '../services/demoData';
@@ -104,6 +106,7 @@ interface MenuGroup {
 
 // Cấu trúc menu theo nghiệp vụ (CR-09). Tên mục giữ nguyên tên nghiệp vụ đã dùng.
 const MENU: MenuGroup[] = [
+  { key: 'DH', label: 'Điều hành', icon: LayoutDashboard, items: [{ id: 'DIEU_HANH', label: 'Bảng điều hành' }] }, // 2026-12-05
   { key: 'TON_VO', label: 'Tồn vỏ', icon: Boxes, items: [{ id: 'TON_VO', label: 'Danh sách tồn vỏ' }] },
   { key: 'GD', label: 'Giám định', icon: ClipboardCheck, items: [
     { id: 'GD_HA_VO', label: 'Hạ vỏ', mobile: true }, // 2026-12-05: Đã giám định | Giám định sau
@@ -399,7 +402,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
       {visibleMenu.map((g) => {
         const Icon = g.icon;
         const containsActive = g.items.some((i) => i.id === activeMenu);
-        const single = g.key === 'TON_VO';
+        const single = g.key === 'TON_VO' || g.key === 'DH';
         const collapsed = openGroup !== g.key;
         const groupBadge = g.items.reduce((s, i) => s + (badges[i.id] || 0), 0);
         const groupUrgent = g.items.some((i) => urgent(i.id));
@@ -618,6 +621,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
           {!mobileHomeGroup && mobileItems.some((m) => m.top === activeGroup?.key) && <MobileSubTabs items={subTabs} active={activeMenu} onSelect={(id) => selectMenu(id as WorkspaceMenuId)} />}
           <div className={mobileHomeGroup && homeGroup === mobileHomeGroup.key ? 'hidden lg:block' : undefined}>
           <Suspense fallback={<ScreenLoading />}>
+          {activeMenu === 'DIEU_HANH' && <OperationsBoard state={state} onOpenMenu={(id) => { if (HOME_GROUPS.some((k) => MENU.find((g) => g.key === k)?.items.some((i) => i.id === id))) setHomeGroup(null); selectMenu(id); }} onOpenDossier={setActiveDossierCode} />}
           {activeMenu === 'TON_VO' && (
             <YardFeature state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} onOpenK80Ticket={setActiveK80Ticket} onOpenReceipt={openReceipt} />
           )}

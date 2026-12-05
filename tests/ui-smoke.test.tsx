@@ -1520,3 +1520,20 @@ describe('DEC-207: form Báo giá AEMS', () => {
     for (const t of ['CẬP NHẬT TRẠNG THÁI', 'Pending Approval', 'Approved', 'Rejected', 'Work Order AEMS']) expect(html).toContain(t);
   });
 });
+
+describe('Màn Điều hành (2026-12-05): các lượt đang mở theo bước chờ — PC bảng cột, điện thoại ô gọn', () => {
+  it('đủ bước theo quyền Văn phòng, có tồn bãi + tổng việc chờ; Giám định không vào được', async () => {
+    const { OperationsBoard, operationStages } = await import('../src/features/dashboard/OperationsBoard');
+    const { canOpenMenu } = await import('../src/services/permissions');
+    const demo = createDemoState();
+    const office = as(demo, 'usr-office');
+    const html = renderToString(<OperationsBoard state={office} onOpenMenu={() => {}} />);
+    expect(html).toContain('data-testid="operations-board"');
+    expect(html).toContain('Tồn bãi');
+    expect(html).toContain('data-testid="stage-VP_TRA_CHUNG_TU"');
+    expect(html).toContain('lg:grid-cols-4');
+    expect(operationStages(demo).length).toBe(8);
+    expect(canOpenMenu(as(demo, 'usr-inspector').currentUser, 'DIEU_HANH')).toBe(false);
+    expect(canOpenMenu(office.currentUser, 'DIEU_HANH')).toBe(true);
+  });
+});

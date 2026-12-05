@@ -10,6 +10,7 @@ import { ASSIGNABLE_ROLES, MENU_ACCESS } from '../../services/permissions';
 import { CELL_MAX, CellText, DetailDrawer, Feedback, inputCls, labelCls, Pager, primaryBtn, secondaryBtn, SectionCard, usePageSize } from '../../components/shared';
 
 const MENU_LABELS: Partial<Record<WorkspaceMenuId, string>> = {
+  DIEU_HANH: 'Điều hành',
   TON_VO: 'Tồn vỏ',
   GD_HA_VO: 'Giám định – Hạ vỏ',
   VP_HA_VO: 'VP – Hạ vỏ',

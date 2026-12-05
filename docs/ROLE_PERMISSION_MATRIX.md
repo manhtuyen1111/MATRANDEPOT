@@ -59,6 +59,7 @@ Nguồn duy nhất trong code: `src/services/permissions.ts` (`PERMISSIONS`, `ME
 | Cấu hình Danh mục chung (kể cả tổ sửa chữa, công ty, phân loại đóng hàng, hãng ưu tiên — menu `DM_PHAN_LOAI` xem: khối Văn phòng) | ADMIN | DEC-028, DEC-042, DEC-062, DEC-166 |
 | In / in lại phiếu thu (đếm số lần in) | OFFICE, MANAGER | DEC-063 |
 | Khóa / mở khóa, ghi chú hàng loạt ở Tồn vỏ | OFFICE, MANAGER | DEC-067 |
+| Màn Điều hành (`DIEU_HANH` — chỉ xem các lượt đang mở theo bước chờ) | OFFICE, MANAGER (Admin thấy tất cả) | 2026-12-05 |
 | Lập / sửa thông tin / thêm cont / bỏ cont chờ / xóa (chưa tác nghiệp) / duyệt danh sách NHẬP TÀU, XUẤT TÀU — chỉ khi chưa duyệt | OFFICE, MANAGER (`VESSEL_LIST_MANAGE`) | DEC-069, DEC-070 |
 | Giám định NHẬP TÀU (xác nhận cont về) | INSPECTOR, MANAGER (`VESSEL_IMPORT_INSPECT`) | DEC-069 |
 | Tác nghiệp XUẤT TÀU (gán xe, OUT) | INSPECTOR, FORKLIFT, MANAGER (`VESSEL_EXPORT_EXECUTE`) | DEC-069 |

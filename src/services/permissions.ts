@@ -53,6 +53,7 @@ const OFFICE_BLOCK: AppRole[] = ['OFFICE', 'MANAGER'];
 
 // Quyền hiển thị menu (chỉ ẩn/hiện; thao tác vẫn được kiểm tra trong từng nghiệp vụ). ADMIN luôn thấy tất cả.
 export const MENU_ACCESS: Record<WorkspaceMenuId, AppRole[]> = {
+  DIEU_HANH: ['OFFICE', 'MANAGER'], // 2026-12-05: màn Điều hành (chỉ đọc) — như Tồn vỏ
   TON_VO: ['OFFICE', 'MANAGER'],
   GD_HA_VO: PERMISSIONS.GATE_IN_FIELD,
   VP_HA_VO: OFFICE_BLOCK,

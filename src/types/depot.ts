@@ -48,6 +48,7 @@ export interface FeedbackItem {
 
 // Cấu trúc Menu tác nghiệp (CR-06, CR-09)
 export type WorkspaceMenuId =
+  | 'DIEU_HANH'
   | 'TON_VO'
   | 'GD_HA_VO'
   | 'VP_HA_VO'
