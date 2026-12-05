@@ -14,7 +14,13 @@ import {
   SprayCan,
   Wrench,
   X,
+  ArrowDownToLine,
+  ArrowUpFromLine,
+  FileCheck2,
+  ReceiptText,
+  Ship,
 } from 'lucide-react';
+import { DeptBackBar, DeptHome } from '../components/DeptHome';
 import { K80InternalTicket, ROLE_LABELS, WorkspaceMenuId } from '../types/depot';
 import { DepotState, loadDepotState, resetDepotState, saveDepotState } from '../services/depotStore';
 import { createDemoState } from '../services/demoData';
@@ -165,7 +171,21 @@ const MENU: MenuGroup[] = [
   },
 ];
 
-const FIELD_QUEUE_MENUS: FieldQueueMode[] = ['VS_CHO_VE_SINH', 'XN_CHO_HA_VO', 'XN_CHO_CAP_VO', 'BG_CHO_BAO_GIA', 'SC_CHO_SUA_CHUA'];
+// Màn ô vuông trên điện thoại (2026-12-05): bộ phận nhiều tác nghiệp + hình ô của từng tác nghiệp
+const HOME_GROUPS = ['GD', 'VP'];
+const DEPT_TASK_LOOK: Partial<Record<WorkspaceMenuId, { top: string; bottom: string; icon: React.ComponentType<{ className?: string }> }>> = {
+  GD_HA_VO: { top: 'HẠ VỎ', bottom: 'CẤP VỎ', icon: ClipboardCheck },
+  GD_NHAP_TAU: { top: 'NHẬP', bottom: 'TÀU', icon: Ship },
+  GD_XUAT_TAU: { top: 'XUẤT', bottom: 'TÀU', icon: Ship },
+  VP_HA_VO: { top: 'HẠ', bottom: 'VỎ', icon: ArrowDownToLine },
+  VP_CAP_VO: { top: 'CẤP', bottom: 'VỎ', icon: ArrowUpFromLine },
+  VP_PHIEU_THU: { top: 'PHIẾU', bottom: 'THU', icon: ReceiptText },
+  VP_TRA_CHUNG_TU: { top: 'TRẢ', bottom: 'CHỨNG TỪ', icon: FileCheck2 },
+  VP_NHAP_TAU: { top: 'NHẬP', bottom: 'TÀU', icon: Ship },
+  VP_XUAT_TAU: { top: 'XUẤT', bottom: 'TÀU', icon: Ship },
+};
+
+const FIELD_QUEUE_MENUS:FieldQueueMode[] = ['VS_CHO_VE_SINH', 'XN_CHO_HA_VO', 'XN_CHO_CAP_VO', 'BG_CHO_BAO_GIA', 'SC_CHO_SUA_CHUA'];
 const VESSEL_FIELD_MENUS: VesselFieldMode[] = ['GD_NHAP_TAU', 'GD_XUAT_TAU', 'XN_NHAP_TAU', 'XN_XUAT_TAU'];
 const MOBILE_MENU_IDS = new Set<WorkspaceMenuId>(MENU.flatMap((g) => g.items.filter((i) => i.mobile).map((i) => i.id)));
 const CATALOG_TABS: Partial<Record<WorkspaceMenuId, CatalogTab>> = {
@@ -278,6 +298,8 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
   // 2026-12-05: máy tính xem thử MÀN MOBILE (khung điện thoại 390×844 = iframe cùng app → giao diện mobile thật, khỏi test trên đt)
   const inFrame = typeof window !== 'undefined' && window.self !== window.top;
   const [phonePreview, setPhonePreview] = useState(false);
+  // Điện thoại: đang ở màn ô vuông của bộ phận nào (Giám định / Văn phòng); mở app vào Giám định → màn ô vuông
+  const [homeGroup, setHomeGroup] = useState<string | null>('GD');
   // Màn Nâng hạ (MNR-V3): đang mở việc nào (null = màn chính). Mở từ link / K80 vào thẳng 1 việc xe nâng → mở đúng việc đó
   const [xnSub, setXnSub] = useState<ForkliftTaskId | null>(null);
   useEffect(() => {
@@ -365,7 +387,9 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
       urgent: g.items.some((i) => urgent(i.id)),
     }];
   });
-  const subTabs = (visibleMenu.find((g) => g.key === activeGroup?.key)?.items || []).map((i) => ({ id: i.id, label: i.label, badge: badges[i.id], urgent: urgent(i.id) }));
+  const vg = visibleMenu.find((g) => g.key === activeGroup?.key && HOME_GROUPS.includes(g.key) && g.items.length > 1);
+  const mobileHomeGroup = vg && mobileItems.some((m) => m.top === vg.key) ? vg : undefined;
+  const subTabs =(visibleMenu.find((g) => g.key === activeGroup?.key)?.items || []).map((i) => ({ id: i.id, label: i.label, badge: badges[i.id], urgent: urgent(i.id) }));
 
   const renderNav = (rail: boolean) => (
     <nav aria-label="Menu tác nghiệp" className="space-y-1 text-xs">
@@ -578,7 +602,18 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
         {/* pb-14: chừa thanh trạng thái đáy trên điện thoại */}
         <main className={`flex-1 p-3 sm:p-4 lg:pb-4 ${mobileItems.length ? 'pb-24 sm:pb-24' : 'pb-8 sm:pb-8'}`}>
           {/* Điện thoại: bộ phận nhiều màn → dải tab con dính dưới header */}
-          {mobileItems.some((m) => m.top === activeGroup?.key) && <MobileSubTabs items={subTabs} active={activeMenu} onSelect={(id) => selectMenu(id as WorkspaceMenuId)} />}
+          {/* Điện thoại — Giám định / Văn phòng: màn chính ô vuông mỗi tác nghiệp (như Nâng hạ); mở 1 tác nghiệp → thanh "‹ bộ phận" */}
+          {mobileHomeGroup && homeGroup === mobileHomeGroup.key && (
+            <div className="lg:hidden">
+              <DeptHome title={mobileHomeGroup.label} icon={mobileHomeGroup.icon} onOpen={(id) => { selectMenu(id as WorkspaceMenuId); setHomeGroup(null); }}
+                tasks={mobileHomeGroup.items.map((i) => ({ id: i.id, ...(DEPT_TASK_LOOK[i.id] || { top: i.label, bottom: '', icon: mobileHomeGroup.icon }), badge: badges[i.id] }))} />
+            </div>
+          )}
+          {mobileHomeGroup && homeGroup !== mobileHomeGroup.key && (
+            <DeptBackBar dept={mobileHomeGroup.label} label={activeItem?.label || ''} onBack={() => setHomeGroup(mobileHomeGroup.key)} />
+          )}
+          {!mobileHomeGroup && mobileItems.some((m) => m.top === activeGroup?.key) && <MobileSubTabs items={subTabs} active={activeMenu} onSelect={(id) => selectMenu(id as WorkspaceMenuId)} />}
+          <div className={mobileHomeGroup && homeGroup === mobileHomeGroup.key ? 'hidden lg:block' : undefined}>
           <Suspense fallback={<ScreenLoading />}>
           {activeMenu === 'TON_VO' && (
             <YardFeature state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} onOpenK80Ticket={setActiveK80Ticket} onOpenReceipt={openReceipt} />
@@ -632,6 +667,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
           {activeMenu === 'DM_EDI' && <EdiWorkspace state={state} onOpenDossier={setActiveDossierCode} />}
           {CATALOG_TABS[activeMenu] &&<MasterCatalogWorkspace state={state} onUpdateState={handleUpdateState} tab={CATALOG_TABS[activeMenu]} />}
           </Suspense>
+          </div>
         </main>
         <MobileStatusBar />
       </div>
@@ -647,7 +683,12 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
           </div>
         </div>
       )}
-      <MobileTabBar items={mobileItems} active={activeMenu} onSelect={(id) => selectMenu(id as WorkspaceMenuId)} />
+      <MobileTabBar items={mobileItems} active={activeMenu} onSelect={(id) => {
+        const g = MENU.find((x) => x.items.some((i) => i.id === id));
+        // bấm tab Giám định / Văn phòng → về màn ô vuông của bộ phận
+        setHomeGroup(g && HOME_GROUPS.includes(g.key) ? g.key : null);
+        selectMenu(id as WorkspaceMenuId);
+      }} />
 
       {/* Hồ sơ / phiếu K80 chỉ tải khi mở lần đầu */}
       <Suspense fallback={null}>

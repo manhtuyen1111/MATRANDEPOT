@@ -1353,6 +1353,11 @@ describe('Khung mobile: thanh tab đáy theo bộ phận + tab con + thanh trạ
     expect(html).toContain('aria-current="page"');
     expect(html).toMatch(/animate-pulse bg-amber-500[^>]*>3</);
     expect(renderToString(<MobileTabBar active="" onSelect={noop} items={[]} />)).toBe('');
+    const { DeptHome } = await import('../src/components/DeptHome');
+    const home = renderToString(<DeptHome title="Văn phòng" icon={Icon} onOpen={noop} tasks={[{ id: 'VP_HA_VO', top: 'HẠ', bottom: 'VỎ', icon: Icon, badge: 2 }, { id: 'VP_PHIEU_THU', top: 'PHIẾU', bottom: 'THU', icon: Icon }]} />).replace(/<!-- -->/g, '');
+    expect(home).toContain('data-testid="dept-home"');
+    expect(home).toContain('aria-label="HẠ VỎ"');
+    expect(home).toContain('2 việc chờ');
     const sub = renderToString(<MobileSubTabs active="a" onSelect={noop} items={[{ id: 'a', label: 'Hạ vỏ' }, { id: 'b', label: 'Nhập tàu' }]} />);
     expect(sub).toContain('data-testid="mobile-sub-tabs"');
     expect(renderToString(<MobileSubTabs active="a" onSelect={noop} items={[{ id: 'a', label: 'X' }]} />)).toBe('');
