@@ -106,7 +106,8 @@ interface MenuGroup {
 const MENU: MenuGroup[] = [
   { key: 'TON_VO', label: 'Tồn vỏ', icon: Boxes, items: [{ id: 'TON_VO', label: 'Danh sách tồn vỏ' }] },
   { key: 'GD', label: 'Giám định', icon: ClipboardCheck, items: [
-    { id: 'GD_HA_VO', label: 'Hạ vỏ / Cấp vỏ', mobile: true }, // 2026-12-05: gộp Giám định Hạ vỏ + Cấp vỏ (như app giám định)
+    { id: 'GD_HA_VO', label: 'Hạ vỏ', mobile: true }, // 2026-12-05: Đã giám định | Giám định sau
+    { id: 'GD_CAP_VO', label: 'Cấp vỏ', mobile: true }, // 2026-12-05: tách lại thành màn riêng (chụp ảnh cấp vỏ — DEC-198)
     { id: 'GD_NHAP_TAU', label: 'Nhập tàu', mobile: true },
     { id: 'GD_XUAT_TAU', label: 'Xuất tàu', mobile: true },
   ] },
@@ -174,7 +175,8 @@ const MENU: MenuGroup[] = [
 // Màn ô vuông trên điện thoại (2026-12-05): bộ phận nhiều tác nghiệp + hình ô của từng tác nghiệp
 const HOME_GROUPS = ['GD', 'VP'];
 const DEPT_TASK_LOOK: Partial<Record<WorkspaceMenuId, { top: string; bottom: string; icon: React.ComponentType<{ className?: string }> }>> = {
-  GD_HA_VO: { top: 'HẠ VỎ', bottom: 'CẤP VỎ', icon: ClipboardCheck },
+  GD_HA_VO: { top: 'HẠ', bottom: 'VỎ', icon: ArrowDownToLine },
+  GD_CAP_VO: { top: 'CẤP', bottom: 'VỎ', icon: ArrowUpFromLine },
   GD_NHAP_TAU: { top: 'NHẬP', bottom: 'TÀU', icon: Ship },
   GD_XUAT_TAU: { top: 'XUẤT', bottom: 'TÀU', icon: Ship },
   VP_HA_VO: { top: 'HẠ', bottom: 'VỎ', icon: ArrowDownToLine },
@@ -336,7 +338,8 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
   const badges: Partial<Record<WorkspaceMenuId, number>> = {
     TON_VO: state.containers.filter((c) => c.status !== 'GATED_OUT').length,
     // DEC-147: + phiếu chờ giám định trên kệ (cont đã hạ lên kệ)
-    GD_HA_VO: state.gateInOrders.filter((o) => o.status === 'FIELD_RECORDED').length + pendingRackInspections(state).filter((c) => c.status === 'IN_YARD').length + pendingReleasePhotos(state).length, // + chờ chụp ảnh cấp vỏ (GATE OUT)
+    GD_HA_VO: state.gateInOrders.filter((o) => o.status === 'FIELD_RECORDED').length + pendingRackInspections(state).filter((c) => c.status === 'IN_YARD').length,
+    GD_CAP_VO: pendingReleasePhotos(state).length, // chờ chụp ảnh cấp vỏ (GATE OUT — DEC-198)
     VP_HA_VO: state.gateInOrders.filter((o) => o.status !== 'GATE_IN_OK' && o.status !== 'CANCELLED').length,
     VP_CAP_VO: state.gateOutOrders.filter((o) => o.status === 'PAYMENT_PENDING').length,
     VP_PHIEU_THU: state.paymentTransactions.filter((t) => t.status === 'PENDING').length,
@@ -618,7 +621,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
           {activeMenu === 'TON_VO' && (
             <YardFeature state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} onOpenK80Ticket={setActiveK80Ticket} onOpenReceipt={openReceipt} />
           )}
-          {(activeMenu === 'GD_HA_VO' || activeMenu === 'GD_CAP_VO') && <InspectorHaVoMobile state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />}
+          {(activeMenu === 'GD_HA_VO' || activeMenu === 'GD_CAP_VO') && <InspectorHaVoMobile key={activeMenu} section={activeMenu === 'GD_CAP_VO' ? 'CAP_VO' : 'HA_VO'} state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />}
           {activeMenu === 'VP_HA_VO' && (
             <OfficeHaVoWorkspace state={state} onUpdateState={handleUpdateState} onOpenK80Ticket={setActiveK80Ticket} onOpenDossier={setActiveDossierCode} />
           )}

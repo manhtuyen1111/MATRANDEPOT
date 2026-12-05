@@ -43,6 +43,7 @@ interface Props {
   state: DepotState;
   onUpdateState: (next: DepotState) => void;
   onOpenDossier?: (masterDossierCode: string) => void;
+  section?: 'HA_VO' | 'CAP_VO'; // 2026-12-05: Giám định tách 2 màn — Hạ vỏ (Đã giám định | Giám định sau) / Cấp vỏ
 }
 
 // DEC-147: màu ô trạng thái giám định
@@ -53,6 +54,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
   state,
   onUpdateState,
   onOpenDossier,
+  section,
 }) => {
   // Danh sách màn hình chờ của Giám định — Hạ vỏ:
   // Cont nào Văn phòng đã thực hiện tác nghiệp xác nhận rồi (GATE_IN_OK) sẽ tự động ẩn, không hiển thị ở màn hình chờ của Giám định nữa.
@@ -106,7 +108,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
   const [mode, setMode] = useState<'DIRECT' | 'DEFERRED' | null>(null);
   const contNoOk = !containerNo || isContainerNoFormat(containerNo);
   // DEC-147: tab Chờ giám định trên kệ
-  const [tab, setTab] = useState<'HA_VO' | 'CAP_VO' | 'TREN_KE'>('HA_VO');
+  const [tab, setTab] = useState<'HA_VO' | 'CAP_VO' | 'TREN_KE'>(section === 'CAP_VO' ? 'CAP_VO' : 'HA_VO');
   const rackQueue = pendingRackInspections(state);
   const [rackId, setRackId] = useState<string | null>(null);
   const [rackInsp, setRackInsp] = useState<InspectionValue>(EMPTY_INSPECTION);
@@ -319,21 +321,23 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
       <div className="flex items-center justify-between rounded-lg border border-line bg-white px-4 py-2.5">
         <div>
           <span className="block text-[11px] font-semibold uppercase text-ink-muted">Bộ phận Giám định</span>
-          <h2 className="text-sm font-bold text-ink">Hạ vỏ / Cấp vỏ</h2>
+          <h2 className="text-sm font-bold text-ink">{section === 'CAP_VO' ? 'Cấp vỏ' : section === 'HA_VO' ? 'Hạ vỏ' : 'Hạ vỏ / Cấp vỏ'}</h2>
         </div>
-        <span className="rounded bg-navy-900 px-2.5 py-1 text-xs font-bold text-white">{recentOrders.length + rackQueue.length + releaseQueue.length}</span>
+        <span className="rounded bg-navy-900 px-2.5 py-1 text-xs font-bold text-white">{section === 'CAP_VO' ? releaseQueue.length : section === 'HA_VO' ? recentOrders.length + rackQueue.length : recentOrders.length + rackQueue.length + releaseQueue.length}</span>
       </div>
 
       {/* DEC-147: tab Hạ vỏ | Chờ giám định trên kệ */}
       {/* 3 tab theo dõi (người dùng 2026-12-05): Hạ vỏ | Cấp vỏ | Giám định sau (W-SURVEY trên kệ) */}
-      <div className="grid grid-cols-3 gap-1 rounded-lg border border-line bg-white p-1" role="tablist">
-        {([['HA_VO', `Hạ vỏ (${recentOrders.length})`], ['CAP_VO', `Cấp vỏ (${releaseQueue.length})`], ['TREN_KE', `Giám định sau (${rackQueue.length})`]] as const).map(([k, label]) => (
+      {section !== 'CAP_VO' && <div className={`grid ${section === 'HA_VO' ? 'grid-cols-2' : 'grid-cols-3'} gap-1 rounded-lg border border-line bg-white p-1`} role="tablist">
+        {(section === 'HA_VO'
+          ? ([['HA_VO', `Đã giám định (${recentOrders.length})`], ['TREN_KE', `Giám định sau (${rackQueue.length})`]] as const)
+          : ([['HA_VO', `Hạ vỏ (${recentOrders.length})`], ['CAP_VO', `Cấp vỏ (${releaseQueue.length})`], ['TREN_KE', `Giám định sau (${rackQueue.length})`]] as const)).map(([k, label]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} data-testid={`inspector-tab-${k}`} onClick={() => { setTab(k); setRackId(null); }}
             className={`rounded-md py-2.5 text-xs font-bold ${tab === k ? 'bg-navy-900 text-white' : (k === 'TREN_KE' && rackQueue.length) || (k === 'CAP_VO' && releaseQueue.length) ? 'bg-amber-50 text-amber-800' : 'text-ink-muted'}`}>
             {label}
           </button>
         ))}
-      </div>
+      </div>}
 
       {tab === 'TREN_KE' && (
         <div className="space-y-2" data-testid="rack-inspection-list">
