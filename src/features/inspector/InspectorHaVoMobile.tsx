@@ -597,7 +597,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
       {/* Cấp vỏ: KHÔNG có nút + — theo quy trình, cont Xe nâng đã cấp (DEC-198) tự vào Danh sách chờ chụp ảnh cấp vỏ */}
       {section !== 'CAP_VO' && <button data-section={section}
         type="button"
-        onClick={() => handleCreateNewKey(section === 'CAP_VO' ? 'OUT' : 'IN')} // màn Cấp vỏ → vào thẳng GATE OUT
+        onClick={() => handleCreateNewKey('IN')}
         title="Tạo tác nghiệp mới"
         className={` ${section === 'HA_VO' ? 'max-lg:hidden' : ''}`}
       >
