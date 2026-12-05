@@ -594,14 +594,15 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
       </>)}
 
       {/* NÚT DẤU (+): 2026-12-05 — Hạ vỏ đặt ở màn ngoài Giám định (ô vuông) trên điện thoại; trong màn Hạ vỏ chỉ còn trên máy tính */}
-      <button data-section={section}
+      {/* Cấp vỏ: KHÔNG có nút + — theo quy trình, cont Xe nâng đã cấp (DEC-198) tự vào Danh sách chờ chụp ảnh cấp vỏ */}
+      {section !== 'CAP_VO' && <button data-section={section}
         type="button"
         onClick={() => handleCreateNewKey(section === 'CAP_VO' ? 'OUT' : 'IN')} // màn Cấp vỏ → vào thẳng GATE OUT
         title="Tạo tác nghiệp mới"
         className={` ${section === 'HA_VO' ? 'max-lg:hidden' : ''}`}
       >
         <Plus className="h-8 w-8" strokeWidth={3} />
-      </button>
+      </button>}
 
       {/* MODAL TẠO TÁC NGHIỆP MỚI THEO TỪNG BƯỚC (STEP-BY-STEP) */}
       {activeKey && (
