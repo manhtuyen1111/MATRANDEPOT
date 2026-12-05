@@ -8,7 +8,7 @@ import { matchContainerNo, normalizeContainerQuery } from '../../services/contai
 import { formatDateTime, parseDateTime, quickRange } from '../../services/datetime';
 import { PhotoCamera } from '../../components/PhotoCamera';
 import { PhotoThumbs } from '../../components/EeirSurveyFields';
-import { Feedback, LocationText } from '../../components/shared';
+import { Feedback, LocationText, Pager, usePageSize } from '../../components/shared';
 import { getFieldQueue } from './FieldQueueWorkspaces';
 
 // ============================================================================
@@ -55,6 +55,11 @@ export const RepairMobile: React.FC<{ state: DepotState; onUpdateState: (s: Depo
   }, [state]);
   const term = normalizeContainerQuery(q);
   const shown = term ? rows.filter((r) => matchContainerNo(r.containerNo, term)) : rows;
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = usePageSize('mnr-danh-sach', 20);
+  const pages = Math.max(1, Math.ceil(shown.length / pageSize));
+  const cur = Math.min(page, pages);
+  const pageRows = shown.slice((cur - 1) * pageSize, cur * pageSize);
 
   // ---- form nghiệm thu
   const [contQ, setContQ] = useState('');
@@ -218,7 +223,7 @@ export const RepairMobile: React.FC<{ state: DepotState; onUpdateState: (s: Depo
           className="h-9 w-full rounded-lg border border-line-strong bg-white pl-9 pr-3 font-mono text-sm" />
       </div>
       <ul className="divide-y divide-line rounded-xl border border-line bg-white">
-        {shown.map((r) => (
+        {pageRows.map((r) => (
           <li key={r.key}>
             <button type="button" onClick={() => (r.done ? onOpenDossier?.(r.dossier) : openForm(r.container))} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left active:bg-canvas">
               <span className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[11px] font-extrabold ${r.done ? 'bg-success-bg text-success-fg' : 'bg-amber-50 text-ink'}`}>
@@ -244,6 +249,7 @@ export const RepairMobile: React.FC<{ state: DepotState; onUpdateState: (s: Depo
         ))}
         {!shown.length && <li className="px-3 py-8 text-center text-xs text-ink-muted">Không có cont. Bấm + để nghiệm thu.</li>}
       </ul>
+      {shown.length > 0 && <div className="rounded-xl border border-line bg-white"><Pager page={cur} pageCount={pages} total={shown.length} onPage={setPage} pageSize={pageSize} onPageSize={setPageSize} /></div>}
       <button type="button" onClick={() => openForm()} aria-label="Chụp ảnh nghiệm thu MNR"
         className="fixed bottom-24 right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-navy-900 text-white shadow-xl active:scale-90 lg:bottom-8">
         <Plus className="h-8 w-8" strokeWidth={3} />

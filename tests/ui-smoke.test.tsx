@@ -665,7 +665,8 @@ describe('DEC-089: dòng danh sách chờ Vệ sinh / Xe nâng — ô tác nghi�
 
 describe('DEC-090: Xe nâng → Đảo chuyển — vị trí thẳng cột', () => {
   it('Mỗi dòng dùng lưới cột cố định (số cont | size/type | vị trí canh trái)', () => {
-    const html = renderToString(<YardShiftWorkspace state={base} onUpdateState={noop} />).replace(/<!-- -->/g, '');
+    // 2026-12-05: danh sách cont chỉ hiện khi gõ tìm (không hiện cả tồn bãi) → tìm theo tiếp đầu ngữ
+    const html = renderToString(<YardShiftWorkspace state={base} onUpdateState={noop} initialSearch="MSKU" />).replace(/<!-- -->/g, '');
     const rows = html.match(/data-testid="shift-row"/g)?.length || 0;
     expect(rows).toBeGreaterThan(0);
     // DEC-092: 1 dòng số cont | size/type | "BLOCK-A / 04-02-01"; ô Block rộng = mã Block dài nhất (ch) → Bay-Row-Tier thẳng cột
@@ -673,7 +674,8 @@ describe('DEC-090: Xe nâng → Đảo chuyển — vị trí thẳng cột', ()
     const ch = Math.max(4, ...base.yardBlocks.map((b) => b.blockCode.replace(/^BLOCK-/, '').length)) + 2; // DEC-136: icon thay chữ BLOCK-
     expect(html.split(`style="width:${ch}ch"`).length - 1).toBe(rows);
     expect(html).toMatch(/<\/svg>A<\/span><span class="truncate"> \/ 04-02-01<\/span>/);
-    expect(html).toMatch(/<\/svg>B<\/span><span class="truncate"><\/span>/);
+    const bCont = base.containers.find((x) => x.currentBlock === 'BLOCK-B' && !x.currentBay && x.status !== 'GATED_OUT')!;
+    expect(renderToString(<YardShiftWorkspace state={base} onUpdateState={noop} initialSearch={bCont.containerNo} />).replace(/<!-- -->/g, '')).toMatch(/<\/svg>B<\/span><span class="truncate"><\/span>/);
     expect(html).not.toContain('>BLOCK-A<');
     expect(html).not.toContain('>Tier</span>');
     // DEC-094 / DEC-202: ô TRẠNG THÁI đầu dòng (DAMAGE / AV), tiến độ chờ ở cuối dòng 1
@@ -693,7 +695,7 @@ describe('DEC-090: Xe nâng → Đảo chuyển — vị trí thẳng cột', ()
     expect(html.indexOf('data-testid="shift-note"', at)).toBeGreaterThan(html.indexOf('data-testid="shift-slot"', at));
     expect(html.match(/flex items-center gap-2 overflow-hidden whitespace-nowrap/g)?.length).toBe(rows * 2);
     const noted = toggleContainerHold(as(base, 'usr-office'), { containerNo: 'MSKU4089123', hold: true, reason: 'Chờ hãng tàu' });
-    const html2 = renderToString(<YardShiftWorkspace state={noted} onUpdateState={noop} />).replace(/<!-- -->/g, '');
+    const html2 = renderToString(<YardShiftWorkspace state={noted} onUpdateState={noop} initialSearch="MSKU" />).replace(/<!-- -->/g, '');
     expect(html2).toMatch(/bg-yellow-200[^"]*"[^>]*>Ghi chú: Chờ hãng tàu</);
     // DEC-096: ô trạng thái cùng kích thước ô tác nghiệp ở danh sách Xe nâng (cột 5rem, px-1.5 py-1 text-[10px])
     expect(html).toContain('grid grid-cols-[5rem_1fr] items-center gap-2.5" data-testid="shift-row"');
@@ -1329,7 +1331,7 @@ describe('Xe nâng theo MNR-V3: màn Nâng hạ ô vuông', () => {
     expect(html).toContain('data-testid="forklift-home"');
     expect(html).toContain('NÂNG HẠ');
     expect(html).toContain('aria-label="ĐẢO CHUYỂN TRONG BÃI"');
-    expect(html).toContain('aria-label="Hạ vỏ nhanh"');
+    expect(html).toContain('aria-label="Đảo chuyển trong bãi"');
     expect(html).toMatch(/bg-red-600[^>]*>3</);
     const only = renderToString(<ForkliftHome tasks={['XN_DAO_CHUYEN']} badges={{}} active={null} onOpen={noop} renderTask={() => null} />);
     expect(only).not.toContain('HẠ VỎ');

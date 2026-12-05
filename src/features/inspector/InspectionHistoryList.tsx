@@ -5,6 +5,7 @@ import type { GateInOrder, GateOutOrder } from '../../types/depot';
 import { conditionLabel } from '../../types/depot';
 import { formatDateTime, parseDateTime, QUICK_RANGE_OPTIONS, quickRange, type QuickRangeKey } from '../../services/datetime';
 import { pendingReleasePhotos, releaseContainerOf } from '../../services/releasePhoto';
+import { Pager, usePageSize } from '../../components/shared';
 
 // ============================================================================
 // DANH SÁCH GIÁM ĐỊNH HẠ VỎ + CẤP VỎ (người dùng 2026-12-05: gộp, hiển thị y như app giám định giamdinhMTD)
@@ -90,6 +91,12 @@ export const InspectionHistoryList: React.FC<{
     return t >= from && t <= to;
   });
   const waiting = rows.filter((r) => !r.done).length;
+  // Chia trang thống nhất toàn app (Pager — 20 / 50 / 100 dòng)
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = usePageSize('giam-dinh-danh-sach', 20);
+  const pages = Math.max(1, Math.ceil(rows.length / pageSize));
+  const cur = Math.min(page, pages);
+  const pageRows = rows.slice((cur - 1) * pageSize, cur * pageSize);
 
   return (
     <div className="space-y-2" data-testid="inspection-history">
@@ -113,12 +120,12 @@ export const InspectionHistoryList: React.FC<{
       </div>
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" aria-hidden />
-        <input value={q} onChange={(e) => setQ(e.target.value.toUpperCase())} placeholder="Tìm số container" enterKeyHint="search"
+        <input value={q} onChange={(e) => { setQ(e.target.value.toUpperCase()); setPage(1); }} placeholder="Tìm số container" enterKeyHint="search"
           className="h-9 w-full rounded-lg border border-line-strong bg-white py-1 pl-9 pr-3 font-mono text-sm text-ink" />
       </div>
 
       <ul className="divide-y divide-line rounded-xl border border-line bg-white">
-        {rows.map((r) => (
+        {pageRows.map((r) => (
           // 2026-12-05: thẻ 2 dòng — số cont + hãng | trạng thái ; mã hồ sơ | thời gian đầy đủ (dd/MM/yyyy HH:mm:ss — DEC-054).
           //   Không hiện người làm / nút hồ sơ: bấm thẻ để xem chi tiết.
           <li key={`${r.kind}-${r.id}`} className={!r.done && r.kind === 'OUT' ? 'bg-amber-50/40' : ''}>
@@ -140,6 +147,7 @@ export const InspectionHistoryList: React.FC<{
         ))}
         {!rows.length && <li className="px-3 py-8 text-center text-xs text-ink-muted">Không có phiếu. Bấm + để giám định mới.</li>}
       </ul>
+      {rows.length > 0 && <div className="rounded-xl border border-line bg-white"><Pager page={cur} pageCount={pages} total={rows.length} onPage={setPage} pageSize={pageSize} onPageSize={setPageSize} /></div>}
     </div>
   );
 };

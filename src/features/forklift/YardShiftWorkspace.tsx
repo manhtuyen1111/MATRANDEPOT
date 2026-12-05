@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { shiftContainer } from '../../services/api';
-import { ArrowLeftRight, ChevronDown, ChevronUp, History, Search, X } from 'lucide-react';
+import { ArrowLeftRight, Check, History, Search, X } from 'lucide-react';
 import { DepotState } from '../../services/depotStore';
 
 import { formatLocation } from '../../services/core';
@@ -15,7 +15,8 @@ import {
   ContainerNo,
   EMPTY_SLOT,
   Feedback,
-  formatViTime,
+  Pager,
+  usePageSize,
   inputCls,
   isSlotComplete,
   primaryBtn,
@@ -27,7 +28,8 @@ import {
   blockLabel,
   yardStatusTone,
 } from '../../components/shared';
-import { CONTAINER_SEARCH_HINT, matchContainerNo } from '../../services/containerSearch';
+import { matchContainerNo } from '../../services/containerSearch';
+import { formatDateTime } from '../../services/datetime';
 
 const PAGE_SIZE = 20;
 // DEC-092: phần chi tiết vị trí "17-02-02" (bỏ chiều không có) — đi sau ô tên Block rộng cố định
@@ -39,8 +41,9 @@ export const YardShiftWorkspace: React.FC<{
   state: DepotState;
   onUpdateState: (next: DepotState) => void;
   onOpenDossier?: (code: string) => void;
-}> = ({ state, onUpdateState, onOpenDossier }) => {
-  const [search, setSearch] = useState('');
+  initialSearch?: string;
+}> = ({ state, onUpdateState, onOpenDossier, initialSearch = '' }) => {
+  const [search, setSearch] = useState(initialSearch);
   const [size, setSize] = useState('ALL');
   const [progress, setProgress] = useState<'ALL' | YardProgress>('ALL'); // DEC-202: lọc theo 1 tiến độ chờ thực tế
   const [shown, setShown] = useState(PAGE_SIZE);
@@ -63,7 +66,16 @@ export const YardShiftWorkspace: React.FC<{
     [state.containers, state.gateOutOrders, search, size, progress]
   );
   const selected = state.containers.find((c) => c.id === selectedId);
-  const recent = state.locationHistory.filter((h) => h.actionType === 'YARD_SHIFT').slice(0, 10);
+  // 2026-12-05: LỊCH SỬ ĐẢO CHUYỂN (thẻ, chia trang) — chỉ cont còn trong bãi (đã OUT thì mất khỏi lịch sử)
+  const stillIn = new Set(state.containers.filter((c) => c.status !== 'GATED_OUT').map((c) => c.masterDossierCode));
+  const history = state.locationHistory
+    .filter((h) => h.actionType === 'YARD_SHIFT' && stillIn.has(h.masterDossierCode))
+    .sort((a, b) => (b.performedAt || '').localeCompare(a.performedAt || ''));
+  const [histPage, setHistPage] = useState(1);
+  const [histSize, setHistSize] = usePageSize('dao-chuyen-lich-su', 20);
+  const histPages = Math.max(1, Math.ceil(history.length / histSize));
+  const histRows = history.slice((Math.min(histPage, histPages) - 1) * histSize, Math.min(histPage, histPages) * histSize);
+  const searching = search.trim().length > 0;
   const resetPage = () => setShown(PAGE_SIZE);
 
   const handleShift = () => {
@@ -125,29 +137,39 @@ export const YardShiftWorkspace: React.FC<{
         </div>
       )}
 
-      <div className="space-y-2 rounded-lg border border-line bg-white p-3">
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
-          <input
-            value={search}
-            onChange={(e) => { setSearch(e.target.value); resetPage(); }}
-            placeholder={CONTAINER_SEARCH_HINT}
-            className={`${inputCls} py-2.5 pl-8 font-mono text-sm uppercase`}
-          />
+      {/* 2026-12-05: ô tìm 7 số seri / tiếp đầu ngữ mở sẵn (nút + Nâng hạ) — gõ mới hiện cont trong bãi khớp; không hiện cả danh sách tồn bãi */}
+      {!selected && (
+        <div className="space-y-2 rounded-xl border border-line bg-white p-3">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-muted" />
+            <input
+              value={search}
+              onChange={(e) => { setSearch(e.target.value.toUpperCase()); resetPage(); }}
+              placeholder="7 số seri / tiếp đầu ngữ"
+              aria-label="Tìm container đảo chuyển"
+              autoFocus
+              autoComplete="off"
+              spellCheck={false}
+              className="input-xl h-14 w-full rounded-xl border border-line-strong bg-white pl-11 pr-10 font-mono text-2xl font-bold uppercase tracking-[0.12em] text-ink placeholder:font-sans placeholder:text-base placeholder:font-normal placeholder:normal-case placeholder:tracking-normal"
+            />
+            {search && <button type="button" onClick={() => setSearch('')} aria-label="Xóa ô tìm" className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-ink-muted"><X className="h-4 w-4" /></button>}
+          </div>
+          {searching && (
+            <div className="grid grid-cols-2 gap-2">
+              <select value={size} onChange={(e) => { setSize(e.target.value); resetPage(); }} className={inputCls} aria-label="Lọc size">
+                <option value="ALL">Size: Tất cả</option>
+                {state.containerSizes.map((s) => <option key={s} value={s}>Size {s}</option>)}
+              </select>
+              <select value={progress} onChange={(e) => { setProgress(e.target.value as 'ALL' | YardProgress); resetPage(); }} className={inputCls} aria-label="Lọc tiến độ">
+                <option value="ALL">Tiến độ: Tất cả</option>
+                {YARD_PROGRESSES.map((p) => <option key={p} value={p}>{YARD_PROGRESS_LABELS[p]}</option>)}
+              </select>
+            </div>
+          )}
         </div>
-        <div className="grid grid-cols-2 gap-2">
-          <select value={size} onChange={(e) => { setSize(e.target.value); resetPage(); }} className={inputCls} aria-label="Lọc size">
-            <option value="ALL">Size: Tất cả</option>
-            {state.containerSizes.map((s) => <option key={s} value={s}>Size {s}</option>)}
-          </select>
-          <select value={progress} onChange={(e) => { setProgress(e.target.value as 'ALL' | YardProgress); resetPage(); }} className={inputCls} aria-label="Lọc tiến độ">
-            <option value="ALL">Tiến độ: Tất cả</option>
-            {YARD_PROGRESSES.map((p) => <option key={p} value={p}>{YARD_PROGRESS_LABELS[p]}</option>)}
-          </select>
-        </div>
-      </div>
+      )}
 
-      <ul className="space-y-1.5">
+      {searching && !selected && <ul className="space-y-1.5">
         {inYard.length === 0 ? (
           <li className="rounded-lg border border-dashed border-line-strong bg-white p-6 text-center text-xs text-ink-muted">Không có container phù hợp.</li>
         ) : (
@@ -203,37 +225,49 @@ export const YardShiftWorkspace: React.FC<{
             );
           })
         )}
-      </ul>
-      {inYard.length > shown && (
+      </ul>}
+      {searching && !selected && inYard.length > shown && (
         <button type="button" onClick={() => setShown((n) => n + PAGE_SIZE)} className={`${secondaryBtn} w-full`}>
           Xem thêm ({inYard.length - shown})
         </button>
       )}
 
-      <div className="overflow-hidden rounded-lg border border-line bg-white">
-        <button type="button" onClick={() => setShowHistory((v) => !v)} className="flex w-full items-center justify-between px-4 py-3 text-left text-xs font-bold text-ink">
-          <span className="flex items-center gap-1.5"><History className="h-4 w-4 text-ink-muted" />Lịch sử đảo chuyển gần đây ({recent.length})</span>
-          {showHistory ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-        </button>
-        {showHistory && (
-          <ul className="divide-y divide-line border-t border-line text-xs">
-            {recent.length === 0 ? (
-              <li className="p-4 text-center text-ink-muted">Chưa có tác nghiệp đảo chuyển.</li>
-            ) : (
-              recent.map((h) => (
-                <li key={h.id} className="px-4 py-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <button type="button" onClick={() => onOpenDossier?.(h.masterDossierCode)} className="font-mono font-bold text-ink">{h.containerNo}</button>
-                    <span className="text-[11px] text-ink-muted">{formatViTime(h.performedAt)}</span>
-                  </div>
-                  <div className="font-mono text-[11px] text-ink">{h.fromLocation} → {h.toLocation}</div>
-                  <div className="text-[11px] text-ink-muted">{h.performedBy} • {h.reason}</div>
+      {/* LỊCH SỬ ĐẢO CHUYỂN — thẻ 2 dòng như Giám định / Hạ vỏ, chia trang (Pager chung toàn app) */}
+      {!searching && !selected && (
+        <div className="overflow-hidden rounded-xl border border-line bg-white" data-testid="shift-history">
+          <div className="flex items-center gap-1.5 border-b border-line px-3 py-2.5 text-xs font-bold uppercase text-ink">
+            <History className="h-4 w-4 text-ink-muted" />Lịch sử đảo chuyển
+            <span className="ml-auto rounded-full bg-navy-900 px-2 py-px text-[11px] text-white">{history.length}</span>
+          </div>
+          <ul className="divide-y divide-line">
+            {histRows.map((h) => {
+              const c = state.containers.find((x) => x.masterDossierCode === h.masterDossierCode && x.status !== 'GATED_OUT');
+              return (
+                <li key={h.id}>
+                  <button type="button" onClick={() => onOpenDossier?.(h.masterDossierCode)} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left active:bg-canvas" data-testid="shift-history-row">
+                    <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-navy-50 text-[11px] font-extrabold text-navy-700">
+                      ĐC
+                      <span className="absolute -left-1 -top-1 grid h-3.5 w-3.5 place-items-center rounded-full bg-success-fg text-white ring-2 ring-white"><Check className="h-2.5 w-2.5" strokeWidth={3.5} /></span>
+                    </span>
+                    <span className="min-w-0 flex-1 space-y-0.5">
+                      <span className="flex items-center gap-2 whitespace-nowrap">
+                        <span className="font-mono text-sm font-bold text-ink">{h.containerNo}</span>
+                        {c && <span className="rounded bg-canvas px-1.5 text-[10px] font-bold text-ink-muted">{c.size}{c.type}</span>}
+                        {c && yardCondition(c) && <span className={`ml-auto rounded-md px-1.5 py-0.5 text-[11px] font-bold ${yardStatusTone(yardCondition(c)!)}`}>{yardCondition(c)}</span>}
+                      </span>
+                      <span className="flex items-center gap-2 whitespace-nowrap text-[11px] text-ink-muted">
+                        <span className="min-w-0 truncate font-mono font-semibold text-ink">{blockLabel(h.fromLocation)} → {blockLabel(h.toLocation)}</span>
+                        <span className="ml-auto shrink-0 font-mono">{formatDateTime(h.performedAt)}</span>
+                      </span>
+                    </span>
+                  </button>
                 </li>
-              ))
-            )}
+              );
+            })}
+            {!history.length && <li className="px-3 py-8 text-center text-xs text-ink-muted">Chưa có đảo chuyển. Gõ số cont ở ô trên để đảo chuyển.</li>}
           </ul>
-        )}
-      </div>
-    </div>
+          {history.length > 0 && <Pager page={Math.min(histPage, histPages)} pageCount={histPages} total={history.length} onPage={setHistPage} pageSize={histSize} onPageSize={setHistSize} />}
+        </div>
+      )}    </div>
   );
 };

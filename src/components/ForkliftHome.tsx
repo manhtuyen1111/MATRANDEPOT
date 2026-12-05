@@ -7,7 +7,7 @@ import { OpTile } from './DeptHome';
 // MÀN NÂNG HẠ (XE NÂNG) THEO APP MNR-V3 (người dùng 2026-12-05):
 //   thanh trên (icon + NÂNG HẠ) → dải thẻ số liệu (CHỜ HẠ / CHỜ CẤP / TÀU) → LƯỚI Ô VUÔNG từng việc
 //   (icon to, số việc chờ đỏ ở góc, nhãn 2 dòng) → bấm ô mở đúng màn tác nghiệp (thanh "‹ Nâng hạ" để quay lại).
-//   Nút + tròn: vào nhanh Chờ hạ vỏ (quét QR K80). Chỉ là khung — nghiệp vụ ở các màn tác nghiệp sẵn có.
+//   Nút + tròn: vào ĐẢO CHUYỂN, ô nhập 7 số mở sẵn (người dùng 2026-12-05). Chỉ là khung — nghiệp vụ ở các màn tác nghiệp sẵn có.
 // ============================================================================
 export type ForkliftTaskId = 'XN_CHO_HA_VO' | 'XN_CHO_CAP_VO' | 'XN_DAO_CHUYEN' | 'XN_NHAP_TAU' | 'XN_XUAT_TAU';
 export const FORKLIFT_TASKS: { id: ForkliftTaskId; top: string; bottom: string; icon: React.ComponentType<{ className?: string }>; tone: OpTone }[] = [
@@ -56,12 +56,12 @@ export const ForkliftHome: React.FC<{
         {shown.map((t) => <OpTile key={t.id} task={{ id: t.id, top: t.top, bottom: t.bottom, icon: t.icon, tone: t.tone, badge: n(t.id) }} onOpen={(id) => onOpen(id as ForkliftTaskId)} />)}
       </div>
 
-      {tasks.includes('XN_CHO_HA_VO') && (
+      {tasks.includes('XN_DAO_CHUYEN') && (
         <>
           <p className="pt-2 text-center text-[11px] font-bold uppercase tracking-widest text-ink-muted/70">
-            Nhấn dấu <span className="text-navy-700">+</span> để hạ vỏ nhanh (quét QR K80)
+            Nhấn dấu <span className="text-navy-700">+</span> để đảo chuyển trong bãi
           </p>
-          <button type="button" onClick={() => onOpen('XN_CHO_HA_VO')} aria-label="Hạ vỏ nhanh"
+          <button type="button" onClick={() => onOpen('XN_DAO_CHUYEN')} aria-label="Đảo chuyển trong bãi"
             className="fixed bottom-24 right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-navy-900 text-white shadow-xl active:scale-90">
             <Plus className="h-8 w-8" strokeWidth={3} />
           </button>
