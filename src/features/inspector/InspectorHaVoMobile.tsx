@@ -1,8 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { completeRackInspection, deleteGateInFieldRecord, recordGateInFieldStep } from '../../services/api';
 import { EMPTY_INSPECTION, InspectionFields, InspectionValue, inspectionRemarks, isInspectionComplete } from '../../components/InspectionFields';
 import { ContainerNo, LocationText, linkCls, PhotoGallery } from '../../components/shared';
 import { EeirMoveLine } from '../../components/EeirMoveLine';
+import { PhotoCamera } from '../../components/PhotoCamera';
 import {
   ArrowLeft,
   ArrowRight,
@@ -114,43 +115,11 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
       <button type="button" onClick={() => onOpenDossier(code)} className={linkCls}>Xem hồ sơ {code}</button>
     ) : null;
 
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-
-  const stopCameraStream = () => {
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((track) => track.stop());
-      streamRef.current = null;
-    }
-    setCameraOpen(false);
-  };
-
-  useEffect(() => {
-    return () => {
-      stopCameraStream();
-    };
-  }, []);
-
-  // Mở Camera trực tiếp ngay trên màn hình App
-  const handleStartLiveCamera = async () => {
+  // Ảnh cửa cont: dùng màn chụp chung PhotoCamera (toàn màn hình, chống rung, cảnh báo mờ, đèn, zoom) — 1 ảnh
+  const stopCameraStream = () => setCameraOpen(false);
+  const handleStartLiveCamera = () => {
     setErrorMsg(null);
-    try {
-      const mediaStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment' },
-        audio: false,
-      });
-      streamRef.current = mediaStream;
-      setCameraOpen(true);
-      setTimeout(() => {
-        if (videoRef.current) {
-          videoRef.current.srcObject = mediaStream;
-          videoRef.current.play().catch(() => {});
-        }
-      }, 50);
-    } catch {
-      fileInputRef.current?.click();
-    }
+    setCameraOpen(true);
   };
 
   // Bấm dấu (+) góc phải dưới màn hình -> Tạo Mã Hồ Sơ Chính tự động & Chỉ hiển thị màn chụp ảnh cửa cont
@@ -198,33 +167,6 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
     setCustomDamageNote('');
   };
 
-  // Chụp khung hình từ Camera trực tiếp trên màn hình App
-  const handleCaptureFrame = () => {
-    if (!videoRef.current) return;
-    const video = videoRef.current;
-    const canvas = document.createElement('canvas');
-    canvas.width = video.videoWidth || 800;
-    canvas.height = video.videoHeight || 600;
-    const ctx = canvas.getContext('2d');
-    if (ctx) {
-      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
-      setDoorPhotoDataUrl(dataUrl);
-    }
-    stopCameraStream();
-  };
-
-  const handleFileCapture = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setDoorPhotoDataUrl(reader.result);
-      }
-    };
-    reader.readAsDataURL(file);
-  };
 
   // Kiểm tra đã nhập đủ tất cả các trường bắt buộc chưa
   const parsedYear = Number(manufactureYear);
@@ -710,15 +652,6 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
               </div>
             )}
 
-            {/* Input camera điện thoại ẩn */}
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              capture="environment"
-              onChange={handleFileCapture}
-              className="hidden"
-            />
 
             {/* ==============================================================
                 BƯỚC 1: KHI CHƯA CHỤP ẢNH -> CHỈ HIỂN THỊ MÀN CHỤP ẢNH CỬA CONT
@@ -741,7 +674,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                     <button
                       type="button"
                       data-testid="inspector-door-photo"
-                      onClick={() => (cameraOpen ? stopCameraStream() : handleStartLiveCamera())}
+                      onClick={handleStartLiveCamera}
                       aria-label={doorPhotoDataUrl ? 'Chụp lại ảnh cửa cont' : 'Chụp ảnh cửa cont'}
                       title={doorPhotoDataUrl ? 'Chụp lại ảnh cửa cont' : 'Chụp ảnh cửa cont'}
                       className={`relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border ${doorPhotoDataUrl ? 'border-success-fg' : 'border-navy-900 bg-navy-900 text-white'}`}
@@ -754,17 +687,14 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                     </button>
                   </div>
                   {cameraOpen && (
-                    <div className="space-y-2 rounded-lg border border-line-strong bg-black p-2">
-                      <video ref={videoRef} autoPlay playsInline muted className="h-60 w-full rounded object-cover" />
-                      <div className="flex gap-2">
-                        <button type="button" onClick={handleCaptureFrame} className="flex-1 rounded-lg bg-navy-900 py-3 text-xs font-bold text-white">
-                          Chụp Ảnh Ngay
-                        </button>
-                        <button type="button" onClick={stopCameraStream} className="rounded-lg border border-line-strong bg-white px-4 py-3 text-xs font-semibold text-ink">
-                          Hủy
-                        </button>
-                      </div>
-                    </div>
+                    <PhotoCamera
+                      title="Ảnh cửa cont"
+                      count={0}
+                      max={1}
+                      lastPhoto={doorPhotoDataUrl || undefined}
+                      onAdd={(ps) => { if (ps[0]) setDoorPhotoDataUrl(ps[0]); setCameraOpen(false); }}
+                      onClose={stopCameraStream}
+                    />
                   )}
                   {!doorPhotoDataUrl && !cameraOpen && (
                     <button

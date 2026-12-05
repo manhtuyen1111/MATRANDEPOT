@@ -5,6 +5,7 @@ import { DepotState } from '../../services/depotStore';
 import { formatDateTime } from '../../services/datetime';
 import { pendingReleasePhotos, RELEASE_PHOTO_MAX, RELEASE_PHOTO_MIN, releaseContainerOf } from '../../services/releasePhoto';
 import { PhotoCamera } from '../../components/PhotoCamera';
+import { PhotoThumbs } from '../../components/EeirSurveyFields';
 import { EeirMoveLine } from '../../components/EeirMoveLine';
 import { ContainerNo, Feedback, labelCls, linkCls, primaryBtn } from '../../components/shared';
 import { QueueHeader, QueueListRow } from '../field-queues/FieldQueueWorkspaces';
@@ -84,30 +85,14 @@ export const InspectorCapVoMobile: React.FC<{
             <Camera className="h-5 w-5" />
             CHỤP ẢNH CẤP VỎ
           </button>
-          {photos.length > 0 && (
-            <div className="grid grid-cols-4 gap-1.5">
-              {photos.map((p, i) => (
-                <div key={i} className="relative aspect-square overflow-hidden rounded border border-line bg-canvas">
-                  <img src={p} alt={`Ảnh cấp vỏ ${i + 1}`} className="h-full w-full object-cover" />
-                  <button
-                    type="button"
-                    onClick={() => setPhotos((prev) => prev.filter((_, k) => k !== i))}
-                    aria-label={`Xóa ảnh ${i + 1}`}
-                    className="absolute right-1 top-1 rounded-full bg-black/60 p-1 text-white"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
+          <PhotoThumbs photos={photos} alt="Ảnh cấp vỏ" cols="grid-cols-4" onRemove={(i) => setPhotos((prev) => prev.filter((_, k) => k !== i))} />
           {cameraOpen && (
             <PhotoCamera
               title="Cấp vỏ"
               count={photos.length}
               max={RELEASE_PHOTO_MAX}
               lastPhoto={photos[photos.length - 1]}
-              onAdd={(p) => setPhotos((prev) => (prev.length >= RELEASE_PHOTO_MAX ? prev : [...prev, p]))}
+              onAdd={(ps) => setPhotos((prev) => [...prev, ...ps].slice(0, Math.max(RELEASE_PHOTO_MAX, prev.length)))}
               onClose={() => setCameraOpen(false)}
             />
           )}

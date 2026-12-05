@@ -7,6 +7,7 @@ import { conditionLabel } from '../../types/depot';
 import { DepotState } from '../../services/depotStore';
 import { REPAIR_PHOTO_MAX, REPAIR_PHOTO_MIN, swapPlacementBlocker } from '../../services/depotOperations';
 import { PhotoCamera } from '../../components/PhotoCamera';
+import { PhotoThumbs } from '../../components/EeirSurveyFields';
 
 import { formatLocation } from '../../services/core';
 import { findTicketByQr, isTicketClosed } from '../../services/driverRoute';
@@ -420,23 +421,8 @@ export const FieldQueueWorkspaces: React.FC<Props> = ({ mode, state, onUpdateSta
                     <Camera className="h-5 w-5" />
                     CHỤP ẢNH HOÀN THÀNH SỬA CHỮA
                   </button>
-                  {photos.length > 0 && (
-                    <div className="grid grid-cols-4 gap-1.5">
-                      {photos.map((p, i) => (
-                        <div key={i} className="relative aspect-square overflow-hidden rounded border border-line bg-canvas">
-                          <img src={p} alt={`Ảnh hoàn thành sửa chữa ${i + 1}`} className="h-full w-full object-cover" />
-                          <button
-                            type="button"
-                            onClick={() => setPhotos((prev) => prev.filter((_, k) => k !== i))}
-                            aria-label={`Xóa ảnh ${i + 1}`}
-                            className="absolute right-1 top-1 rounded-full bg-black/60 p-1 text-white"
-                          >
-                            <X className="h-4 w-4" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                  <PhotoThumbs photos={photos} alt="Ảnh hoàn thành sửa chữa" cols="grid-cols-4" onRemove={(i) => setPhotos((prev) => prev.filter((_, k) => k !== i))} />
+
                 </div>
               )}
             </div>
@@ -447,7 +433,7 @@ export const FieldQueueWorkspaces: React.FC<Props> = ({ mode, state, onUpdateSta
               count={photos.length}
               max={REPAIR_PHOTO_MAX}
               lastPhoto={photos[photos.length - 1]}
-              onAdd={(p) => setPhotos((prev) => (prev.length >= REPAIR_PHOTO_MAX ? prev : [...prev, p]))}
+              onAdd={(ps) => setPhotos((prev) => [...prev, ...ps].slice(0, Math.max(REPAIR_PHOTO_MAX, prev.length)))}
               onClose={() => setCameraOpen(false)}
             />
           )}

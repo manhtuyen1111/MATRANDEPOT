@@ -1307,6 +1307,19 @@ describe('DEC-203: tình trạng eEIR ở Giám định', () => {
 });
 
 describe('DEC-203: sơ đồ lưới vị trí hư', () => {
+  it('mặt trước F: ô đánh số trái → phải 4-3-2-1 (đứng ngoài nhìn vào); cửa D vẫn 1-2-3-4', async () => {
+    const { CedexGridPicker } = await import('../src/components/EeirSurveyFields');
+    const firstRow = (side: 'F' | 'D') => (renderToString(<CedexGridPicker side={side} location={side} onChange={noop} />).match(/aria-label="Ô [A-Z]+(\d)"/g) || []).slice(0, 4).map((s) => s.slice(-2, -1)).join('');
+    expect(firstRow('F')).toBe('4321');
+    expect(firstRow('D')).toBe('1234');
+  });
+  it('lưới ảnh đã chụp: bấm ảnh để xem to + nút xóa từng ảnh (PhotoThumbs dùng cho eEIR / Cấp vỏ / Sửa chữa)', async () => {
+    const { PhotoThumbs } = await import('../src/components/EeirSurveyFields');
+    const html = renderToString(<PhotoThumbs photos={['data:image/jpeg;base64,AA', 'data:image/jpeg;base64,BB']} alt="Ảnh cấp vỏ" onRemove={noop} />);
+    expect(html).toContain('aria-label="Xem to Ảnh cấp vỏ 1"');
+    expect(html).toContain('aria-label="Xóa Ảnh cấp vỏ 2"');
+    expect(renderToString(<PhotoThumbs photos={[]} alt="x" onRemove={noop} />)).toBe('');
+  });
   it('form chi tiết hư mở được, không còn ô gõ tay mã CEDEX', () => {
     const html = renderToString(<EeirSurveyFields value={{ noDamagePhotos: [], wearTearPhotos: [], damages: [] }} onChange={noop} />);
     expect(html).not.toContain('VD T89');

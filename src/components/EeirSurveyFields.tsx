@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Camera, Plus, X } from 'lucide-react';
 import { EEIR_DAMAGE_SIDES, EEIR_DAMAGE_SOURCES, EEIR_DAMAGE_TYPES, EeirDamageSide, InspectionDamageItem, InspectionSurvey } from '../types/depot';
 import {
@@ -19,7 +20,8 @@ import {
   surveyCondition,
   WEAR_TEAR_PHOTO_MAX,
 } from '../services/inspectionSurvey';
-import { PhotoCamera } from './PhotoCamera';
+import { PhotoCamera, Thumb } from './PhotoCamera';
+import { PhotoViewer } from './PhotoViewer';
 import { inputCls, labelCls, primaryBtn, secondaryBtn } from './shared';
 
 // ============================================================================
@@ -28,12 +30,17 @@ import { inputCls, labelCls, primaryBtn, secondaryBtn } from './shared';
 // Chỉ là giao diện nhập — kiểm tra ở services/inspectionSurvey.ts (validateSurvey khi lưu).
 // ============================================================================
 
-const Thumbs: React.FC<{ photos: string[]; alt: string; onRemove: (i: number) => void }> = ({ photos, alt, onRemove }) =>
-  photos.length ? (
-    <div className="grid grid-cols-5 gap-1.5">
+// Lưới ảnh đã chụp: ảnh thu nhỏ (nhẹ RAM), bấm ảnh → xem to, vuốt xem ảnh khác, xóa để chụp lại (PhotoViewer)
+export const PhotoThumbs: React.FC<{ photos: string[]; alt: string; onRemove: (i: number) => void; cols?: string }> = ({ photos, alt, onRemove, cols = 'grid-cols-5' }) => {
+  const [view, setView] = useState<number | null>(null);
+  return photos.length ? (
+    <div className={`grid ${cols} gap-1.5`}>
+      {view !== null && <PhotoViewer photos={photos} start={view} title={alt} onClose={() => setView(null)} onRemove={onRemove} />}
       {photos.map((p, i) => (
         <div key={i} className="relative aspect-square overflow-hidden rounded border border-line bg-canvas">
-          <img src={p} alt={`${alt} ${i + 1}`} className="h-full w-full object-cover" />
+          <button type="button" onClick={() => setView(i)} className="block h-full w-full" aria-label={`Xem to ${alt} ${i + 1}`}>
+            <Thumb src={p} alt={`${alt} ${i + 1}`} className="h-full w-full object-cover" />
+          </button>
           <button type="button" onClick={() => onRemove(i)} aria-label={`Xóa ${alt} ${i + 1}`} className="absolute right-0.5 top-0.5 rounded-full bg-black/60 p-0.5 text-white">
             <X className="h-3.5 w-3.5" />
           </button>
@@ -41,6 +48,31 @@ const Thumbs: React.FC<{ photos: string[]; alt: string; onRemove: (i: number) =>
       ))}
     </div>
   ) : null;
+};
+const Thumbs = PhotoThumbs;
+
+// Màn CHI TIẾT HƯ phủ toàn màn hình: thanh trên + chân (nút LƯU) cố định, chỉ phần giữa cuộn; trang phía sau không cuộn theo
+const DamageSheet: React.FC<{ title: string; onClose: () => void; footer: React.ReactNode; children: React.ReactNode }> = ({ title, onClose, footer, children }) => {
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prev; };
+  }, []);
+  return (
+    <div className="fixed inset-0 z-[90] flex h-[100dvh] flex-col bg-surface" role="dialog" aria-modal="true" aria-label={`Chi tiết hư ${title}`}>
+      <div className="flex shrink-0 items-center gap-2 border-b border-line bg-navy-900 px-3 pb-2 text-white" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top, 0px))' }}>
+        <button type="button" onClick={onClose} aria-label="Đóng" className="inline-flex h-9 w-9 items-center justify-center rounded-lg hover:bg-white/10"><X className="h-5 w-5" /></button>
+        <span className="text-base font-bold">Chi tiết hư · {title}</span>
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3">
+        <div className="mx-auto w-full max-w-lg">{children}</div>
+      </div>
+      <div className="shrink-0 border-t border-line bg-surface px-4 pt-3" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom, 0px))' }}>
+        <div className="mx-auto w-full max-w-lg">{footer}</div>
+      </div>
+    </div>
+  );
+};
 
 const Group: React.FC<{ title: string; count?: string; children: React.ReactNode; testId?: string }> = ({ title, count, children, testId }) => (
   <div className="space-y-2 rounded-lg border border-line bg-white p-3" data-testid={testId}>
@@ -76,7 +108,8 @@ export const CedexGridPicker: React.FC<{ side: EeirDamageSide; location: string;
       <div className="grid gap-px border border-ink bg-ink" style={{ gridTemplateColumns: colTemplate }}>
         {grid.rows.map((r) =>
           Array.from({ length: grid.cols }, (_, i) => {
-            const col = i + 1;
+            // Mặt trước F: đứng ngoài nhìn vào → cột ngược với cửa: trái→phải 4-3-2-1 (người dùng 2026-12-01, app giám định)
+            const col = side === 'F' ? grid.cols - i : i + 1;
             const on = cells.includes(`${r.code}:${col}`);
             return (
               <button
@@ -115,6 +148,7 @@ export const EeirSurveyFields: React.FC<{
 }> = ({ value: v, onChange, hasDoorPhoto = true, fixedSize }) => {
   const [camera, setCamera] = useState<CameraTarget>(null);
   const [draft, setDraft] = useState<InspectionDamageItem | null>(null);
+  const [viewDamage, setViewDamage] = useState<number | null>(null);
   const noDamageMax = NO_DAMAGE_PHOTO_MAX - (hasDoorPhoto ? 1 : 0);
   const problem = draft ? damageItemProblem(draft) : null;
   const condition = surveyCondition(v);
@@ -202,14 +236,14 @@ export const EeirSurveyFields: React.FC<{
       </>
       )}
 
-      {/* Màn CHI TIẾT HƯ (User Guide trang 17) — mỗi lần lưu 1 chỗ hư */}
-      {draft && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center" role="dialog" aria-label={`Chi tiết hư ${damageSideLabel(draft.side)}`}>
-          <div className="mx-auto w-full max-w-lg space-y-3 rounded-t-xl bg-white p-4 sm:rounded-xl" data-testid="eeir-damage-editor">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-bold text-ink">{damageSideLabel(draft.side)}</span>
-              <button type="button" onClick={() => setDraft(null)} aria-label="Đóng" className="text-ink-muted"><X className="h-5 w-5" /></button>
-            </div>
+      {/* Màn CHI TIẾT HƯ (User Guide trang 17) — mỗi lần lưu 1 chỗ hư; toàn màn hình, nút LƯU cố định dưới */}
+      {draft && createPortal(
+        <DamageSheet title={damageSideLabel(draft.side)} onClose={() => setDraft(null)}
+          footer={<>
+            {problem && <p className="mb-2 text-[11px] text-danger-fg">{problem}</p>}
+            <button type="button" onClick={saveDraft} disabled={Boolean(problem)} className={`${primaryBtn} h-12 w-full`}>LƯU CHỖ HƯ</button>
+          </>}>
+          <div className="space-y-3" data-testid="eeir-damage-editor">
             {fixedDamageLocation(draft.side) ? (
               <div className="rounded-lg border border-line bg-canvas px-3 py-2">
                 <span className={labelCls}>Vị trí hư</span>
@@ -237,30 +271,35 @@ export const EeirSurveyFields: React.FC<{
               <textarea value={draft.description || ''} onChange={(e) => setDraft({ ...draft, description: e.target.value })} maxLength={DAMAGE_NOTE_MAX} rows={3} className={inputCls} />
               <span className="block text-right font-mono text-[11px] text-ink-muted">{(draft.description || '').length}/{DAMAGE_NOTE_MAX}</span>
             </label>
-            {/* Như app eEIR: 3 ô ảnh — ô trống bấm để chụp, ô có ảnh bấm X để xóa */}
+            {/* Ảnh đã chụp (bấm xem to) + 1 ô "Chụp" — không bày sẵn ô trống */}
             <div className="space-y-1.5">
               <span className={labelCls}>Ảnh chỗ hư * ({draft.photos.length}/{DAMAGE_PHOTO_MAX})</span>
+              {viewDamage !== null && (
+                <PhotoViewer photos={draft.photos} start={viewDamage} title="Ảnh chỗ hư" onClose={() => setViewDamage(null)}
+                  onRemove={(k) => setDraft((d) => (d ? { ...d, photos: d.photos.filter((_, j) => j !== k) } : d))} />
+              )}
               <div className="grid grid-cols-3 gap-1.5" data-testid="eeir-damage-photos">
-                {Array.from({ length: DAMAGE_PHOTO_MAX }, (_, i) =>
-                  draft.photos[i] ? (
-                    <div key={i} className="relative aspect-square overflow-hidden rounded border border-line bg-canvas">
-                      <img src={draft.photos[i]} alt={`Ảnh chỗ hư ${i + 1}`} className="h-full w-full object-cover" />
-                      <button type="button" onClick={() => setDraft({ ...draft, photos: draft.photos.filter((_, k) => k !== i) })} aria-label={`Xóa ảnh chỗ hư ${i + 1}`} className="absolute right-0.5 top-0.5 rounded-full bg-black/60 p-0.5 text-white">
-                        <X className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  ) : (
-                    <button key={i} type="button" onClick={() => setCamera('DAMAGE')} aria-label={`Chụp ảnh chỗ hư ${i + 1}`} className="flex aspect-square items-center justify-center rounded border border-line-strong bg-white text-ink-muted hover:bg-canvas">
-                      <Camera className="h-7 w-7" />
+                {draft.photos.map((ph, i) => (
+                  <div key={i} className="relative aspect-square overflow-hidden rounded-lg border border-line bg-canvas">
+                    <button type="button" onClick={() => setViewDamage(i)} className="block h-full w-full" aria-label={`Xem to ảnh chỗ hư ${i + 1}`}>
+                      <Thumb src={ph} alt={`Ảnh chỗ hư ${i + 1}`} className="h-full w-full object-cover" />
                     </button>
-                  )
+                    <button type="button" onClick={() => setDraft({ ...draft, photos: draft.photos.filter((_, k) => k !== i) })} aria-label={`Xóa ảnh chỗ hư ${i + 1}`} className="absolute right-0.5 top-0.5 rounded-full bg-black/60 p-0.5 text-white">
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+                {draft.photos.length < DAMAGE_PHOTO_MAX && (
+                  <button type="button" onClick={() => setCamera('DAMAGE')} aria-label="Chụp ảnh chỗ hư" className="flex aspect-square flex-col items-center justify-center gap-0.5 rounded-lg border-2 border-dashed border-line-strong bg-white text-navy-700 active:bg-navy-50">
+                    <Camera className="h-6 w-6" />
+                    <span className="text-xs font-semibold">Chụp</span>
+                  </button>
                 )}
               </div>
             </div>
-            {problem && <p className="text-[11px] text-danger-fg">{problem}</p>}
-            <button type="button" onClick={saveDraft} disabled={Boolean(problem)} className={`${primaryBtn} w-full py-3`}>LƯU CHỖ HƯ</button>
           </div>
-        </div>
+        </DamageSheet>,
+        document.body,
       )}
 
       {camera && (
@@ -268,10 +307,11 @@ export const EeirSurveyFields: React.FC<{
           title={camera === 'NO_DAMAGE' ? 'Không hư' : camera === 'WEAR_TEAR' ? 'Hao mòn' : `Chỗ hư ${draft?.location || ''}`}
           count={camera === 'NO_DAMAGE' ? v.noDamagePhotos.length : camera === 'WEAR_TEAR' ? v.wearTearPhotos.length : draft?.photos.length || 0}
           max={camera === 'NO_DAMAGE' ? noDamageMax : camera === 'WEAR_TEAR' ? WEAR_TEAR_PHOTO_MAX : DAMAGE_PHOTO_MAX}
-          onAdd={(p) => {
-            if (camera === 'NO_DAMAGE') onChange({ ...v, noDamagePhotos: v.noDamagePhotos.length >= noDamageMax ? v.noDamagePhotos : [...v.noDamagePhotos, p] });
-            else if (camera === 'WEAR_TEAR') onChange({ ...v, wearTearPhotos: v.wearTearPhotos.length >= WEAR_TEAR_PHOTO_MAX ? v.wearTearPhotos : [...v.wearTearPhotos, p] });
-            else setDraft((d) => (d && d.photos.length < DAMAGE_PHOTO_MAX ? { ...d, photos: [...d.photos, p] } : d));
+          onAdd={(ps) => {
+            // Ảnh gom theo lượt (PhotoCamera) → cắt theo giới hạn trong services/inspectionSurvey.ts
+            if (camera === 'NO_DAMAGE') onChange({ ...v, noDamagePhotos: [...v.noDamagePhotos, ...ps].slice(0, Math.max(noDamageMax, v.noDamagePhotos.length)) });
+            else if (camera === 'WEAR_TEAR') onChange({ ...v, wearTearPhotos: [...v.wearTearPhotos, ...ps].slice(0, Math.max(WEAR_TEAR_PHOTO_MAX, v.wearTearPhotos.length)) });
+            else setDraft((d) => (d ? { ...d, photos: [...d.photos, ...ps].slice(0, Math.max(DAMAGE_PHOTO_MAX, d.photos.length)) } : d));
           }}
           onClose={() => setCamera(null)}
         />
