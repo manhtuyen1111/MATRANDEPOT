@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Eye, EyeOff, KeyRound, LogIn, LogOut } from 'lucide-react';
+import { ArrowRight, Compass, Container as ContainerIcon, Eye, EyeOff, KeyRound, Loader2, Lock, LogOut, ShieldCheck, User as UserIcon } from 'lucide-react';
 import { Feedback, inputCls, labelCls, primaryBtn, secondaryBtn } from '../../components/shared';
 import { DEFAULT_PASSWORD, environmentLabel, isProductionEnv, readRememberedUsername, writeRememberedUsername } from '../../services/authPassword';
 
@@ -34,11 +34,13 @@ const PasswordInput: React.FC<{
   value: string;
   onChange: (v: string) => void;
   autoComplete: string;
-}> = ({ id, value, onChange, autoComplete }) => {
+  icon?: boolean; // ô khóa ở đầu (màn đăng nhập kiểu MNR-V3)
+}> = ({ id, value, onChange, autoComplete, icon }) => {
   const [show, setShow] = useState(false);
   return (
     <span className="relative block">
-      <input id={id} type={show ? 'text' : 'password'} value={value} onChange={(e) => onChange(e.target.value)} autoComplete={autoComplete} className={`${inputCls} pr-10`} />
+      {icon && <Lock className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-ink-muted" />}
+      <input id={id} type={show ? 'text' : 'password'} value={value} onChange={(e) => onChange(e.target.value)} autoComplete={autoComplete} placeholder={icon ? '••••••••' : undefined} className={`${inputCls} pr-10 ${icon ? 'py-3 pl-10' : ''}`} />
       <button
         type="button"
         onClick={() => setShow(!show)}
@@ -54,13 +56,21 @@ const PasswordInput: React.FC<{
 const Shell: React.FC<{ children: React.ReactNode; env?: string }> = ({ children, env }) => (
   <div className="flex min-h-screen bg-canvas">
     <BrandPanel />
-    <div className="flex w-full flex-col lg:w-[480px] lg:shrink-0">
-      {/* Điện thoại: dải navy mỏng trên cùng thay cho nửa trái */}
-      <div className="bg-navy-900 px-4 py-3 text-sm font-bold tracking-wide text-white lg:hidden">MATRAN DEPOT</div>
-      <div className="flex flex-1 items-center justify-center px-4 py-8 sm:px-8">
-        <div className="w-full max-w-sm">{children}</div>
+    <div className="flex min-h-[100dvh] w-full flex-col lg:min-h-0 lg:w-[480px] lg:shrink-0">
+      <div className="flex flex-1 flex-col items-center justify-center px-4 py-8 sm:px-8">
+        {/* Điện thoại (theo app MNR-V3, 2026-12-05): logo khối navy + tên hệ thống ở giữa, form trong thẻ */}
+        <div className="mb-6 flex flex-col items-center text-center lg:hidden" data-testid="login-brand">
+          <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-navy-900 text-white shadow-[0_8px_32px_rgba(11,37,69,0.16)]">
+            <ContainerIcon className="h-8 w-8" />
+          </div>
+          <p className="text-2xl font-extrabold tracking-tight text-ink">
+            MATRAN <span className="text-navy-700">DEPOT</span>
+          </p>
+          <p className="mt-1 text-xs font-semibold uppercase tracking-[0.2em] text-ink-muted">Quản lý bãi container rỗng</p>
+        </div>
+        <div className="w-full max-w-sm rounded-xl border border-line bg-white p-5 sm:p-6 lg:border-0 lg:bg-transparent lg:p-0">{children}</div>
       </div>
-      <div className="space-y-1.5 px-4 pb-4 text-center">
+      <div className="space-y-1.5 px-4 pb-4 text-center" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }}>
         {/* Bản test: nhãn vàng nổi bật để không nhầm với bản chính thức */}
         <p
           className={`text-xs ${isProductionEnv(env) ? 'text-ink-muted' : 'mx-auto inline-block rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1 font-semibold text-amber-900'}`}
@@ -68,8 +78,8 @@ const Shell: React.FC<{ children: React.ReactNode; env?: string }> = ({ children
         >
           {environmentLabel(env)}
         </p>
-        <p className="text-[11px] tracking-wide text-ink-muted">
-          Made by <span className="font-bold text-ink">MT</span>
+        <p className="select-none text-[10px] font-semibold uppercase tracking-[0.18em] text-ink-muted/70">
+          By <span className="text-navy-900">MT</span> · All rights reserved
         </p>
       </div>
     </div>
@@ -107,37 +117,47 @@ export const LoginScreen: React.FC<{
           }
         }}
       >
-        <div>
-          <h1 className="text-2xl font-semibold text-ink">Đăng nhập</h1>
-          <p className="mt-1 text-sm text-ink-muted">Dùng tài khoản Admin đã cấp cho bạn.</p>
+        <div className="border-b border-line pb-3">
+          <h1 className="flex items-center gap-2 text-base font-bold tracking-tight text-ink">
+            <Compass className="h-4 w-4 text-accent" />
+            Đăng nhập tài khoản
+          </h1>
+          <p className="mt-0.5 text-xs text-ink-muted">Dùng tài khoản Admin đã cấp cho bạn.</p>
         </div>
-        <Feedback error={error} success={null} onClose={() => setError(null)} />
+        {error && (
+          <div role="alert" className="flex items-center gap-2 rounded-lg bg-danger-bg p-3 text-xs font-semibold text-danger-fg">
+            <ShieldCheck className="h-4 w-4 shrink-0" />
+            <span className="flex-1">{error}</span>
+          </div>
+        )}
         <label className="block" htmlFor="login-username">
-          <span className={labelCls}>Tên đăng nhập</span>
-          <input
-            id="login-username"
-            value={username}
-            onChange={(e) => setUsername(e.target.value.replace(/\s/g, '').toLowerCase())}
-            autoCapitalize="none"
-            autoCorrect="off"
-            autoComplete="username"
-            placeholder="VD: tuan.lv"
-            className={`${inputCls} font-mono`}
-          />
+          <span className={labelCls}>Tài khoản</span>
+          <span className="relative block">
+            <UserIcon className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-ink-muted" />
+            <input
+              id="login-username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value.replace(/\s/g, '').toLowerCase())}
+              autoCapitalize="none"
+              autoCorrect="off"
+              autoComplete="username"
+              placeholder="Nhập tên đăng nhập (VD: tuan.lv)"
+              className={`${inputCls} py-3 pl-10 font-mono font-semibold`}
+            />
+          </span>
         </label>
         <label className="block" htmlFor="login-password">
           <span className={labelCls}>Mật khẩu</span>
-          <PasswordInput id="login-password" value={password} onChange={setPassword} autoComplete="current-password" />
+          <PasswordInput id="login-password" value={password} onChange={setPassword} autoComplete="current-password" icon />
         </label>
         <label className="flex items-center gap-2 text-sm text-ink">
           <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-4 w-4 accent-navy-900" data-testid="remember-username" />
           Nhớ tên đăng nhập trên máy này
         </label>
         <button type="submit" disabled={busy} className={`${primaryBtn} h-12 w-full text-base`}>
-          <LogIn className="h-4 w-4" />
-          {busy ? 'Đang đăng nhập…' : 'Đăng nhập'}
+          {busy ? <Loader2 className="h-5 w-5 animate-spin" aria-label="Đang đăng nhập…" /> : <>Đăng nhập <ArrowRight className="h-4 w-4" /></>}
         </button>
-        <p className="text-sm text-ink-muted">Quên mật khẩu? Liên hệ Admin để được đặt lại.</p>
+        <p className="text-center text-xs text-ink-muted">Quên mật khẩu? Liên hệ Admin để được đặt lại.</p>
       </form>
     </Shell>
   );

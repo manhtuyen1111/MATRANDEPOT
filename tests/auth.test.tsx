@@ -60,12 +60,14 @@ describe('Màn đăng nhập / đổi mật khẩu (giao diện)', () => {
   it('đăng nhập: tên đăng nhập, mật khẩu có nút hiện / ẩn, nhớ tên đăng nhập, quên mật khẩu, môi trường', () => {
     const html = renderToString(<LoginScreen onSignIn={noopAsync} env="dev" />);
     expect(html).toContain('data-testid="login-screen"');
-    expect(html).toContain('Tên đăng nhập');
+    expect(html).toContain('Tài khoản'); // nhãn kiểu MNR-V3 (2026-12-05)
+    expect(html).toContain('data-testid="login-brand"'); // điện thoại: logo + MATRAN DEPOT ở giữa
+    expect(html).toContain('All rights reserved');
     expect(html).toContain('aria-label="Hiện mật khẩu"');
     expect(html).toContain('data-testid="remember-username"');
     expect(html).toContain('Quên mật khẩu? Liên hệ Admin');
     expect(html).toMatch(/data-testid="login-env"[^>]*>Môi trường phát triển \(dev\)/);
-    expect(html).toContain('Made by');
+    expect(html).toMatch(/By <span[^>]*>MT<\/span>/); // chân trang kiểu MNR-V3
     expect(html).toContain('Nền tảng quản lý vận hành depot container rỗng');
     expect(html).toContain('MATRAN<br/>DEPOT'); // nửa trái máy tính
   });
