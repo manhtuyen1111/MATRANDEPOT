@@ -1527,6 +1527,14 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-211 — Mọi hãng tàu giám định bằng ảnh thực tế theo nhóm (như app giám định)
+
+- Trạng thái: CONFIRMED (2026-12-05, người dùng: "app không giám định, chụp ảnh từng bước như app giám định … Bỏ mục Chọn lỗi hư hỏng hoặc nhập ghi chú … để chụp ảnh thực tế").
+- Giám định Hạ vỏ / Nhập tàu / Trên kệ của **mọi hãng** dùng cùng luồng ảnh: Ảnh cửa cont → 1. Không hư → 2. Hao mòn → 3. Hư bên thứ 3 theo từng mặt (Cửa, Vách trái / phải, Mặt trước, Nóc, Sàn, Gầm, Toàn bộ…) + chỗ hư 5 bước (DEC-209). AV / DAMAGE tự tính. Bỏ màn chọn AV / DAMAGE + "Chọn lỗi hư hỏng hoặc nhập ghi chú" (chỉ còn cho dữ liệu cũ).
+- Hãng chưa có danh mục CODE CEDEX riêng → dùng danh mục của hãng đã có (`surveyCatalogOf`).
+- **Gửi eEIR Maersk + dòng Current Move vẫn chỉ cont MSK** (`isEeirLine`, DEC-201). Tầng nghiệp vụ: MSK bắt buộc có tình trạng ảnh; hãng khác có gửi thì kiểm tra như MSK (dữ liệu cũ không có vẫn hợp lệ).
+- Database: migration `20261205000004_survey_all_lines` bỏ chặn "Chỉ cont hãng Maersk" ở `record_gate_in_survey`, `record_rack_survey`, `record_vessel_import_survey` (pgTAP `0022` sửa theo).
+
 ### DEC-210 — QR chuyển khoản chuẩn VietQR (đúng số tiền + nội dung)
 
 - Trạng thái: CONFIRMED (2026-12-05, người dùng: "màn thanh toán QR hiển thị QR thanh toán đúng với số tiền + nội dung thanh toán. App sẽ chờ hoàn thiện kết nối SePay hoặc API ngân hàng sau").

@@ -14,8 +14,16 @@ export const EMPTY_SURVEY_CATALOG: SurveyCatalog = { components: [], damages: []
 
 const byKind = (state: Pick<DepotState, 'cedexCodes'>, line: string, kind: CedexCode['kind']) =>
   (state.cedexCodes || []).filter((c) => c.shippingLineCode === line && c.kind === kind && c.isActive);
-export const surveyCatalogOf = (state: Pick<DepotState, 'cedexCodes'>, line?: string): SurveyCatalog =>
-  line ? { components: byKind(state, line, 'COMPONENT'), damages: byKind(state, line, 'DAMAGE'), methods: byKind(state, line, 'METHOD') } : EMPTY_SURVEY_CATALOG;
+const catalogOfLine = (state: Pick<DepotState, 'cedexCodes'>, line: string): SurveyCatalog =>
+  ({ components: byKind(state, line, 'COMPONENT'), damages: byKind(state, line, 'DAMAGE'), methods: byKind(state, line, 'METHOD') });
+// DEC-211: mọi hãng giám định bằng ảnh — hãng chưa có danh mục riêng thì dùng danh mục của hãng đã có (mã bộ phận / hư / PP sửa là chung của depot)
+export const surveyCatalogOf = (state: Pick<DepotState, 'cedexCodes'>, line?: string): SurveyCatalog => {
+  if (!line) return EMPTY_SURVEY_CATALOG;
+  const own = catalogOfLine(state, line);
+  if (own.damages.length) return own;
+  const other = (state.cedexCodes || []).find((c) => c.kind === 'DAMAGE' && c.isActive)?.shippingLineCode;
+  return other ? catalogOfLine(state, other) : own;
+};
 export const hasSurveyCatalog = (cat?: SurveyCatalog) => Boolean(cat && cat.damages.length);
 
 // Mã hư hỏng → loại hư eEIR (không gán → 16 Khác)

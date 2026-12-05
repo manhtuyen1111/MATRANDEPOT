@@ -46,7 +46,7 @@ select throws_like($$ select public.record_gate_in_survey((select dmg from t),
   '%1–5 ảnh%', 'Chỗ hư cần 1–5 ảnh (DEC-208)');
 select throws_like($$ select public.record_gate_in_survey((select av from t), '{"size":"40","noDamagePhotos":["x.jpg"],"wearTearPhotos":[],"damages":[]}') $$,
   '%không hợp lệ%', 'Chỉ nhận ảnh thư mục ANH-GATE-IN');
-select throws_like($$ select public.record_gate_in_survey((select one from t), (select ok_av from j)) $$, '%hãng Maersk%', 'Hãng khác không ghi tình trạng eEIR');
+select lives_ok($$ select public.record_gate_in_survey((select one from t), (select ok_av from j)) $$, 'DEC-211: hãng khác cũng ghi tình trạng bằng ảnh');
 select pg_temp.login('00000000-0000-0000-0000-0000000000d2');
 select throws_like($$ select public.record_gate_in_survey((select av from t), (select ok_av from j)) $$, '%Không đủ quyền%', 'Văn phòng không ghi tình trạng eEIR');
 

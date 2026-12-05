@@ -171,7 +171,7 @@ export const EeirSurveyFields: React.FC<{
   return (
     <div className="space-y-2.5" data-testid="eeir-survey">
       <p className="rounded-md border border-line bg-canvas px-2.5 py-1.5 text-[11px] text-ink-muted">
-        Ghi tình trạng theo eEIR Maersk. Trạng thái tự tính:{' '}
+        Chụp ảnh thực tế theo từng nhóm. Trạng thái tự tính:{' '}
         <strong className={condition === 'DAMAGE' ? 'text-danger-fg' : 'text-success-fg'} data-testid="eeir-condition">{condition}</strong>
         {condition === 'AV' ? ' (không có hư do bên thứ 3)' : ' (có hư do bên thứ 3 → Báo giá)'}
       </p>

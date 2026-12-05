@@ -36,7 +36,7 @@ import { resolveStuffing } from './stuffing';
 import { ASSIGNABLE_ROLES } from './permissions';
 import { carrierBookingProblem } from './carriers/registry';
 import { aemsRepairBlocker, usesAemsQuotation } from './aemsQuotation';
-import { surveyCondition, surveyRemarks, usesInspectionSurvey, validateSurvey } from './inspectionSurvey';
+import { isEeirLine, surveyCondition, surveyRemarks, validateSurvey } from './inspectionSurvey';
 import {
   appendAudit,
   assertPermission,
@@ -171,7 +171,8 @@ export function recordGateInFieldStep(
   }
 
   // DEC-203: cont Maersk ghi tình trạng theo eEIR — AV / DAMAGE tự suy (có hư bên thứ 3 → DAMAGE), remark hư lấy từ từng chỗ hư
-  const survey = !deferred && usesInspectionSurvey(lineCode) ? validateSurvey(input.survey) : undefined;
+  // DEC-211: MSK bắt buộc tình trạng bằng ảnh; hãng khác: có gửi tình trạng ảnh thì kiểm tra như MSK (màn hình luôn gửi)
+  const survey = !deferred && (isEeirLine(lineCode) || input.survey) ? validateSurvey(input.survey) : undefined;
   if (survey && input.conditionClass !== surveyCondition(survey)) {
     throw new Error(`Trạng thái phải là ${surveyCondition(survey)} theo tình trạng eEIR (có hư do bên thứ 3 → DAMAGE, còn lại → AV).`);
   }
@@ -261,7 +262,7 @@ export function completeRackInspection(
   const year = assertManufactureYear(input.manufactureYear);
   const isDamage = input.conditionClass === 'DAMAGE';
   // DEC-203: cont MSK — size theo cont đã nhập ở Văn phòng, ảnh cửa cont đã chụp lúc hạ vỏ tính vào KHÔNG HƯ
-  const survey = usesInspectionSurvey(c.shippingLineCode) ? validateSurvey(input.survey && { ...input.survey, size: c.size }) : undefined;
+  const survey = isEeirLine(c.shippingLineCode) || input.survey ? validateSurvey(input.survey && { ...input.survey, size: c.size }) : undefined;
   if (survey && input.conditionClass !== surveyCondition(survey)) {
     throw new Error(`Trạng thái phải là ${surveyCondition(survey)} theo tình trạng eEIR (có hư do bên thứ 3 → DAMAGE, còn lại → AV).`);
   }

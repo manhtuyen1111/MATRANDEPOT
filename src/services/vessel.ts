@@ -26,7 +26,7 @@ import {
 import { gateInContainerConflict, normalizeCleaningItems } from './depotOperations';
 import { formatDateTime } from './datetime';
 import { resolveStuffing } from './stuffing';
-import { surveyCondition, surveyRemarks, usesInspectionSurvey, validateSurvey } from './inspectionSurvey';
+import { isEeirLine, surveyCondition, surveyRemarks, validateSurvey } from './inspectionSurvey';
 
 // ============================================================================
 // NHẬP TÀU / XUẤT TÀU (DEC-069)
@@ -337,7 +337,7 @@ export function inspectVesselImportItem(
   const conflict = gateInContainerConflict(state, actual);
   if (conflict) throw new Error(conflict);
   // DEC-203: cont Maersk — tình trạng eEIR như Hạ vỏ; SIZE lấy theo danh sách tàu; không có ảnh cửa (DEC-156)
-  const survey = usesInspectionSurvey(list.shippingLineCode)
+  const survey = isEeirLine(list.shippingLineCode) || input.survey
     ? validateSurvey(input.survey && { ...input.survey, size: item.size }, { hasDoorPhoto: false })
     : undefined;
   if (survey && input.conditionClass !== surveyCondition(survey)) {

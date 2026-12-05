@@ -18,7 +18,10 @@ export const DAMAGE_NOTE_MAX = 255;
 export const EMPTY_SURVEY: InspectionSurvey = { noDamagePhotos: [], wearTearPhotos: [], damages: [] };
 
 // Hãng phải ghi tình trạng theo eEIR
-export const usesInspectionSurvey = (lineCode?: string) => carrierUses(lineCode, 'inspectionSurvey');
+// DEC-211 (người dùng 2026-12-05): MỌI HÃNG giám định bằng ảnh thực tế theo nhóm (như app giám định) — chỉ cần đã chọn hãng.
+export const usesInspectionSurvey = (lineCode?: string) => Boolean(lineCode);
+// Hãng gửi eEIR (Current Move, phiếu eEIR Maersk) — chỉ hãng bật cờ inspectionSurvey (MSK)
+export const isEeirLine = (lineCode?: string) => carrierUses(lineCode, 'inspectionSurvey');
 
 export const surveyCondition = (s: InspectionSurvey): 'AV' | 'DAMAGE' => (s.damages.length ? 'DAMAGE' : 'AV');
 

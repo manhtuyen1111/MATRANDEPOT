@@ -30,7 +30,7 @@ import { pendingRackInspections } from '../../services/depotOperations';
 import { peekNextCode } from '../../services/codes';
 import { formatDateTime } from '../../services/datetime';
 import { priorityShippingLine, stuffingOptions } from '../../services/stuffing';
-import { damageSourceLabel, damageTypeLabel, EMPTY_SURVEY, SURVEY_SIZES, surveyCondition, usesInspectionSurvey } from '../../services/inspectionSurvey';
+import { damageSourceLabel, damageTypeLabel, EMPTY_SURVEY, isEeirLine, SURVEY_SIZES, surveyCondition, usesInspectionSurvey } from '../../services/inspectionSurvey';
 import { equipmentPrefill, EquipmentLookup, hasEquipmentSource, isContainerNoFormat, lookupEquipment, cleanContainerNo } from '../../services/carriers/equipment';
 import type { InspectionSurvey } from '../../types/depot';
 import { conditionLabel } from '../../types/depot';
@@ -328,7 +328,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                 {open && (
                   <div className="space-y-3 border-t border-line p-3">
                     {onDossierLink(c.masterDossierCode)}
-                    {usesInspectionSurvey(c.shippingLineCode) && <EeirMoveLine state={state} source="HA_VO" />}
+                    {isEeirLine(c.shippingLineCode) && <EeirMoveLine state={state} source="HA_VO" />}
                     <InspectionFields
                       value={rackInsp}
                       onChange={setRackInsp}
@@ -752,7 +752,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                   </div>
                 </div>
 
-                {surveyMode && <EeirMoveLine state={state} source="HA_VO" />}
+                {isEeirLine(lineCode) && <EeirMoveLine state={state} source="HA_VO" />}
 
                 {/* BƯỚC 2 = MÀN CHỤP: ảnh cửa cont trước (bắt buộc, nhìn rõ số cont) → giám định */}
                 {/* Nhóm ẢNH CỬA CONT cùng kiểu nhóm ảnh app giám định (tên nhóm + số ảnh, ô ảnh + ô Chụp) */}
