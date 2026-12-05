@@ -1,5 +1,6 @@
 import React from 'react';
 import { CameraScanButton } from './Qr';
+import { TransferQrCard } from './TransferQr';
 import {
   CheckCircle2,
   FileSpreadsheet,
@@ -445,20 +446,11 @@ export const PendingTransferPanel: React.FC<{
         <Clock className="h-4 w-4" />
         Đang chờ ngân hàng xác nhận chuyển khoản — chưa ghi nhận đã thu tiền
       </p>
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-        <div>
-          <span className="block text-[11px] text-amber-800">Nội dung / mã tham chiếu</span>
-          <span className="font-mono font-bold">{transaction.paymentRef}</span>
-        </div>
-        <div>
-          <span className="block text-[11px] text-amber-800">Số tiền</span>
-          <span className="font-mono font-bold">{formatVnd(transaction.amount)}</span>
-        </div>
-        <div>
-          <span className="block text-[11px] text-amber-800">Dữ liệu QR</span>
-          <span className="break-all font-mono text-[11px]">{transaction.qrPayload}</span>
-        </div>
-      </div>
+      {/* DEC-210: QR VietQR thật — đúng số tiền + nội dung = mã tham chiếu (đối chiếu sao kê / báo có tự động sau này) */}
+      <TransferQrCard company={state.companyProfile} amount={transaction.amount} reference={transaction.paymentRef} />
+      <p className="text-[11px] text-amber-800">
+        Khách quét QR → chuyển đúng số tiền + nội dung. Hệ thống <b>chưa nối ngân hàng</b> (SePay / API làm sau): Văn phòng đối chiếu sao kê rồi bấm xác nhận.
+      </p>
       <div className="flex flex-col gap-2 sm:flex-row">
         {showDemo && (
           <button type="button" onClick={onSimulate} className={primaryBtn}>

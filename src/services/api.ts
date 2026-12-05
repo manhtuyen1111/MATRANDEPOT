@@ -328,6 +328,8 @@ export const updateCompanyProfile = wrap(ops.updateCompanyProfile, ([, p]) => as
   await rpc(c, 'catalog_update_company', {
     p_name: p.name, p_short_name: p.shortName, p_address: p.address, p_phone: p.phone, p_email: p.email, p_tax_code: p.taxCode, p_bank_account: p.bankAccount,
   });
+  // DEC-210: tài khoản nhận QR VietQR
+  await rpc(c, 'catalog_update_company_bank', { p_bank_bin: p.bankBin || '', p_account_no: p.bankAccountNo || '', p_account_name: p.bankAccountName || '' });
 });
 export const addRepairTeam = wrap(ops.addRepairTeam, ([, i]) => async (c) => {
   await rpc(c, 'catalog_upsert_repair_team', { p_code: i.code, p_name: i.name, p_active: true });

@@ -1,3 +1,4 @@
+import { accountHolderName, BANK_ACCOUNT_RE, BANK_BIN_RE } from './vietQr';
 import {
   AppRole,
   CompanyProfile,
@@ -2568,7 +2569,14 @@ export function updateCompanyProfile(state: DepotState, input: CompanyProfile): 
     email: input.email.trim(),
     taxCode: input.taxCode.trim(),
     bankAccount: input.bankAccount.trim(),
+    // DEC-210: tài khoản nhận cho QR VietQR — bỏ trống được (chưa cấu hình → màn chuyển khoản báo, không tạo QR)
+    bankBin: (input.bankBin || '').trim() || undefined,
+    bankAccountNo: (input.bankAccountNo || '').replace(/\s+/g, '').toUpperCase() || undefined,
+    bankAccountName: accountHolderName(input.bankAccountName || '') || undefined,
   };
+  if (profile.bankBin && !BANK_BIN_RE.test(profile.bankBin)) throw new Error('Mã ngân hàng (BIN NAPAS) gồm 6 chữ số.');
+  if (profile.bankAccountNo && !BANK_ACCOUNT_RE.test(profile.bankAccountNo)) throw new Error('Số tài khoản gồm 4–19 chữ số / chữ.');
+  if (Boolean(profile.bankBin) !== Boolean(profile.bankAccountNo)) throw new Error('QR chuyển khoản cần cả NGÂN HÀNG và SỐ TÀI KHOẢN (hoặc bỏ trống cả hai).');
   return appendAudit({ ...state, companyProfile: profile }, 'ADMIN_UPDATE_COMPANY', 'CATALOG', 'COMPANY', `[Admin Danh mục chung] Cập nhật thông tin công ty: ${name}`);
 }
 
