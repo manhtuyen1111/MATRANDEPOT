@@ -2,6 +2,8 @@
 
 Thiết kế: `docs/DATABASE_SCHEMA.md`. **Agent chỉ viết file. Người dùng tự apply.** Không đưa khóa `service_role` vào frontend hay vào Git.
 
+> **Môi trường hiện tại (05/12/2026):** project **`matrandepot - staging`** (`mfyrbxkvnlewoxuvajie`) dùng với nhánh `develop` — đã `db push` đủ **40/40 migration** (tới `20261128000001`), deploy 3 Edge Function, tạo Admin. Database `matran-test` nhắc trong bảng dưới **không dùng nữa** (chỉ còn là nhật ký). Hướng dẫn nối: `docs/HUONG_DAN_DB_DEVELOP.md`. Migration mới từ nay: `db push` lên staging trước, production sau.
+
 ## Trạng thái các migration
 
 | Bước | File | Nội dung | Trạng thái |

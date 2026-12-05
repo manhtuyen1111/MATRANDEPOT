@@ -1,6 +1,12 @@
 # PROGRESS — Theo dõi tiến độ MATRAN DEPOT
 
 > Agent cập nhật file này sau mỗi việc (skill `matran-docs-sync`). Bạn chỉ cần đọc mục A, B và F.
+
+**▶ ĐIỂM BẮT ĐẦU MỚI 2026-12-05 — ĐỌC ĐẦU TIÊN:**
+- Database cũ `matran-test` **bỏ**. Database test mới **`matrandepot - staging`** (`mfyrbxkvnlewoxuvajie`): đã `db push` đủ 40/40 migration (tới `20261128000001`), deploy 3 Edge Function, tạo Admin (`admin`, email liên hệ ghi ở `staff.email`).
+- Nhánh làm việc: **`develop`** (tạo từ `main` `8b2844e`). Mỗi việc nhánh `agent/claude/<việc>` → PR vào **`develop`**. Sau test xong mới merge `develop` → `main` + dựng database production riêng.
+- Hướng dẫn nối database / Vercel: `docs/HUONG_DAN_DB_DEVELOP.md`. Kiểm thử 05/12: vitest 306 pass / 14 bỏ qua, build PASS.
+- Việc tồn từ 02/11 vẫn giữ (khối "BÀN GIAO 2026-11-02" ở mục I.5): migration DEC-199, CEDEX hư bên thứ 3 (DEC-200), tab eEIR, OT1–OT3, ảnh đính kèm Báo giá. Người dùng còn phải nhập Excel MÃ SỬA CHỮA + MÃ VỊ TRÍ / MÃ HƯ HỎNG MSK vào database mới.
 > Ký hiệu: ✅ Xong • 🔄 Đang làm • ⏸ Chờ bạn • ⏳ Chưa làm • ❌ Lỗi
 
 Cập nhật lần cuối: 2026-11-02 (tối) — DEC-206 **CODE CEDEX** • DEC-207 **Báo giá AEMS** (chỉ Approved mới sửa) • kiến trúc **nhiều hãng tàu** `src/services/carriers/` • CURRENT MOVE trên màn Giám định • sửa lỗi nhập Excel DR373 (làm tròn 2 số lẻ) • Báo giá AEMS: Repair Code gõ số + gợi ý, tự điền giờ / vật liệu • trước đó: DEC-204, W-SURVEY → GIÁM ĐỊNH SAU, DEC-205 PWA, script reset dữ liệu. **Đọc I.5 → các khối "▶ BÀN GIAO 2026-11-02"** — Claude Code

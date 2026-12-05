@@ -2,7 +2,8 @@
 
 ERP quản lý vận hành **bãi container rỗng**: Giám định, Văn phòng, Xe nâng, Vệ sinh, Báo giá, Sửa chữa, Kế toán cùng làm trên một hệ thống. Nhân viên hiện trường dùng điện thoại, văn phòng dùng máy tính.
 
-- Bản chạy thử: https://matrandepot.vercel.app/ (database Supabase `matran-test`, **dữ liệu test**)
+- **Môi trường (từ 05/12/2026):** nhánh **`develop`** + database Supabase **`matrandepot - staging`** (`mfyrbxkvnlewoxuvajie`) để test toàn bộ; sau này `main` + database production riêng. Database cũ `matran-test` **không dùng nữa**. Cách nối: `docs/HUONG_DAN_DB_DEVELOP.md`.
+- Ngôn ngữ giao diện và tài liệu: tiếng Việt
 - Ngôn ngữ giao diện và tài liệu: tiếng Việt
 
 ## 1. Chức năng chính
