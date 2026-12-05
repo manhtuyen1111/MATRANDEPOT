@@ -48,13 +48,13 @@ describe('UI smoke — render các màn hình với dữ liệu mẫu', () => {
     const html = renderToString(<App />);
     (globalThis as { localStorage?: unknown }).localStorage = prev;
     expect(html).toContain('MATRAN DEPOT');
-    expect(html).toContain('Đảo chuyển');
+    expect(html).toContain('Nâng hạ'); // 2026-12-05: Xe nâng 5 mục gộp 1 màn Nâng hạ (MNR-V3)
     expect(html).not.toContain('HẠ SỬA CHỮA');
-    expect(html.match(/aria-label="Tác nghiệp mobile"/g)?.length).toBe(10); // 2026-12-05: Giám định Hạ vỏ + Cấp vỏ gộp 1 mục
+    expect(html.match(/aria-label="Tác nghiệp mobile"/g)?.length).toBe(6); // 2026-12-05: Giám định Hạ vỏ + Cấp vỏ gộp 1 mục; Xe nâng 5 mục gộp Nâng hạ
     // DEC-075: việc hiện trường đang chờ được tô cam + chấm nhấp nháy
     expect(html).toContain('Có việc đang chờ');
     // DEC-078: biểu tượng mobile nằm trong cột cố định → thẳng hàng
-    expect(html.match(/flex w-6 shrink-0 justify-center"><span title="Tác nghiệp mobile"/g)?.length).toBe(10);
+    expect(html.match(/flex w-6 shrink-0 justify-center"><span title="Tác nghiệp mobile"/g)?.length).toBe(6);
     // DEC-190: chỉ mở 1 bộ phận một lúc — các nhóm khác thu gọn (danh sách ẩn)
     expect(html.match(/aria-expanded="true"/g)).toHaveLength(1);
     expect(html.match(/<ul hidden=""/g)!.length).toBeGreaterThanOrEqual(5); // các bộ phận còn lại đều thu gọn
@@ -1318,6 +1318,24 @@ describe('Giám định gộp Hạ vỏ + Cấp vỏ (như app giám định): d
     const rows = inspectionRows(base);
     expect(rows.some((r) => r.kind === 'IN')).toBe(true);
     expect(rows.every((r, i) => i === 0 || (rows[i - 1].at || '') >= (r.at || ''))).toBe(true); // mới nhất trên cùng
+  });
+});
+
+describe('Xe nâng theo MNR-V3: màn Nâng hạ ô vuông', () => {
+  it('màn chính: thẻ CHỜ HẠ / CHỜ CẤP / TÀU, ô vuông theo quyền, số chờ đỏ, nút +; bấm ô → màn tác nghiệp + nút quay lại', async () => {
+    const { ForkliftHome } = await import('../src/components/ForkliftHome');
+    const all = ['XN_CHO_HA_VO', 'XN_CHO_CAP_VO', 'XN_DAO_CHUYEN', 'XN_NHAP_TAU', 'XN_XUAT_TAU'] as const;
+    const html = renderToString(<ForkliftHome tasks={[...all]} badges={{ XN_CHO_HA_VO: 3 }} active={null} onOpen={noop} renderTask={() => null} />).replace(/<!-- -->/g, '');
+    expect(html).toContain('data-testid="forklift-home"');
+    expect(html).toContain('NÂNG HẠ');
+    expect(html).toContain('aria-label="ĐẢO CHUYỂN"');
+    expect(html).toContain('aria-label="Hạ vỏ nhanh"');
+    expect(html).toMatch(/bg-red-600[^>]*>3</);
+    const only = renderToString(<ForkliftHome tasks={['XN_DAO_CHUYEN']} badges={{}} active={null} onOpen={noop} renderTask={() => null} />);
+    expect(only).not.toContain('HẠ VỎ');
+    const sub = renderToString(<ForkliftHome tasks={[...all]} badges={{}} active="XN_DAO_CHUYEN" onOpen={noop} renderTask={() => <p>màn đảo chuyển</p>} />);
+    expect(sub).toContain('Về màn Nâng hạ');
+    expect(sub).toContain('màn đảo chuyển');
   });
 });
 

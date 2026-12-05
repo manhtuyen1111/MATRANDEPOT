@@ -31,6 +31,8 @@ import { pendingReleasePhotos } from '../services/releasePhoto';
 import { FeedbackButton } from '../components/FeedbackButton';
 import { AccountMenu } from '../components/AccountMenu';
 import { MobileFieldNav, MobileStatusBar, type MobileNavItem } from '../components/MobileShell';
+import { ForkliftHome, FORKLIFT_TASKS, type ForkliftTaskId } from '../components/ForkliftHome';
+const isForkliftMenu = (id: string) => FORKLIFT_TASKS.some((t) => t.id === id);
 import { ScreenLoading } from '../components/LoadingScreens';
 import type { VesselFieldMode } from '../features/vessel/VesselFieldMobile';
 import type { CatalogTab } from '../features/catalog/MasterCatalogWorkspace';
@@ -123,11 +125,8 @@ const MENU: MenuGroup[] = [
     label: 'Xe nâng',
     icon: Forklift,
     items: [
-      { id: 'XN_CHO_HA_VO', label: 'Chờ hạ vỏ', mobile: true },
-      { id: 'XN_CHO_CAP_VO', label: 'Chờ cấp vỏ', mobile: true },
-      { id: 'XN_DAO_CHUYEN', label: 'Đảo chuyển', mobile: true },
-      { id: 'XN_NHAP_TAU', label: 'Nhập tàu', mobile: true },
-      { id: 'XN_XUAT_TAU', label: 'Xuất tàu', mobile: true },
+      // 2026-12-05 (theo app MNR-V3): 1 màn NÂNG HẠ gồm Chờ hạ vỏ / Chờ cấp vỏ / Đảo chuyển / Nhập tàu / Xuất tàu (ô vuông)
+      { id: 'XN_CHO_HA_VO', label: 'Nâng hạ', mobile: true },
     ],
   },
   { key: 'BG', label: 'Báo giá', icon: Calculator, items: [{ id: 'BG_CHO_BAO_GIA', label: 'Chờ báo giá' }] },
@@ -276,6 +275,11 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
     if (key) setOpenGroup(key);
   }, [activeMenu]);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  // Màn Nâng hạ (MNR-V3): đang mở việc nào (null = màn chính). Mở từ link / K80 vào thẳng 1 việc xe nâng → mở đúng việc đó
+  const [xnSub, setXnSub] = useState<ForkliftTaskId | null>(null);
+  useEffect(() => {
+    if (isForkliftMenu(activeMenu) && activeMenu !== 'XN_CHO_HA_VO') setXnSub(activeMenu as ForkliftTaskId);
+  }, [activeMenu]);
 
   // DEC-120: danh sách MENU / TÍNH NĂNG để chọn khi góp ý (menu người dùng được thấy) và để Admin lọc báo cáo (mọi menu)
   const toOptions = (groups: MenuGroup[]) => groups.flatMap((g) => g.items.map((i) => ({ id: i.id, label: `${g.label} → ${i.label}`, group: g.label, item: i.label })));
@@ -323,6 +327,9 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
   badges.VP_NHAP_TAU = openVesselLists(state, "NHAP_TAU").length;
   badges.VP_XUAT_TAU = openVesselLists(state, "XUAT_TAU").length;
   if (dbAlerts !== undefined) badges.DM_DATABASE = dbAlerts; // DEC-189
+  // Màn Nâng hạ cần số chờ TỪNG việc; menu / nút nổi hiện TỔNG các việc xe nâng ở mục Nâng hạ
+  const forkliftBadges = { ...badges };
+  badges.XN_CHO_HA_VO = FORKLIFT_TASKS.reduce((s, t) => s + (forkliftBadges[t.id] || 0), 0);
   // Việc hiện trường (mục mobile) đang chờ → nổi bật màu cam để bộ phận thấy ngay
   const urgent = (id: WorkspaceMenuId) => Boolean(MOBILE_MENU_IDS.has(id) && (badges[id] || 0) > 0);
 
@@ -573,10 +580,24 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
           {activeMenu === 'VP_PHIEU_THU' && <ReceiptsWorkspace state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} focus={receiptFocus} />}
           {activeMenu === 'VP_NHAP_TAU' && <OfficeVesselWorkspace mode="NHAP_TAU" state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />}
           {activeMenu === 'VP_XUAT_TAU' && <OfficeVesselWorkspace mode="XUAT_TAU" state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />}
-          {VESSEL_FIELD_MENUS.includes(activeMenu as VesselFieldMode) && (
+          {/* XE NÂNG theo app MNR-V3 (2026-12-05): 1 màn Nâng hạ — lưới ô vuông, bấm ô mở màn tác nghiệp sẵn có */}
+          {isForkliftMenu(activeMenu) && (
+            <ForkliftHome
+              tasks={FORKLIFT_TASKS.map((t) => t.id).filter((id) => canOpenMenu(state.currentUser, id))}
+              badges={forkliftBadges}
+              active={xnSub}
+              onOpen={setXnSub}
+              renderTask={(id) =>
+                id === 'XN_DAO_CHUYEN' ? <YardShiftWorkspace state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />
+                : id === 'XN_NHAP_TAU' || id === 'XN_XUAT_TAU' ? <VesselFieldMobile key={id} kind={id} state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />
+                : <FieldQueueWorkspaces key={id} mode={id} state={state} onUpdateState={handleUpdateState} initialScannedQr={simulatedQr} onOpenDossier={setActiveDossierCode} />
+              }
+            />
+          )}
+          {VESSEL_FIELD_MENUS.includes(activeMenu as VesselFieldMode) && !isForkliftMenu(activeMenu) && (
             <VesselFieldMobile key={activeMenu} kind={activeMenu as VesselFieldMode} state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />
           )}
-          {FIELD_QUEUE_MENUS.includes(activeMenu as FieldQueueMode) && (
+          {FIELD_QUEUE_MENUS.includes(activeMenu as FieldQueueMode) && !isForkliftMenu(activeMenu) && (
             <FieldQueueWorkspaces
               mode={activeMenu as FieldQueueMode}
               state={state}
@@ -585,7 +606,6 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
               onOpenDossier={setActiveDossierCode}
             />
           )}
-          {activeMenu === 'XN_DAO_CHUYEN' && <YardShiftWorkspace state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />}
           {REPORT_DEPT_MENUS.includes(activeMenu as ReportDept) && (
             <DepartmentReportPage key={activeMenu} dept={activeMenu as ReportDept} state={state} onOpenDossier={setActiveDossierCode} onOpenReceipt={openReceipt} />
           )}
@@ -626,6 +646,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
         onSimulateScanQr={(qr) => {
           setSimulatedQr(qr);
           setActiveMenu(activeK80Ticket?.operationMode === 'CAP_VO' ? 'XN_CHO_CAP_VO' : 'XN_CHO_HA_VO');
+          setXnSub(activeK80Ticket?.operationMode === 'CAP_VO' ? 'XN_CHO_CAP_VO' : 'XN_CHO_HA_VO');
         }}
       />}
       </Suspense>
