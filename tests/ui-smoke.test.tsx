@@ -1339,21 +1339,23 @@ describe('Xe nâng theo MNR-V3: màn Nâng hạ ô vuông', () => {
   });
 });
 
-describe('Khung mobile theo MNR-V3: menu nổi việc hiện trường + thanh trạng thái đáy', () => {
-  it('mỗi việc 1 nút vuông 2 dòng chữ, số việc chờ (cam nhấp nháy khi có việc), nút ẩn; thanh đáy có By MT + giờ', async () => {
-    const { MobileFieldNav, MobileStatusBar } = await import('../src/components/MobileShell');
+describe('Khung mobile: thanh tab đáy theo bộ phận + tab con + thanh trạng thái đáy', () => {
+  it('mỗi bộ phận 1 tab (số việc chờ cam nhấp nháy), tab con khi ≥ 2 màn; thanh đáy có By MT + giờ', async () => {
+    const { MobileTabBar, MobileSubTabs, MobileStatusBar } = await import('../src/components/MobileShell');
     const Icon = () => <svg />;
-    const html = renderToString(<MobileFieldNav active="GD_HA_VO" onSelect={noop} items={[
-      { id: 'GD_HA_VO', top: 'GĐ', bottom: 'HẠ VỎ', icon: Icon, badge: 3, urgent: true },
-      { id: 'GD_CAP_VO', top: 'GĐ', bottom: 'CẤP VỎ', icon: Icon, badge: 0 },
+    const html = renderToString(<MobileTabBar active="GD_HA_VO" onSelect={noop} items={[
+      { id: 'GD_HA_VO', top: 'GD', bottom: 'Giám định', icon: Icon, badge: 3, urgent: true },
+      { id: 'VP_HA_VO', top: 'VP', bottom: 'Văn phòng', icon: Icon, badge: 0 },
     ]} />).replace(/<!-- -->/g, '');
-    expect(html).toContain('data-testid="mobile-field-nav"');
+    expect(html).toContain('data-testid="mobile-tab-bar"');
     expect(html).toContain('lg:hidden');
-    expect(html).toContain('aria-label="GĐ HẠ VỎ"');
+    expect(html).toContain('aria-label="Giám định"');
     expect(html).toContain('aria-current="page"');
     expect(html).toMatch(/animate-pulse bg-amber-500[^>]*>3</);
-    expect(html).toContain('Ẩn menu việc hiện trường');
-    expect(renderToString(<MobileFieldNav active="" onSelect={noop} items={[]} />)).toBe('');
+    expect(renderToString(<MobileTabBar active="" onSelect={noop} items={[]} />)).toBe('');
+    const sub = renderToString(<MobileSubTabs active="a" onSelect={noop} items={[{ id: 'a', label: 'Hạ vỏ' }, { id: 'b', label: 'Nhập tàu' }]} />);
+    expect(sub).toContain('data-testid="mobile-sub-tabs"');
+    expect(renderToString(<MobileSubTabs active="a" onSelect={noop} items={[{ id: 'a', label: 'X' }]} />)).toBe('');
     const bar = renderToString(<MobileStatusBar />);
     expect(bar).toContain('data-testid="mobile-status-bar"');
     expect(bar).toContain('>MT<');

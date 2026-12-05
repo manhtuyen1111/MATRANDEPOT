@@ -30,7 +30,7 @@ import { pendingRackInspections } from '../services/depotOperations';
 import { pendingReleasePhotos } from '../services/releasePhoto';
 import { FeedbackButton } from '../components/FeedbackButton';
 import { AccountMenu } from '../components/AccountMenu';
-import { MobileFieldNav, MobileStatusBar, type MobileNavItem } from '../components/MobileShell';
+import { MobileStatusBar, MobileSubTabs, MobileTabBar, type MobileNavItem } from '../components/MobileShell';
 import { ForkliftHome, FORKLIFT_TASKS, type ForkliftTaskId } from '../components/ForkliftHome';
 const isForkliftMenu = (id: string) => FORKLIFT_TASKS.some((t) => t.id === id);
 import { ScreenLoading } from '../components/LoadingScreens';
@@ -346,20 +346,23 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
   };
 
   // Khung mobile theo MNR-V3 (2026-12-05): nút nổi cho các việc HIỆN TRƯỜNG vai trò được làm
-  const GROUP_SHORT: Record<string, string> = { GD: 'GĐ', VS: 'VS', XN: 'XN', SC: 'SC' };
-  const mobileItems: MobileNavItem[] = visibleMenu.flatMap((g) =>
-    g.items.filter((i) => i.mobile).map((i) => ({
-      id: i.id,
-      top: GROUP_SHORT[g.key] || g.label.toUpperCase(),
-      bottom: i.label.replace(/^Chờ\s+/i, '').toUpperCase(),
-      icon: g.icon,
-      badge: badges[i.id],
-      urgent: urgent(i.id),
-    }))
-  );
-
+  // 2026-12-05: thanh tab đáy theo BỘ PHẬN — Giám định | Văn phòng | Xe nâng | Vệ sinh | Sửa chữa (theo quyền)
+  const MOBILE_TABS: Record<string, string> = { GD: 'Giám định', VP: 'Văn phòng', XN: 'Xe nâng', VS: 'Vệ sinh', SC: 'Sửa chữa' };
   const activeGroup = MENU.find((g) => g.items.some((i) => i.id === activeMenu));
   const activeItem = activeGroup?.items.find((i) => i.id === activeMenu);
+  const mobileItems: MobileNavItem[] = ['GD', 'VP', 'XN', 'VS', 'SC'].flatMap((key) => {
+    const g = visibleMenu.find((x) => x.key === key);
+    if (!g) return [];
+    return [{
+      id: g.key === activeGroup?.key ? activeMenu : g.items[0].id,
+      top: g.key,
+      bottom: MOBILE_TABS[key],
+      icon: g.icon,
+      badge: g.items.reduce((s, i) => s + (badges[i.id] || 0), 0),
+      urgent: g.items.some((i) => urgent(i.id)),
+    }];
+  });
+  const subTabs = (visibleMenu.find((g) => g.key === activeGroup?.key)?.items || []).map((i) => ({ id: i.id, label: i.label, badge: badges[i.id], urgent: urgent(i.id) }));
 
   const renderNav = (rail: boolean) => (
     <nav aria-label="Menu tác nghiệp" className="space-y-1 text-xs">
@@ -564,7 +567,9 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
         </header>
 
         {/* pb-14: chừa thanh trạng thái đáy trên điện thoại */}
-        <main className="flex-1 p-3 pb-14 sm:p-4 sm:pb-14 lg:pb-4">
+        <main className={`flex-1 p-3 sm:p-4 lg:pb-4 ${mobileItems.length ? 'pb-28 sm:pb-28' : 'pb-14 sm:pb-14'}`}>
+          {/* Điện thoại: bộ phận nhiều màn → dải tab con dính dưới header */}
+          {mobileItems.some((m) => m.top === activeGroup?.key) && <MobileSubTabs items={subTabs} active={activeMenu} onSelect={(id) => selectMenu(id as WorkspaceMenuId)} />}
           <Suspense fallback={<ScreenLoading />}>
           {activeMenu === 'TON_VO' && (
             <YardFeature state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} onOpenK80Ticket={setActiveK80Ticket} onOpenReceipt={openReceipt} />
@@ -621,7 +626,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
         </main>
         <MobileStatusBar />
       </div>
-      <MobileFieldNav items={mobileItems} active={activeMenu} onSelect={(id) => selectMenu(id as WorkspaceMenuId)} />
+      <MobileTabBar items={mobileItems} active={activeMenu} onSelect={(id) => selectMenu(id as WorkspaceMenuId)} />
 
       {/* Hồ sơ / phiếu K80 chỉ tải khi mở lần đầu */}
       <Suspense fallback={null}>
