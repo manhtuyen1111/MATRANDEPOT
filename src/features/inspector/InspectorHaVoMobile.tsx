@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { surveyCatalogOf } from '../../services/damageSteps';
 import { completeRackInspection, deleteGateInFieldRecord, recordGateInFieldStep, recordReleasePhotos } from '../../services/api';
 import { EMPTY_INSPECTION, InspectionFields, InspectionValue, inspectionRemarks, isInspectionComplete } from '../../components/InspectionFields';
-import { ContainerNo, LocationText, linkCls, PhotoGallery } from '../../components/shared';
+import { fabCls, ContainerNo, LocationText, linkCls, PhotoGallery } from '../../components/shared';
 import { EeirMoveLine } from '../../components/EeirMoveLine';
 import { eeirCurrentMove } from '../../services/carriers/maersk/eeir';
 import { PhotoCamera } from '../../components/PhotoCamera';
@@ -45,6 +45,7 @@ interface Props {
   state: DepotState;
   onUpdateState: (next: DepotState) => void;
   onOpenDossier?: (masterDossierCode: string) => void;
+  openNewKey?: number; // đổi giá trị → mở Giám định mới GATE IN (nút + ở màn ngoài Giám định)
   section?: 'HA_VO' | 'CAP_VO'; // 2026-12-05: Giám định tách 2 màn — Hạ vỏ (Đã giám định | Giám định sau) / Cấp vỏ
 }
 
@@ -57,6 +58,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
   onUpdateState,
   onOpenDossier,
   section,
+  openNewKey,
 }) => {
   // Danh sách màn hình chờ của Giám định — Hạ vỏ:
   // Cont nào Văn phòng đã thực hiện tác nghiệp xác nhận rồi (GATE_IN_OK) sẽ tự động ẩn, không hiển thị ở màn hình chờ của Giám định nữa.
@@ -159,6 +161,8 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
     }
   };
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  React.useEffect(() => { if (openNewKey) handleCreateNewKey('IN'); }, [openNewKey]);
   const handleCreateNewKey = (m: 'IN' | 'OUT' = 'IN', cont = '') => {
     setMove(m);
     setOutPhotos([]);
@@ -589,14 +593,14 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
 
       </>)}
 
-      {/* NÚT DẤU (+) BÊN PHẢI DƯỚI MÀN HÌNH ĐỂ TẠO TÁC NGHIỆP MỚI */}
-      <button
+      {/* NÚT DẤU (+): 2026-12-05 — Hạ vỏ đặt ở màn ngoài Giám định (ô vuông) trên điện thoại; trong màn Hạ vỏ chỉ còn trên máy tính */}
+      <button data-section={section}
         type="button"
         onClick={() => handleCreateNewKey(section === 'CAP_VO' ? 'OUT' : 'IN')} // màn Cấp vỏ → vào thẳng GATE OUT
-        title="Tạo tác nghiệp Hạ vỏ mới"
-        className="sticky bottom-20 z-30 ml-auto flex h-14 w-14 lg:bottom-6 items-center justify-center rounded-full bg-navy-900 text-white shadow-lg hover:bg-navy-700 active:scale-95 transition"
+        title="Tạo tác nghiệp mới"
+        className={` ${section === 'HA_VO' ? 'max-lg:hidden' : ''}`}
       >
-        <Plus className="h-7 w-7 stroke-[2.5]" />
+        <Plus className="h-8 w-8" strokeWidth={3} />
       </button>
 
       {/* MODAL TẠO TÁC NGHIỆP MỚI THEO TỪNG BƯỚC (STEP-BY-STEP) */}
@@ -642,6 +646,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                     value={containerNo}
                     onChange={(v) => { setContainerNo(cleanContainerNo(v).slice(0, 11)); setLookup(null); }}
                     learnFrom={knownContainerNos}
+                    autoFocus // bấm + → con trỏ vào ô số cont, bàn phím mở ngay
                     onScan={() => setScanning(true)}
                   />
                   {scanning && (

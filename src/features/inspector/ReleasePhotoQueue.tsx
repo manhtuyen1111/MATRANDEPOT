@@ -36,8 +36,8 @@ export const ReleasePhotoQueue: React.FC<{ state: DepotState; onPick: (container
       <div className="rounded-xl border border-line bg-white p-3">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-muted" />
-          <input value={q} onChange={(e) => type(e.target.value)} placeholder="7 số seri / tiếp đầu ngữ" aria-label="Tìm cont chờ chụp ảnh cấp vỏ"
-            autoComplete="off" spellCheck={false}
+          <input value={q} onChange={(e) => type(e.target.value)} placeholder="Nhập 7 số seri" inputMode="numeric" pattern="[0-9]*" aria-label="Tìm cont chờ chụp ảnh cấp vỏ"
+            autoComplete="off" spellCheck={false} autoFocus
             className="input-xl h-14 w-full rounded-xl border border-line-strong bg-white pl-11 pr-10 font-mono text-2xl font-bold uppercase tracking-[0.12em] text-ink placeholder:font-sans placeholder:text-base placeholder:font-normal placeholder:normal-case placeholder:tracking-normal" />
           {q && <button type="button" onClick={() => setQ('')} aria-label="Xóa ô tìm" className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-ink-muted"><X className="h-4 w-4" /></button>}
         </div>

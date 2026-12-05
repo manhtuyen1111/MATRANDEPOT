@@ -145,7 +145,7 @@ export const YardShiftWorkspace: React.FC<{
             <input
               value={search}
               onChange={(e) => { setSearch(e.target.value.toUpperCase()); resetPage(); }}
-              placeholder="7 số seri / tiếp đầu ngữ"
+              placeholder="Nhập 7 số seri" inputMode="numeric" pattern="[0-9]*"
               aria-label="Tìm container đảo chuyển"
               autoFocus
               autoComplete="off"

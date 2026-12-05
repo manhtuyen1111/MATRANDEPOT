@@ -1,5 +1,6 @@
 import React from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Plus } from 'lucide-react';
+import { fabCls } from './shared';
 import { OP_TONE, type OpTone } from './OpIcons';
 
 // ============================================================================
@@ -21,7 +22,8 @@ export const DeptHome: React.FC<{
   icon: React.ComponentType<{ className?: string }>;
   tasks: DeptTask[];
   onOpen: (id: string) => void;
-}> = ({ title, icon: Head, tasks, onOpen }) => (
+  plus?: { label: string; onClick: () => void }; // nút + nổi (vị trí chung fabCls)
+}> = ({ title, icon: Head, tasks, onOpen, plus }) => (
   <div className="mx-auto w-full max-w-sm space-y-3" data-testid="dept-home">
     <div className="flex items-center gap-2 rounded-xl border border-line bg-white p-2.5">
       <span className="rounded-lg bg-navy-900 p-1.5 text-white"><Head className="h-4 w-4" /></span>
@@ -31,6 +33,10 @@ export const DeptHome: React.FC<{
     <div className="grid grid-cols-3 gap-x-2 gap-y-4 px-1 py-1">
       {tasks.map((t) => <OpTile key={t.id} task={t} onOpen={onOpen} />)}
     </div>
+    {plus && (<>
+      <p className="pt-2 text-center text-[11px] font-bold uppercase tracking-widest text-ink-muted/70">Nhấn dấu <span className="text-navy-700">+</span> để {plus.label.toLowerCase()}</p>
+      <button type="button" onClick={plus.onClick} aria-label={plus.label} className={fabCls}><Plus className="h-8 w-8" strokeWidth={3} /></button>
+    </>)}
   </div>
 );
 

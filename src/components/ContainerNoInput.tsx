@@ -71,7 +71,9 @@ export const ContainerNoInput: React.FC<{
   const [recent] = useState(readRecent);
   const learned = useMemo(() => rankPrefixes(learnFrom || []).slice(0, 60), [learnFrom]);
   useEffect(() => {
-    if (autoFocus) preRef.current?.focus({ preventScroll: true });
+    // mở bàn phím ngay: đã có 4 chữ → ô 7 số (bàn phím số), chưa có → ô tiếp đầu ngữ
+    if (autoFocus) (prefix.length === 4 ? numRef : preRef).current?.focus({ preventScroll: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoFocus]);
   // Tải sẵn bộ nhận diện khi rảnh → bấm Quét là đọc ngay
   useEffect(() => {

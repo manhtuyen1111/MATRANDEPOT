@@ -8,7 +8,7 @@ import { matchContainerNo, normalizeContainerQuery } from '../../services/contai
 import { formatDateTime, parseDateTime, quickRange } from '../../services/datetime';
 import { PhotoCamera } from '../../components/PhotoCamera';
 import { PhotoThumbs } from '../../components/EeirSurveyFields';
-import { Feedback, LocationText, Pager, usePageSize } from '../../components/shared';
+import { fabCls, Feedback, LocationText, Pager, usePageSize } from '../../components/shared';
 import { getFieldQueue } from './FieldQueueWorkspaces';
 
 // ============================================================================
@@ -251,7 +251,7 @@ export const RepairMobile: React.FC<{ state: DepotState; onUpdateState: (s: Depo
       </ul>
       {shown.length > 0 && <div className="rounded-xl border border-line bg-white [&>div]:border-t-0"><Pager page={cur} pageCount={pages} total={shown.length} onPage={setPage} pageSize={pageSize} onPageSize={setPageSize} /></div>}
       <button type="button" onClick={() => openForm()} aria-label="Chụp ảnh nghiệm thu MNR"
-        className="fixed bottom-20 right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-navy-900 text-white shadow-xl active:scale-90 lg:bottom-8">
+        className={fabCls}>
         <Plus className="h-8 w-8" strokeWidth={3} />
       </button>
     </div>

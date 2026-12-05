@@ -314,6 +314,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
   const [phonePreview, setPhonePreview] = useState(false);
   // Điện thoại: đang ở màn ô vuông của bộ phận nào (Giám định / Văn phòng); mở app vào Giám định → màn ô vuông
   const [homeGroup, setHomeGroup] = useState<string | null>('GD');
+  const [gdNewKey, setGdNewKey] = useState(0); // + ở màn Giám định → mở Giám định mới GATE IN
   // Màn Nâng hạ (MNR-V3): đang mở việc nào (null = màn chính). Mở từ link / K80 vào thẳng 1 việc xe nâng → mở đúng việc đó
   const [xnSub, setXnSub] = useState<ForkliftTaskId | null>(null);
   useEffect(() => {
@@ -623,7 +624,9 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
           {/* Điện thoại — Giám định / Văn phòng: màn chính ô vuông mỗi tác nghiệp (như Nâng hạ); mở 1 tác nghiệp → thanh "‹ bộ phận" */}
           {mobileHomeGroup && homeGroup === mobileHomeGroup.key && (
             <div className="lg:hidden">
-              <DeptHome title={mobileHomeGroup.label} icon={mobileHomeGroup.icon} onOpen={(id) => { selectMenu(id as WorkspaceMenuId); setHomeGroup(null); }}
+              <DeptHome title={mobileHomeGroup.label} icon={mobileHomeGroup.icon}
+                plus={mobileHomeGroup.key === 'GD' && canOpenMenu(state.currentUser, 'GD_HA_VO') ? { label: 'Giám định hạ vỏ mới', onClick: () => { selectMenu('GD_HA_VO'); setHomeGroup(null); setGdNewKey(Date.now()); } } : undefined}
+                onOpen={(id) => { selectMenu(id as WorkspaceMenuId); setHomeGroup(null); }}
                 tasks={[
                   // DEC-212: Văn phòng điện thoại có ô ĐIỀU HÀNH đầu tiên
                   ...(mobileHomeGroup.key === 'VP' && canOpenMenu(state.currentUser, 'DIEU_HANH') ? [{ id: 'DIEU_HANH', top: 'ĐIỀU HÀNH', bottom: 'BẢNG', icon: LayoutDashboard, tone: 'KHAC' as const }] : []),
@@ -641,7 +644,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
           {activeMenu === 'TON_VO' && (
             <YardFeature state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} onOpenK80Ticket={setActiveK80Ticket} onOpenReceipt={openReceipt} />
           )}
-          {(activeMenu === 'GD_HA_VO' || activeMenu === 'GD_CAP_VO') && <InspectorHaVoMobile key={activeMenu} section={activeMenu === 'GD_CAP_VO' ? 'CAP_VO' : 'HA_VO'} state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />}
+          {(activeMenu === 'GD_HA_VO' || activeMenu === 'GD_CAP_VO') && <InspectorHaVoMobile key={activeMenu} openNewKey={activeMenu === 'GD_HA_VO' ? gdNewKey : undefined} section={activeMenu === 'GD_CAP_VO' ? 'CAP_VO' : 'HA_VO'} state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />}
           {activeMenu === 'VP_HA_VO' && (
             <OfficeHaVoWorkspace state={state} onUpdateState={handleUpdateState} onOpenK80Ticket={setActiveK80Ticket} onOpenDossier={setActiveDossierCode} />
           )}
