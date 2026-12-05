@@ -281,10 +281,10 @@ export const MasterDossierModal: React.FC<Props> = ({ masterDossierCode, state, 
   return (
     // DEC-080: hồ sơ mở dạng cửa sổ trượt bên phải (giống chi tiết các danh sách); bấm ra ngoài / Esc để đóng
     <div className="fixed inset-0 z-50 flex justify-end bg-navy-900/30" role="dialog" aria-modal="true" aria-label="Hồ sơ container" onClick={onClose}>
-      <div className="h-full w-full overflow-y-auto bg-white shadow-2xl sm:w-[min(960px,80vw)]" onClick={(e) => e.stopPropagation()}>
+      <div className="h-full w-full overflow-y-auto bg-white shadow-2xl lg:w-[min(960px,80vw)]" onClick={(e) => e.stopPropagation()}>
         {renderContent(false)}
 
-        <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-line px-5 py-3">
+        <footer className="sticky bottom-0 flex flex-wrap items-center justify-end gap-2 border-t border-line bg-white px-5 py-3">
           <button
             type="button"
             onClick={() => setViewDossier(true)}

@@ -765,7 +765,7 @@ export const DetailDrawer: React.FC<{
   return (
     <div className="fixed inset-0 z-40 flex justify-end" role="dialog" aria-modal="true" aria-label="Chi tiết">
       <button type="button" aria-label="Đóng chi tiết" onClick={onClose} className="absolute inset-0 cursor-default bg-navy-900/30" />
-      <aside className={`relative flex h-full w-full flex-col bg-white shadow-2xl ${wide ? 'sm:w-[min(960px,75vw)]' : 'sm:w-[min(760px,60vw)]'}`}>
+      <aside className={`relative flex h-full w-full flex-col bg-white shadow-2xl ${wide ? 'lg:w-[min(960px,75vw)]' : 'lg:w-[min(760px,60vw)]'}`}>
         <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
           <h3 className="min-w-0 flex-1 text-sm font-black text-ink">{title}</h3>
           <div className="flex flex-wrap items-center gap-2">
