@@ -1595,3 +1595,13 @@ describe('M&R Sửa chữa (theo tab MNR app MNR-V3): Danh sách M&R + nút + ng
     expect(html).toContain('CHỜ SC');
   });
 });
+
+describe('Giám định Cấp vỏ (2026-12-05): ô tìm + Danh sách chờ chụp ảnh cấp vỏ (thẻ, chia trang)', () => {
+  it('màn Cấp vỏ không còn danh sách lịch sử — chỉ hàng chờ chụp', async () => {
+    const demo = createDemoState();
+    const html = renderToString(<InspectorHaVoMobile section="CAP_VO" state={as(demo, 'usr-inspector')} onUpdateState={noop} />).replace(/<!-- -->/g, '');
+    expect(html).toContain('data-testid="release-photo-queue"');
+    expect(html).toContain('Danh sách chờ chụp ảnh cấp vỏ');
+    expect(html).not.toContain('data-testid="inspection-history"');
+  });
+});

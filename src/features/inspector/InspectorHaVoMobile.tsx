@@ -10,6 +10,7 @@ import { ContainerNoInput, rememberPrefix } from '../../components/ContainerNoIn
 import { ContainerScanner } from '../../components/ContainerScanner';
 import { PhotoThumbs } from '../../components/EeirSurveyFields';
 import { InspectionHistoryList } from './InspectionHistoryList';
+import { ReleasePhotoQueue } from './ReleasePhotoQueue';
 import { pendingReleasePhotos, RELEASE_PHOTO_MAX, RELEASE_PHOTO_MIN, releaseContainerOf } from '../../services/releasePhoto';
 import {
   ArrowLeft,
@@ -429,7 +430,9 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
       )}
 
       {/* Người dùng 2026-12-05: gộp Giám định HẠ VỎ + CẤP VỎ — danh sách y như app giám định (ô IN / OUT, lọc, tìm số cont) */}
-      {(tab === 'HA_VO' || tab === 'CAP_VO') && (<>
+      {/* 2026-12-05: màn CẤP VỎ — ô tìm trên cùng + DANH SÁCH CHỜ CHỤP ẢNH CẤP VỎ (thẻ, chia trang) như màn Đảo chuyển */}
+      {section === 'CAP_VO' && <ReleasePhotoQueue state={state} onPick={(no) => handleCreateNewKey('OUT', no)} />}
+      {(tab === 'HA_VO' || (tab === 'CAP_VO' && section !== 'CAP_VO')) && (<>
       <InspectionHistoryList
         key={tab}
         only={tab === 'HA_VO' ? 'IN' : 'OUT'}
