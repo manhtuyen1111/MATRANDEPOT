@@ -1664,3 +1664,17 @@ describe('DEC-217: trạng thái cont đồng nhất như Tồn vỏ', () => {
     }
   });
 });
+
+describe('Hồ sơ ảnh giám định = file PDF (2026-12-06)', () => {
+  it('tạo được PDF từ phiếu Hạ vỏ; W-SURVEY chưa có hồ sơ', async () => {
+    const { buildInspectionPdf } = await import('../src/components/inspectionPdf');
+    const { InspectionPhotoSet } = await import('../src/components/InspectionPhotoSet');
+    const demo = createDemoState();
+    const gi = demo.gateInOrders.find((g) => g.survey && g.conditionClass !== 'W-SURVEY')!;
+    const blob = await buildInspectionPdf({ order: gi, sizeType: '40HC', depot: 'TEST' });
+    expect(blob.size).toBeGreaterThan(500);
+    expect(renderToString(<InspectionPhotoSet order={gi} />)).toContain('PHIẾU GIÁM ĐỊNH (PDF');
+    const ws = demo.gateInOrders.find((g) => g.conditionClass === 'W-SURVEY')!;
+    expect(renderToString(<InspectionPhotoSet order={ws} />)).toContain('chưa có hồ sơ');
+  });
+});

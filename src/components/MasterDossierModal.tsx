@@ -274,7 +274,7 @@ export const MasterDossierModal: React.FC<Props> = ({ masterDossierCode, state, 
 
           {/* LỊCH SỬ HỒ SƠ (DEC-181, DEC-183): mỗi tác nghiệp 1 dòng, chi tiết ẩn — bản in A4 mở hết */}
           {/* 2026-12-06: HỒ SƠ ẢNH GIÁM ĐỊNH gom theo nhóm (bấm xem) */}
-          {gateIn && !printMode && <InspectionPhotoSet order={gateIn} />}
+          {gateIn && !printMode && <InspectionPhotoSet order={gateIn} depot={state.companyProfile?.shortName} />}
 
           {/* 2026-12-06: lọc nhanh lịch sử — theo bộ phận + ô tìm (tác nghiệp / nội dung / nhân viên) */}
           {!printMode && history.rows.length > 4 && (

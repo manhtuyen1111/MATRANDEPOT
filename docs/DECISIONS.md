@@ -1530,7 +1530,7 @@ Quy ước trạng thái:
 ### DEC-218 — Hồ sơ ảnh giám định thay khung Ảnh cửa cont (Văn phòng Hạ vỏ, Hồ sơ container)
 
 - Trạng thái: CONFIRMED (2026-12-06, người dùng: "Hạ vỏ không có phần Ảnh cửa cont nữa — hồ sơ có thông tin cơ bản + đính kèm hồ sơ hình ảnh giám định; cont giám định sau thì chưa có hồ sơ đó; Hồ sơ container gọn, dễ kiểm soát, tìm kiếm").
-- Thay DEC-182 (ảnh cửa tự hiện): Văn phòng Hạ vỏ + Hồ sơ container dùng `InspectionPhotoSet` — ảnh gom nhóm **Mặt cửa · Không hư · Hao mòn · Hư &lt;vị trí&gt;**, bấm XEM ẢNH mới tải (DEC-178). W-SURVEY: ghi rõ chưa có hồ sơ ảnh giám định.
+- Thay DEC-182 (ảnh cửa tự hiện): Văn phòng Hạ vỏ + Hồ sơ container dùng `InspectionPhotoSet` — 1 nút **PHIẾU GIÁM ĐỊNH (PDF)**: bấm mới tạo file PDF (`src/components/inspectionPdf.ts`, jsPDF, bố cục như app giamdinhMTD: Container details → Damage 3P → Wear and tear → No damages, mặt cửa đầu tiên) và mở tab mới; ảnh chỉ tải lúc đó (DEC-178). Không chia nhóm, không nút phóng to. W-SURVEY: "Giám định sau — chưa có hồ sơ".
 - Văn phòng Hạ vỏ: thông tin cơ bản dạng 5 ô (Trạng thái, Hãng, Đóng hàng, AGE, Vệ sinh) + nhãn Hạ kệ / Hư hỏng. Hồ sơ container: trạng thái `ConditionBadge`, lọc lịch sử theo bộ phận + ô tìm (tác nghiệp / nội dung / nhân viên); bản in A4 giữ đủ.
 
 ### DEC-217 — Trạng thái cont hiển thị đồng nhất toàn app (như Tồn vỏ)

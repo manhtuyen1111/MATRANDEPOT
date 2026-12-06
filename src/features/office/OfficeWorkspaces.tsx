@@ -253,7 +253,7 @@ export const OfficeHaVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateStat
                       {order.damageRemarks.length > 0 && <span className="rounded bg-danger-bg px-2 py-0.5 font-semibold text-danger-fg">Hư hỏng: {order.damageRemarks.join(', ')}</span>}
                     </p>
                   )}
-                  <InspectionPhotoSet order={order} />
+                  <InspectionPhotoSet order={order} depot={state.companyProfile?.shortName} />
                 </div>
               </SectionCard>
 
