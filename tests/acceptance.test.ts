@@ -3070,3 +3070,16 @@ describe('DEC-219 — Mã danh mục tự sinh + đổi ký hiệu', () => {
     expect(r.containers.some((c) => c.size === '45')).toBe(false);
   });
 });
+describe('DEC-219 — Chuẩn Mã | Tên viết tắt | Tên đầy đủ | Mô tả', () => {
+  it('Admin sửa Tên đầy đủ / Mô tả size; đổi tên viết tắt giữ thông tin; hãng tàu thiếu tên bị chặn', async () => {
+    const m = await import('../src/services/catalogCodes');
+    const s = m.withCatalogCodes(as(createInitialState(), 'usr-admin'));
+    const a = m.updateCatalogInfo(s, { kind: 'SIZE', symbol: '40', name: 'Container 40 feet', description: 'Tiêu chuẩn' });
+    expect(m.sizeTypeInfo(a, 'SIZE', '40')).toMatchObject({ name: 'Container 40 feet', description: 'Tiêu chuẩn' });
+    const b = m.renameCatalogSymbol(a, { kind: 'SIZE', oldSymbol: '40', newSymbol: '4X' });
+    expect(m.sizeTypeInfo(b, 'SIZE', '4X').name).toBe('Container 40 feet');
+    const line = s.partners.find((p) => p.isShippingLine)!;
+    expect(() => m.updateCatalogInfo(s, { kind: 'LINE', symbol: line.code, name: ' ', description: '' })).toThrow(/Tên đầy đủ/);
+    expect(() => m.updateCatalogInfo(as(s, 'usr-office'), { kind: 'SIZE', symbol: '20', name: 'x', description: '' })).toThrow();
+  });
+});

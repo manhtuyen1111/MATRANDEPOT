@@ -50,6 +50,8 @@ export interface DepotState {
   stuffingClasses: StuffingClassItem[]; // DEC-166: Phân loại đóng hàng theo hãng tàu
   sizeCatalogCodes?: Record<string, string>; // DEC-219: ký hiệu size → mã tự sinh SZxx
   typeCatalogCodes?: Record<string, string>; // DEC-219: ký hiệu type → mã tự sinh TYxx
+  sizeDetails?: Record<string, { name: string; description: string }>; // DEC-219: Tên đầy đủ / Mô tả size
+  typeDetails?: Record<string, { name: string; description: string }>; // DEC-219: Tên đầy đủ / Mô tả type
   cedexCodes: CedexCode[]; // DEC-206: CODE CEDEX (vị trí / hư hỏng / vật liệu) theo hãng tàu
   repairCodes: RepairCode[]; // DEC-206: MÃ SỬA CHỮA theo hãng tàu
   feeCatalog: DepotFeeCatalogItem[];

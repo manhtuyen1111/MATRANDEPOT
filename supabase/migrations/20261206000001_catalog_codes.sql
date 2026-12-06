@@ -144,6 +144,39 @@ begin
     format('[Admin Danh mục chung] Đổi ký hiệu %s: %s → %s', p_kind, v_old, v_new));
 end $$;
 
+-- 4) CHUẨN 4 CỘT (người dùng 2026-12-06): Mã | Tên viết tắt (= ký hiệu) | Tên đầy đủ | Mô tả — bổ sung cột còn thiếu
+alter table public.partners add column description text not null default '';
+alter table public.container_sizes add column name text not null default '', add column description text not null default '';
+alter table public.container_types add column name text not null default '', add column description text not null default '';
+alter table public.stuffing_classes add column name text not null default '';
+
+-- Sửa Tên đầy đủ / Mô tả (Admin). Hãng tàu / khách: tên đầy đủ bắt buộc.
+create or replace function public.catalog_update_info(p_kind text, p_symbol text, p_name text, p_description text, p_line text default null) returns void
+language plpgsql security definer set search_path = public as $$
+declare
+  v_name text := trim(coalesce(p_name, ''));
+  v_desc text := trim(coalesce(p_description, ''));
+begin
+  perform public.assert_admin();
+  if p_kind in ('LINE', 'CUSTOMER') then
+    if v_name = '' then raise exception 'Vui lòng nhập Tên đầy đủ.'; end if;
+    update public.partners set name = v_name, description = v_desc, updated_at = now() where code = p_symbol;
+  elsif p_kind = 'SIZE' then
+    update public.container_sizes set name = v_name, description = v_desc where code = p_symbol;
+  elsif p_kind = 'TYPE' then
+    update public.container_types set name = v_name, description = v_desc where code = p_symbol;
+  elsif p_kind = 'STUFFING' then
+    update public.stuffing_classes set name = v_name, description = nullif(v_desc, '') where shipping_line_code = p_line and code = p_symbol;
+  else
+    raise exception 'Loại danh mục không hợp lệ: %.', p_kind;
+  end if;
+  if not found then raise exception 'Không tìm thấy ký hiệu %.', p_symbol; end if;
+  perform public.write_audit('ADMIN_UPDATE_CATALOG_INFO', 'CATALOG', p_symbol,
+    format('[Admin Danh mục chung] Sửa thông tin %s %s: %s', p_kind, p_symbol, v_name));
+end $$;
+revoke execute on function public.catalog_update_info(text, text, text, text, text) from public, anon, authenticated;
+grant execute on function public.catalog_update_info(text, text, text, text, text) to authenticated;
+
 revoke execute on function public.catalog_rename_symbol(text, text, text, text) from public, anon, authenticated;
 grant execute on function public.catalog_rename_symbol(text, text, text, text) to authenticated;
 revoke execute on function public.next_catalog_code(text, regclass) from public, anon, authenticated;

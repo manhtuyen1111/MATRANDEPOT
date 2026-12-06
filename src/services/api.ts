@@ -316,6 +316,9 @@ export const deleteContainerTypeCatalogItem = wrap(ops.deleteContainerTypeCatalo
 export const renameCatalogSymbol = wrap(catalogCodes.renameCatalogSymbol, ([, i]) => async (c) => {
   await rpc(c, 'catalog_rename_symbol', { p_kind: i.kind, p_old: i.oldSymbol, p_new: i.newSymbol, p_line: nul(i.shippingLineCode) });
 });
+export const updateCatalogInfo = wrap(catalogCodes.updateCatalogInfo, ([, i]) => async (c) => {
+  await rpc(c, 'catalog_update_info', { p_kind: i.kind, p_symbol: i.symbol, p_name: i.name, p_description: i.description, p_line: nul(i.shippingLineCode) });
+});
 // DEC-195: mã ISO 6346 theo Size + Type (mã trống = bỏ)
 export const setContainerIsoCode = wrap(ops.setContainerIsoCode, ([, i]) => async (c) => {
   await rpc(c, 'catalog_set_iso_code', { p_size: i.size, p_type: i.type, p_iso_code: i.isoCode });

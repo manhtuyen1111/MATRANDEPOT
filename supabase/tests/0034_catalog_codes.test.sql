@@ -1,7 +1,7 @@
 -- pgTAP — DEC-219: mã danh mục tự sinh (không sửa) + đổi ký hiệu (Admin) cập nhật dữ liệu liên quan.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(9);
+select plan(12);
 
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000b1', 'ad9@matrandepot.local'), ('00000000-0000-0000-0000-0000000000b2', 'vp9@matrandepot.local');
 insert into public.staff (id, staff_code, username, full_name) values
@@ -26,6 +26,9 @@ select lives_ok($$ select public.catalog_rename_symbol('LINE', 'ZZL', 'ZZN') $$,
 select is((select shipping_line_code from public.stuffing_classes where code = 'E' and shipping_line_code like 'ZZ%'), 'ZZN', 'Phân loại theo hãng tự đổi ký hiệu (ON UPDATE CASCADE)');
 select throws_like($$ select public.catalog_rename_symbol('LINE', 'ZZN', 'ZZC') $$, '%đã tồn tại%', 'Ký hiệu trùng → chặn');
 select lives_ok($$ select public.catalog_rename_symbol('SIZE', '99', '98') $$, 'Đổi ký hiệu size (giữ mã SZxx)');
+select lives_ok($$ select public.catalog_update_info('SIZE', '98', 'Container 98 feet', 'Thử') $$, 'Sửa Tên đầy đủ / Mô tả size');
+select is((select name from public.container_sizes where code = '98'), 'Container 98 feet', 'Lưu Tên đầy đủ');
+select throws_like($$ select public.catalog_update_info('LINE', 'ZZN', '', '') $$, '%Tên đầy đủ%', 'Hãng tàu thiếu tên → chặn');
 
 select * from finish();
 rollback;

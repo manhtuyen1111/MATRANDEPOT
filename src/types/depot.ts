@@ -208,6 +208,7 @@ export interface StuffingClassItem {
   shippingLineCode: string;
   code: string;          // VD: M, K, E — ký hiệu (sửa được, DEC-219)
   catalogCode?: string;  // DEC-219: mã tự sinh PLxx (không sửa)
+  name?: string;         // DEC-219: Tên đầy đủ
   description?: string;
   isActive: boolean;
 }
@@ -388,6 +389,7 @@ export interface Partner {
   id: string;
   code: string; // ký hiệu nghiệp vụ (MSK, KH01…) — sửa được, không trùng (DEC-219)
   catalogCode?: string; // DEC-219: mã tự sinh HTxx (hãng tàu) / KHxx (khách) — không sửa
+  description?: string; // DEC-219: Mô tả
   name: string;
   isShippingLine: boolean;
   isCustomer: boolean;

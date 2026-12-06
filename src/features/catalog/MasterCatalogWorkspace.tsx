@@ -25,7 +25,8 @@ import {
 import { FeeTariffCategory } from '../../types/depot';
 import { ContainerIsoCodeCard } from './ContainerIsoCodeCard';
 import { blockDimensions, SLOT_DIMENSION_LABELS } from '../../services/core';
-import { CatalogCodeText, CatalogSymbolCell } from './CatalogSymbol'; // DEC-219
+import { StandardCatalogTable } from './CatalogSymbol'; // DEC-219: chuẩn Mã | Tên viết tắt | Tên đầy đủ | Mô tả
+import { sizeTypeInfo } from '../../services/catalogCodes';
 
 export type CatalogTab =
   | 'KHACH_HANG'
@@ -373,7 +374,7 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
             <form onSubmit={handleAddCustomer} className="space-y-3">
               <div>
                 <label className="mb-1 block font-bold text-ink">
-                  Mã Khách Hàng *
+                  Tên viết tắt * (mã KHxx tự cấp)
                 </label>
                 <input
                   type="text"
@@ -387,7 +388,7 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
               </div>
               <div>
                 <label className="mb-1 block font-bold text-ink">
-                  Tên Khách Hàng / Đại Diện KH *
+                  Tên đầy đủ *
                 </label>
                 <input
                   type="text"
@@ -423,56 +424,18 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
             <div className="border-b border-line bg-canvas px-4 py-2.5 text-xs font-bold text-ink">
               Danh sách KHÁCH HÀNG đã cấu hình ({customers.length})
             </div>
-            <table className="data-table w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-line bg-navy-50 font-bold text-ink-muted">
-                  <th className="px-4 py-2.5">Mã</th>
-                  <th className="px-4 py-2.5">Ký hiệu KH</th>
-                  <th className="px-4 py-2.5">Tên Khách Hàng / Đại Diện</th>
-                  <th className="px-4 py-2.5">Chính sách TTS</th>
-                  <th className="px-4 py-2.5 text-right">Thao tác</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {customers.map((c) => (
-                  <tr key={c.id} className="hover:bg-canvas">
-                    <td className="px-4 py-2.5"><CatalogCodeText code={c.catalogCode} /></td>
-                    <td className="px-4 py-2.5">
-                      <CatalogSymbolCell state={state} kind="CUSTOMER" symbol={c.code} isAdmin={isAdmin} className="font-mono font-bold text-navy-700"
-                        onUpdateState={(s) => { clearFeedback(); onUpdateState(s); }} onError={setErrorMsg} />
-                    </td>
-                    <td className="px-4 py-2.5 font-semibold text-ink">
-                      {c.name}
-                    </td>
-                    <td className="px-4 py-2.5">
-                      <span
-                        className={`rounded px-2 py-0.5 text-[11px] font-bold ${
-                          c.allowTts
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : 'bg-navy-50 text-ink-muted'
-                        }`}
-                      >
-                        {c.allowTts ? 'Được phép TTS' : 'Không TTS'}
-                      </span>
-                    </td>
-                    <td className="px-4 py-2.5 text-right">
-                      <button
-                        type="button"
-                        disabled={!isAdmin}
-                        onClick={() => {
-                          clearFeedback();
-                          onUpdateState(deletePartnerCatalogItem(state, c.id));
-                        }}
-                        className="inline-flex items-center gap-1 rounded border border-rose-200 bg-rose-50 px-2 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-40"
-                      >
-                        <Trash2 className="h-3 w-3" />
-                        Xóa
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <StandardCatalogTable
+              state={state} kind="CUSTOMER" isAdmin={isAdmin} onError={setErrorMsg}
+              onUpdateState={(s) => { clearFeedback(); onUpdateState(s); }}
+              rows={customers.map((c) => ({ key: c.id, id: c.id, catalogCode: c.catalogCode, symbol: c.code, name: c.name, description: c.description || '', allowTts: c.allowTts }))}
+              extraHeads={[{ label: 'Chính sách TTS' }]}
+              renderExtra={(r) => (
+                <td className="px-3 py-2">
+                  <span className={`rounded px-2 py-0.5 text-[11px] font-bold ${r.allowTts ? 'bg-emerald-100 text-emerald-800' : 'bg-navy-50 text-ink-muted'}`}>{r.allowTts ? 'Được phép TTS' : 'Không TTS'}</span>
+                </td>
+              )}
+              onDelete={(r) => { clearFeedback(); onUpdateState(deletePartnerCatalogItem(state, r.id)); }}
+            />
           </div>
         </div>
       )}
@@ -640,7 +603,7 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
             <form onSubmit={handleAddShippingLine} className="space-y-3">
               <div>
                 <label className="mb-1 block font-bold text-ink">
-                  Mã Hãng Tàu *
+                  Tên viết tắt * (mã HTxx tự cấp)
                 </label>
                 <input
                   type="text"
@@ -654,7 +617,7 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
               </div>
               <div>
                 <label className="mb-1 block font-bold text-ink">
-                  Tên Hãng Tàu *
+                  Tên đầy đủ *
                 </label>
                 <input
                   type="text"
@@ -690,86 +653,36 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
             <div className="border-b border-line bg-canvas px-4 py-2.5 text-xs font-bold text-ink">
               Danh sách HÃNG TÀU đã cấu hình ({shippingLines.length})
             </div>
-            <table className="data-table w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-line bg-navy-50 font-bold text-ink-muted">
-                  <th className="px-4 py-2.5">Mã</th>
-                  <th className="px-4 py-2.5">Ký hiệu hãng</th>
-                  <th className="px-4 py-2.5">Tên Hãng Tàu</th>
-                  <th className="px-4 py-2.5">Chính sách TTS</th>
-                  <th className="px-4 py-2.5 text-center">Ưu tiên</th>
-                  <th className="px-4 py-2.5 text-center" title="Giám định phải chụp ảnh cấp vỏ trước khi Văn phòng trả chứng từ (DEC-216)">Ảnh cấp vỏ</th>
-                  <th className="px-4 py-2.5 text-right">Thao tác</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {shippingLines.map((s) => (
-                  <tr key={s.id} className="hover:bg-canvas">
-                    <td className="px-4 py-2.5"><CatalogCodeText code={s.catalogCode} /></td>
-                    <td className="px-4 py-2.5">
-                      <CatalogSymbolCell state={state} kind="LINE" symbol={s.code} isAdmin={isAdmin} className="font-mono font-bold text-indigo-700"
-                        onUpdateState={(n) => { clearFeedback(); onUpdateState(n); }} onError={setErrorMsg} />
-                    </td>
-                    <td className="px-4 py-2.5 font-semibold text-ink">
-                      {s.name}
-                    </td>
-                    <td className="px-4 py-2.5">
-                      <span
-                        className={`rounded px-2 py-0.5 text-[11px] font-bold ${
-                          s.allowTts
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : 'bg-navy-50 text-ink-muted'
-                        }`}
-                      >
-                        {s.allowTts ? 'Được phép TTS' : 'Không TTS'}
-                      </span>
-                    </td>
-                    <td className="px-4 py-2.5 text-center">
-                      {/* DEC-166: hãng ưu tiên — Giám định Hạ vỏ chọn sẵn; chỉ 1 hãng */}
-                      <input
-                        type="checkbox"
-                        aria-label={`Ưu tiên ${s.code}`}
-                        checked={Boolean(s.isPriority)}
-                        disabled={!isAdmin}
-                        onChange={(e) => {
-                          clearFeedback();
-                          onUpdateState(setShippingLinePriority(state, { code: s.code, isPriority: e.target.checked }));
-                        }}
-                        className="h-4 w-4 accent-navy-900"
-                      />
-                    </td>
-                    <td className="px-4 py-2.5 text-center">
-                      {/* DEC-216: bắt buộc chụp ảnh cấp vỏ trước Trả chứng từ */}
-                      <input
-                        type="checkbox"
-                        aria-label={`Bắt buộc ảnh cấp vỏ ${s.code}`}
-                        checked={lineRequiresReleasePhoto(state, s.code)}
-                        disabled={!isAdmin}
-                        onChange={(e) => {
-                          clearFeedback();
-                          onUpdateState(setShippingLineReleasePhoto(state, { code: s.code, required: e.target.checked }));
-                        }}
-                        className="h-4 w-4 accent-navy-900"
-                      />
-                    </td>
-                    <td className="px-4 py-2.5 text-right">
-                      <button
-                        type="button"
-                        disabled={!isAdmin}
-                        onClick={() => {
-                          clearFeedback();
-                          onUpdateState(deletePartnerCatalogItem(state, s.id));
-                        }}
-                        className="inline-flex items-center gap-1 rounded border border-rose-200 bg-rose-50 px-2 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-40"
-                      >
-                        <Trash2 className="h-3 w-3" />
-                        Xóa
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <StandardCatalogTable
+              state={state} kind="LINE" isAdmin={isAdmin} onError={setErrorMsg}
+              onUpdateState={(n) => { clearFeedback(); onUpdateState(n); }}
+              rows={shippingLines.map((s) => ({ key: s.id, id: s.id, catalogCode: s.catalogCode, symbol: s.code, name: s.name, description: s.description || '', allowTts: s.allowTts, isPriority: Boolean(s.isPriority) }))}
+              extraHeads={[
+                { label: 'Chính sách TTS' },
+                { label: 'Ưu tiên', className: 'text-center' },
+                { label: 'Ảnh cấp vỏ', className: 'text-center', title: 'Giám định phải chụp ảnh cấp vỏ trước khi Văn phòng trả chứng từ (DEC-216)' },
+              ]}
+              renderExtra={(r) => (
+                <>
+                  <td className="px-3 py-2">
+                    <span className={`rounded px-2 py-0.5 text-[11px] font-bold ${r.allowTts ? 'bg-emerald-100 text-emerald-800' : 'bg-navy-50 text-ink-muted'}`}>{r.allowTts ? 'Được phép TTS' : 'Không TTS'}</span>
+                  </td>
+                  <td className="px-3 py-2 text-center">
+                    {/* DEC-166: hãng ưu tiên — Giám định Hạ vỏ chọn sẵn; chỉ 1 hãng */}
+                    <input type="checkbox" aria-label={`Ưu tiên ${r.symbol}`} checked={r.isPriority} disabled={!isAdmin}
+                      onChange={(e) => { clearFeedback(); onUpdateState(setShippingLinePriority(state, { code: r.symbol, isPriority: e.target.checked })); }}
+                      className="h-4 w-4 accent-navy-900" />
+                  </td>
+                  <td className="px-3 py-2 text-center">
+                    {/* DEC-216: bắt buộc chụp ảnh cấp vỏ trước Trả chứng từ */}
+                    <input type="checkbox" aria-label={`Bắt buộc ảnh cấp vỏ ${r.symbol}`} checked={lineRequiresReleasePhoto(state, r.symbol)} disabled={!isAdmin}
+                      onChange={(e) => { clearFeedback(); onUpdateState(setShippingLineReleasePhoto(state, { code: r.symbol, required: e.target.checked })); }}
+                      className="h-4 w-4 accent-navy-900" />
+                  </td>
+                </>
+              )}
+              onDelete={(r) => { clearFeedback(); onUpdateState(deletePartnerCatalogItem(state, r.id)); }}
+            />
           </div>
         </div>
       )}
@@ -779,7 +692,7 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
       {/* ===================================================================== */}
       {activeTab === 'CONTAINER' && (
         <div className="space-y-5">
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
           {/* CẤU HÌNH SIZE */}
           <div className="rounded-xl border border-line bg-white p-4 text-xs space-y-4">
             <div>
@@ -796,7 +709,7 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
                 type="text"
                 value={newSize}
                 onChange={(e) => setNewSize(e.target.value.toUpperCase())}
-                placeholder="Nhập Size mới (VD: 10, 20, 40, 45)..."
+                placeholder="Tên viết tắt Size mới (VD: 20, 40, 45) — mã SZxx tự cấp"
                 disabled={!isAdmin}
                 className="flex-1 rounded-lg border border-line-strong px-3 py-2 font-mono font-bold uppercase disabled:bg-navy-50"
                 required
@@ -811,32 +724,12 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
               </button>
             </form>
 
-            <div className="divide-y divide-line rounded-lg border border-line">
-              {containerSizes.map((sz) => (
-                <div
-                  key={sz}
-                  className="flex items-center justify-between px-3.5 py-2.5"
-                >
-                  <span className="flex items-center gap-3">
-                    <CatalogCodeText code={state.sizeCatalogCodes?.[sz]} />
-                    <CatalogSymbolCell state={state} kind="SIZE" symbol={sz} suffix="'" isAdmin={isAdmin} className="font-mono text-sm font-black text-ink"
-                      onUpdateState={(n) => { clearFeedback(); onUpdateState(n); }} onError={setErrorMsg} />
-                  </span>
-                  <button
-                    type="button"
-                    disabled={!isAdmin}
-                    onClick={() => {
-                      clearFeedback();
-                      onUpdateState(deleteContainerSizeCatalogItem(state, sz));
-                    }}
-                    className="inline-flex items-center gap-1 rounded border border-rose-200 bg-rose-50 px-2 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-40"
-                  >
-                    <Trash2 className="h-3 w-3" />
-                    Xóa
-                  </button>
-                </div>
-              ))}
-            </div>
+            <StandardCatalogTable
+              state={state} kind="SIZE" isAdmin={isAdmin} onError={setErrorMsg}
+              onUpdateState={(n) => { clearFeedback(); onUpdateState(n); }}
+              rows={containerSizes.map((v) => ({ key: v, ...sizeTypeInfo(state, 'SIZE', v) }))}
+              onDelete={(r) => { clearFeedback(); onUpdateState(deleteContainerSizeCatalogItem(state, r.symbol)); }}
+            />
           </div>
 
           {/* CẤU HÌNH TYPE */}
@@ -855,7 +748,7 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
                 type="text"
                 value={newType}
                 onChange={(e) => setNewType(e.target.value.toUpperCase())}
-                placeholder="Nhập Type mới (VD: DC, HC, OT, FR, RF)..."
+                placeholder="Tên viết tắt Type mới (VD: DC, HC) — mã TYxx tự cấp"
                 disabled={!isAdmin}
                 className="flex-1 rounded-lg border border-line-strong px-3 py-2 font-mono font-bold uppercase disabled:bg-navy-50"
                 required
@@ -870,32 +763,12 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
               </button>
             </form>
 
-            <div className="divide-y divide-line rounded-lg border border-line">
-              {containerTypes.map((tp) => (
-                <div
-                  key={tp}
-                  className="flex items-center justify-between px-3.5 py-2.5"
-                >
-                  <span className="flex items-center gap-3">
-                    <CatalogCodeText code={state.typeCatalogCodes?.[tp]} />
-                    <CatalogSymbolCell state={state} kind="TYPE" symbol={tp} isAdmin={isAdmin} className="font-mono text-sm font-black text-ink"
-                      onUpdateState={(n) => { clearFeedback(); onUpdateState(n); }} onError={setErrorMsg} />
-                  </span>
-                  <button
-                    type="button"
-                    disabled={!isAdmin}
-                    onClick={() => {
-                      clearFeedback();
-                      onUpdateState(deleteContainerTypeCatalogItem(state, tp));
-                    }}
-                    className="inline-flex items-center gap-1 rounded border border-rose-200 bg-rose-50 px-2 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-40"
-                  >
-                    <Trash2 className="h-3 w-3" />
-                    Xóa
-                  </button>
-                </div>
-              ))}
-            </div>
+            <StandardCatalogTable
+              state={state} kind="TYPE" isAdmin={isAdmin} onError={setErrorMsg}
+              onUpdateState={(n) => { clearFeedback(); onUpdateState(n); }}
+              rows={containerTypes.map((v) => ({ key: v, ...sizeTypeInfo(state, 'TYPE', v) }))}
+              onDelete={(r) => { clearFeedback(); onUpdateState(deleteContainerTypeCatalogItem(state, r.symbol)); }}
+            />
           </div>
         </div>
         {/* DEC-195: mã ISO 6346 theo Size - Type */}

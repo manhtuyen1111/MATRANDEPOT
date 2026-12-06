@@ -84,6 +84,40 @@ function replaceInLists(state: DepotState, fields: string[], from: string, to: s
   return next as unknown as DepotState;
 }
 
+// CHUẨN 4 CỘT: Mã | Tên viết tắt | Tên đầy đủ | Mô tả — dòng chuẩn hóa để hiển thị
+export interface CatalogRowInfo { catalogCode?: string; symbol: string; name: string; description: string }
+export function sizeTypeInfo(state: DepotState, kind: 'SIZE' | 'TYPE', symbol: string): CatalogRowInfo {
+  const isSize = kind === 'SIZE';
+  const d = (isSize ? state.sizeDetails : state.typeDetails)?.[symbol];
+  return { catalogCode: (isSize ? state.sizeCatalogCodes : state.typeCatalogCodes)?.[symbol], symbol, name: d?.name || '', description: d?.description || '' };
+}
+
+// SỬA TÊN ĐẦY ĐỦ / MÔ TẢ (Admin) — hãng tàu / khách bắt buộc tên
+export function updateCatalogInfo(
+  state: DepotState,
+  input: { kind: CatalogSymbolKind; symbol: string; name: string; description: string; shippingLineCode?: string }
+): DepotState {
+  assertAdmin(state);
+  const name = input.name.trim();
+  const description = input.description.trim();
+  let next: DepotState;
+  if (input.kind === 'LINE' || input.kind === 'CUSTOMER') {
+    if (!name) throw new Error('Vui lòng nhập Tên đầy đủ.');
+    if (!state.partners.some((p) => p.code === input.symbol)) throw new Error(`Không tìm thấy ký hiệu ${input.symbol}.`);
+    next = { ...state, partners: state.partners.map((p) => (p.code === input.symbol ? { ...p, name, description: description || undefined } : p)) };
+  } else if (input.kind === 'SIZE' || input.kind === 'TYPE') {
+    const isSize = input.kind === 'SIZE';
+    if (!((isSize ? state.containerSizes : state.containerTypes) || []).includes(input.symbol)) throw new Error(`Không tìm thấy ký hiệu ${input.symbol}.`);
+    const map = { ...((isSize ? state.sizeDetails : state.typeDetails) || {}), [input.symbol]: { name, description } };
+    next = isSize ? { ...state, sizeDetails: map } : { ...state, typeDetails: map };
+  } else {
+    const items = state.stuffingClasses || [];
+    if (!items.some((s) => s.shippingLineCode === input.shippingLineCode && s.code === input.symbol)) throw new Error(`Không tìm thấy phân loại ${input.symbol}.`);
+    next = { ...state, stuffingClasses: items.map((s) => (s.shippingLineCode === input.shippingLineCode && s.code === input.symbol ? { ...s, name: name || undefined, description: description || undefined } : s)) };
+  }
+  return appendAudit(next, 'ADMIN_UPDATE_CATALOG_INFO', 'CATALOG', input.symbol, `[Admin Danh mục chung] Sửa thông tin ${input.kind} ${input.symbol}: ${name}`);
+}
+
 // ĐỔI KÝ HIỆU (Admin) — giữ mã tự sinh; cập nhật mọi dữ liệu dùng ký hiệu cũ
 export function renameCatalogSymbol(
   state: DepotState,
@@ -109,9 +143,11 @@ export function renameCatalogSymbol(
     const renamed = list.map((v) => (v === from ? to : v));
     const map = { ...((isSize ? state.sizeCatalogCodes : state.typeCatalogCodes) || {}) };
     if (map[from]) { map[to] = map[from]; delete map[from]; }
+    const det = { ...((isSize ? state.sizeDetails : state.typeDetails) || {}) };
+    if (det[from]) { det[to] = det[from]; delete det[from]; }
     next = isSize
-      ? { ...state, containerSizes: renamed, sizeCatalogCodes: map }
-      : { ...state, containerTypes: renamed, typeCatalogCodes: map };
+      ? { ...state, containerSizes: renamed, sizeCatalogCodes: map, sizeDetails: det }
+      : { ...state, containerTypes: renamed, typeCatalogCodes: map, typeDetails: det };
     next = replaceInLists(next, FIELDS[input.kind], from, to);
   } else {
     const line = input.shippingLineCode || '';

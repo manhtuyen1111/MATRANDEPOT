@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { addStuffingClassCatalogItem, setStuffingClassActive } from '../../services/api';
-import { CatalogCodeText, CatalogSymbolCell } from './CatalogSymbol'; // DEC-219
+import { StandardCatalogTable } from './CatalogSymbol'; // DEC-219: chuẩn Mã | Tên viết tắt | Tên đầy đủ | Mô tả
 import { PackageCheck, Plus } from 'lucide-react';
 import { DepotState } from '../../services/depotStore';
 import { hasRolePermission } from '../../services/permissions';
@@ -56,7 +56,7 @@ export const StuffingClassCatalog: React.FC<{ state: DepotState; onUpdateState: 
               </select>
             </label>
             <label>
-              <span className={labelCls}>Mã phân loại * (VD: M, K, E)</span>
+              <span className={labelCls}>Tên viết tắt * (VD: M, K, E)</span>
               <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} maxLength={5} className={`${inputCls} font-mono uppercase`} />
             </label>
             <label>
@@ -79,56 +79,26 @@ export const StuffingClassCatalog: React.FC<{ state: DepotState; onUpdateState: 
             Hãng tàu không dùng phân loại (Giám định không hỏi Đóng hàng): <span className="font-bold text-ink">{linesWithout.map((p) => p.code).join(', ')}</span>
           </p>
         )}
-        {items.length === 0 ? (
-          <p className="py-6 text-center text-xs text-ink-muted">Chưa có phân loại đóng hàng nào.</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="data-table w-full whitespace-nowrap text-left text-xs">
-              <thead className="border-b border-line text-[11px] uppercase text-ink-muted">
-                <tr>
-                  <th className="py-2 pr-2">Mã</th>
-                  <th className="py-2 pr-2">Hãng tàu</th>
-                  <th className="py-2 pr-2">Ký hiệu phân loại</th>
-                  <th className="py-2 pr-2">Mô tả</th>
-                  <th className="py-2 pr-2">Trạng thái</th>
-                  {isAdmin && <th className="py-2" />}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {items.map((s) => (
-                  <tr key={s.id} className={s.isActive ? '' : 'text-ink-muted'}>
-                    <td className="py-2 pr-2"><CatalogCodeText code={s.catalogCode} /></td>
-                    <td className="py-2 pr-2 font-bold">{s.shippingLineCode}</td>
-                    <td className="py-2 pr-2">
-                      <CatalogSymbolCell state={state} kind="STUFFING" symbol={s.code} shippingLineCode={s.shippingLineCode} isAdmin={isAdmin}
-                        className="font-mono text-sm font-black" onUpdateState={(n) => { setError(null); setSuccess(null); onUpdateState(n); }} onError={setError} />
-                    </td>
-                    <td className="py-2 pr-2"><CellText text={s.description || '-'} max={CELL_MAX.MEDIUM} /></td>
-                    <td className="py-2 pr-2">
-                      {s.isActive ? <span className="font-bold text-emerald-700">Đang dùng</span> : <span>Ngừng dùng</span>}
-                    </td>
-                    {isAdmin && (
-                      <td className="py-2 text-right">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            run(
-                              () => setStuffingClassActive(state, { shippingLineCode: s.shippingLineCode, code: s.code, isActive: !s.isActive }),
-                              `${s.isActive ? 'Đã ngừng dùng' : 'Đã mở lại'} phân loại ${s.code} của hãng ${s.shippingLineCode}.`
-                            )
-                          }
-                          className="rounded border border-line-strong bg-white px-2 text-[11px] font-bold text-ink hover:bg-canvas"
-                        >
-                          {s.isActive ? 'Ngừng dùng' : 'Mở lại'}
-                        </button>
-                      </td>
-                    )}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+        <StandardCatalogTable
+          state={state} kind="STUFFING" isAdmin={isAdmin} onError={setError} emptyText="Chưa có phân loại đóng hàng nào."
+          onUpdateState={(n) => { setError(null); setSuccess(null); onUpdateState(n); }}
+          rows={items.map((s) => ({ key: s.id, catalogCode: s.catalogCode, symbol: s.code, name: s.name || '', description: s.description || '', shippingLineCode: s.shippingLineCode, inactive: !s.isActive }))}
+          extraHeads={[{ label: 'Hãng tàu' }, { label: 'Trạng thái' }]}
+          renderExtra={(r) => (
+            <>
+              <td className="px-3 py-2 font-bold">{r.shippingLineCode}</td>
+              <td className="px-3 py-2">{r.inactive ? <span>Ngừng dùng</span> : <span className="font-bold text-emerald-700">Đang dùng</span>}</td>
+            </>
+          )}
+          renderActions={(r) => (
+            <button type="button"
+              onClick={() => run(() => setStuffingClassActive(state, { shippingLineCode: r.shippingLineCode || '', code: r.symbol, isActive: Boolean(r.inactive) }),
+                `${r.inactive ? 'Đã mở lại' : 'Đã ngừng dùng'} phân loại ${r.symbol} của hãng ${r.shippingLineCode}.`)}
+              className="rounded border border-line-strong bg-white px-2 py-0.5 text-[11px] font-bold text-ink hover:bg-canvas">
+              {r.inactive ? 'Mở lại' : 'Ngừng dùng'}
+            </button>
+          )}
+        />
       </SectionCard>
     </div>
   );
