@@ -26,7 +26,9 @@ export const ForkliftHome: React.FC<{
   active: ForkliftTaskId | null;                 // đang mở màn nào (null = màn chính)
   onOpen: (id: ForkliftTaskId | null) => void;
   renderTask: (id: ForkliftTaskId) => React.ReactNode;
-}> = ({ tasks, badges, active, onOpen, renderTask }) => {
+  renderQuick?: (onFocusChange: (busy: boolean) => void) => React.ReactNode; // 2026-12-06: ô TÌM CONT RỒI LÀM trên cùng
+}> = ({ tasks, badges, active, onOpen, renderTask, renderQuick }) => {
+  const [quickBusy, setQuickBusy] = React.useState(false);
   const shown = FORKLIFT_TASKS.filter((t) => tasks.includes(t.id));
   if (active) {
     const t = FORKLIFT_TASKS.find((x) => x.id === active)!;
@@ -54,14 +56,16 @@ export const ForkliftHome: React.FC<{
 
       {/* 2026-12-05: bỏ 3 thẻ tóm tắt CHỜ HẠ / CHỜ CẤP / TÀU — số chờ đã có trên từng ô */}
 
-      <div className="grid grid-cols-3 gap-x-2 gap-y-4 px-1 py-1">
-        {shown.map((t) => <OpTile key={t.id} task={{ id: t.id, top: t.top, bottom: t.bottom, icon: t.icon, tone: t.tone, badge: n(t.id) }} onOpen={(id) => onOpen(id as ForkliftTaskId)} />)}
-      </div>
+      {renderQuick?.(setQuickBusy)}
 
-      {tasks.includes('XN_DAO_CHUYEN') && (
+      {!quickBusy && <div className="grid grid-cols-3 gap-x-2 gap-y-4 px-1 py-1">
+        {shown.map((t) => <OpTile key={t.id} task={{ id: t.id, top: t.top, bottom: t.bottom, icon: t.icon, tone: t.tone, badge: n(t.id) }} onOpen={(id) => onOpen(id as ForkliftTaskId)} />)}
+      </div>}
+
+      {!quickBusy && tasks.includes('XN_DAO_CHUYEN') && (
         <>
           <p className="pt-2 text-center text-[11px] font-bold uppercase tracking-widest text-ink-muted/70">
-            Nhấn dấu <span className="text-navy-700">+</span> để đảo chuyển trong bãi
+            Gõ số cont ở ô trên để hạ / cấp / đổi vị trí — hoặc chọn việc
           </p>
           <button type="button" onClick={() => onOpen('XN_DAO_CHUYEN')} aria-label="Đảo chuyển trong bãi"
             className={fabCls}>

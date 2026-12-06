@@ -26,6 +26,7 @@ import { CapVoIcon, HaVoIcon, NhapTauIcon, XuatTauIcon, type OpTone } from '../c
 import { OperationsBoard } from '../features/dashboard/OperationsBoard';
 import { RepairMobile } from '../features/field-queues/RepairMobile';
 import { RepairPlacementList } from '../features/forklift/RepairPlacementList';
+import { ForkliftQuickPanel } from '../features/forklift/ForkliftQuickPanel';
 import { pendingRepairPlacement } from '../services/repairPlacement';
 import { startTableCards } from '../lib/tableCards';
 import { GlobalContainerSearch } from '../components/GlobalContainerSearch';
@@ -664,6 +665,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
               badges={forkliftBadges}
               active={xnSub}
               onOpen={setXnSub}
+              renderQuick={(onFocusChange) => <ForkliftQuickPanel state={state} onUpdateState={handleUpdateState} onOpenTask={setXnSub} onFocusChange={onFocusChange} />}
               renderTask={(id) =>
                 id === 'XN_HA_SC' ? <RepairPlacementList state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />
                 : id === 'XN_DAO_CHUYEN' ? <YardShiftWorkspace state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />

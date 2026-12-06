@@ -1631,3 +1631,13 @@ describe('Giám định sau (2026-12-05): thẻ như Đã giám định; xong th
     expect(html).toContain('data-testid="inspector-tab-TREN_KE"');
   });
 });
+
+describe('Xe nâng — tìm cont rồi làm (2026-12-06)', () => {
+  it('màn Nâng hạ có ô tìm 7 số; panel render được', async () => {
+    const { ForkliftQuickPanel } = await import('../src/features/forklift/ForkliftQuickPanel');
+    const demo = as(createDemoState(), 'usr-forklift');
+    const html = renderToString(<ForkliftQuickPanel state={demo} onUpdateState={noop} onOpenTask={noop} />);
+    expect(html).toContain('data-testid="forklift-quick"');
+    expect(html).toContain('aria-label="Tìm container xe nâng"');
+  });
+});
