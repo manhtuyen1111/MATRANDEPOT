@@ -45,6 +45,7 @@ Kiểm thử cũ (2026-10-27): `npm test` **163 pass, 3 bỏ qua** (test chạy 
 ## A. CẦN BẠN QUYẾT ĐỊNH
 | # | Nội dung | Ảnh hưởng |
 |---|---|---|
+| 0 | **2026-12-06 — DEC-219 chờ db push:** chạy `npx supabase db push --linked` (migration `20261206000001_catalog_codes`) → báo agent → agent push `develop` (3 commit đang giữ: mã danh mục, danh mục chuẩn 4 cột, Giám định màn ô vuông). Chưa db push mà push code → app staging lỗi đọc cột `catalog_code`. Cần chốt: có áp chuẩn 4 cột cho Vị trí bãi / Biểu giá / Tổ - bậc sửa chữa / CEDEX không | Danh mục |
 | 1 | Nhánh **`agent/claude/ui-design-v2`** **đã push đầy đủ** (DEC-050 → DEC-148, 2026-10-26 — bao gồm cả `p4-prep-xlsx`). **Thử trên trình duyệt + in giấy thật** (mục F → F5) rồi tạo Pull Request merge vào `main` | https://github.com/manhtuyen1111/MATRANDEPOT/pull/new/agent/claude/ui-design-v2 |
 | 1a | ~~Sửa tên hạng mục vệ sinh trong dữ liệu test~~ — đã sửa 2026-10-27 (người dùng đồng ý) | — |
 | 1b | ~~Q-042~~ — đã chốt: W-SURVEY không cấp vỏ (DEC-150) | — |

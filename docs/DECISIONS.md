@@ -1527,6 +1527,16 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-219 — Danh mục chuẩn: Mã tự sinh | Tên viết tắt | Tên đầy đủ | Mô tả
+
+- Trạng thái: CONFIRMED (2026-12-06, người dùng: "Mỗi Mã trong danh mục đều tự động tạo, không thể edit — Mã Hãng tàu HT01, Size, Type, Phân loại… thêm / sửa / xóa, mã tồn tại duy nhất"; chọn "Thêm mã tự tạo, giữ mã nghiệp vụ"; "Tất cả các danh mục theo một quy tắc chuẩn hóa Mã - Tên viết tắt - Tên đầy đủ - Mô tả").
+- **Mã** tự sinh, duy nhất, không sửa: Hãng tàu `HT01…`, Khách hàng `KH01…`, Size `SZ01…`, Type `TY01…`, Phân loại đóng hàng `PL01…` (database: cột `catalog_code` + trigger; Demo: `withCatalogCodes`, `src/services/catalogCodes.ts`).
+- **Tên viết tắt** = ký hiệu nghiệp vụ đang dùng (MSK, 40, HC, S…) — Admin sửa được, không trùng; đổi → cập nhật mọi dữ liệu dùng ký hiệu đó (`renameCatalogSymbol` / RPC `catalog_rename_symbol`; FK size / type ON UPDATE CASCADE). Đổi tên viết tắt hãng tàu ảnh hưởng EDI → hỏi xác nhận.
+- **Tên đầy đủ / Mô tả**: `updateCatalogInfo` / RPC `catalog_update_info` (hãng tàu / khách bắt buộc tên).
+- Giao diện: bảng chung `StandardCatalogTable` (`src/features/catalog/CatalogSymbol.tsx`) — Mã | Tên viết tắt | Tên đầy đủ | Mô tả | cột riêng | Thao tác (Sửa cả dòng tại chỗ, Xóa = ngừng dùng ở database). Danh mục mới phải dùng bảng này.
+- Chưa áp: Vị trí bãi, Biểu giá, Tổ / bậc sửa chữa, CEDEX (có mã riêng theo nghiệp vụ) — làm tiếp nếu người dùng xác nhận.
+- Migration `20261206000001_catalog_codes` (pgTAP `0034`) — **phải db push trước khi deploy** (app đọc cột mới).
+
 ### DEC-218 — Hồ sơ ảnh giám định thay khung Ảnh cửa cont (Văn phòng Hạ vỏ, Hồ sơ container)
 
 - Trạng thái: CONFIRMED (2026-12-06, người dùng: "Hạ vỏ không có phần Ảnh cửa cont nữa — hồ sơ có thông tin cơ bản + đính kèm hồ sơ hình ảnh giám định; cont giám định sau thì chưa có hồ sơ đó; Hồ sơ container gọn, dễ kiểm soát, tìm kiếm").
