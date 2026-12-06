@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowDownToLine, ArrowUpFromLine, Camera, ClipboardCheck, Search, Ship, X } from 'lucide-react';
+import { ArrowUpFromLine, Camera, ClipboardCheck, Search, Ship, X } from 'lucide-react';
 import type { DepotState } from '../../services/depotStore';
 import { pendingRackInspections } from '../../services/depotOperations';
 import { pendingReleasePhotos } from '../../services/releasePhoto';
@@ -53,7 +53,6 @@ export const InspectorQuickPanel: React.FC<{
     }
     return out.slice(0, 8);
   }, [term, state]);
-  const exact = /^[A-Z]{4}\d{7}$/.test(term);
 
   const open = (h: Hit) => {
     setQ('');
@@ -93,14 +92,8 @@ export const InspectorQuickPanel: React.FC<{
               </li>
             );
           })}
-          {/* không có việc chờ → giám định hạ vỏ mới với số đã gõ */}
-          <li>
-            <button type="button" onClick={() => { onIntent({ kind: 'NEW', no: exact ? term : '', nonce: Date.now() }); setQ(''); }}
-              className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left active:bg-canvas">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-op-ha-vo/10 text-op-ha-vo"><ArrowDownToLine className="h-5 w-5" /></span>
-              <span className="text-sm font-bold text-ink">Giám định HẠ VỎ mới{exact ? ` · ${term}` : ''}</span>
-            </button>
-          </li>
+          {/* 2026-12-06 (người dùng): chỉ hiện danh sách gợi ý — bỏ dòng "Giám định HẠ VỎ mới" (hạ vỏ mới dùng nút +) */}
+          {hits.length === 0 && <li className="px-3 py-3 text-center text-xs text-ink-muted">Không có cont chờ giám định khớp số đã gõ</li>}
         </ul>
       )}
     </div>
