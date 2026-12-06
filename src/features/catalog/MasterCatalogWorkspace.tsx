@@ -25,6 +25,7 @@ import {
 import { FeeTariffCategory } from '../../types/depot';
 import { ContainerIsoCodeCard } from './ContainerIsoCodeCard';
 import { blockDimensions, SLOT_DIMENSION_LABELS } from '../../services/core';
+import { CatalogCodeText, CatalogSymbolCell } from './CatalogSymbol'; // DEC-219
 
 export type CatalogTab =
   | 'KHACH_HANG'
@@ -425,7 +426,8 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
             <table className="data-table w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-line bg-navy-50 font-bold text-ink-muted">
-                  <th className="px-4 py-2.5">Mã KH</th>
+                  <th className="px-4 py-2.5">Mã</th>
+                  <th className="px-4 py-2.5">Ký hiệu KH</th>
                   <th className="px-4 py-2.5">Tên Khách Hàng / Đại Diện</th>
                   <th className="px-4 py-2.5">Chính sách TTS</th>
                   <th className="px-4 py-2.5 text-right">Thao tác</th>
@@ -434,8 +436,10 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
               <tbody className="divide-y divide-line">
                 {customers.map((c) => (
                   <tr key={c.id} className="hover:bg-canvas">
-                    <td className="px-4 py-2.5 font-mono font-bold text-navy-700">
-                      {c.code}
+                    <td className="px-4 py-2.5"><CatalogCodeText code={c.catalogCode} /></td>
+                    <td className="px-4 py-2.5">
+                      <CatalogSymbolCell state={state} kind="CUSTOMER" symbol={c.code} isAdmin={isAdmin} className="font-mono font-bold text-navy-700"
+                        onUpdateState={(s) => { clearFeedback(); onUpdateState(s); }} onError={setErrorMsg} />
                     </td>
                     <td className="px-4 py-2.5 font-semibold text-ink">
                       {c.name}
@@ -689,7 +693,8 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
             <table className="data-table w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-line bg-navy-50 font-bold text-ink-muted">
-                  <th className="px-4 py-2.5">Mã Hãng Tàu</th>
+                  <th className="px-4 py-2.5">Mã</th>
+                  <th className="px-4 py-2.5">Ký hiệu hãng</th>
                   <th className="px-4 py-2.5">Tên Hãng Tàu</th>
                   <th className="px-4 py-2.5">Chính sách TTS</th>
                   <th className="px-4 py-2.5 text-center">Ưu tiên</th>
@@ -700,8 +705,10 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
               <tbody className="divide-y divide-line">
                 {shippingLines.map((s) => (
                   <tr key={s.id} className="hover:bg-canvas">
-                    <td className="px-4 py-2.5 font-mono font-bold text-indigo-700">
-                      {s.code}
+                    <td className="px-4 py-2.5"><CatalogCodeText code={s.catalogCode} /></td>
+                    <td className="px-4 py-2.5">
+                      <CatalogSymbolCell state={state} kind="LINE" symbol={s.code} isAdmin={isAdmin} className="font-mono font-bold text-indigo-700"
+                        onUpdateState={(n) => { clearFeedback(); onUpdateState(n); }} onError={setErrorMsg} />
                     </td>
                     <td className="px-4 py-2.5 font-semibold text-ink">
                       {s.name}
@@ -810,8 +817,10 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
                   key={sz}
                   className="flex items-center justify-between px-3.5 py-2.5"
                 >
-                  <span className="font-mono text-sm font-black text-ink">
-                    {sz}&apos;
+                  <span className="flex items-center gap-3">
+                    <CatalogCodeText code={state.sizeCatalogCodes?.[sz]} />
+                    <CatalogSymbolCell state={state} kind="SIZE" symbol={sz} suffix="'" isAdmin={isAdmin} className="font-mono text-sm font-black text-ink"
+                      onUpdateState={(n) => { clearFeedback(); onUpdateState(n); }} onError={setErrorMsg} />
                   </span>
                   <button
                     type="button"
@@ -867,8 +876,10 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
                   key={tp}
                   className="flex items-center justify-between px-3.5 py-2.5"
                 >
-                  <span className="font-mono text-sm font-black text-ink">
-                    {tp}
+                  <span className="flex items-center gap-3">
+                    <CatalogCodeText code={state.typeCatalogCodes?.[tp]} />
+                    <CatalogSymbolCell state={state} kind="TYPE" symbol={tp} isAdmin={isAdmin} className="font-mono text-sm font-black text-ink"
+                      onUpdateState={(n) => { clearFeedback(); onUpdateState(n); }} onError={setErrorMsg} />
                   </span>
                   <button
                     type="button"

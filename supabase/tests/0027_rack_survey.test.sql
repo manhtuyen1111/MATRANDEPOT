@@ -46,8 +46,8 @@ select throws_like($$ select public.record_rack_survey((select av from t), '{"si
   '%Size phải theo container%', 'Size khác cont → chặn');
 select lives_ok($$ select public.record_rack_survey((select dmg from t), (select ok_dmg from j)) $$, 'DAMAGE: lưu chỗ hư bên thứ 3');
 select is((select survey->'damages'->0->>'location' from public.gate_in_orders where code = 'HV-MSKU0000022'), 'LT34', 'Lưu vị trí CEDEX vào hồ sơ Hạ vỏ');
-select throws_like($$ select public.record_rack_survey((select one from t), '{"size":"20","noDamagePhotos":[],"wearTearPhotos":[],"damages":[]}') $$,
-  '%hãng Maersk%', 'Hãng khác không ghi tình trạng eEIR');
+select lives_ok($$ select public.record_rack_survey((select one from t), '{"size":"20","noDamagePhotos":[],"wearTearPhotos":[],"damages":[]}') $$,
+  'DEC-211: hãng khác cũng ghi tình trạng giám định');
 select pg_temp.login('00000000-0000-0000-0000-0000000000d2');
 select throws_like($$ select public.record_rack_survey((select av from t), (select ok_av from j)) $$, '%Không đủ quyền%', 'Văn phòng không ghi');
 

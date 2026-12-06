@@ -6,6 +6,7 @@
 // Tên tham số RPC khớp supabase/migrations/*. Hàm đọc (không ghi) vẫn import từ file gốc như cũ.
 // ============================================================================
 import * as ops from './depotOperations';
+import * as catalogCodes from './catalogCodes';
 import * as pay from './payments';
 import * as ves from './vessel';
 import * as inv from './invoice';
@@ -310,6 +311,10 @@ export const addContainerTypeCatalogItem = wrap(ops.addContainerTypeCatalogItem,
 });
 export const deleteContainerTypeCatalogItem = wrap(ops.deleteContainerTypeCatalogItem, ([, v]) => async (c) => {
   await rpc(c, 'catalog_set_type_active', { p_code: v, p_active: false });
+});
+// DEC-219: đổi ký hiệu (giữ mã tự sinh) — database cập nhật mọi dữ liệu dùng ký hiệu cũ
+export const renameCatalogSymbol = wrap(catalogCodes.renameCatalogSymbol, ([, i]) => async (c) => {
+  await rpc(c, 'catalog_rename_symbol', { p_kind: i.kind, p_old: i.oldSymbol, p_new: i.newSymbol, p_line: nul(i.shippingLineCode) });
 });
 // DEC-195: mã ISO 6346 theo Size + Type (mã trống = bỏ)
 export const setContainerIsoCode = wrap(ops.setContainerIsoCode, ([, i]) => async (c) => {

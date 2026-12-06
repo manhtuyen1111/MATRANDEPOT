@@ -51,11 +51,11 @@ export async function loadCatalogState(client: SupabaseClient, me: StaffSession)
       : none,
   ]);
   const restP = Promise.all([
-    rows<{ id: string; code: string; name: string; is_shipping_line: boolean; is_customer: boolean; allow_tts: boolean; is_priority: boolean; release_photo_required: boolean | null }>(
-      client.from('partners').select('id, code, name, is_shipping_line, is_customer, allow_tts, is_priority, release_photo_required').eq('is_active', true).order('code')
+    rows<{ id: string; code: string; catalog_code: string | null; name: string; is_shipping_line: boolean; is_customer: boolean; allow_tts: boolean; is_priority: boolean; release_photo_required: boolean | null }>(
+      client.from('partners').select('id, code, catalog_code, name, is_shipping_line, is_customer, allow_tts, is_priority, release_photo_required').eq('is_active', true).order('code')
     ),
-    rows<{ code: string }>(client.from('container_sizes').select('code').eq('is_active', true).order('sort_order')),
-    rows<{ code: string }>(client.from('container_types').select('code').eq('is_active', true).order('sort_order')),
+    rows<{ code: string; catalog_code: string | null }>(client.from('container_sizes').select('code, catalog_code').eq('is_active', true).order('sort_order')),
+    rows<{ code: string; catalog_code: string | null }>(client.from('container_types').select('code, catalog_code').eq('is_active', true).order('sort_order')),
     rows<{ code: string; name: string; max_bay: number; max_row: number; max_tier: number; capacity: number; description: string; is_inspection_rack: boolean }>(
       client.from('yard_blocks').select('code, name, max_bay, max_row, max_tier, capacity, description, is_inspection_rack').eq('is_active', true).order('code')
     ),
@@ -74,8 +74,8 @@ export async function loadCatalogState(client: SupabaseClient, me: StaffSession)
       client.from('staff').select(`id, staff_code, username, full_name, email, is_active, staff_roles(role), ${STAFF_PROFILE_COLUMNS}`).order('staff_code')
     ),
     // DEC-166: Phân loại đóng hàng theo hãng tàu (cả mã ngừng dùng — màn Danh mục hiện để mở lại)
-    rows<{ id: string; shipping_line_code: string; code: string; description: string | null; is_active: boolean }>(
-      client.from('stuffing_classes').select('id, shipping_line_code, code, description, is_active').order('shipping_line_code').order('sort_order')
+    rows<{ id: string; shipping_line_code: string; code: string; catalog_code: string | null; description: string | null; is_active: boolean }>(
+      client.from('stuffing_classes').select('id, shipping_line_code, code, catalog_code, description, is_active').order('shipping_line_code').order('sort_order')
     ),
     // DEC-173: bậc thợ sửa chữa (cả bậc ngưng — Danh mục hiện để mở lại)
     rows<{ id: string; code: string; name: string; hourly_rate: number; is_active: boolean }>(
@@ -96,9 +96,11 @@ export async function loadCatalogState(client: SupabaseClient, me: StaffSession)
     staffUsers: staff.length
       ? staff.map((s) => ({ id: s.id, staffCode: s.staff_code, fullName: s.full_name, email: s.email || `${s.username}@matrandepot.local`, roles: (s.staff_roles || []).map((r) => r.role), isActive: s.is_active, ...mapStaffProfile(s) }))
       : [currentUser],
-    partners: partners.map((p): Partner => ({ id: p.id, code: p.code, name: p.name, isShippingLine: p.is_shipping_line, isCustomer: p.is_customer, allowTts: p.allow_tts, isPriority: p.is_priority, releasePhotoRequired: p.release_photo_required ?? undefined })),
+    partners: partners.map((p): Partner => ({ id: p.id, code: p.code, catalogCode: p.catalog_code || undefined, name: p.name, isShippingLine: p.is_shipping_line, isCustomer: p.is_customer, allowTts: p.allow_tts, isPriority: p.is_priority, releasePhotoRequired: p.release_photo_required ?? undefined })),
     containerSizes: sizes.map((s) => s.code),
     containerTypes: types.map((t) => t.code),
+    sizeCatalogCodes: Object.fromEntries(sizes.filter((s) => s.catalog_code).map((s) => [s.code, s.catalog_code as string])), // DEC-219
+    typeCatalogCodes: Object.fromEntries(types.filter((t) => t.catalog_code).map((t) => [t.code, t.catalog_code as string])),
     containerIsoCodes: isoCodes.map((r) => ({ size: r.size, type: r.type, isoCode: r.iso_code })),
     cedexCodes: cedex.map((c): CedexCode => ({
       id: c.id, shippingLineCode: c.shipping_line_code, kind: c.kind, code: c.code, name: c.name, note: c.note || undefined, isActive: c.is_active,
@@ -109,7 +111,7 @@ export async function loadCatalogState(client: SupabaseClient, me: StaffSession)
       id: c.id, shippingLineCode: c.shipping_line_code, itemName: c.item_name, repairMode: c.repair_mode, repairName: c.repair_name,
       maxQty: c.max_qty ?? undefined, manHour: Number(c.man_hour), repairCode: c.repair_code, materialRate: Number(c.material_rate), isActive: c.is_active,
     })),
-    stuffingClasses: stuffing.map((s): StuffingClassItem => ({ id: s.id, shippingLineCode: s.shipping_line_code, code: s.code, description: s.description || undefined, isActive: s.is_active })),
+    stuffingClasses: stuffing.map((s): StuffingClassItem => ({ id: s.id, shippingLineCode: s.shipping_line_code, code: s.code, catalogCode: s.catalog_code || undefined, description: s.description || undefined, isActive: s.is_active })),
     yardBlocks: blocks.map((b): YardBlock => ({
       blockCode: b.code, blockName: b.name, maxBay: b.max_bay, maxRow: b.max_row, maxTier: b.max_tier, capacity: b.capacity,
       description: b.description, isInspectionRack: b.is_inspection_rack,

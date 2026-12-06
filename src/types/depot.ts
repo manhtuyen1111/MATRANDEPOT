@@ -206,7 +206,8 @@ export interface RepairCode {
 export interface StuffingClassItem {
   id: string;
   shippingLineCode: string;
-  code: string;          // VD: M, K, E
+  code: string;          // VD: M, K, E — ký hiệu (sửa được, DEC-219)
+  catalogCode?: string;  // DEC-219: mã tự sinh PLxx (không sửa)
   description?: string;
   isActive: boolean;
 }
@@ -385,7 +386,8 @@ export const STAFF_GENDER_LABELS: Record<StaffGender, string> = { NAM: 'Nam', NU
 
 export interface Partner {
   id: string;
-  code: string;
+  code: string; // ký hiệu nghiệp vụ (MSK, KH01…) — sửa được, không trùng (DEC-219)
+  catalogCode?: string; // DEC-219: mã tự sinh HTxx (hãng tàu) / KHxx (khách) — không sửa
   name: string;
   isShippingLine: boolean;
   isCustomer: boolean;

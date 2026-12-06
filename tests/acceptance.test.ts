@@ -3031,3 +3031,42 @@ describe('DEC-216: bắt buộc ảnh cấp vỏ cấu hình theo hãng tàu', (
     expect(() => setShippingLineReleasePhoto(as(demo, 'usr-office'), { code: 'MSK', required: false })).toThrow();
   });
 });
+
+// DEC-219: mã danh mục tự sinh (không sửa) + ký hiệu sửa được, cập nhật dữ liệu liên quan
+import { renameCatalogSymbol as renameSymbol219, withCatalogCodes as withCodes219 } from '../src/services/catalogCodes';
+import { addPartnerCatalogItem as addPartner219, addContainerSizeCatalogItem as addSize219 } from '../src/services/depotOperations';
+describe('DEC-219 — Mã danh mục tự sinh + đổi ký hiệu', () => {
+  it('tự cấp HT / KH / SZ / TY / PL, không trùng; thêm mới nhận mã kế tiếp', () => {
+    const s = withCodes219(as(createInitialState(), 'usr-admin'));
+    const lines = s.partners.filter((p) => p.isShippingLine).map((p) => p.catalogCode);
+    expect(lines.every((c) => /^HT\d{2,}$/.test(c || ''))).toBe(true);
+    expect(new Set(s.partners.map((p) => p.catalogCode)).size).toBe(s.partners.length);
+    expect(Object.values(s.sizeCatalogCodes || {}).every((c) => /^SZ\d{2,}$/.test(c))).toBe(true);
+    const n = addPartner219(s, { code: 'ZZL', name: 'Hang moi', partnerType: 'SHIPPING_LINE', allowTts: false });
+    const added = n.partners.find((p) => p.code === 'ZZL')!;
+    expect(added.catalogCode).toBe(`HT${String(lines.length + 1).padStart(2, '0')}`);
+    const z = addSize219(s, '53');
+    expect(z.sizeCatalogCodes?.['53']).toMatch(/^SZ\d{2,}$/);
+  });
+  it('Admin đổi ký hiệu hãng → giữ mã, đổi trên container / phân loại; trùng hoặc không phải Admin bị chặn', () => {
+    const s = withCodes219(as(createInitialState(), 'usr-admin'));
+    const line = s.partners.find((p) => p.isShippingLine)!;
+    const r = renameSymbol219(s, { kind: 'LINE', oldSymbol: line.code, newSymbol: 'ZZN' });
+    const after = r.partners.find((p) => p.id === line.id)!;
+    expect(after.code).toBe('ZZN');
+    expect(after.catalogCode).toBe(line.catalogCode);
+    expect(r.containers.some((c) => c.shippingLineCode === line.code)).toBe(false);
+    expect((r.stuffingClasses || []).some((x) => x.shippingLineCode === line.code)).toBe(false);
+    const other = s.partners.find((p) => p.id !== line.id)!;
+    expect(() => renameSymbol219(s, { kind: 'LINE', oldSymbol: line.code, newSymbol: other.code })).toThrow(/đã tồn tại/);
+    expect(() => renameSymbol219(as(s, 'usr-office'), { kind: 'LINE', oldSymbol: line.code, newSymbol: 'ZZQ' })).toThrow();
+  });
+  it('đổi ký hiệu size giữ mã SZ, đổi size trên container', () => {
+    const s = withCodes219(as(createInitialState(), 'usr-admin'));
+    const code = s.sizeCatalogCodes?.['45'];
+    const r = renameSymbol219(s, { kind: 'SIZE', oldSymbol: '45', newSymbol: 'L5' });
+    expect(r.containerSizes).toContain('L5');
+    expect(r.sizeCatalogCodes?.['L5']).toBe(code);
+    expect(r.containers.some((c) => c.size === '45')).toBe(false);
+  });
+});

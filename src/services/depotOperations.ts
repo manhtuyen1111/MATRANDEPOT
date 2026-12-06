@@ -29,6 +29,7 @@ import {
   CONDITION_DEFERRED,
 } from '../types/depot';
 import { conditionLabel } from '../types/depot';
+import { withCatalogCodes } from './catalogCodes'; // DEC-219
 import { DepotState, hasRolePermission } from './depotStore';
 import { allocateCode } from './codes';
 import { markVesselImportPlaced } from './vessel';
@@ -1820,10 +1821,10 @@ export function addPartnerCatalogItem(
   };
 
   return appendAudit(
-    {
+    withCatalogCodes({ // DEC-219: tự cấp mã HTxx / KHxx
       ...state,
       partners: [...state.partners, newPartner],
-    },
+    }),
     'ADMIN_ADD_PARTNER',
     'CATALOG',
     cleanCode,
@@ -1959,10 +1960,7 @@ export function addContainerSizeCatalogItem(
     throw new Error(`SIZE "${clean}" đã tồn tại trong Danh mục chung.`);
   }
   return appendAudit(
-    {
-      ...state,
-      containerSizes: [...current, clean],
-    },
+    withCatalogCodes({ ...state, containerSizes: [...current, clean] }), // DEC-219: mã SZxx
     'ADMIN_ADD_CONT_SIZE',
     'CATALOG',
     clean,
@@ -2000,10 +1998,7 @@ export function addContainerTypeCatalogItem(
     throw new Error(`TYPE "${clean}" đã tồn tại trong Danh mục chung.`);
   }
   return appendAudit(
-    {
-      ...state,
-      containerTypes: [...current, clean],
-    },
+    withCatalogCodes({ ...state, containerTypes: [...current, clean] }), // DEC-219: mã TYxx
     'ADMIN_ADD_CONT_TYPE',
     'CATALOG',
     clean,
@@ -2072,7 +2067,7 @@ export function addStuffingClassCatalogItem(state: DepotState, input: { shipping
   const next = existing
     ? items.map((s) => (s.id === existing.id ? { ...s, isActive: true, description: description ?? s.description } : s))
     : [...items, { id: newId('stf'), shippingLineCode: line, code, description, isActive: true }];
-  return appendAudit({ ...state, stuffingClasses: next }, 'ADMIN_ADD_STUFFING', 'CATALOG', `${line}-${code}`,
+  return appendAudit(withCatalogCodes({ ...state, stuffingClasses: next }), 'ADMIN_ADD_STUFFING', 'CATALOG', `${line}-${code}`,
     `[Admin Danh mục chung] ${existing ? 'Mở lại' : 'Thêm'} PHÂN LOẠI ĐÓNG HÀNG ${code} cho hãng tàu ${line}`);
 }
 

@@ -33,6 +33,7 @@ import {
   ContainerIsoCode,
 } from '../types/depot';
 import { defaultStuffingClasses } from './stuffing';
+import { withCatalogCodes } from './catalogCodes';
 
 // DEC-106, DEC-108, DEC-111: đổi khóa để mọi máy nạp lại dữ liệu test mới; khóa cũ bị xóa khi nạp
 const STORAGE_KEY = 'matran_depot_erp_state_v15'; // v15: tên chuẩn hạng mục vệ sinh trong dữ liệu test
@@ -47,6 +48,8 @@ export interface DepotState {
   containerTypes: ContainerType[];
   containerIsoCodes: ContainerIsoCode[]; // DEC-195: mã ISO 6346 theo Size + Type
   stuffingClasses: StuffingClassItem[]; // DEC-166: Phân loại đóng hàng theo hãng tàu
+  sizeCatalogCodes?: Record<string, string>; // DEC-219: ký hiệu size → mã tự sinh SZxx
+  typeCatalogCodes?: Record<string, string>; // DEC-219: ký hiệu type → mã tự sinh TYxx
   cedexCodes: CedexCode[]; // DEC-206: CODE CEDEX (vị trí / hư hỏng / vật liệu) theo hãng tàu
   repairCodes: RepairCode[]; // DEC-206: MÃ SỬA CHỮA theo hãng tàu
   feeCatalog: DepotFeeCatalogItem[];
@@ -857,7 +860,7 @@ export function normalizeDepotState(input: Partial<DepotState>): DepotState {
     return { ...rest, conditionClass: 'AV' as const, damageRemarks: [] };
   });
 
-  return {
+  return withCatalogCodes({ // DEC-219: dữ liệu cũ chưa có mã tự sinh → cấp mã
     ...base,
     ...raw,
     containers,
@@ -878,7 +881,7 @@ export function normalizeDepotState(input: Partial<DepotState>): DepotState {
     // DEC-166: dữ liệu cũ chưa có danh mục → M / K / E cho mọi hãng tàu (giữ hành vi cũ)
     stuffingClasses: raw.stuffingClasses || defaultStuffingClasses(raw.partners || base.partners),
     containerIsoCodes: raw.containerIsoCodes || base.containerIsoCodes, // DEC-195
-  } as DepotState;
+  } as DepotState);
 }
 
 // DEC-106: DỮ LIỆU SẠCH — giữ danh mục (nhân viên, khách hàng / hãng tàu, block, size / type, biểu phí, tổ sửa chữa, công ty),
@@ -911,7 +914,7 @@ export function loadDepotState(fallback: () => DepotState = createCleanState): D
   try {
     for (const key of LEGACY_STORAGE_KEYS) localStorage.removeItem(key);
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return fallback();
+    if (!raw) return withCatalogCodes(fallback()); // DEC-219
     return normalizeDepotState(JSON.parse(raw) as Partial<DepotState>);
   } catch {
     return fallback();

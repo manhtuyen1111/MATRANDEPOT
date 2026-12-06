@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { addStuffingClassCatalogItem, setStuffingClassActive } from '../../services/api';
+import { CatalogCodeText, CatalogSymbolCell } from './CatalogSymbol'; // DEC-219
 import { PackageCheck, Plus } from 'lucide-react';
 import { DepotState } from '../../services/depotStore';
 import { hasRolePermission } from '../../services/permissions';
@@ -85,8 +86,9 @@ export const StuffingClassCatalog: React.FC<{ state: DepotState; onUpdateState: 
             <table className="data-table w-full whitespace-nowrap text-left text-xs">
               <thead className="border-b border-line text-[11px] uppercase text-ink-muted">
                 <tr>
+                  <th className="py-2 pr-2">Mã</th>
                   <th className="py-2 pr-2">Hãng tàu</th>
-                  <th className="py-2 pr-2">Mã phân loại</th>
+                  <th className="py-2 pr-2">Ký hiệu phân loại</th>
                   <th className="py-2 pr-2">Mô tả</th>
                   <th className="py-2 pr-2">Trạng thái</th>
                   {isAdmin && <th className="py-2" />}
@@ -95,8 +97,12 @@ export const StuffingClassCatalog: React.FC<{ state: DepotState; onUpdateState: 
               <tbody className="divide-y divide-line">
                 {items.map((s) => (
                   <tr key={s.id} className={s.isActive ? '' : 'text-ink-muted'}>
+                    <td className="py-2 pr-2"><CatalogCodeText code={s.catalogCode} /></td>
                     <td className="py-2 pr-2 font-bold">{s.shippingLineCode}</td>
-                    <td className="py-2 pr-2 font-mono text-sm font-black">{s.code}</td>
+                    <td className="py-2 pr-2">
+                      <CatalogSymbolCell state={state} kind="STUFFING" symbol={s.code} shippingLineCode={s.shippingLineCode} isAdmin={isAdmin}
+                        className="font-mono text-sm font-black" onUpdateState={(n) => { setError(null); setSuccess(null); onUpdateState(n); }} onError={setError} />
+                    </td>
                     <td className="py-2 pr-2"><CellText text={s.description || '-'} max={CELL_MAX.MEDIUM} /></td>
                     <td className="py-2 pr-2">
                       {s.isActive ? <span className="font-bold text-emerald-700">Đang dùng</span> : <span>Ngừng dùng</span>}
