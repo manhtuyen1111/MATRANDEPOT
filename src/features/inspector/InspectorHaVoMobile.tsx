@@ -730,12 +730,13 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                 {/* DEC-204: SỐ CONT trước (bỏ trống được — Văn phòng đọc từ ảnh cửa) → API hãng tàu điền sẵn thông tin */}
                 {/* Người dùng 2026-12-05 (theo app giám định): BƯỚC 1 = MÀN THÔNG TIN — số cont (4 chữ + 7 số, gợi ý, QUÉT) → hãng → phương thức → Size */}
                 <div className="space-y-1.5 rounded-lg border border-line bg-white p-3">
-                  <span className="block text-xs font-bold text-ink">SỐ CONTAINER</span>
+                  {/* tiêu đề SỐ CONTAINER + nút Quét nằm trong ContainerNoInput */}
                   <ContainerNoInput
                     value={containerNo}
                     onChange={(v) => { setContainerNo(cleanContainerNo(v).slice(0, 11)); setLookup(null); }}
                     learnFrom={knownContainerNos}
                     autoFocus // bấm + → con trỏ vào ô số cont, bàn phím mở ngay
+                    label="SỐ CONTAINER"
                     onScan={() => setScanning(true)}
                   />
                   {scanning && (

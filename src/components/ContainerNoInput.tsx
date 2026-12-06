@@ -63,7 +63,8 @@ export const ContainerNoInput: React.FC<{
   autoFocus?: boolean;
   learnFrom?: string[]; // số cont trong hệ thống → học tiếp đầu ngữ hay gặp
   onScan?: () => void;  // có → hiện nút QUÉT SỐ CONT
-}> = ({ value, onChange, autoFocus, learnFrom, onScan }) => {
+  label?: string;       // tiêu đề dòng (VD "SỐ CONTAINER") — nút Quét nằm cùng dòng bên phải
+}> = ({ value, onChange, autoFocus, learnFrom, onScan, label }) => {
   const prefix = value.slice(0, 4).replace(/[^A-Z]/g, '');
   const digits = value.slice(prefix.length).replace(/\D/g, '');
   const numRef = useRef<HTMLInputElement>(null);
@@ -93,8 +94,19 @@ export const ContainerNoInput: React.FC<{
 
   return (
     <div className="space-y-2" data-testid="container-no-input">
-      {/* 2026-12-05: nút QUÉT nằm bên phải dòng số cont (ô vuông cùng chiều cao) — 2 ô chữ / số vẫn là trọng tâm */}
-      <div className={`grid gap-2 ${onScan ? 'grid-cols-[4fr_6fr_auto]' : 'grid-cols-[4fr_6fr]'}`}>
+      {/* 2026-12-06: dòng tiêu đề "SỐ CONTAINER" + nút QUÉT nhỏ bên phải — 2 ô chữ / số giữ nguyên cỡ chữ, chiếm hết chiều ngang */}
+      {(label || onScan) && (
+        <div className="flex items-center justify-between gap-2">
+          {label ? <span className="text-xs font-bold text-ink">{label}</span> : <span />}
+          {onScan && (
+            <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={onScan} data-testid="inspector-scan" aria-label="Quét số cont bằng camera" title="Quét số cont bằng camera"
+              className="inline-flex h-7 items-center gap-1 rounded-full border border-navy-900 bg-white px-2.5 text-[11px] font-bold text-navy-900 active:bg-navy-50">
+              <ScanLine className="h-3.5 w-3.5" /> Quét
+            </button>
+          )}
+        </div>
+      )}
+      <div className="grid grid-cols-[4fr_6fr] gap-2">
         <input ref={preRef} value={prefix} onChange={(e) => setPrefix(e.target.value)} placeholder="ABCU" data-testid="inspector-cont-no"
           autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} maxLength={4}
           aria-label="4 chữ tiếp đầu ngữ" className={cls(done)} />
@@ -111,13 +123,6 @@ export const ContainerNoInput: React.FC<{
             </button>
           )}
         </div>
-        {onScan && (
-          <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={onScan} data-testid="inspector-scan" aria-label="Quét số cont bằng camera" title="Quét số cont bằng camera"
-            className="flex aspect-square h-full min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl bg-navy-900 text-white active:scale-95">
-            <ScanLine className="h-6 w-6" />
-            <span className="text-[9px] font-bold uppercase leading-none">Quét</span>
-          </button>
-        )}
       </div>
       {done && (
         <p className="flex items-center gap-1 text-sm font-semibold text-success-fg">
