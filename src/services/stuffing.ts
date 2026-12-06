@@ -36,3 +36,10 @@ export function resolveStuffing(state: DepotState, shippingLineCode: string | un
   if (!options.includes(v)) throw new Error(`PHÂN LOẠI ĐÓNG HÀNG "${v}" không có trong Danh mục của hãng tàu ${shippingLineCode} (${options.join(' / ')}).`);
   return v;
 }
+
+// Ý nghĩa từng mã (mô tả trong Danh mục Phân loại) — Giám định bấm "Ý nghĩa" để xem
+export function stuffingDescriptions(state: DepotState, shippingLineCode?: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const s of state.stuffingClasses || []) if (s.isActive && s.shippingLineCode === shippingLineCode && s.description) out[s.code] = s.description;
+  return out;
+}

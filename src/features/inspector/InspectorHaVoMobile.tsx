@@ -11,7 +11,7 @@ import { ContainerScanner } from '../../components/ContainerScanner';
 import { PhotoThumbs } from '../../components/EeirSurveyFields';
 import { InspectionHistoryList, MoveBox } from './InspectionHistoryList';
 import { matchContainerNo } from '../../services/containerSearch';
-import { ConditionBadge, Pager, usePageSize } from '../../components/shared';
+import { ConditionBadge, Pager, secondaryBtn, usePageSize } from '../../components/shared';
 import { ReleasePhotoQueue } from './ReleasePhotoQueue';
 import type { InspectorIntent } from './InspectorQuickPanel';
 import { pendingReleasePhotos, RELEASE_PHOTO_MAX, RELEASE_PHOTO_MIN, releaseContainerOf } from '../../services/releasePhoto';
@@ -40,7 +40,7 @@ import { DepotState } from '../../services/depotStore';
 import { pendingRackInspections } from '../../services/depotOperations';
 import { peekNextCode } from '../../services/codes';
 import { formatDateTime } from '../../services/datetime';
-import { priorityShippingLine, stuffingOptions } from '../../services/stuffing';
+import { priorityShippingLine, stuffingOptions, stuffingDescriptions } from '../../services/stuffing';
 import { damageSourceLabel, damageTypeLabel, EMPTY_SURVEY, isEeirLine, SURVEY_SIZES, surveyCondition, usesInspectionSurvey } from '../../services/inspectionSurvey';
 import { equipmentPrefill, EquipmentLookup, hasEquipmentSource, isContainerNoFormat, lookupEquipment, cleanContainerNo } from '../../services/carriers/equipment';
 import type { InspectionSurvey } from '../../types/depot';
@@ -394,10 +394,9 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
         );
       })}
     </div>
-    <button type="button" onClick={openGuided} data-testid="inspector-shoot"
-      className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-navy-900 text-sm font-bold text-white active:scale-[0.99]">
-      <Camera className="h-5 w-5" />
-      {next ? `CHỤP ẢNH · ${SLOTS.findIndex(([k]) => k === next[0]) + 1}/${SLOTS.length} ${next[1]}` : isDeferred ? 'CHỤP LẠI MẶT CỬA' : 'CHỤP THÊM ẢNH KHÔNG HƯ'}
+    {/* 2026-12-06: cùng kiểu nút THÊM ẢNH của nhóm Hao mòn; camera vẫn hướng dẫn lần lượt 4 ảnh */}
+    <button type="button" onClick={openGuided} data-testid="inspector-shoot" className={` w-full`}>
+      <Camera className="h-4 w-4" />THÊM ẢNH{next ? <span className="font-normal text-ink-muted">&nbsp;· tiếp: {next[1]}</span> : null}
     </button>
     {slotCam && (
       <PhotoCamera title={camTitle} count={0} max={slotCam === 'EXTRA' ? 60 : 1} onAdd={onSlotPhotos} onClose={stopCameraStream} />
@@ -474,7 +473,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                       value={rackInsp}
                       onChange={setRackInsp}
                       hideCleaning
-                      stuffingOptions={stuffingOptions(state, c.shippingLineCode)}
+                      stuffingOptions={stuffingOptions(state, c.shippingLineCode)} stuffingInfo={stuffingDescriptions(state, c.shippingLineCode)}
                       survey={usesInspectionSurvey(c.shippingLineCode) ? { value: rackSurvey, onChange: setRackSurvey, fixedSize: c.size, hasDoorPhoto: true, catalog: surveyCatalogOf(state, c.shippingLineCode) } : undefined}
                     />
                     {errorMsg && <div className="rounded-lg border border-red-200 bg-red-50 p-2.5 text-xs text-red-800">{errorMsg}</div>}
@@ -946,7 +945,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                   progressive
                   surveyDirect={surveyMode && mode === 'DIRECT'}
                   hideCondition={mode === 'DEFERRED'}
-                  stuffingOptions={lineStuffing}
+                  stuffingOptions={lineStuffing} stuffingInfo={stuffingDescriptions(state, lineCode)}
                   survey={surveyMode ? { value: survey, onChange: setSurvey, catalog: surveyCatalogOf(state, lineCode), hideSize: true, noDamageSlots: mode === 'DIRECT' ? { node: renderSlots(), count: (doorPhotoDataUrl ? 1 : 0) + Object.values(slotPhotos).filter(Boolean).length } : undefined } : undefined}
                   value={{
                     condition: conditionClass || '',

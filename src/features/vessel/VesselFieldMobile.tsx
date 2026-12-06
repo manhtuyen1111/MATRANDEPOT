@@ -12,7 +12,7 @@ import { DepotState } from '../../services/depotStore';
 
 import { openVesselLists, sortVesselItems, VesselFieldStep, vesselStepInfo, vesselStepSummary } from '../../services/vessel';
 import { formatDateTime } from '../../services/datetime';
-import { stuffingOptions } from '../../services/stuffing';
+import { stuffingDescriptions, stuffingOptions } from '../../services/stuffing';
 import { linkCls, EMPTY_SLOT, Feedback, inputCls, isSlotComplete, labelCls, Pager, primaryBtn, SlotPicker, SlotValue, usePageSize } from '../../components/shared';
 import { ChoiceButtons } from './VesselShared';
 import { EMPTY_INSPECTION, InspectionFields, InspectionValue, inspectionRemarks, isInspectionComplete } from '../../components/InspectionFields';
@@ -274,7 +274,7 @@ export const VesselFieldMobile: React.FC<{
                 <InspectionFields
                   value={insp}
                   onChange={setInsp}
-                  stuffingOptions={stuffingOptions(state, list?.shippingLineCode)}
+                  stuffingOptions={stuffingOptions(state, list?.shippingLineCode)} stuffingInfo={stuffingDescriptions(state, list?.shippingLineCode)}
                   survey={surveyMode && item ? { value: { ...survey, size: item.size }, onChange: setSurvey, fixedSize: item.size, hasDoorPhoto: false, catalog: surveyCatalogOf(state, list?.shippingLineCode) } : undefined}
                 />
               )}

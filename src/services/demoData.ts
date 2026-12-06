@@ -75,13 +75,13 @@ const MSK_REPAIR_CODES: RepairCodeInput[] = [
 ];
 const MSK_DAMAGE_CODES = [{ code: 'BR', name: 'Broken' }, { code: 'CU', name: 'Cut' }];
 
+// 2026-12-06 (người dùng): Giám định chỉ chọn S / M / K / E / Q (bỏ N) — ý nghĩa xem được ở nút "Ý nghĩa"
 const MSK_GRADES: [string, string][] = [
-  ['M', 'Food grade'],
-  ['S', 'Flexi-bag / premium food'],
-  ['K', 'General cargo sạch / premium'],
-  ['E', 'General cargo'],
-  ['Q', 'Scrap cargo'],
-  ['N', 'Chưa phân loại'],
+  ['S', 'Super / Premium Food & Flexitank — cấp cao nhất: thực phẩm cao cấp, flexi-bag. Không miếng vá / tấm lót sửa chữa, không móp vách sóng (thường ≤ 3 sóng), sạch, không mùi lạ.'],
+  ['M', 'Food Grade — hàng thực phẩm thông thường. Thường tuổi vỏ ≤ 7 năm; lòng cont sạch, khô, không mùi lạ / dấu hiệu nhiễm bẩn.'],
+  ['K', 'Clean General Cargo — hàng bách hóa sạch. Vỏ sạch, không vết bẩn / rỉ sét có thể bám sang hàng.'],
+  ['E', 'General Cargo — hàng bách hóa thông thường. Chấp nhận hao mòn tự nhiên, trầy xước, bẩn / rỉ nhẹ không ảnh hưởng an toàn, kín nước.'],
+  ['Q', 'Scrap / Heavy or Dirty Cargo — cấp thấp nhất: phế liệu, hàng bẩn / hao mòn cao. Thường vỏ tuổi lớn (≥ 10 năm) hoặc nội thất kém sạch, vẫn phải an toàn kết cấu, kín nước / kín gió.'],
 ];
 
 // Danh mục: hãng tàu, khách hàng, công ty, biểu giá — qua hàm Danh mục của Admin

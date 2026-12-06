@@ -74,11 +74,13 @@ export const InspectionFields: React.FC<{
   hideCondition?: boolean;
   // DEC-166: mã Đóng hàng của hãng tàu (stuffingOptions trong services/stuffing.ts); rỗng → ẩn mục 2
   stuffingOptions: string[];
+  stuffingInfo?: Record<string, string>; // ý nghĩa từng mã (Danh mục Phân loại) — nút 'Ý nghĩa'
   // DEC-203: hãng MSK — mục 1 ghi tình trạng theo eEIR (Không hư / Hao mòn / Hư bên thứ 3), AV / DAMAGE tự tính
   survey?: { value: InspectionSurvey; onChange: (s: InspectionSurvey) => void; fixedSize?: string; hasDoorPhoto?: boolean; catalog?: SurveyCatalog; hideSize?: boolean; noDamageSlots?: { node: React.ReactNode; count: number } };
   // Như app giám định (2026-12-05): đã chọn GIÁM ĐỊNH TRỰC TIẾP ở màn thông tin → hiện thẳng các nhóm ảnh eEIR, không cần bấm "GIÁM ĐỊNH THEO eEIR"
   surveyDirect?: boolean;
-}> = ({ value: v, onChange, progressive, allowDeferred, hideCleaning, hideCondition, stuffingOptions, survey, surveyDirect }) => {
+}> = ({ value: v, onChange, progressive, allowDeferred, hideCleaning, hideCondition, stuffingOptions, stuffingInfo, survey, surveyDirect }) => {
+  const [showStuffingInfo, setShowStuffingInfo] = React.useState(false);
   const set = (patch: Partial<InspectionValue>) => onChange({ ...v, ...patch });
   const toggleCleaning = (item: FieldCleaningItem) => {
     if (item === 'KHÔNG VỆ SINH') return set({ cleaning: ['KHÔNG VỆ SINH'] });
@@ -183,8 +185,20 @@ export const InspectionFields: React.FC<{
       )}
 
       {show2 && (
-        <Section title={`2. PHÂN LOẠI ĐÓNG HÀNG : ${stuffingOptions.join(' / ')} *`}>
-          <div className="grid grid-cols-3 gap-2">
+        <Section title="2. PHÂN LOẠI ĐÓNG HÀNG *">
+          {stuffingInfo && Object.keys(stuffingInfo).length > 0 && (
+            <div className="-mt-1 mb-1">
+              <button type="button" onClick={() => setShowStuffingInfo((x) => !x)} aria-expanded={showStuffingInfo} className="inline-flex items-center gap-1 rounded-full border border-line-strong px-2 py-0.5 text-[11px] font-semibold text-navy-700">
+                ⓘ {showStuffingInfo ? 'Ẩn ý nghĩa' : 'Ý nghĩa ' + stuffingOptions.join(' / ')}
+              </button>
+              {showStuffingInfo && (
+                <dl className="mt-2 space-y-1.5 rounded-lg bg-canvas p-2.5 text-[11px] leading-snug" data-testid="stuffing-info">
+                  {stuffingOptions.map((s) => stuffingInfo[s] ? <div key={s} className="flex gap-2"><dt className="w-5 shrink-0 font-mono font-black text-ink">{s}</dt><dd className="text-ink-muted">{stuffingInfo[s]}</dd></div> : null)}
+                </dl>
+              )}
+            </div>
+          )}
+          <div className={`grid gap-2 ${stuffingOptions.length >= 5 ? 'grid-cols-5' : 'grid-cols-3'}`}>
             {stuffingOptions.map((s) => (
               <button key={s} type="button" onClick={() => set({ stuffing: s })} className={choiceCls(v.stuffing === s)}>
                 {s}

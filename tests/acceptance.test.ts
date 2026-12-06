@@ -2623,7 +2623,7 @@ describe('DEC-204: số cont Giám định + thông tin API hãng tàu', () => {
 
   it('tự điền: hạng vỏ có trong Danh mục Phân loại của hãng → Phân loại; giá trị không hợp lệ bỏ qua', () => {
     const demo = createDemoState();
-    expect(lineStuffing(demo, 'MSK')).toEqual(['M', 'S', 'K', 'E', 'Q', 'N']);
+    expect(lineStuffing(demo, 'MSK')).toEqual(['S', 'M', 'K', 'E', 'Q']) // 2026-12-06: bỏ N, thứ tự S M K E Q;
     expect(equipmentPrefill(demo, 'MSK', { size: '40', type: 'hc', isoCode: '45G1', manufactureYear: 2018, grade: 's' }))
       .toEqual({ size: '40', type: 'HC', isoCode: '45G1', manufactureYear: 2018, stuffingClass: 'S' });
     expect(equipmentPrefill(demo, 'MSK', { size: '50', isoCode: '45G', manufactureYear: 1900, grade: 'Z' }))
