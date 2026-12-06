@@ -8,7 +8,7 @@ import { matchContainerNo, normalizeContainerQuery } from '../../services/contai
 import { formatDateTime, parseDateTime, QUICK_RANGE_OPTIONS, quickRange, type QuickRangeKey } from '../../services/datetime';
 import { PhotoCamera } from '../../components/PhotoCamera';
 import { PhotoThumbs } from '../../components/EeirSurveyFields';
-import { CompactSelect, fabCls, Feedback, LocationText, Pager, usePageSize } from '../../components/shared';
+import { CompactSelect, fabCls, Feedback, LocationText, Pager, QUEUE_PAGE_SIZE } from '../../components/shared';
 import { getFieldQueue } from './FieldQueueWorkspaces';
 
 // ============================================================================
@@ -60,7 +60,7 @@ export const RepairMobile: React.FC<{ state: DepotState; onUpdateState: (s: Depo
   const term = normalizeContainerQuery(q);
   const shown = term ? rows.filter((r) => matchContainerNo(r.containerNo, term)) : rows;
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = usePageSize('mnr-danh-sach', 20);
+  const pageSize = QUEUE_PAGE_SIZE; // danh sách chờ mobile: tối đa 20 / trang
   const pages = Math.max(1, Math.ceil(shown.length / pageSize));
   const cur = Math.min(page, pages);
   const pageRows = shown.slice((cur - 1) * pageSize, cur * pageSize);
@@ -260,7 +260,7 @@ export const RepairMobile: React.FC<{ state: DepotState; onUpdateState: (s: Depo
         ))}
         {!shown.length && <li className="px-3 py-8 text-center text-xs text-ink-muted">Không có cont. Bấm + để nghiệm thu.</li>}
       </ul>
-      {shown.length > 0 && <Pager page={cur} pageCount={pages} total={shown.length} onPage={setPage} pageSize={pageSize} onPageSize={setPageSize} />}
+      {shown.length > 0 && <Pager page={cur} pageCount={pages} total={shown.length} onPage={setPage} pageSize={pageSize} />}
       <button type="button" onClick={() => openForm()} aria-label="Chụp ảnh nghiệm thu MNR"
         className={fabCls}>
         <Plus className="h-8 w-8" strokeWidth={3} />

@@ -5,14 +5,14 @@ import { shiftContainer } from '../../services/api';
 import { openRepairOrderOf, pendingRepairPlacement, REPAIR_PLACE_NOTE } from '../../services/repairPlacement';
 import { matchContainerNo, normalizeContainerQuery } from '../../services/containerSearch';
 import { formatDateTime } from '../../services/datetime';
-import { EMPTY_SLOT, Feedback, isSlotComplete, LocationText, Pager, primaryBtn, SlotPicker, SlotValue, usePageSize } from '../../components/shared';
+import { EMPTY_SLOT, Feedback, isSlotComplete, LocationText, Pager, primaryBtn, SlotPicker, SlotValue, usePageSize, QUEUE_PAGE_SIZE } from '../../components/shared';
 
 // XE NÂNG — MNR LIST / CHỜ HẠ SC (DEC-215): ô tìm 7 số → danh sách thẻ (chia trang) → chọn cont → vị trí khu sửa chữa → HẠ SỬA CHỮA
 export const RepairPlacementList: React.FC<{ state: DepotState; onUpdateState: (s: DepotState) => void; onOpenDossier?: (code: string) => void }> = ({ state, onUpdateState }) => {
   const queue = pendingRepairPlacement(state);
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = usePageSize('xe-nang-cho-ha-sc', 20);
+  const pageSize = QUEUE_PAGE_SIZE; // danh sách chờ mobile: tối đa 20 / trang
   const [selId, setSelId] = useState('');
   const [slot, setSlot] = useState<SlotValue>(EMPTY_SLOT);
   const [error, setError] = useState<string | null>(null);
@@ -107,7 +107,7 @@ export const RepairPlacementList: React.FC<{ state: DepotState; onUpdateState: (
             })}
             {!rows.length && <li className="px-3 py-8 text-center text-xs text-ink-muted">Không có cont chờ hạ sửa chữa.</li>}
           </ul>
-          {rows.length > 0 && <Pager page={cur} pageCount={pages} total={rows.length} onPage={setPage} pageSize={pageSize} onPageSize={setPageSize} />}
+          {rows.length > 0 && <Pager page={cur} pageCount={pages} total={rows.length} onPage={setPage} pageSize={pageSize} />}
         </div>
       )}
     </div>

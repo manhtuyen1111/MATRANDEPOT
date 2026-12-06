@@ -3,7 +3,7 @@ import { surveyCatalogOf } from '../../services/damageSteps';
 import { completeRackInspection, deleteGateInFieldRecord, recordGateInFieldStep, recordReleasePhotos, reinspectStockContainer } from '../../services/api';
 import { stockContainerFor } from '../../services/stockReinspection';
 import { EMPTY_INSPECTION, InspectionFields, InspectionValue, inspectionRemarks, isInspectionComplete } from '../../components/InspectionFields';
-import { fabCls, ContainerNo, LocationText, linkCls, PhotoGallery } from '../../components/shared';
+import { fabCls, ContainerNo, LocationText, linkCls, PhotoGallery, QUEUE_PAGE_SIZE } from '../../components/shared';
 import { EeirMoveLine } from '../../components/EeirMoveLine';
 import { eeirCurrentMove } from '../../services/carriers/maersk/eeir';
 import { PhotoCamera } from '../../components/PhotoCamera';
@@ -127,7 +127,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
   // Giám định sau: tìm + chia trang như Đã giám định
   const [rackQ, setRackQ] = useState('');
   const [rackPage, setRackPage] = useState(1);
-  const [rackSize, setRackSize] = usePageSize('giam-dinh-sau', 20);
+  const rackSize = QUEUE_PAGE_SIZE; // danh sách chờ mobile: tối đa 20 / trang
   const rackRows = rackQueue.filter((c) => matchContainerNo(c.containerNo, rackQ));
   const rackPages = Math.max(1, Math.ceil(rackRows.length / rackSize));
   const rackCur = Math.min(rackPage, rackPages);
@@ -533,7 +533,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
               </div>
             );
           })}
-          {rackRows.length > 0 && <Pager page={rackCur} pageCount={rackPages} total={rackRows.length} onPage={setRackPage} pageSize={rackSize} onPageSize={setRackSize} />}
+          {rackRows.length > 0 && <Pager page={rackCur} pageCount={rackPages} total={rackRows.length} onPage={setRackPage} pageSize={rackSize} />}
         </div>
       )}
 

@@ -27,9 +27,12 @@ import {
   BlockIcon,
   blockLabel,
   yardStatusTone,
+  QUEUE_PAGE_SIZE,
+  useQueuePage,
 } from '../../components/shared';
 import { matchContainerNo } from '../../services/containerSearch';
 import { formatDateTime } from '../../services/datetime';
+import { LOCATION_ACTION_LABELS } from '../../services/reports';
 
 const PAGE_SIZE = 20;
 // DEC-092: phần chi tiết vị trí "17-02-02" (bỏ chiều không có) — đi sau ô tên Block rộng cố định
@@ -46,7 +49,6 @@ export const YardShiftWorkspace: React.FC<{
   const [search, setSearch] = useState(initialSearch);
   const [size, setSize] = useState('ALL');
   const [progress, setProgress] = useState<'ALL' | YardProgress>('ALL'); // DEC-202: lọc theo 1 tiến độ chờ thực tế
-  const [shown, setShown] = useState(PAGE_SIZE);
   // DEC-092: ô tên Block rộng đúng bằng mã Block dài nhất (đơn vị ch, chữ đều nét) → các phần Bay-Row-Tier thẳng cột
   const blockCh = Math.max(4, ...state.yardBlocks.map((b) => blockLabel(b.blockCode).length)) + 2; // DEC-136: icon thay chữ BLOCK-
   const [selectedId, setSelectedId] = useState('');
@@ -65,6 +67,7 @@ export const YardShiftWorkspace: React.FC<{
         .sort((a, b) => a.containerNo.localeCompare(b.containerNo)),
     [state.containers, state.gateOutOrders, search, size, progress]
   );
+  const yardPage = useQueuePage(inYard); // tối đa 20 / trang (thay Xem thêm)
   const selected = state.containers.find((c) => c.id === selectedId);
   // 2026-12-05: LỊCH SỬ ĐẢO CHUYỂN (thẻ, chia trang) — chỉ cont còn trong bãi (đã OUT thì mất khỏi lịch sử)
   const stillIn = new Set(state.containers.filter((c) => c.status !== 'GATED_OUT').map((c) => c.masterDossierCode));
@@ -72,11 +75,12 @@ export const YardShiftWorkspace: React.FC<{
     .filter((h) => h.actionType === 'YARD_SHIFT' && stillIn.has(h.masterDossierCode))
     .sort((a, b) => (b.performedAt || '').localeCompare(a.performedAt || ''));
   const [histPage, setHistPage] = useState(1);
-  const [histSize, setHistSize] = usePageSize('dao-chuyen-lich-su', 20);
+  const [histCode, setHistCode] = useState<string | null>(null); // cont đang xem lịch sử vị trí
+  const histSize = QUEUE_PAGE_SIZE; // danh sách chờ mobile: tối đa 20 / trang
   const histPages = Math.max(1, Math.ceil(history.length / histSize));
   const histRows = history.slice((Math.min(histPage, histPages) - 1) * histSize, Math.min(histPage, histPages) * histSize);
   const searching = search.trim().length > 0;
-  const resetPage = () => setShown(PAGE_SIZE);
+  const resetPage = () => undefined; // trang tự về hợp lệ khi lọc (useQueuePage)
 
   const handleShift = () => {
     if (!selected) return;
@@ -177,7 +181,7 @@ export const YardShiftWorkspace: React.FC<{
         {inYard.length === 0 ? (
           <li className="rounded-lg border border-dashed border-line-strong bg-white p-6 text-center text-xs text-ink-muted">Không có container phù hợp.</li>
         ) : (
-          inYard.slice(0, shown).map((c) => {
+          yardPage.rows.map((c) => {
             const cond = yardCondition(c);
             const prog = yardProgress(state, c);
             return (
@@ -230,11 +234,7 @@ export const YardShiftWorkspace: React.FC<{
           })
         )}
       </ul>}
-      {searching && !selected && inYard.length > shown && (
-        <button type="button" onClick={() => setShown((n) => n + PAGE_SIZE)} className={`${secondaryBtn} w-full`}>
-          Xem thêm ({inYard.length - shown})
-        </button>
-      )}
+      {searching && !selected && yardPage.pager}
 
       {/* LỊCH SỬ ĐẢO CHUYỂN — thẻ 2 dòng như Giám định / Hạ vỏ, chia trang (Pager chung toàn app) */}
       {!searching && !selected && (
@@ -248,7 +248,7 @@ export const YardShiftWorkspace: React.FC<{
               const c = state.containers.find((x) => x.masterDossierCode === h.masterDossierCode && x.status !== 'GATED_OUT');
               return (
                 <li key={h.id}>
-                  <button type="button" onClick={() => onOpenDossier?.(h.masterDossierCode)} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left active:bg-canvas" data-testid="shift-history-row">
+                  <button type="button" onClick={() => setHistCode(h.masterDossierCode)} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left active:bg-canvas" data-testid="shift-history-row">
                     <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-navy-50 text-[11px] font-extrabold text-navy-700">
                       ĐC
                       <span className="absolute -left-1 -top-1 grid h-3.5 w-3.5 place-items-center rounded-full bg-success-fg text-white ring-2 ring-white"><Check className="h-2.5 w-2.5" strokeWidth={3.5} /></span>
@@ -270,8 +270,54 @@ export const YardShiftWorkspace: React.FC<{
             })}
             {!history.length && <li className="px-3 py-8 text-center text-xs text-ink-muted">Chưa có đảo chuyển. Gõ số cont ở ô trên để đảo chuyển.</li>}
           </ul>
-          {history.length > 0 && <Pager page={Math.min(histPage, histPages)} pageCount={histPages} total={history.length} onPage={setHistPage} pageSize={histSize} onPageSize={setHistSize} />}
+          {history.length > 0 && <Pager page={Math.min(histPage, histPages)} pageCount={histPages} total={history.length} onPage={setHistPage} pageSize={histSize} />}
         </div>
-      )}    </div>
+      )}
+      {/* 2026-12-06 (người dùng): bấm cont trong Lịch sử đảo chuyển → lịch sử vị trí của RIÊNG cont đó
+          (Tác nghiệp / Thời gian / Mô tả vị trí cũ → mới / Người tác nghiệp) */}
+      {histCode && (() => {
+        const rows = state.locationHistory
+          .filter((h) => h.masterDossierCode === histCode)
+          .sort((a, b) => (b.performedAt || '').localeCompare(a.performedAt || ''));
+        const no = rows[0]?.containerNo || state.containers.find((c) => c.masterDossierCode === histCode)?.containerNo || '';
+        return (
+          <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/40 sm:items-center" onClick={() => setHistCode(null)} data-testid="shift-cont-history">
+            <div className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl bg-white sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
+              <div className="flex items-center gap-2 border-b border-line px-3 py-2.5">
+                <History className="h-4 w-4 text-ink-muted" />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-mono text-base font-bold text-ink">{no}</span>
+                  <span className="block text-[11px] text-ink-muted">Lịch sử vị trí · {rows.length} lần</span>
+                </span>
+                <button type="button" onClick={() => setHistCode(null)} aria-label="Đóng" className="rounded-md p-1.5 text-ink-muted hover:bg-canvas"><X className="h-4 w-4" /></button>
+              </div>
+              <ul className="flex-1 divide-y divide-line overflow-y-auto">
+                {rows.map((h) => (
+                  <li key={h.id} className="space-y-0.5 px-3 py-2.5 text-xs">
+                    <span className="flex items-center gap-2">
+                      <span className="font-bold text-ink">{LOCATION_ACTION_LABELS[h.actionType] || h.actionType}</span>
+                      <span className="ml-auto font-mono text-ink-muted">{formatDateTime(h.performedAt)}</span>
+                    </span>
+                    <span className="block font-mono font-semibold text-ink">
+                      {h.fromLocation ? blockLabel(h.fromLocation) : '—'} → {h.toLocation ? blockLabel(h.toLocation) : '—'}
+                    </span>
+                    <span className="flex items-center gap-2 text-[11px] text-ink-muted">
+                      <span className="min-w-0 truncate">{h.reason || ''}</span>
+                      <span className="ml-auto shrink-0">{h.performedBy || '-'}</span>
+                    </span>
+                  </li>
+                ))}
+                {!rows.length && <li className="px-3 py-6 text-center text-xs text-ink-muted">Chưa có lịch sử vị trí.</li>}
+              </ul>
+              {onOpenDossier && (
+                <div className="border-t border-line p-2.5">
+                  <button type="button" onClick={() => { const c = histCode; setHistCode(null); onOpenDossier(c); }} className={`${secondaryBtn} w-full justify-center`}>Mở hồ sơ container</button>
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      })()}
+    </div>
   );
 };

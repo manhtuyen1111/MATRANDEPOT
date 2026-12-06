@@ -5,7 +5,7 @@ import { conditionLabel } from '../../types/depot';
 import { pendingReleasePhotos, releaseContainerOf } from '../../services/releasePhoto';
 import { matchContainerNo, normalizeContainerQuery } from '../../services/containerSearch';
 import { formatDateTime } from '../../services/datetime';
-import { LocationText, Pager, usePageSize , ConditionBadge } from '../../components/shared';
+import { LocationText, Pager, usePageSize , ConditionBadge, QUEUE_PAGE_SIZE } from '../../components/shared';
 
 // ============================================================================
 // GIÁM ĐỊNH — CẤP VỎ (người dùng 2026-12-05: giao diện như màn Đảo chuyển của Xe nâng)
@@ -15,7 +15,7 @@ import { LocationText, Pager, usePageSize , ConditionBadge } from '../../compone
 export const ReleasePhotoQueue: React.FC<{ state: DepotState; onPick: (containerNo: string) => void }> = ({ state, onPick }) => {
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = usePageSize('giam-dinh-cap-vo-cho-chup', 20);
+  const pageSize = QUEUE_PAGE_SIZE; // danh sách chờ mobile: tối đa 20 / trang
   const queue = pendingReleasePhotos(state).sort((a, b) => (a.confirmedAt || a.createdAt).localeCompare(b.confirmedAt || b.createdAt));
   const term = normalizeContainerQuery(q);
   const rows = term ? queue.filter((o) => matchContainerNo(o.containerNo, term)) : queue;
@@ -79,7 +79,7 @@ export const ReleasePhotoQueue: React.FC<{ state: DepotState; onPick: (container
           })}
           {!rows.length && <li className="px-3 py-8 text-center text-xs text-ink-muted">{term ? `Không có cont "${q}" chờ chụp ảnh cấp vỏ.` : 'Không có cont chờ chụp ảnh cấp vỏ.'}</li>}
         </ul>
-        {rows.length > 0 && <Pager page={cur} pageCount={pages} total={rows.length} onPage={setPage} pageSize={pageSize} onPageSize={setPageSize} />}
+        {rows.length > 0 && <Pager page={cur} pageCount={pages} total={rows.length} onPage={setPage} pageSize={pageSize} />}
       </div>
     </div>
   );

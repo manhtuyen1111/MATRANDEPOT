@@ -240,7 +240,8 @@ function assertManufactureYear(value: number | undefined): number {
 export function pendingRackInspections(state: DepotState): ContainerRecord[] {
   return state.containers
     .filter((c) => c.status !== 'GATED_OUT' && c.conditionClass === CONDITION_DEFERRED)
-    .sort((a, b) => new Date(b.gateInAt).getTime() - new Date(a.gateInAt).getTime());
+    // 2026-12-06 (người dùng): chờ lâu nhất lên đầu
+    .sort((a, b) => new Date(a.gateInAt).getTime() - new Date(b.gateInAt).getTime());
 }
 
 export function completeRackInspection(

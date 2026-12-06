@@ -13,7 +13,7 @@ import { DepotState } from '../../services/depotStore';
 import { openVesselLists, sortVesselItems, VesselFieldStep, vesselStepInfo, vesselStepSummary } from '../../services/vessel';
 import { formatDateTime } from '../../services/datetime';
 import { stuffingDescriptions, stuffingOptions } from '../../services/stuffing';
-import { ConditionBadge, linkCls, EMPTY_SLOT, Feedback, inputCls, isSlotComplete, labelCls, Pager, primaryBtn, SlotPicker, SlotValue, usePageSize } from '../../components/shared';
+import { ConditionBadge, linkCls, EMPTY_SLOT, Feedback, inputCls, isSlotComplete, labelCls, Pager, primaryBtn, SlotPicker, SlotValue, usePageSize, QUEUE_PAGE_SIZE } from '../../components/shared';
 import { ChoiceButtons } from './VesselShared';
 import { EMPTY_INSPECTION, InspectionFields, InspectionValue, inspectionRemarks, isInspectionComplete } from '../../components/InspectionFields';
 import { CONTAINER_SEARCH_HINT, containerSerial as containerSerialOf, matchContainerNo } from '../../services/containerSearch';
@@ -57,7 +57,7 @@ export const VesselFieldMobile: React.FC<{
   const [shown, setShown] = useState(PAGE);
   const [showInfo, setShowInfo] = useState(false); // thẻ tàu: mặc định thu gọn
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = usePageSize('tau-hien-truong', 20);
+  const pageSize = QUEUE_PAGE_SIZE; // danh sách chờ mobile: tối đa 20 / trang
   const [recent, setRecent] = useState<{ no: string; truck?: string; at: string; code?: string }[]>([]);
   const [truckNo, setTruckNo] = useState('');
   const [insp, setInsp] = useState<InspectionValue>(EMPTY_INSPECTION); // UI-02: form Giám định dùng chung
@@ -337,7 +337,7 @@ export const VesselFieldMobile: React.FC<{
                 })}
               </ul>
             )}
-            {shownRows.length > 0 && <Pager page={Math.min(page, Math.max(1, Math.ceil(shownRows.length / pageSize)))} pageCount={Math.max(1, Math.ceil(shownRows.length / pageSize))} total={shownRows.length} onPage={setPage} pageSize={pageSize} onPageSize={setPageSize} />}
+            {shownRows.length > 0 && <Pager page={Math.min(page, Math.max(1, Math.ceil(shownRows.length / pageSize)))} pageCount={Math.max(1, Math.ceil(shownRows.length / pageSize))} total={shownRows.length} onPage={setPage} pageSize={pageSize} />}
 
           </div>
         </>

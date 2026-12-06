@@ -27,6 +27,7 @@ import { linkCls,
   SlotValue,
   LocationText,
 ConditionBadge,
+  useQueuePage,
 } from '../../components/shared';
 import { CONTAINER_SEARCH_HINT, matchContainerNo } from '../../services/containerSearch';
 
@@ -103,7 +104,8 @@ export const FieldQueueWorkspaces: React.FC<Props> = ({ mode, state, onUpdateSta
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  const queue = getFieldQueue(state, mode);
+  const queue = getFieldQueue(state, mode); // việc chờ lâu nhất lên đầu (sortFifo)
+  const queuePage = useQueuePage(queue); // tối đa 20 / trang
   const title = TITLES[mode];
 
   useEffect(() => {
@@ -459,7 +461,7 @@ export const FieldQueueWorkspaces: React.FC<Props> = ({ mode, state, onUpdateSta
             {queue.length === 0 ? (
               <li className="p-6 text-center text-xs text-ink-muted">Không có container nào trong danh sách chờ.</li>
             ) : (
-              queue.map((c) => (
+              queuePage.rows.map((c) => (
                 <li key={c.id}>
                   <QueueListRow
                     state={state}
@@ -483,6 +485,7 @@ export const FieldQueueWorkspaces: React.FC<Props> = ({ mode, state, onUpdateSta
             )}
           </ul>
         )}
+        {showList && queuePage.pager}
       </div>}
     </div>
   );

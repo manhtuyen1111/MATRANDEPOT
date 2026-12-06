@@ -5,7 +5,7 @@ import type { GateInOrder, GateOutOrder } from '../../types/depot';
 import { conditionLabel } from '../../types/depot';
 import { formatDateTime, parseDateTime, QUICK_RANGE_OPTIONS, quickRange, type QuickRangeKey } from '../../services/datetime';
 import { pendingReleasePhotos, releaseContainerOf } from '../../services/releasePhoto';
-import { ExportExcelButton, Pager, usePageSize , ConditionBadge } from '../../components/shared';
+import { ExportExcelButton, Pager, usePageSize , ConditionBadge, QUEUE_PAGE_SIZE } from '../../components/shared';
 import { createPortal } from 'react-dom';
 
 // ============================================================================
@@ -86,7 +86,7 @@ export const InspectionHistoryList: React.FC<{
     return { from: parseDateTime(r.dateFrom), to: parseDateTime(r.dateTo, 'end') };
   }, [range]);
   const term = q.trim().toUpperCase();
-  const rows = all.filter((r) => {
+  const filtered = all.filter((r) => {
     if (move !== 'ALL' && r.kind !== move) return false;
     if (only === 'IN' && outDossiers.has(r.dossier)) return false; // cont đã OUT khỏi bãi → ẩn
     if (only === 'IN' && r.condition === 'W-SURVEY') return false; // còn chờ GIÁM ĐỊNH SAU → ở tab Giám định sau; xong mới sang Đã giám định
@@ -96,10 +96,15 @@ export const InspectionHistoryList: React.FC<{
     const t = new Date(r.at);
     return t >= from && t <= to;
   });
+  // 2026-12-06 (người dùng): việc CÒN CHỜ lên đầu — chờ lâu nhất trước; việc đã xong bên dưới (mới nhất trước)
+  const rows = [
+    ...filtered.filter((r) => !r.done).sort((a, b) => (a.at || '').localeCompare(b.at || '')),
+    ...filtered.filter((r) => r.done),
+  ];
   const waiting = rows.filter((r) => !r.done).length;
   // Chia trang thống nhất toàn app (Pager — 20 / 50 / 100 dòng)
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = usePageSize('giam-dinh-danh-sach', 20);
+  const pageSize = QUEUE_PAGE_SIZE; // danh sách chờ mobile: tối đa 20 / trang
   const pages = Math.max(1, Math.ceil(rows.length / pageSize));
   const cur = Math.min(page, pages);
   const pageRows = rows.slice((cur - 1) * pageSize, cur * pageSize);
@@ -160,7 +165,7 @@ export const InspectionHistoryList: React.FC<{
         ))}
         {!rows.length && <li className="px-3 py-8 text-center text-xs text-ink-muted">Không có phiếu. Bấm + để giám định mới.</li>}
       </ul>
-      {rows.length > 0 && <Pager page={cur} pageCount={pages} total={rows.length} onPage={setPage} pageSize={pageSize} onPageSize={setPageSize} />}
+      {rows.length > 0 && <Pager page={cur} pageCount={pages} total={rows.length} onPage={setPage} pageSize={pageSize} />}
     </div>
   );
 };

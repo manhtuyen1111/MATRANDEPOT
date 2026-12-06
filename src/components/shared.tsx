@@ -792,6 +792,18 @@ export function usePageSize(screenKey: string, fallback = 50): [number, (n: numb
   return [size, update];
 }
 
+// 2026-12-06 (người dùng): DANH SÁCH CHỜ MOBILE — phân trang tối đa 20 tác nghiệp / trang (Pager chung, không chọn số dòng);
+//   thứ tự: việc chờ LÂU NHẤT lên đầu, việc mới xuống dưới (người gọi tự sắp xếp trước khi đưa vào).
+export const QUEUE_PAGE_SIZE = 20;
+export function useQueuePage<T>(items: T[]): { rows: T[]; pager: React.ReactNode } {
+  const [page, setPage] = React.useState(1);
+  const pageCount = Math.max(1, Math.ceil(items.length / QUEUE_PAGE_SIZE));
+  const cur = Math.min(page, pageCount);
+  const rows = items.slice((cur - 1) * QUEUE_PAGE_SIZE, cur * QUEUE_PAGE_SIZE);
+  const pager = items.length > 0 ? <Pager page={cur} pageCount={pageCount} total={items.length} onPage={setPage} pageSize={QUEUE_PAGE_SIZE} /> : null;
+  return { rows, pager };
+}
+
 // DEC-080: CHI TIẾT 1 DÒNG — cửa sổ trượt bên phải; danh sách vẫn thấy phía sau; đóng bằng X / Esc / bấm ra ngoài
 export const DetailDrawer: React.FC<{
   open: boolean;
