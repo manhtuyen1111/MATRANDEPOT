@@ -53,6 +53,8 @@ export function reinspectStockContainer(
     });
   }
   if (input.conditionClass !== 'AV' && input.conditionClass !== 'DAMAGE') throw new Error('Cont đang tồn bãi: chọn TRẠNG THÁI AV hoặc DAMAGE.');
+  // Rà soát 2026-12-06: cont đã lập lệnh cấp → không giám định lại (hủy lệnh cấp trước)
+  if (c.status === 'ALLOCATED') throw new Error(`Container ${c.containerNo} đã lập lệnh cấp — hủy lệnh cấp trước khi giám định lại.`);
   if (c.conditionClass === 'DAMAGE' && input.conditionClass === 'AV') {
     throw new Error(`Container ${c.containerNo} đang DAMAGE (chờ báo giá / sửa chữa) — không chuyển AV bằng giám định; AV sau khi sửa chữa xong.`);
   }

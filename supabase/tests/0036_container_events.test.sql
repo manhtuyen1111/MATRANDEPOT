@@ -1,7 +1,7 @@
 -- pgTAP — DEC-221: nhật ký cập nhật cont trong bãi (container_events) + Tồn vỏ DAMAGE → AV (yard_set_condition_av).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(9);
+select plan(11);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000f1', 'vp21@matrandepot.local'),
@@ -38,6 +38,12 @@ select public.toggle_container_hold('TTLU0000001', false, 'HÃNG ĐỒNG Ý');
 select lives_ok($$ select public.yard_set_condition_av(gen_random_uuid(), (select id from t), 'Hãng xác nhận không sửa') $$, 'Văn phòng chuyển AV có lý do');
 select is((select condition_class::text from public.containers where id = (select id from t)), 'AV', 'Cont thành AV');
 select is((select work_status::text from public.work_orders where code = 'INSP-HV-TTLU0000001'), 'CANCELLED', 'Đóng hàng chờ Báo giá');
+select ok(not (select needs_repair from public.containers where id = (select id from t)), 'Hết chờ sửa chữa');
+update public.containers set status = 'ALLOCATED' where id = (select id from t);
+select pg_temp.login('00000000-0000-0000-0000-0000000000f2');
+select throws_like($$ select public.reinspect_stock_container(gen_random_uuid(), (select id from t), 'DAMAGE', null, 2018, array['Móp']) $$, '%đã lập lệnh cấp%', 'Cont đã lập lệnh cấp không giám định gộp');
+update public.containers set status = 'IN_YARD' where id = (select id from t);
+select pg_temp.login('00000000-0000-0000-0000-0000000000f1');
 select throws_like($$ select public.yard_set_condition_av(gen_random_uuid(), (select id from t), 'x') $$, '%không ở trạng thái DAMAGE%', 'Không còn DAMAGE → chặn');
 
 select is((select array_agg(task order by id) from public.container_events where dossier_code = 'HV-TTLU0000001'),

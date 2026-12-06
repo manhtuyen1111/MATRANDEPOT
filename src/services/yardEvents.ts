@@ -24,7 +24,7 @@ export function setContainerConditionAv(state: DepotState, input: { containerId:
   if (c.conditionClass !== 'DAMAGE') throw new Error(`Container ${c.containerNo} không ở trạng thái DAMAGE.`);
   const now = nowIso();
   const actor = state.currentUser.fullName;
-  let next = updateContainerById(state, c.id, { conditionClass: 'AV', damageRemarks: [], needsQuotation: false, releaseDamage: undefined });
+  let next = updateContainerById(state, c.id, { conditionClass: 'AV', damageRemarks: [], needsQuotation: false, needsRepair: false, releaseDamage: undefined });
   next = {
     ...next,
     workOrders: next.workOrders.map((w) =>

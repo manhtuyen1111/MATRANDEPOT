@@ -3150,3 +3150,95 @@ describe('DEC-221 — Nhật ký cont trong bãi + Tồn vỏ chuyển AV', () =
     for (const t of ['Văn phòng — Ghi chú', 'Văn phòng — Khóa container', 'Văn phòng — Mở khóa container', 'Văn phòng — Cập nhật trạng thái', 'Giám định — Giám định cont tồn bãi']) expect(rows).toContain(t);
   });
 });
+
+// ============================================================================
+// VÒNG ĐỜI CONT (rà soát 2026-12-06): vào bãi → các bộ phận → ra bãi → vào lại; tình huống chéo giữa tính năng
+// ============================================================================
+describe('Vòng đời cont — từ lúc vào đến lúc ra, tình huống chéo', () => {
+  const release = (s: DepotState, no: string, bk = 'BK-VD-01') =>
+    createReleaseOrder(as(s, 'usr-office'), { bookingNo: bk, customerName: VIETLOG, containerNo: no, truckNo: '15H-1', driverPhone: '0987654321', feeCatalogIds: [FEE_LOLO_40HC_MSK] });
+  const REPAIR = (no: string) => ({ containerNo: no, teamId: 'rt-1', memberIds: ['rtm-1'], photos: ['data:image/jpeg;base64,A1'] });
+
+  it('AV có vệ sinh: Giám định → VP → TTS → Vệ sinh → Xe nâng → Cấp → OUT → vào lại tạo HV- mới (không gộp)', async () => {
+    const m = await import('../src/services/stockReinspection');
+    let { state: s, order } = gateInTts(createInitialState(), 'MSKU7654321', { cleaningItems: ['WP'] });
+    s = completeCleaningTask(as(s, 'usr-cleaning'), { containerNo: 'MSKU7654321' });
+    s = placeInYard(s, 'MSKU7654321');
+    s = release(s, 'MSKU7654321');
+    s = confirmReleasePayment(as(s, 'usr-office'), { gateOutOrderId: s.gateOutOrders[0].id, paymentCategory: 'TTS', ttsNote: 'x' });
+    s = executeGateOut(as(s, 'usr-forklift'), { containerNo: 'MSKU7654321' });
+    expect(m.stockContainerFor(s, 'MSKU7654321')).toBeUndefined();
+    const { state: s2, order: o2 } = gateInTts(s, 'MSKU7654321');
+    expect(o2.masterDossierCode).not.toBe(order.masterDossierCode);
+    expect(s2.containers.filter((c) => c.containerNo === 'MSKU7654321' && c.status !== 'GATED_OUT')).toHaveLength(1);
+  });
+
+  it('DAMAGE → Báo giá → Sửa chữa → AV → Giám định lại ra DAMAGE → Báo giá + Sửa chữa lần 2 → AV', async () => {
+    const m = await import('../src/services/stockReinspection');
+    let { state: s } = gateInTts(createInitialState(), 'MSKU1234567', { conditionClass: 'DAMAGE', damageRemarks: ['Móp vách'] });
+    s = placeInYard(s, 'MSKU1234567');
+    s = approveDamageQuotation(as(s, 'usr-quotation'), { containerNo: 'MSKU1234567', quotationItems: ['Móp vách'], laborHours: 2 });
+    s = completeRepairTask(as(s, 'usr-repair'), REPAIR('MSKU1234567'));
+    const c = m.stockContainerFor(s, 'MSKU1234567')!;
+    expect(c.conditionClass).toBe('AV');
+    s = m.reinspectStockContainer(as(s, 'usr-inspector'), { containerId: c.id, conditionClass: 'DAMAGE', damageRemarks: ['Thủng nóc'], stuffingClass: 'E', manufactureYear: 2019 });
+    expect(s.containers.find((x) => x.id === c.id)!.needsQuotation).toBe(true);
+    s = approveDamageQuotation(as(s, 'usr-quotation'), { containerNo: 'MSKU1234567', quotationItems: ['Thủng nóc'], laborHours: 1 });
+    expect(s.containers.find((x) => x.id === c.id)!.needsRepair).toBe(true);
+    s = completeRepairTask(as(s, 'usr-repair'), REPAIR('MSKU1234567'));
+    const after = s.containers.find((x) => x.id === c.id)!;
+    expect(after).toMatchObject({ conditionClass: 'AV', needsRepair: false, needsQuotation: false });
+    expect(s.workOrders.filter((w) => w.masterDossierCode === c.masterDossierCode && w.category === 'REPAIR' && w.workStatus === 'COMPLETED')).toHaveLength(2);
+  });
+
+  it('Cont đã lập lệnh cấp: giám định gộp ra DAMAGE bị chặn (phải hủy lệnh trước)', async () => {
+    const m = await import('../src/services/stockReinspection');
+    let { state: s } = gateInTts(createInitialState(), 'MSKU7654321');
+    s = placeInYard(s, 'MSKU7654321');
+    s = release(s, 'MSKU7654321');
+    const c = m.stockContainerFor(s, 'MSKU7654321')!;
+    expect(c.status).toBe('ALLOCATED');
+    expect(() => m.reinspectStockContainer(as(s, 'usr-inspector'), { containerId: c.id, conditionClass: 'DAMAGE', damageRemarks: ['Móp'], stuffingClass: 'E', manufactureYear: 2019 })).toThrow(/lệnh cấp/);
+  });
+
+  it('Tồn vỏ chuyển AV khi đang chờ sửa chữa: đóng phiếu sửa chữa, cont cấp được', async () => {
+    const ye = await import('../src/services/yardEvents');
+    let { state: s } = gateInTts(createInitialState(), 'MSKU1234567', { conditionClass: 'DAMAGE', damageRemarks: ['Móp vách'] });
+    s = placeInYard(s, 'MSKU1234567');
+    s = approveDamageQuotation(as(s, 'usr-quotation'), { containerNo: 'MSKU1234567', quotationItems: ['Móp vách'], laborHours: 2 });
+    const c = s.containers.find((x) => x.containerNo === 'MSKU1234567' && x.status !== 'GATED_OUT')!;
+    s = ye.setContainerConditionAv(as(s, 'usr-office'), { containerId: c.id, reason: 'Hãng cho cấp nguyên trạng' });
+    const after = s.containers.find((x) => x.id === c.id)!;
+    expect(after.needsRepair).toBe(false);
+    expect(s.workOrders.filter((w) => w.masterDossierCode === c.masterDossierCode && w.category === 'REPAIR').every((w) => w.workStatus === 'CANCELLED')).toBe(true);
+    s = release(s, 'MSKU1234567');
+    expect(s.gateOutOrders[0].containerNo).toBe('MSKU1234567');
+  });
+
+  it('Cont bị khóa: không cấp được; mở khóa xong cấp được; hồ sơ ghi đủ khóa / mở khóa', async () => {
+    const dh = await import('../src/services/dossierHistory');
+    let { state: s } = gateInTts(createInitialState(), 'MSKU7654321');
+    s = placeInYard(s, 'MSKU7654321');
+    s = toggleContainerHold(as(s, 'usr-office'), { containerNo: 'MSKU7654321', hold: true, reason: 'CHỜ HÃNG' });
+    expect(() => release(s, 'MSKU7654321')).toThrow();
+    s = toggleContainerHold(as(s, 'usr-office'), { containerNo: 'MSKU7654321', hold: false, reason: 'HÃNG OK' });
+    s = release(s, 'MSKU7654321');
+    const c = s.containers.find((x) => x.containerNo === 'MSKU7654321' && x.status !== 'GATED_OUT')!;
+    const tasks = dh.dossierHistory(s, dh.resolveDossier(s, c.masterDossierCode)!).rows.map((r) => r.task);
+    expect(tasks).toEqual(expect.arrayContaining(['Khóa container', 'Mở khóa container']));
+  });
+
+  it('Đảo chuyển + sửa vị trí đều có dòng trong hồ sơ (vị trí cũ → mới, người làm)', async () => {
+    const dh = await import('../src/services/dossierHistory');
+    let { state: s } = gateInTts(createInitialState(), 'MSKU7654321');
+    s = placeInYard(s, 'MSKU7654321', { blockCode: 'BLOCK-B' });
+    const c0 = s.containers.find((x) => x.containerNo === 'MSKU7654321' && x.status !== 'GATED_OUT')!;
+    s = shiftContainer(as(s, 'usr-forklift'), { containerId: c0.id, blockCode: 'BLOCK-A', bay: '01', row: '01', tier: '01', note: 'Dồn bãi' });
+    const c = c0;
+    const rows = dh.dossierHistory(s, dh.resolveDossier(s, c.masterDossierCode)!).rows.filter((r) => r.dept === 'Xe nâng');
+    expect(rows.length).toBeGreaterThanOrEqual(2);
+    const shift = rows[rows.length - 1];
+    expect(shift.location?.to).toBeTruthy();
+    expect(shift.staff).not.toBe('-');
+  });
+});
