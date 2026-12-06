@@ -3191,14 +3191,18 @@ describe('Vòng đời cont — từ lúc vào đến lúc ra, tình huống ch�
     expect(s.workOrders.filter((w) => w.masterDossierCode === c.masterDossierCode && w.category === 'REPAIR' && w.workStatus === 'COMPLETED')).toHaveLength(2);
   });
 
-  it('Cont đã lập lệnh cấp: giám định gộp ra DAMAGE bị chặn (phải hủy lệnh trước)', async () => {
+  it('Cont đã lập lệnh cấp: giám định ra DAMAGE → PHÁT SINH CẤP VỎ, Xe nâng không xuất, Văn phòng đổi container', async () => {
     const m = await import('../src/services/stockReinspection');
+    const ops = await import('../src/services/depotOperations');
     let { state: s } = gateInTts(createInitialState(), 'MSKU7654321');
     s = placeInYard(s, 'MSKU7654321');
     s = release(s, 'MSKU7654321');
+    s = confirmReleasePayment(as(s, 'usr-office'), { gateOutOrderId: s.gateOutOrders[0].id, paymentCategory: 'TTS', ttsNote: 'x' });
     const c = m.stockContainerFor(s, 'MSKU7654321')!;
-    expect(c.status).toBe('ALLOCATED');
-    expect(() => m.reinspectStockContainer(as(s, 'usr-inspector'), { containerId: c.id, conditionClass: 'DAMAGE', damageRemarks: ['Móp'], stuffingClass: 'E', manufactureYear: 2019 })).toThrow(/lệnh cấp/);
+    s = m.reinspectStockContainer(as(s, 'usr-inspector'), { containerId: c.id, conditionClass: 'DAMAGE', damageRemarks: ['Móp'], stuffingClass: 'E', manufactureYear: 2019 });
+    expect(s.containers.find((x) => x.id === c.id)).toMatchObject({ conditionClass: 'DAMAGE', releaseDamage: true });
+    expect(() => executeGateOut(as(s, 'usr-forklift'), { containerNo: 'MSKU7654321' })).toThrow(/HƯ HỎNG/);
+    expect(ops.canSwapGateOut(s.gateOutOrders[0])).toBe(true);
   });
 
   it('Tồn vỏ chuyển AV khi đang chờ sửa chữa: đóng phiếu sửa chữa, cont cấp được', async () => {

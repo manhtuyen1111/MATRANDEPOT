@@ -1655,6 +1655,10 @@ export function executeGateOut(
   }
   const swapBlocker = swapPlacementBlocker(state, order); // DEC-186
   if (swapBlocker) throw new Error(swapBlocker);
+  // Người dùng 2026-12-06: giám định phát hiện hư sau khi lập lệnh → không xuất, Văn phòng đổi container khác
+  if (container.releaseDamage && container.conditionClass === 'DAMAGE') {
+    throw new Error(`Container ${container.containerNo} bị phát hiện HƯ HỎNG khi giám định — không xuất; Văn phòng đổi container khác cho lệnh ${order.gateOutCode}.`);
+  }
   if (container.isOnHold) {
     throw new Error(`Điều kiện 2 thất bại: Container ${container.containerNo} đang bị KHÓA (${container.holdReason}).`);
   }

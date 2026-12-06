@@ -76,7 +76,8 @@ end $$;
 revoke execute on function public.yard_set_condition_av(uuid, uuid, text) from public, anon, authenticated;
 grant execute on function public.yard_set_condition_av(uuid, uuid, text) to authenticated;
 
--- 3) Rà soát 2026-12-06 (DEC-220): cont đã lập lệnh cấp không giám định gộp lại (thay nội dung hàm của migration 20261206000002, giữ chữ ký + quyền)
+-- 3) Người dùng 2026-12-06 (DEC-220): cont ĐÃ LẬP LỆNH CẤP giám định ra DAMAGE → vẫn chuyển DAMAGE, gắn release_damage (PHÁT SINH CẤP VỎ);
+--    Xe nâng không xuất được, Văn phòng đổi container khác (DEC-185 / DEC-192). Thay nội dung hàm của migration 20261206000002 (giữ chữ ký + quyền).
 create or replace function public.reinspect_stock_container(
   p_request_id uuid, p_container_id uuid, p_condition public.condition_class, p_stuffing text, p_manufacture_year int,
   p_damage_remarks text[] default '{}', p_door_photo_path text default null, p_survey jsonb default null
@@ -100,8 +101,7 @@ begin
   c := public.lock_container_by_id(p_container_id);
   if c.id is null or c.status = 'GATED_OUT' then raise exception 'Không tìm thấy container đang tồn bãi.'; end if;
   if c.condition_class = 'W-SURVEY' then raise exception 'Container % là GIÁM ĐỊNH SAU — dùng giám định trên kệ.', c.container_no; end if;
-  -- rà soát 2026-12-06: cont đã lập lệnh cấp → không giám định lại
-  if c.status = 'ALLOCATED' then raise exception 'Container % đã lập lệnh cấp — hủy lệnh cấp trước khi giám định lại.', c.container_no; end if;
+
   if p_condition not in ('AV', 'DAMAGE') then raise exception 'Cont đang tồn bãi: chọn TRẠNG THÁI AV hoặc DAMAGE.'; end if;
   if c.condition_class = 'DAMAGE' and p_condition = 'AV' then
     raise exception 'Container % đang DAMAGE (chờ báo giá / sửa chữa) — không chuyển AV bằng giám định; AV sau khi sửa chữa xong.', c.container_no;
@@ -138,7 +138,8 @@ begin
   end if;
 
   update public.containers set condition_class = p_condition, damage_remarks = v_remarks, stuffing_class = v_stuffing,
-    manufacture_year = p_manufacture_year, needs_quotation = case when v_became then true else needs_quotation end
+    manufacture_year = p_manufacture_year, needs_quotation = case when v_became then true else needs_quotation end,
+    release_damage = case when v_became and c.status = 'ALLOCATED' then true else release_damage end -- đã lập lệnh cấp → PHÁT SINH CẤP VỎ, Văn phòng đổi cont
   where id = c.id;
   update public.gate_in_orders set condition_class = p_condition, damage_remarks = v_remarks, stuffing_class = v_stuffing,
     manufacture_year = p_manufacture_year, survey = coalesce(v_survey, survey)
@@ -155,3 +156,19 @@ begin
       coalesce(v_stuffing, '-'), p_manufacture_year, case when v_became then ' → BÁO GIÁ - CHỜ BÁO GIÁ' else '' end), c.dossier_code);
   return public.idem_put(p_request_id, 'reinspect_stock_container', jsonb_build_object('id', c.id));
 end $$;
+
+-- 4) Chặn xuất bãi cont PHÁT SINH CẤP VỎ đang DAMAGE (không sửa execute_gate_out — kiểm tra khi lệnh chuyển GATE_OUT_OK)
+create or replace function public.gate_out_damage_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare c public.containers;
+begin
+  if new.status = 'GATE_OUT_OK' and old.status is distinct from 'GATE_OUT_OK' then
+    select * into c from public.containers where id = new.container_id;
+    if c.release_damage and c.condition_class = 'DAMAGE' and c.status <> 'GATED_OUT' then
+      raise exception 'Container % bị phát hiện HƯ HỎNG khi giám định — không xuất; Văn phòng đổi container khác cho lệnh %.', c.container_no, new.code;
+    end if;
+  end if;
+  return new;
+end $$;
+revoke execute on function public.gate_out_damage_guard() from public, anon, authenticated;
+create trigger gate_out_damage_guard before update on public.gate_out_orders for each row execute function public.gate_out_damage_guard();

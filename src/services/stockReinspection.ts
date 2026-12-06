@@ -53,8 +53,6 @@ export function reinspectStockContainer(
     });
   }
   if (input.conditionClass !== 'AV' && input.conditionClass !== 'DAMAGE') throw new Error('Cont đang tồn bãi: chọn TRẠNG THÁI AV hoặc DAMAGE.');
-  // Rà soát 2026-12-06: cont đã lập lệnh cấp → không giám định lại (hủy lệnh cấp trước)
-  if (c.status === 'ALLOCATED') throw new Error(`Container ${c.containerNo} đã lập lệnh cấp — hủy lệnh cấp trước khi giám định lại.`);
   if (c.conditionClass === 'DAMAGE' && input.conditionClass === 'AV') {
     throw new Error(`Container ${c.containerNo} đang DAMAGE (chờ báo giá / sửa chữa) — không chuyển AV bằng giám định; AV sau khi sửa chữa xong.`);
   }
@@ -76,7 +74,10 @@ export function reinspectStockContainer(
   const becameDamage = isDamage && c.conditionClass !== 'DAMAGE';
   const patch = { conditionClass: input.conditionClass, damageRemarks: remarks, stuffingClass: stuffing, manufactureYear: input.manufactureYear };
   const now = nowIso();
-  let next = updateContainerById(state, c.id, { ...patch, ...(becameDamage ? { needsQuotation: true } : {}) });
+  // Người dùng 2026-12-06: cont ĐÃ LẬP LỆNH CẤP mà giám định ra DAMAGE → vẫn chuyển DAMAGE như bình thường,
+  //   gắn PHÁT SINH CẤP VỎ (releaseDamage) → Xe nâng không xuất; Văn phòng phải ĐỔI CONTAINER khác cho khách (DEC-185 / DEC-192)
+  const onOrder = becameDamage && c.status === 'ALLOCATED';
+  let next = updateContainerById(state, c.id, { ...patch, ...(becameDamage ? { needsQuotation: true } : {}), ...(onOrder ? { releaseDamage: true } : {}) });
   next = {
     ...next,
     gateInOrders: next.gateInOrders.map((o) => (o.masterDossierCode === c.masterDossierCode ? { ...o, ...patch, ...(survey ? { survey } : {}) } : o)),
