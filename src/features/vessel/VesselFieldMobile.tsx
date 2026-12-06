@@ -319,7 +319,7 @@ export const VesselFieldMobile: React.FC<{
                         }`}
                       >
                         {/* 2026-12-06: như danh sách HẠ VỎ / CẤP VỎ — ô IN (nhập tàu) / OUT (xuất tàu), ✓ xong · đồng hồ chờ; 2 dòng */}
-                        <MoveBox move={t.mode === 'XUAT_TAU' ? 'OUT' : 'IN'} done={info.status === 'DONE'} />
+                        <MoveBox move={t.mode === 'XUAT_TAU' ? 'XT' : 'NT'} done={info.status === 'DONE'} />
                         <span className="min-w-0 flex-1 space-y-0.5">
                           <span className="flex items-center gap-2 whitespace-nowrap">
                             <span className="font-mono text-sm font-bold text-ink">{i.containerNo}</span>

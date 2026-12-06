@@ -26,9 +26,10 @@ const condPill = (c: string) =>
   `${colPill} ${c === 'DAMAGE' ? 'bg-danger-bg text-danger-fg' : c === 'W-SURVEY' || c === 'CHỜ CHỤP' ? 'bg-amber-50 text-amber-800' : 'bg-success-bg text-success-fg'}`;
 const selectCls = 'h-9 w-full appearance-none rounded-lg border border-line-strong bg-white pl-2.5 pr-7 text-xs font-semibold text-ink focus:outline-hidden';
 
-// Ô VUÔNG IN / OUT + dấu nhỏ góc trên trái (như app giám định)
-export const MoveBox: React.FC<{ move: 'IN' | 'OUT'; done: boolean }> = ({ move, done }) => (
-  <span className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[11px] font-extrabold ${move === 'OUT' ? 'bg-ink-muted/15 text-ink' : done ? 'bg-success-bg text-success-fg' : 'bg-amber-50 text-ink'}`}
+// Ô VUÔNG IN (Hạ vỏ) / OUT (Cấp vỏ) / NT (Nhập tàu) / XT (Xuất tàu) + dấu nhỏ góc trên trái (như app giám định)
+export type MoveKind = 'IN' | 'OUT' | 'NT' | 'XT';
+export const MoveBox: React.FC<{ move: MoveKind; done: boolean }> = ({ move, done }) => (
+  <span className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[11px] font-extrabold ${move === 'OUT' || move === 'XT' ?'bg-ink-muted/15 text-ink' : done ? 'bg-success-bg text-success-fg' : 'bg-amber-50 text-ink'}`}
     aria-label={`${move} · ${done ? 'Hoàn thành' : 'Đang chờ'}`} data-testid={`move-box-${move}`}>
     {move}
     <span className={`absolute -left-1 -top-1 grid h-3.5 w-3.5 place-items-center rounded-full text-white ring-2 ring-white ${done ? 'bg-success-fg' : 'animate-pulse bg-amber-500'}`} aria-hidden>

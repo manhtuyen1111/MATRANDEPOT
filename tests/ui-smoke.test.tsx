@@ -654,7 +654,7 @@ describe('DEC-089: dòng danh sách chờ Vệ sinh / Xe nâng — ô tác nghi�
     const iCont = html.indexOf('TCLU4444444');
     const iVessel = html.indexOf('Tàu TÀU TÊN RẤT DÀI');
     // 2026-12-06: thẻ như Giám định — ô IN đầu, dòng 1 số cont, dòng 2 tác nghiệp · tàu
-    expect(html).toContain('data-testid="move-box-IN"');
+    expect(html).toContain('data-testid="move-box-NT"'); // Nhập tàu = NT, Xuất tàu = XT (không dùng IN / OUT)
     expect(iCont).toBeGreaterThan(-1);
     expect(iOp).toBeGreaterThan(iCont);
     expect(iVessel).toBeGreaterThan(iOp);

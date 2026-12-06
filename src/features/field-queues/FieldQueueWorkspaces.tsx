@@ -8,7 +8,7 @@ import { DepotState } from '../../services/depotStore';
 import { REPAIR_PHOTO_MAX, REPAIR_PHOTO_MIN, swapPlacementBlocker } from '../../services/depotOperations';
 import { PhotoCamera } from '../../components/PhotoCamera';
 import { PhotoThumbs } from '../../components/EeirSurveyFields';
-import { MoveBox } from '../inspector/InspectionHistoryList';
+import { MoveBox, type MoveKind } from '../inspector/InspectionHistoryList';
 
 import { formatLocation } from '../../services/core';
 import { findTicketByQr, isTicketClosed } from '../../services/driverRoute';
@@ -505,7 +505,7 @@ export const QueueHeader: React.FC<{ dept: string; name: string; count: number }
 //   (thay bố cục DEC-089 — ô tác nghiệp cột 5rem)
 export const QueueListRow: React.FC<{ state: DepotState; container: ContainerRecord; extra?: string; label?: string; onClick: () => void }> = ({ state, container: c, extra, label, onClick }) => {
   const op = containerOperation(state, c);
-  const move: 'IN' | 'OUT' = op.code === 'CAP_VO' || op.code === 'XUAT_TAU' ? 'OUT' : 'IN';
+  const move: MoveKind = op.code === 'XUAT_TAU' ? 'XT' : op.code === 'NHAP_TAU' ? 'NT' : op.code === 'CAP_VO' ? 'OUT' : 'IN';
   return (
     <button type="button" onClick={onClick} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-xs active:bg-canvas" data-testid="queue-row">
       <MoveBox move={move} done={false} />
