@@ -29,11 +29,12 @@ export const PaymentInfoCells: React.FC<{
 export const PaymentMethodCell: React.FC<{ info: ContainerPaymentInfo; onOpenReceipt?: (key: string) => void; cellCls?: string }> = ({ info, onOpenReceipt, cellCls = 'px-2 py-2.5' }) => (
   <td className={`whitespace-nowrap ${cellCls}`}>
     <span className="inline-flex items-center gap-1.5">
-      <span className={`text-[11px] font-bold ${(info.category && PAYMENT_TONE[info.category]) || 'text-ink-muted'}`}>{info.label}</span>
+      {/* 2026-12-06 (người dùng): chữ đen thường, không màu; Thanh toán sau chỉ ghi "TTS" */}
+      <span className="text-xs text-ink">{info.category === 'TTS' ? 'TTS' : info.label}</span>
       {info.receipt && info.receiptTarget && onOpenReceipt && (
         <button type="button" onClick={(e) => { e.stopPropagation(); onOpenReceipt(info.receiptTarget!); }}
           title={`Mở chứng từ Tài chính ${info.receipt}`} aria-label={`Mở chứng từ ${info.receipt}`}
-          className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-line-strong bg-white text-navy-700 hover:bg-navy-50">
+          className="inline-flex h-6 w-6 items-center justify-center rounded-md text-ink-muted hover:bg-canvas hover:text-ink">
           <ExternalLink className="h-3.5 w-3.5" />
         </button>
       )}
