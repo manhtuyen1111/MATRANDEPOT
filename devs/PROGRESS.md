@@ -2,7 +2,22 @@
 
 > Agent cập nhật file này sau mỗi việc (skill `matran-docs-sync`). Bạn chỉ cần đọc mục A, B và F.
 
-**▶ ĐIỂM DỪNG 2026-12-05 (TỐI) — ĐỌC ĐẦU TIÊN** (Claude Code):
+**▶ ĐIỂM DỪNG 2026-12-06 — ĐỌC ĐẦU TIÊN** (Claude Code):
+- **Đã làm 06/12** (DEC-217, DEC-218, sửa DEC-214; `develop` đã push, Vercel build develop):
+  - Mở app nhanh hơn: phiên đọc tại máy, danh mục + dữ liệu làm việc + mốc giờ tải song song, bớt lượt chờ khi tải hồ sơ liên quan.
+  - Link **`?demo=1`** (Vercel / localhost) mở bản Demo đủ dữ liệu test, không đụng database (tắt khi `VITE_APP_ENV=production`).
+  - Xe nâng + Giám định **tìm cont rồi làm**: ô 7 số → gợi ý việc → bấm mở thẳng màn tác nghiệp (Nhập / Xuất tàu chọn sẵn cont; Xe nâng hiện Ghi chú, báo cont nhập tàu chưa giám định).
+  - **DEC-217** trạng thái cont đồng nhất (`ConditionBadge`: AV xanh, DAMAGE đỏ, W-SURVEY vàng).
+  - **DEC-218** hồ sơ ảnh giám định = vài ảnh lẻ No damage + … + **icon PDF** (`inspectionPdf.ts`, như app giamdinhMTD, tạo khi bấm); Cấp vỏ hiện Thông tin hình ảnh Gate in + Sửa chữa dạng PDF.
+  - **DEC-214 bỏ 4 ảnh bắt buộc**: ảnh không hư đầu tiên = ảnh mặt cửa; Giám định sau có khung Ảnh mặt cửa. Tiến trình giám định: GIÁM ĐỊNH LUÔN / GIÁM ĐỊNH SAU. Phân loại S/M/K/E/Q + nút Ý nghĩa (SQL `supabase/test-data/06_phan_loai_msk.sql` — **người dùng chạy** cho staging).
+  - Mobile: thanh bộ phận nổi kiểu mới, icon Vệ sinh giọt nước; Nhập / Xuất tàu thẻ tàu gọn; M&R lọc trạng thái + thời gian (Hôm nay); `CompactSelect`.
+  - Văn phòng PC: Hạ vỏ hàng chờ gọn + khu tác nghiệp rộng; Cấp vỏ bỏ danh sách chờ thanh toán (chỉ khung của lệnh vừa lập), phân trang danh sách sẵn sàng; Tài chính chi tiết phiếu thu gọn; Tồn vỏ: dòng có ghi chú nền vàng nhạt, ghi chú chữ đỏ IN HOA, bỏ cột Mã phiếu thu → Phương thức thanh toán + nút mở chứng từ, thanh toán chưa có hiện "-".
+- **Database:** không có migration mới từ 05/12 tối (vẫn tới `20261205000005`). Chỉ cần chạy SQL 06 (phân loại MSK) nếu muốn staging giống Demo.
+- **Kiểm thử:** vitest 344 pass / 14 bỏ qua, build PASS; chụp màn hình Demo bằng Chrome headless. **Chưa thử trên điện thoại / camera / database thật** cho các màn mới; ảnh Demo là ảnh giả nên PDF / ảnh nhỏ trống.
+- **Câu hỏi mở:** Cấp vỏ chuyển khoản đang chờ — nếu đóng khung / rời màn thì chưa có chỗ mở lại lệnh (chọn: khóa không cho rời hay có nút mở lại).
+- **Kế hoạch:** anh em test bản Demo (`https://matrandepot.vercel.app/?demo=1`) → gom góp ý; thử thật trên database staging; danh sách chờ Vệ sinh sang thẻ + Pager; nối SePay; khi ổn → PR `develop` → `main`.
+
+**▶ ĐIỂM DỪNG 2026-12-05 (TỐI)** (Claude Code):
 - **Đã làm hôm nay** (DEC-208 → DEC-216, `develop` đã push, Vercel `matrandepot.vercel.app` build develop): giám định theo app giamdinhMTD (camera, số cont 4+7 + QUÉT bên phải, 5 bước CEDEX, mọi hãng chụp ảnh thực tế); QR VietQR; **sắp xếp lại app** (DEC-212: Điều hành, ô tìm số cont đầu trang, nhóm M&R, Tài chính); nhãn **W-SURVEY**, chứng từ giao khách gọn (DEC-213); **Hạ vỏ 4 ảnh không hư bắt buộc** — 1 nút CHỤP ẢNH, camera hướng dẫn Mặt cửa → Trong cont → 2 vách (DEC-214); **Xe nâng MNR LIST / CHỜ HẠ SC** (DEC-215); **ảnh cấp vỏ bật theo hãng tàu** ở Danh mục → Hãng tàu (DEC-216).
 - **Mobile (chỉ hiện trường):** thanh bộ phận dọc sát trái ẩn / hiện được (Giám định | Xe nâng | Vệ sinh | M&R); Văn phòng / Tài chính / Báo giá / Điều hành chỉ PC. Màn ô vuông + icon tác nghiệp chung (`OpIcons`), nút + 1 vị trí (`fabCls`), danh sách thẻ 2–3 dòng, **phân trang `Pager` gọn dính đáy trên dòng By MT**. Giám định: Hạ vỏ (Đã giám định — lọc thời gian mặc định Hôm nay, nút Excel icon trên thanh tiêu đề | Giám định sau) / Cấp vỏ (ô tìm + Danh sách chờ chụp, không có +). Xe nâng: + → Đảo chuyển (lịch sử đảo chuyển dạng thẻ). M&R: Danh sách M&R + nghiệm thu theo MNR-V3. Máy tính có nút **Web | Mobile** xem thử khung điện thoại.
 - **Database staging:** đã `db push` đủ tới **`20261205000005`** (kiểm tra `migration list` 05/12 tối — local = remote). Không có migration chờ.
