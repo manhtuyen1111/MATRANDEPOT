@@ -13,12 +13,13 @@ import { DepotState } from '../../services/depotStore';
 import { openVesselLists, sortVesselItems, VesselFieldStep, vesselStepInfo, vesselStepSummary } from '../../services/vessel';
 import { formatDateTime } from '../../services/datetime';
 import { stuffingDescriptions, stuffingOptions } from '../../services/stuffing';
-import { linkCls, EMPTY_SLOT, Feedback, inputCls, isSlotComplete, labelCls, Pager, primaryBtn, SlotPicker, SlotValue, usePageSize } from '../../components/shared';
+import { ConditionBadge, linkCls, EMPTY_SLOT, Feedback, inputCls, isSlotComplete, labelCls, Pager, primaryBtn, SlotPicker, SlotValue, usePageSize } from '../../components/shared';
 import { ChoiceButtons } from './VesselShared';
 import { EMPTY_INSPECTION, InspectionFields, InspectionValue, inspectionRemarks, isInspectionComplete } from '../../components/InspectionFields';
 import { CONTAINER_SEARCH_HINT, containerSerial as containerSerialOf, matchContainerNo } from '../../services/containerSearch';
 import { EMPTY_SURVEY, usesInspectionSurvey } from '../../services/inspectionSurvey';
 import { EeirMoveLine } from '../../components/EeirMoveLine';
+import { MoveBox } from '../inspector/InspectionHistoryList';
 import { isEeirLine } from '../../services/inspectionSurvey';
 import type { InspectionSurvey } from '../../types/depot';
 
@@ -308,31 +309,28 @@ export const VesselFieldMobile: React.FC<{
               <ul className="divide-y divide-line">
                 {shownRows.slice((Math.min(page, Math.max(1, Math.ceil(shownRows.length / pageSize))) - 1) * pageSize, Math.min(page, Math.max(1, Math.ceil(shownRows.length / pageSize))) * pageSize).map(({ item: i, info }) => {
                   const mine = info.status === 'DONE' && info.by === state.currentUser.fullName;
-                  const Icon = info.status === 'DONE' ? CheckCircle2 : info.status === 'WAIT' ? Clock : Circle;
                   return (
                     <li key={i.id}>
                       <button
                         type="button"
                         onClick={() => (info.status === 'TODO' ? pick(i) : i.dossierCode && info.status === 'DONE' ? onOpenDossier?.(i.dossierCode) : undefined)}
-                        className={`flex w-full items-center gap-3 px-3 py-2.5 text-left text-xs ${
-                          i.id === itemId ? 'bg-navy-50' : info.status === 'DONE' ? 'bg-emerald-50/50' : info.status === 'WAIT' ? 'bg-canvas text-ink-muted' : 'hover:bg-canvas'
+                        className={`flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-xs ${
+                          i.id === itemId ? 'bg-navy-50' : info.status === 'WAIT' ? 'bg-canvas text-ink-muted' : 'active:bg-canvas'
                         }`}
                       >
-                        <Icon className={`h-5 w-5 shrink-0 ${info.status === 'DONE' ? 'text-emerald-600' : info.status === 'WAIT' ? 'text-amber-500' : 'text-slate-300'}`} />
-                        <span className="min-w-0 flex-1">
-                          <span className={`block font-mono text-sm font-black ${info.status === 'DONE' ? 'text-emerald-800' : 'text-ink'}`}>{i.containerNo}</span>
-                          <span className="block text-[11px] text-ink-muted">
-                            {i.size}/{i.type}
-                            {t.mode === 'XUAT_TAU' && i.locationAtList && info.status !== 'DONE' ? ` • ${i.locationAtList}` : ''}
-                            {' • '}{info.note}
+                        {/* 2026-12-06: như danh sách HẠ VỎ / CẤP VỎ — ô IN (nhập tàu) / OUT (xuất tàu), ✓ xong · đồng hồ chờ; 2 dòng */}
+                        <MoveBox move={t.mode === 'XUAT_TAU' ? 'OUT' : 'IN'} done={info.status === 'DONE'} />
+                        <span className="min-w-0 flex-1 space-y-0.5">
+                          <span className="flex items-center gap-2 whitespace-nowrap">
+                            <span className="font-mono text-sm font-bold text-ink">{i.containerNo}</span>
+                            <span className="rounded bg-canvas px-1.5 text-[10px] font-bold text-ink-muted">{i.size}{i.type}</span>
+                            {i.conditionClass ? <ConditionBadge condition={i.conditionClass} className="ml-auto" /> : <span className={`ml-auto rounded px-1.5 py-0.5 text-[11px] font-bold ${info.status === 'WAIT' ? 'bg-canvas text-ink-muted' : 'bg-amber-50 text-amber-800'}`}>{info.status === 'WAIT' ? 'CHƯA TỚI' : 'CHỜ'}</span>}
+                          </span>
+                          <span className="flex items-center gap-2 whitespace-nowrap text-[11px] text-ink-muted">
+                            <span className="min-w-0 truncate">{info.status === 'DONE' ? `${info.truckNo ? `Xe ${info.truckNo} · ` : ''}${mine ? 'Bạn' : info.by}` : `${info.note}${t.mode === 'XUAT_TAU' && i.locationAtList ? ` · ${i.locationAtList}` : ''}`}</span>
+                            <span className="ml-auto shrink-0 font-mono">{info.status === 'DONE' ? formatDateTime(info.at) : i.dossierCode || ''}</span>
                           </span>
                         </span>
-                        {info.status === 'DONE' && (
-                          <span className="shrink-0 text-right text-[11px]">
-                            {info.truckNo && <span className="block font-bold text-ink">{info.truckNo}</span>}
-                            <span className={`block ${mine ? 'font-bold text-navy-700' : 'text-ink-muted'}`}>{mine ? 'Bạn' : info.by} • {formatDateTime(info.at).slice(11, 16)}</span>
-                          </span>
-                        )}
                       </button>
                     </li>
                   );

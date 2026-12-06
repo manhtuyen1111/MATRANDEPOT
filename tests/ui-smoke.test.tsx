@@ -521,7 +521,7 @@ describe('DEC-081: EEIR cho hồ sơ Nhập tàu / Xuất tàu', () => {
     const { OperationBadge } = await import('../src/features/vessel/VesselShared');
     const ntCont = s.containers.find((c) => c.masterDossierCode === ntItem.dossierCode)!;
     const row = strip(renderToString(<QueueListRow state={s} container={ntCont} onClick={noop} />));
-    expect(row).toContain('Tàu TÀU EEIR • Xe 15C-9');
+    expect(row).toContain('Tàu TÀU EEIR · Xe 15C-9'); // 2026-12-06: thẻ IN / OUT 2 dòng
     expect(strip(renderToString(<OperationBadge state={s} container={ntCont} large />))).toContain('Xe 15C-9');
     expect(ntSheet).toContain(`Số: ${ntItem.dossierCode}`);
     expect(ntSheet).toContain('TÁC NGHIỆP: NHẬP TÀU');
@@ -653,9 +653,11 @@ describe('DEC-089: dòng danh sách chờ Vệ sinh / Xe nâng — ô tác nghi�
     const iOp = html.indexOf('NHẬP TÀU');
     const iCont = html.indexOf('TCLU4444444');
     const iVessel = html.indexOf('Tàu TÀU TÊN RẤT DÀI');
-    expect(iOp).toBeGreaterThan(-1);
-    expect(iCont).toBeGreaterThan(iOp);
-    expect(iVessel).toBeGreaterThan(iCont);
+    // 2026-12-06: thẻ như Giám định — ô IN đầu, dòng 1 số cont, dòng 2 tác nghiệp · tàu
+    expect(html).toContain('data-testid="move-box-IN"');
+    expect(iCont).toBeGreaterThan(-1);
+    expect(iOp).toBeGreaterThan(iCont);
+    expect(iVessel).toBeGreaterThan(iOp);
     expect(html.match(/TÀU TÊN RẤT DÀI/g)?.length).toBe(1);
   });
 });
@@ -698,8 +700,7 @@ describe('DEC-090: Xe nâng → Đảo chuyển — vị trí thẳng cột', ()
     expect(html).toContain('grid grid-cols-[5rem_1fr] items-center gap-2.5" data-testid="shift-row"');
     expect(html).toMatch(/data-testid="shift-status" class="[^"]*px-1\.5 py-1 text-center text-\[10px\]/);
     const row = renderToString(<QueueListRow state={base} container={c} onClick={noop} />);
-    expect(row).toContain('grid-cols-[5rem_1fr]');
-    expect(row).toMatch(/px-1\.5 py-1 text-\[10px\]/);
+    expect(row).toContain('data-testid="move-box-'); // 2026-12-06: danh sách chờ dạng thẻ IN / OUT
   });
 });
 

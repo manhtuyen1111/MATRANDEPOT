@@ -8,6 +8,7 @@ import { DepotState } from '../../services/depotStore';
 import { REPAIR_PHOTO_MAX, REPAIR_PHOTO_MIN, swapPlacementBlocker } from '../../services/depotOperations';
 import { PhotoCamera } from '../../components/PhotoCamera';
 import { PhotoThumbs } from '../../components/EeirSurveyFields';
+import { MoveBox } from '../inspector/InspectionHistoryList';
 
 import { formatLocation } from '../../services/core';
 import { findTicketByQr, isTicketClosed } from '../../services/driverRoute';
@@ -498,22 +499,28 @@ export const QueueHeader: React.FC<{ dept: string; name: string; count: number }
   </div>
 );
 
-// DEC-089: 1 dòng danh sách chờ Vệ sinh / Xe nâng — ô TÁC NGHIỆP riêng bên trái;
-//   bên phải: tầng 1 số cont (cột cố định, thẳng hàng) | size/type | vị trí; tầng 2 tên tàu | thông tin phụ
+// 2026-12-06 (người dùng): danh sách chờ Vệ sinh / Xe nâng hiển thị như danh sách HẠ VỎ / CẤP VỎ của Giám định —
+//   ô IN (hạ vỏ / nhập tàu) | OUT (cấp vỏ / xuất tàu) có đồng hồ chờ; 2 dòng:
+//   dòng 1 SỐ CONT · size/type · trạng thái (badge) ; dòng 2 tác nghiệp · tàu / xe · thông tin phụ | vị trí
+//   (thay bố cục DEC-089 — ô tác nghiệp cột 5rem)
 export const QueueListRow: React.FC<{ state: DepotState; container: ContainerRecord; extra?: string; label?: string; onClick: () => void }> = ({ state, container: c, extra, label, onClick }) => {
   const op = containerOperation(state, c);
+  const move: 'IN' | 'OUT' = op.code === 'CAP_VO' || op.code === 'XUAT_TAU' ? 'OUT' : 'IN';
   return (
-    <button type="button" onClick={onClick} className="grid w-full grid-cols-[5rem_1fr] items-center gap-2.5 px-3 py-2.5 text-left text-xs hover:bg-canvas" data-testid="queue-row">
-      <OperationBadge state={state} container={c} hideVessel block label={label} />
-      <span className="min-w-0">
-        <span className="grid grid-cols-[8.5rem_3rem_1fr] items-center gap-2">
+    <button type="button" onClick={onClick} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-xs active:bg-canvas" data-testid="queue-row">
+      <MoveBox move={move} done={false} />
+      <span className="min-w-0 flex-1 space-y-0.5">
+        <span className="flex items-center gap-2 whitespace-nowrap">
           <ContainerNo no={c.containerNo} locked={c.isOnHold} lockReason={c.holdReason} className="text-sm" />
-          <span className="font-mono text-ink-muted">{c.size}/{c.type}</span>
-          <LocationText loc={c} className="truncate text-right font-mono text-[11px] text-ink-muted" />
+          <span className="rounded bg-canvas px-1.5 text-[10px] font-bold text-ink-muted">{c.size}{c.type}</span>
+          <ConditionBadge condition={c.conditionClass} className="ml-auto" />
         </span>
-        <span className="mt-0.5 flex items-center justify-between gap-2 text-[11px] text-ink-muted">
-          <span className="min-w-0 truncate font-semibold">{[op.vesselName && `Tàu ${op.vesselName}`, op.truckNo && `Xe ${op.truckNo}`].filter(Boolean).join(' • ')}</span>
-          {extra && <span className="shrink-0">{extra}</span>}
+        <span className="flex items-center gap-2 whitespace-nowrap text-[11px] text-ink-muted">
+          <span className="min-w-0 truncate">
+            <b className="font-semibold text-ink">{label || op.label}</b>
+            {[op.vesselName && ` · Tàu ${op.vesselName}`, op.truckNo && ` · Xe ${op.truckNo}`, extra && ` · ${extra}`].filter(Boolean).join('')}
+          </span>
+          <LocationText loc={c} className="ml-auto shrink-0 font-mono" />
         </span>
       </span>
     </button>
