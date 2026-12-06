@@ -11,6 +11,7 @@ import { CONDITION_DEFERRED } from '../types/depot';
 import { completeRackInspection } from './depotOperations';
 import { resolveStuffing } from './stuffing';
 import { validateSurvey, surveyCondition, surveyRemarks } from './inspectionSurvey';
+import { addYardEvent } from './yardEvents'; // DEC-221
 
 // Cont đang tồn bãi có số này (để màn Giám định báo "sẽ gộp vào hồ sơ …")
 export function stockContainerFor(state: DepotState, containerNo: string): ContainerRecord | undefined {
@@ -86,6 +87,10 @@ export function reinspectStockContainer(
         }, ...next.workOrders]
       : next.workOrders,
   };
+  next = addYardEvent(next, c.id, {
+    dept: 'Giám định', task: 'Giám định cont tồn bãi', action: 'SỬA', at: now,
+    detail: `${c.conditionClass} → ${input.conditionClass}${remarks.length ? ` (${remarks.join(', ')})` : ''}${becameDamage ? ' → Chờ báo giá' : ''}`,
+  });
   const photos = (added ? added.noDamagePhotos.length + added.wearTearPhotos.length + added.damages.reduce((s, d) => s + (d.photos?.length || 0), 0) : 0) + (input.doorPhotoUrl ? 1 : 0);
   return appendAudit(next, 'GIAM_DINH_GOP_TON_BAI', 'GATE_IN', c.masterDossierCode,
     `[Hồ sơ ${c.masterDossierCode}] Giám định cont đang tồn bãi ${c.containerNo}: gộp ${photos} ảnh, Trạng thái ${input.conditionClass}${

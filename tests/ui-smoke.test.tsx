@@ -695,7 +695,7 @@ describe('DEC-090: Xe nâng → Đảo chuyển — vị trí thẳng cột', ()
     expect(html.match(/flex items-center gap-2 overflow-hidden whitespace-nowrap/g)?.length).toBe(rows * 2);
     const noted = toggleContainerHold(as(base, 'usr-office'), { containerNo: 'MSKU4089123', hold: true, reason: 'Chờ hãng tàu' });
     const html2 = renderToString(<YardShiftWorkspace state={noted} onUpdateState={noop} initialSearch="MSKU" />).replace(/<!-- -->/g, '');
-    expect(html2).toMatch(/bg-yellow-200[^"]*"[^>]*>Ghi chú: Chờ hãng tàu</);
+    expect(html2).toMatch(/bg-amber-50[^"]*text-danger-fg[^"]*"[^>]*>Ghi chú: Chờ hãng tàu</); // ghi chú như Tồn vỏ
     // DEC-096: ô trạng thái cùng kích thước ô tác nghiệp ở danh sách Xe nâng (cột 5rem, px-1.5 py-1 text-[10px])
     expect(html).toContain('grid grid-cols-[5rem_1fr] items-center gap-2.5" data-testid="shift-row"');
     expect(html).toMatch(/data-testid="shift-status" class="[^"]*px-1\.5 py-1 text-center text-\[10px\]/);

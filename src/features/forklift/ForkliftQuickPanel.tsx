@@ -123,7 +123,7 @@ export const ForkliftQuickPanel: React.FC<{
           {c.forkliftShiftTask === 'HA_KE_GIAM_DINH' && sel.action === 'HA' && <p className="mt-2 rounded bg-amber-400 px-2 py-1 text-center text-sm font-black text-ink">HẠ KỆ GIÁM ĐỊNH — không hạ về bay</p>}
           {c.swapReturn && sel.action === 'HA' && <p className="mt-2 rounded bg-amber-400 px-2 py-1 text-center text-xs font-black text-ink">ĐỔI CONTAINER — {SWAP_REASON_LABELS[c.swapReturn.reason]}</p>}
           {swapWait && <p className="mt-2 rounded bg-danger-fg px-2 py-1 text-center text-xs font-black">ĐỔI CONT — {swapWait}</p>}
-          {c.officeNote?.trim() && <p className="mt-2 rounded bg-yellow-200 px-2 py-1 text-xs font-bold text-ink">Ghi chú: {c.officeNote}</p>}
+          {c.officeNote?.trim() && <p className="mt-2 rounded bg-amber-50 px-2 py-1 text-xs uppercase text-danger-fg">Ghi chú: {c.officeNote}</p>}
           {sel.action === 'CAP' && <p className="mt-2 text-xs text-slate-300">Xe <b className="text-white">{c.allocatedTruckNo || '-'}</b>{c.allocatedDriverPhone ? ` · ${c.allocatedDriverPhone}` : ''}</p>}
         </div>
         {needsSlot && (
@@ -168,7 +168,7 @@ export const ForkliftQuickPanel: React.FC<{
                     </span>
                     <span className="block font-mono text-[11px] text-ink-muted">{h.c.currentBlock ? <LocationText loc={h.c} /> : 'Ngoài cổng'} <ConditionBadge condition={h.c.conditionClass} className="ml-1 align-middle" /></span>
                     {/* 2026-12-06: GHI CHÚ (VD cont trong danh sách XUẤT TÀU — DEC-131 chỉ có thông tin ở ghi chú) */}
-                    {h.c.officeNote?.trim() && <span className="mt-0.5 block truncate rounded bg-yellow-200 px-1.5 py-0.5 text-[11px] font-semibold text-ink">Ghi chú: {h.c.officeNote}</span>}
+                    {h.c.officeNote?.trim() && <span className="mt-0.5 block truncate rounded bg-amber-50 px-1.5 py-0.5 text-[11px] uppercase text-danger-fg">Ghi chú: {h.c.officeNote}</span>}
                   </span>
                 </button>
               </li>

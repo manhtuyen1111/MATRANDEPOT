@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { bulkToggleContainerHold, bulkUpdateOfficeNote, correctContainerLocation, toggleContainerHold, updateContainerOfficeNote } from '../../services/api';
+import { bulkToggleContainerHold, bulkUpdateOfficeNote, correctContainerLocation, setContainerConditionAv, toggleContainerHold, updateContainerOfficeNote } from '../../services/api';
 import { Check, ListChecks, Lock, LockOpen, MessageSquarePlus, Pencil, Search, X } from 'lucide-react';
 import { DepotState } from '../../services/depotStore';
 import { BulkResult } from '../../services/depotOperations';
@@ -65,6 +65,8 @@ export const YardFeature: React.FC<Props> = ({ state, onUpdateState, onOpenDossi
   const [page, setPage] = useState(1);
   const [PAGE_SIZE, setPageSize] = usePageSize("yard", 50); // DEC-080
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
+  const [avEditId, setAvEditId] = useState<string | null>(null); // DEC-221
+  const [avReason, setAvReason] = useState('');
   const [noteDraft, setNoteDraft] = useState('');
   const [panel, setPanel] = useState<Panel>(null);
   const [slot, setSlot] = useState<SlotValue>(EMPTY_SLOT);
@@ -108,7 +110,7 @@ export const YardFeature: React.FC<Props> = ({ state, onUpdateState, onOpenDossi
   const allFilteredSelected = filtered.length > 0 && selectedIds.length === filtered.length;
   const now = new Date();
 
-  const run = (fn: () => DepotState, message: string) => {
+  const run = (fn: () => DepotState, message: string): boolean => {
     setError(null);
     setSuccess(null);
     try {
@@ -117,8 +119,10 @@ export const YardFeature: React.FC<Props> = ({ state, onUpdateState, onOpenDossi
       setPanel(null);
       setSlot(EMPTY_SLOT);
       setLockNote('');
+      return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Thao tác thất bại');
+      return false;
     }
   };
 
@@ -366,8 +370,27 @@ export const YardFeature: React.FC<Props> = ({ state, onUpdateState, onOpenDossi
                       <td className="whitespace-nowrap px-2 py-2.5 font-mono" title="Thời gian vào bãi (Hạ vỏ / Nhập tàu)">
                         {formatDateTime(c.gateInAt).slice(0, 10)} <span className="text-ink-muted">{formatDateTime(c.gateInAt).slice(11)}</span>
                       </td>
-                      <td className="px-2 py-2.5 text-center">
-                        {cond ? <YardStatusBadge status={cond} /> : <span className="text-ink-muted">-</span>}
+                      <td className="px-2 py-2.5 text-center" onClick={(e) => e.stopPropagation()}>
+                        {avEditId === c.id ? (
+                          // DEC-221: DAMAGE → AV, bắt buộc lý do
+                          <div className="flex items-center gap-1">
+                            <input value={avReason} onChange={(e) => setAvReason(e.target.value)} autoFocus placeholder="Lý do chuyển AV *" aria-label="Lý do chuyển AV" className={`${inputCls} min-w-40`} />
+                            <button type="button" aria-label="Lưu chuyển AV"
+                              onClick={() => { if (run(() => setContainerConditionAv(state, { containerId: c.id, reason: avReason }), `Đã chuyển ${c.containerNo} sang AV.`)) setAvEditId(null); }}
+                              className="rounded bg-navy-900 p-1.5 text-white"><Check className="h-3.5 w-3.5" /></button>
+                            <button type="button" aria-label="Hủy" onClick={() => setAvEditId(null)} className="rounded border border-line-strong p-1.5 text-ink-muted"><X className="h-3.5 w-3.5" /></button>
+                          </div>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5">
+                            {cond ? <YardStatusBadge status={cond} /> : <span className="text-ink-muted">-</span>}
+                            {canLock && c.conditionClass === 'DAMAGE' && (
+                              <button type="button" aria-label={`Chuyển AV ${c.containerNo}`} title="Cập nhật DAMAGE → AV (bắt buộc lý do)"
+                                onClick={() => { setAvEditId(c.id); setAvReason(''); }} className="text-ink-muted hover:text-ink">
+                                <Pencil className="h-3 w-3" />
+                              </button>
+                            )}
+                          </span>
+                        )}
                       </td>
                       <td className="px-2 py-2.5 text-center">
                         {prog ? <YardProgressBadge progress={prog} /> : <span className="text-ink-muted">-</span>}

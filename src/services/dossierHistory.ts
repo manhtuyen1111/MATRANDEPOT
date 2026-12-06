@@ -373,12 +373,17 @@ export function dossierHistory(state: DepotState, d: DossierContext): DossierHis
   // DEC-185: hư hỏng PHÁT SINH CẤP VỎ — lượt đã từng sửa chữa xong vẫn phải hiện chờ báo giá lần mới
   if (container?.needsQuotation && !pending.some((p) => p.label === 'Chờ báo giá')) pend('Báo giá', 'Báo giá', 'Chờ báo giá (phát sinh cấp vỏ)');
 
-  // Văn phòng — ghi chú Tồn vỏ / khóa container (chỉ lưu lần gần nhất — DEC-030, DEC-065)
-  if (container?.officeNoteUpdatedAt && container.officeNote) {
-    add({ at: container.officeNoteUpdatedAt, operation: 'Văn phòng — Ghi chú', action: 'SỬA', detail: container.officeNote, staff: container.officeNoteUpdatedBy });
-  }
-  if (container?.isOnHold && container.holdAt) {
-    add({ at: container.holdAt, operation: 'Văn phòng — Khóa container', action: 'SỬA', detail: container.holdReason || '', staff: container.holdBy });
+  // DEC-221: mọi cập nhật khi cont trong bãi (ghi chú, khóa / mở khóa, đổi trạng thái, giám định gộp…) — từng lần, theo thời gian
+  if (container?.yardEvents?.length) {
+    for (const e of container.yardEvents) add({ at: e.at, operation: `${e.dept} — ${e.task}`, action: e.action, detail: e.detail, staff: e.staff });
+  } else {
+    // Dữ liệu cũ (trước DEC-221): chỉ có lần gần nhất — DEC-030, DEC-065
+    if (container?.officeNoteUpdatedAt && container.officeNote) {
+      add({ at: container.officeNoteUpdatedAt, operation: 'Văn phòng — Ghi chú', action: 'SỬA', detail: container.officeNote, staff: container.officeNoteUpdatedBy });
+    }
+    if (container?.isOnHold && container.holdAt) {
+      add({ at: container.holdAt, operation: 'Văn phòng — Khóa container', action: 'SỬA', detail: container.holdReason || '', staff: container.holdBy });
+    }
   }
 
   if (gateIn?.officeVerifiedAt) {

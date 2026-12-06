@@ -127,7 +127,7 @@ export const YardShiftWorkspace: React.FC<{
           </dl>
           {/* 2026-12-06: GHI CHÚ đầy đủ (cont XUẤT TÀU chỉ có thông tin tàu ở ghi chú — DEC-131) */}
           {selected.officeNote?.trim() && (
-            <p className="rounded bg-yellow-200 px-2 py-1.5 font-semibold text-ink" data-testid="shift-selected-note">Ghi chú: {selected.officeNote}</p>
+            <p className="rounded bg-amber-50 px-2 py-1.5 uppercase text-danger-fg" data-testid="shift-selected-note">Ghi chú: {selected.officeNote}</p>
           )}
           <div className="space-y-2 rounded-md border border-line bg-canvas p-3">
             <span className="block font-bold text-ink">Vị trí mới *</span>
@@ -216,7 +216,7 @@ export const YardShiftWorkspace: React.FC<{
                         </span>
                         <span
                           data-testid="shift-note"
-                          className={`min-w-0 flex-1 truncate rounded px-1.5 py-0.5 text-[11px] ${c.officeNote ? 'bg-yellow-200 font-semibold text-ink' : 'text-ink-muted'}`}
+                          className={`min-w-0 flex-1 truncate rounded px-1.5 py-0.5 text-[11px] ${c.officeNote ? 'bg-amber-50 uppercase text-danger-fg' : 'text-ink-muted'}`}
                           title={c.officeNote || ''}
                         >
                           {c.officeNote ? `Ghi chú: ${c.officeNote}` : ''}

@@ -24,6 +24,7 @@ import { linkCls,
   LocationText,
   CellText,
   CELL_MAX,
+  ConditionBadge,
 } from '../../components/shared';
 import { CONTAINER_SEARCH_HINT, matchContainerNo } from '../../services/containerSearch';
 
@@ -228,26 +229,26 @@ export const QuotationWorkspace: React.FC<{
               <tr><td colSpan={14} className="px-4 py-8 text-center text-ink-muted">Không có container DAMAGE nào đang chờ báo giá.</td></tr>
             ) : (
               rows.map((c) => (
-                <tr key={c.id} onClick={() => open(c)} className={`cursor-pointer whitespace-nowrap ${selectedId === c.id || picked.has(c.id) ? 'bg-navy-50' : 'hover:bg-canvas'}`} data-testid="quote-row">
+                <tr key={c.id} onClick={() => open(c)} className={`cursor-pointer whitespace-nowrap ${selectedId === c.id || picked.has(c.id) ? 'bg-navy-50' : c.officeNote?.trim() ? 'bg-amber-50' : 'hover:bg-canvas'}`} data-testid="quote-row">
                   <td className="px-2 py-2.5" onClick={(e) => e.stopPropagation()}>
                     <input type="checkbox" aria-label={`Chọn ${c.containerNo}`} checked={picked.has(c.id)} onChange={() => togglePick(c.id)} />
                   </td>
-                  <td className="whitespace-nowrap px-2 py-2.5 font-mono text-navy-700">
+                  <td className="whitespace-nowrap px-2 py-2.5">
                     <button type="button" onClick={(e) => { e.stopPropagation(); onOpenDossier?.(c.masterDossierCode); }} className={linkCls}>{c.masterDossierCode}</button>
                   </td>
-                  <td className="whitespace-nowrap px-2 py-2.5"><ContainerNo no={c.containerNo} locked={c.isOnHold} lockReason={c.officeNote || c.holdReason} className="text-sm" /><ReleaseDamageTag show={c.releaseDamage} /></td>
+                  <td className="whitespace-nowrap px-2 py-2.5"><ContainerNo no={c.containerNo} locked={c.isOnHold} lockReason={c.officeNote || c.holdReason} className="text-sm font-bold" /><ReleaseDamageTag show={c.releaseDamage} /></td>
                   <td className="px-2 py-2.5 text-center">{c.size}</td>
                   <td className="px-2 py-2.5 text-center">{c.type}</td>
                   <td className="whitespace-nowrap px-2 py-2.5">{c.shippingLineCode}</td>
                   <td className="whitespace-nowrap px-2 py-2.5 font-mono">
                     {formatDateTime(c.gateInAt).slice(0, 10)} <span className="text-ink-muted">{formatDateTime(c.gateInAt).slice(11)}</span>
                   </td>
-                  <td className="px-2 py-2.5 text-center font-bold text-rose-700">{c.conditionClass}</td>
+                  <td className="px-2 py-2.5 text-center"><ConditionBadge condition={c.conditionClass} /></td>{/* như Tồn vỏ */}
                   <td className="px-2 py-2.5 text-right font-mono font-bold">{storageDays(c.gateInAt, now)}</td>
                   <td className="px-2 py-2.5 font-mono"><LocationText loc={c} /></td>
                   <td className="px-2 py-2.5">{c.aemsQuote && <span className="mr-1.5 rounded bg-canvas px-1.5 py-0.5 text-[10px] font-bold text-ink" data-testid="quote-aems-status">{AEMS_APPROVAL_LABELS[c.aemsQuote.approval]}</span>}{c.quotationItems?.length ? <CellText text={c.quotationItems.join(", ")} max={CELL_MAX.LONG} className="font-semibold text-ink" /> : <span className="italic text-ink-muted">Chưa cập nhật</span>}</td>
                   <td className="px-2 py-2.5 text-right font-mono font-bold">{c.quotationLaborHours ?? "-"}</td>
-                  <td className={`px-2 py-2.5 ${c.officeNote ? 'bg-yellow-200 font-semibold' : 'text-ink-muted'}`}><CellText text={c.officeNote} max={CELL_MAX.LONG} /></td>
+                  <td className="px-2 py-2.5">{c.officeNote?.trim() ? <CellText text={c.officeNote.toUpperCase()} max={CELL_MAX.LONG} className="font-normal uppercase text-danger-fg" /> : null}</td>{/* như Tồn vỏ: dòng nền vàng nhạt, chữ đỏ IN HOA */}
                   <td className="px-2 py-2.5 text-right" onClick={(e) => e.stopPropagation()}>
                     <span className="inline-flex gap-1">
                       <button type="button" onClick={() => open(c)} className={secondaryBtn}>Cập nhật</button>

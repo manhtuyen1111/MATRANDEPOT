@@ -30,6 +30,7 @@ import {
 } from '../types/depot';
 import { conditionLabel } from '../types/depot';
 import { withCatalogCodes } from './catalogCodes'; // DEC-219
+import { addYardEvent } from './yardEvents'; // DEC-221
 import { DepotState, hasRolePermission } from './depotStore';
 import { allocateCode } from './codes';
 import { markVesselImportPlaced } from './vessel';
@@ -1072,7 +1073,7 @@ export function toggleContainerHold(
   if (container.isOnHold === input.hold) {
     throw new Error(input.hold ? 'Container đã đang bị khóa.' : 'Container hiện không bị khóa.');
   }
-  const next = updateContainerById(state, container.id, {
+  let next = updateContainerById(state, container.id, {
     isOnHold: input.hold,
     holdReason: input.hold ? reason : undefined,
     holdBy: input.hold ? state.currentUser.fullName : undefined,
@@ -1080,6 +1081,8 @@ export function toggleContainerHold(
     // DEC-065: nội dung khóa chính là Remark Văn phòng (ghi chú tồn vỏ)
     ...(input.hold ? { officeNote: reason, officeNoteUpdatedBy: state.currentUser.fullName, officeNoteUpdatedAt: nowIso() } : {}),
   });
+  // DEC-221: khóa / mở khóa ghi vào hồ sơ container
+  next = addYardEvent(next, container.id, { dept: 'Văn phòng', task: input.hold ? 'Khóa container' : 'Mở khóa container', action: 'SỬA', detail: reason });
   return appendAudit(
     next,
     input.hold ? 'CONTAINER_LOCK' : 'CONTAINER_UNLOCK',
@@ -2201,11 +2204,14 @@ export function updateContainerOfficeNote(
   if (target.holdSource === 'VESSEL_EXPORT') throw new Error(`Container ${target.containerNo} đang khóa do ${target.holdReason} — ghi chú do danh sách Xuất tàu quản lý.`);
 
   const cleanNote = input.officeNote.trim();
-  const next = updateContainerById(state, target.id, {
+  if (cleanNote === (target.officeNote || '')) return state;
+  let next = updateContainerById(state, target.id, {
     officeNote: cleanNote || undefined,
     officeNoteUpdatedBy: cleanNote ? state.currentUser.fullName : undefined,
     officeNoteUpdatedAt: cleanNote ? nowIso() : undefined,
   });
+  // DEC-221: ghi vào hồ sơ container theo dòng thời gian
+  next = addYardEvent(next, target.id, { dept: 'Văn phòng', task: 'Ghi chú', action: cleanNote ? 'SỬA' : 'XÓA', detail: cleanNote || `Xóa ghi chú "${target.officeNote || ''}"` });
 
   return appendAudit(
     next,

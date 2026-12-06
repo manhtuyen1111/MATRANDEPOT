@@ -435,6 +435,16 @@ export interface K80InternalTicket {
 }
 
 // Một bản ghi = một LƯỢT LƯU BÃI của container (từ HẠ VỎ đến khi OUT). Lượt đã OUT được giữ lại làm lịch sử.
+// DEC-221: 1 cập nhật khi cont đang trong bãi (ghi chú, khóa / mở khóa, đổi trạng thái, giám định gộp…)
+export interface ContainerYardEvent {
+  at: string;
+  dept: string;   // Văn phòng / Giám định…
+  task: string;   // Ghi chú / Khóa container / Cập nhật trạng thái / Giám định cont tồn bãi…
+  action: 'TẠO MỚI' | 'SỬA' | 'XÓA';
+  detail: string;
+  staff: string;
+}
+
 export interface ContainerRecord {
   id: string;
   masterDossierCode: string; // Mã hồ sơ HẠ VỎ (HV-YYMMDD-NNN — DEC-068)
@@ -488,6 +498,7 @@ export interface ContainerRecord {
   officeNote?: string;
   officeNoteUpdatedBy?: string;
   officeNoteUpdatedAt?: string;
+  yardEvents?: ContainerYardEvent[]; // DEC-221: mọi cập nhật khi cont trong bãi — Hồ sơ container theo dòng thời gian
   vesselExportItemId?: string; // Đang nằm trong danh sách XUẤT TÀU (DEC-069)
   // DEC-185: ĐỔI CONTAINER khi chờ trả chứng từ cấp vỏ — chờ Xe nâng hạ lại (xóa khi hạ xong)
   swapReturn?: { gateOutCode: string; reason: SwapReason; note?: string; toContainerNo: string; requestedBy: string; requestedAt: string };

@@ -3121,3 +3121,32 @@ describe('DEC-220 — Giám định cont đang tồn bãi gộp vào hồ sơ đ
     expect(n.gateInOrders.find((o) => o.masterDossierCode === c.masterDossierCode)!.rackInspectedAt).toBeTruthy();
   });
 });
+
+// DEC-221: Tồn vỏ DAMAGE → AV bắt buộc lý do; mọi cập nhật cont trong bãi ghi vào hồ sơ theo thời gian
+describe('DEC-221 — Nhật ký cont trong bãi + Tồn vỏ chuyển AV', () => {
+  it('DAMAGE → AV cần lý do + quyền Văn phòng; đóng Báo giá; ghi chú / khóa / chuyển AV đều vào hồ sơ', async () => {
+    const ye = await import('../src/services/yardEvents');
+    const m = await import('../src/services/stockReinspection');
+    const dh = await import('../src/services/dossierHistory');
+    const ops = await import('../src/services/depotOperations');
+    let { state: s } = gateInTts(createInitialState(), 'MSKU7654321');
+    s = placeInYard(s, 'MSKU7654321');
+    const c = m.stockContainerFor(s, 'MSKU7654321')!;
+    s = m.reinspectStockContainer(as(s, 'usr-inspector'), { containerId: c.id, conditionClass: 'DAMAGE', damageRemarks: ['Móp vách'], stuffingClass: 'E', manufactureYear: 2019 });
+    expect(() => ye.setContainerConditionAv(as(s, 'usr-office'), { containerId: c.id, reason: ' ' })).toThrow(/LÝ DO/);
+    expect(() => ye.setContainerConditionAv(as(s, 'usr-inspector'), { containerId: c.id, reason: 'Sửa xong ngoài' })).toThrow();
+    s = ops.updateContainerOfficeNote(as(s, 'usr-office'), { containerId: c.id, officeNote: 'GIỮ CHO KHÁCH A' });
+    s = ops.toggleContainerHold(as(s, 'usr-office'), { containerNo: 'MSKU7654321', hold: true, reason: 'CHỜ HÃNG' });
+    s = ops.toggleContainerHold(as(s, 'usr-office'), { containerNo: 'MSKU7654321', hold: false, reason: 'HÃNG ĐỒNG Ý' });
+    s = ye.setContainerConditionAv(as(s, 'usr-office'), { containerId: c.id, reason: 'Hãng xác nhận hư nhẹ, không sửa' });
+    const after = s.containers.find((x) => x.id === c.id)!;
+    expect(after).toMatchObject({ conditionClass: 'AV', needsQuotation: false });
+    expect(s.workOrders.filter((w) => w.masterDossierCode === c.masterDossierCode && w.category === 'INSPECTION').every((w) => w.workStatus === 'CANCELLED')).toBe(true);
+    expect(() => ye.setContainerConditionAv(as(s, 'usr-office'), { containerId: c.id, reason: 'x' })).toThrow(/không ở trạng thái DAMAGE/);
+    const tasks = (after.yardEvents || []).map((e) => e.task);
+    expect(tasks).toEqual(['Giám định cont tồn bãi', 'Ghi chú', 'Khóa container', 'Mở khóa container', 'Cập nhật trạng thái']);
+    const ctx = dh.resolveDossier(s, c.masterDossierCode)!;
+    const rows = dh.dossierHistory(s, ctx).rows.map((r) => `${r.dept} — ${r.task}`);
+    for (const t of ['Văn phòng — Ghi chú', 'Văn phòng — Khóa container', 'Văn phòng — Mở khóa container', 'Văn phòng — Cập nhật trạng thái', 'Giám định — Giám định cont tồn bãi']) expect(rows).toContain(t);
+  });
+});

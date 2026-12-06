@@ -243,7 +243,14 @@ export async function loadDossierState(client: SupabaseClient, base: DepotState,
     },
     true
   );
-  return buildState(base, raw);
+  // DEC-221: nhật ký cập nhật khi cont trong bãi (ghi chú, khóa / mở khóa, đổi trạng thái, giám định gộp)
+  const events = await eq('container_events', 'dossier_code', visit);
+  const st = buildState(base, raw);
+  if (!events.length) return st;
+  const yardEvents = events
+    .sort((a, b) => String(a.at).localeCompare(String(b.at)))
+    .map((e) => ({ at: e.at, dept: e.dept, task: e.task, action: e.action, detail: e.detail, staff: e.staff_name }));
+  return { ...st, containers: st.containers.map((c) => (c.masterDossierCode === visit ? { ...c, yardEvents } : c)) };
 }
 
 // EDI CODECO chạy thử (DEC-197): lượt ra / vào bãi trong khoảng giờ — cont hạ (gate_in_at), lệnh cấp đã OUT (confirmed_at),

@@ -8,6 +8,7 @@
 import * as ops from './depotOperations';
 import * as catalogCodes from './catalogCodes';
 import * as stock from './stockReinspection';
+import * as yardEv from './yardEvents';
 import * as pay from './payments';
 import * as ves from './vessel';
 import * as inv from './invoice';
@@ -53,6 +54,10 @@ export const recordGateInFieldStep = wrap(ops.recordGateInFieldStep, ([, i], nex
 });
 export const deleteGateInFieldRecord = wrap(ops.deleteGateInFieldRecord, ([, i]) => async (c) => {
   await rpc(c, 'delete_gate_in_field_record', { p_gate_in_id: i.gateInId });
+});
+// DEC-221: Tồn vỏ DAMAGE → AV (bắt buộc lý do)
+export const setContainerConditionAv = wrap(yardEv.setContainerConditionAv, ([, i]) => async (c) => {
+  await rpc(c, 'yard_set_condition_av', { p_request_id: requestId(), p_container_id: i.containerId, p_reason: i.reason });
 });
 // DEC-220: giám định cont đang tồn bãi → gộp vào hồ sơ đang tồn (W-SURVEY → Giám định sau)
 export const reinspectStockContainer = wrap(stock.reinspectStockContainer, ([s, i]) => {
