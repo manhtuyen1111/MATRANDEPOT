@@ -250,7 +250,7 @@ export const YardFeature: React.FC<Props> = ({ state, onUpdateState, onOpenDossi
           </label>
           <label className="flex-1">
             <span className={labelCls}>{bulkAction === 'LOCK' ? 'Ghi chú (lý do khóa) *' : bulkAction === 'UNLOCK' ? 'Ghi chú mở khóa *' : 'Ghi chú (để trống = xóa ghi chú)'}</span>
-            <input value={bulkNote} onChange={(e) => setBulkNote(e.target.value)} className={inputCls} />
+            <input value={bulkNote} onChange={(e) => setBulkNote(e.target.value.toUpperCase())} className={inputCls} />
           </label>
           <button type="button" onClick={runBulk} disabled={bulkAction !== 'NOTE' && !bulkNote.trim()} className={primaryBtn}>Áp dụng</button>
           <button type="button" onClick={() => setSelected(new Set())} className={secondaryBtn}>Bỏ chọn</button>
@@ -283,7 +283,7 @@ export const YardFeature: React.FC<Props> = ({ state, onUpdateState, onOpenDossi
                   <LocationText loc={c} />
                   <span className="ml-auto">{c.masterDossierCode} · {storageDays(c.gateInAt, now)} ngày</span>
                 </span>
-                {c.officeNote?.trim() && <span className="block truncate text-[11px] font-semibold text-ink">Ghi chú: {c.officeNote}</span>}
+                {c.officeNote?.trim() && <span className="block truncate text-[11px] uppercase text-danger-fg">Ghi chú: {c.officeNote}</span>}
               </button>
             </li>
           );
@@ -396,7 +396,7 @@ export const YardFeature: React.FC<Props> = ({ state, onUpdateState, onOpenDossi
                       <td className="px-2 py-2.5" onClick={(e) => e.stopPropagation()}>
                         {editingNoteId === c.id ? (
                           <div className="flex items-center gap-1">
-                            <input value={noteDraft} onChange={(e) => setNoteDraft(e.target.value)} autoFocus className={inputCls} />
+                            <input value={noteDraft} onChange={(e) => setNoteDraft(e.target.value.toUpperCase())} autoFocus className={inputCls} />
                             <button
                               type="button"
                               aria-label="Lưu ghi chú"
@@ -411,7 +411,7 @@ export const YardFeature: React.FC<Props> = ({ state, onUpdateState, onOpenDossi
                           </div>
                         ) : hasNote ? (
                           <div className="flex items-center justify-between gap-2">
-                            <CellText text={c.officeNote} max={CELL_MAX.LONG} className="font-semibold text-ink" />
+                            <CellText text={c.officeNote?.toUpperCase()} max={CELL_MAX.LONG} className="font-normal uppercase text-danger-fg" />
                             {canNote && (
                               <button type="button" aria-label="Sửa ghi chú" onClick={() => { setEditingNoteId(c.id); setNoteDraft(c.officeNote || ''); }} className="text-ink-muted hover:text-ink">
                                 <Pencil className="h-3 w-3" />
@@ -467,7 +467,7 @@ export const YardFeature: React.FC<Props> = ({ state, onUpdateState, onOpenDossi
                             <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
                               <label className="flex-1">
                                 <span className={labelCls}>{c.isOnHold ? `Mở khóa ${c.containerNo} — ghi chú mở khóa *` : `Khóa ${c.containerNo} — ghi chú (lý do khóa) *`}</span>
-                                <input value={lockNote} onChange={(e) => setLockNote(e.target.value)} placeholder={c.isOnHold ? `Đang khóa: ${c.holdReason}` : 'Ghi vào cột Ghi chú'} className={inputCls} />
+                                <input value={lockNote} onChange={(e) => setLockNote(e.target.value.toUpperCase())} placeholder={c.isOnHold ? `Đang khóa: ${c.holdReason}` : 'Ghi vào cột Ghi chú'} className={inputCls} />
                               </label>
                               <button
                                 type="button"
