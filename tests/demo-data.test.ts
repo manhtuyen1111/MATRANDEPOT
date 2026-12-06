@@ -89,7 +89,7 @@ describe('DEC-126: Báo cáo Hạ vỏ / Cấp vỏ có cột THANH TOÁN + MÃ 
     const outTT = gout.rows.find((r) => r.includes('MSKU2000011'))!;
     expect(String(outTT[iOut + 1])).toMatch(/^PT-TT-/);
     expect(gout.columns).not.toContain('HÌNH THỨC THANH TOÁN');
-    expect(yardStockSheet(s.containers, s).columns).toContain('THANH TOÁN');
+    expect(yardStockSheet(s.containers, s).columns).toContain('PHƯƠNG THỨC THANH TOÁN');
     for (const sh of [gin, gout]) for (const r of sh.rows) expect(r.length).toBe(sh.columns.length);
   });
 });

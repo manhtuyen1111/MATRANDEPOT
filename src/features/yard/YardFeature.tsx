@@ -18,7 +18,7 @@ import { yardStockSheet } from '../../services/reports';
 import { containerPaymentInfo } from '../../services/payments';
 import { fileStamp, formatDateTime } from '../../services/datetime';
 import { ContainerRecord, K80InternalTicket } from '../../types/depot';
-import { PaymentInfoCells } from '../../components/PaymentInfoCells';
+import { PaymentMethodCell } from '../../components/PaymentInfoCells';
 import {
   linkCls,
   EMPTY_SLOT,
@@ -316,8 +316,7 @@ export const YardFeature: React.FC<Props> = ({ state, onUpdateState, onOpenDossi
               <th className="w-16 whitespace-nowrap px-2 py-2.5 text-center">Phân loại</th>{/* DEC-128: phân loại đóng hàng M / K / E */}
               <th className="w-16 whitespace-nowrap px-2 py-2.5 text-right">Lưu bãi</th>
               <th className="w-44 whitespace-nowrap px-2 py-2.5">Vị trí</th>
-              <th className="w-36 whitespace-nowrap px-2 py-2.5">Thanh toán</th>
-              <th className="w-40 whitespace-nowrap px-2 py-2.5">Mã phiếu thu</th>
+              <th className="w-44 whitespace-nowrap px-2 py-2.5">Phương thức thanh toán</th>
               <th className="min-w-[14rem] px-2 py-2.5">Ghi chú</th>
             </tr>
           </thead>
@@ -392,7 +391,7 @@ export const YardFeature: React.FC<Props> = ({ state, onUpdateState, onOpenDossi
                         </div>
                       </td>
                       {/* DEC-099, DEC-126: THANH TOÁN | MÃ PHIẾU THU (thành phần dùng chung) */}
-                      <PaymentInfoCells info={containerPaymentInfo(state, c)} onOpenReceipt={onOpenReceipt} />
+                      <PaymentMethodCell info={containerPaymentInfo(state, c)} onOpenReceipt={onOpenReceipt} />
                       <td className="px-2 py-2.5" onClick={(e) => e.stopPropagation()}>
                         {editingNoteId === c.id ? (
                           <div className="flex items-center gap-1">

@@ -1141,10 +1141,9 @@ describe('DEC-099: Tồn vỏ — hình thức thanh toán + phiếu thu của l
     // Excel
     const c = s.containers.find((x) => x.masterDossierCode === g.masterDossierCode)!;
     const sheet = yardStockSheet([c], s);
-    const i = sheet.columns.indexOf('THANH TOÁN');
-    expect(sheet.columns.slice(i, i + 2)).toEqual(['THANH TOÁN', 'MÃ PHIẾU THU']);
+    const i = sheet.columns.indexOf('PHƯƠNG THỨC THANH TOÁN'); // 2026-12-06: Tồn vỏ bỏ cột MÃ PHIẾU THU
+    expect(sheet.columns).not.toContain('MÃ PHIẾU THU');
     expect(sheet.rows[0][i]).toBe('TRỰC TIẾP');
-    expect(String(sheet.rows[0][i + 1])).toMatch(/^PT-TT-/);
     for (const row of sheet.rows) expect(row.length).toBe(sheet.columns.length);
   });
 });

@@ -74,15 +74,15 @@ describe('UI smoke — render các màn hình với dữ liệu mẫu', () => {
     expect(html).toMatch(/Hãng tàu<\/th><th[^>]*>AGE<\/th><th[^>]*>Date in<\/th><th[^>]*>Trạng thái/);
     // DEC-202: giữ 2 cột Trạng thái (DAMAGE / AV) + Tiến độ (1 tiến độ chờ thực tế); cột Tiến độ nằm ngay bên cạnh cột Trạng thái, sau đó là Phân loại
     expect(html).toMatch(/>Trạng thái<\/th><th[^>]*>Tiến độ<\/th><th[^>]*>Phân loại<\/th>/);
-    expect(html).toMatch(/>Mã phiếu thu<\/th><th[^>]*>Ghi chú<\/th>/);
+    expect(html).toMatch(/>Phương thức thanh toán<\/th><th[^>]*>Ghi chú<\/th>/); // 2026-12-06: bỏ cột Mã phiếu thu
     expect(html).toContain('data-testid="yard-status"');
     expect(html).toContain('data-testid="yard-progress"');
     expect(html).toMatch(/bg-accent-soft text-ink">CHỜ /); // DEC-202: tiến độ CHỜ màu nền nhẹ accent-soft theo DESIGN_SYSTEM
     expect(html).toContain('Tìm hàng loạt');
     expect(html).toContain('Container không khóa');
     // DEC-099: cột thanh toán
-    expect(html).toContain('>Thanh toán<');
-    expect(html).toContain('>Mã phiếu thu<');
+    expect(html).toContain('>Phương thức thanh toán<');
+    expect(html).not.toContain('>Mã phiếu thu<');
     expect(html).toContain('>TRẢ TRƯỚC<'); // DEC-127: không kèm ký hiệu
     expect(html).not.toContain('TTR — TRẢ TRƯỚC');
     expect(html).not.toContain('>Thao tác<');
@@ -104,12 +104,10 @@ describe('UI smoke — render các màn hình với dữ liệu mẫu', () => {
       paymentReceipts: [...base.paymentReceipts, { id: 'rc-topup', transactionId: 'tx-topup', receiptNo: 'PT-TTR-261019-0001' } as DepotState['paymentReceipts'][number]],
     };
     const html = renderToString(<YardFeature state={s} onUpdateState={noop} onOpenReceipt={noop} />);
-    expect(html).toContain('title="Mở phiếu thu"');
-    // DEC-117: link dữ liệu cùng kiểu Mã hồ sơ (font-mono text-blue-700, gạch chân khi rê chuột)
-    expect(html).toContain('class="font-mono text-navy-700 hover:underline" title="Mở phiếu thu"');
+    expect(html).toContain('title="Mở chứng từ Tài chính PTT-2026-001"'); // 2026-12-06: nút mở chứng từ cạnh phương thức thanh toán
     // DEC-118: mã hồ sơ ở Tồn vỏ cũng là link (cùng kiểu)
     expect(html).toMatch(/<button type="button" class="font-mono text-navy-700 hover:underline">HV-/);
-    expect(renderToString(<YardFeature state={base} onUpdateState={noop} />)).not.toContain('title="Mở phiếu thu"');
+    expect(renderToString(<YardFeature state={base} onUpdateState={noop} />)).not.toContain('Mở chứng từ Tài chính');
   });
 
   it('Văn phòng / Xe nâng / Vệ sinh / Báo giá / Sửa chữa / Phiếu thu / Báo cáo / Danh mục / Hồ sơ', () => {
