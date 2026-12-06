@@ -95,11 +95,15 @@ declare
   v_remarks text[];
   v_survey jsonb;
   v_photos int := 0;
+  v_out text; -- lệnh cấp đã ra cổng, chưa trả chứng từ (người dùng 2026-12-06: cont vừa cấp ra Giám định chụp lại → gộp)
 begin
   if v_prev is not null then return v_prev; end if;
   me := public.assert_permission('GATE_IN_FIELD', 'chỉ Bộ phận Giám định / Hiện trường / Quản lý mới được giám định.');
   c := public.lock_container_by_id(p_container_id);
-  if c.id is null or c.status = 'GATED_OUT' then raise exception 'Không tìm thấy container đang tồn bãi.'; end if;
+  if c.id is not null and c.status = 'GATED_OUT' then
+    select code into v_out from public.gate_out_orders where container_id = c.id and status = 'GATE_OUT_OK' and documents_returned_at is null limit 1;
+  end if;
+  if c.id is null or (c.status = 'GATED_OUT' and v_out is null) then raise exception 'Không tìm thấy container đang tồn bãi.'; end if;
   if c.condition_class = 'W-SURVEY' then raise exception 'Container % là GIÁM ĐỊNH SAU — dùng giám định trên kệ.', c.container_no; end if;
 
   if p_condition not in ('AV', 'DAMAGE') then raise exception 'Cont đang tồn bãi: chọn TRẠNG THÁI AV hoặc DAMAGE.'; end if;
@@ -138,15 +142,15 @@ begin
   end if;
 
   update public.containers set condition_class = p_condition, damage_remarks = v_remarks, stuffing_class = v_stuffing,
-    manufacture_year = p_manufacture_year, needs_quotation = case when v_became then true else needs_quotation end,
-    release_damage = case when v_became and c.status = 'ALLOCATED' then true else release_damage end -- đã lập lệnh cấp → PHÁT SINH CẤP VỎ, Văn phòng đổi cont
+    manufacture_year = p_manufacture_year, needs_quotation = case when v_became and v_out is null then true else needs_quotation end,
+    release_damage = case when v_became and (c.status = 'ALLOCATED' or v_out is not null) then true else release_damage end -- đã lập lệnh cấp → PHÁT SINH CẤP VỎ, Văn phòng đổi cont
   where id = c.id;
   update public.gate_in_orders set condition_class = p_condition, damage_remarks = v_remarks, stuffing_class = v_stuffing,
     manufacture_year = p_manufacture_year, survey = coalesce(v_survey, survey)
   where code = c.dossier_code;
   update public.k80_tickets set condition_class = p_condition, damage_remarks = v_remarks, stuffing_class = v_stuffing, manufacture_year = p_manufacture_year
   where dossier_code = c.dossier_code;
-  if v_became then
+  if v_became and v_out is null then -- cont đã ra cổng: đổi container (lý do hư) đưa về bãi + Chờ báo giá
     insert into public.work_orders (code, container_id, dossier_code, container_no, category, items, assigned_to)
     values ('INSP-' || c.dossier_code || '-' || to_char(now(), 'YYYYMMDD'), c.id, c.dossier_code, c.container_no, 'INSPECTION', v_remarks, 'Bộ phận Báo giá');
   end if;
@@ -157,7 +161,9 @@ begin
   return public.idem_put(p_request_id, 'reinspect_stock_container', jsonb_build_object('id', c.id));
 end $$;
 
--- 4) Chặn xuất bãi cont PHÁT SINH CẤP VỎ đang DAMAGE (không sửa execute_gate_out — kiểm tra khi lệnh chuyển GATE_OUT_OK)
+-- 4) Lệnh cấp (không sửa execute_gate_out / mark_documents_returned / hàm đổi cont — kiểm tra khi lệnh cập nhật):
+--    a) cont PHÁT SINH CẤP VỎ đang DAMAGE: không xuất bãi, không trả chứng từ (phải đổi container)
+--    b) đổi container: cont thay thế phải AV
 create or replace function public.gate_out_damage_guard() returns trigger
 language plpgsql security definer set search_path = public as $$
 declare c public.containers;
@@ -167,6 +173,18 @@ begin
     if c.release_damage and c.condition_class = 'DAMAGE' and c.status <> 'GATED_OUT' then
       raise exception 'Container % bị phát hiện HƯ HỎNG khi giám định — không xuất; Văn phòng đổi container khác cho lệnh %.', c.container_no, new.code;
     end if;
+  end if;
+  -- cont vừa cấp ra bị Giám định phát hiện hư → không trả chứng từ
+  if new.documents_returned_at is not null and old.documents_returned_at is null then
+    select * into c from public.containers where id = new.container_id;
+    if c.release_damage and c.condition_class = 'DAMAGE' then
+      raise exception 'Container % bị Giám định phát hiện HƯ HỎNG — không trả chứng từ; đổi container khác cho lệnh %.', c.container_no, new.code;
+    end if;
+  end if;
+  -- đổi container: cont thay thế phải AV (người dùng 2026-12-06)
+  if new.container_id is distinct from old.container_id then
+    select * into c from public.containers where id = new.container_id;
+    if c.condition_class <> 'AV' then raise exception 'Đổi container: chỉ chọn cont AV (% đang %).', c.container_no, c.condition_class; end if;
   end if;
   return new;
 end $$;

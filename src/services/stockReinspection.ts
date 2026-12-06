@@ -16,7 +16,18 @@ import { addYardEvent } from './yardEvents'; // DEC-221
 // Cont đang tồn bãi có số này (để màn Giám định báo "sẽ gộp vào hồ sơ …")
 export function stockContainerFor(state: DepotState, containerNo: string): ContainerRecord | undefined {
   const no = containerNo.trim().toUpperCase();
-  return /^[A-Z]{4}\d{7}$/.test(no) ? findActiveContainer(state, no) : undefined;
+  if (!/^[A-Z]{4}\d{7}$/.test(no)) return undefined;
+  return findActiveContainer(state, no) || justReleasedContainer(state, no);
+}
+
+// Người dùng 2026-12-06: cont VỪA CẤP RA (lệnh GATE_OUT_OK, chưa trả chứng từ) mà Giám định chụp Hạ vỏ lại
+//   → gộp vào hồ sơ cũ; ra DAMAGE thì Văn phòng không trả chứng từ được, phải đổi container
+export function pendingReleaseOrderOf(state: DepotState, c: ContainerRecord) {
+  return state.gateOutOrders.find((o) => o.containerNo === c.containerNo && o.masterDossierCode === c.masterDossierCode && o.status === 'GATE_OUT_OK' && !o.documentsReturnedAt);
+}
+function justReleasedContainer(state: DepotState, no: string): ContainerRecord | undefined {
+  const o = state.gateOutOrders.find((x) => x.containerNo === no && x.status === 'GATE_OUT_OK' && !x.documentsReturnedAt);
+  return o ? state.containers.find((c) => c.masterDossierCode === o.masterDossierCode && c.containerNo === no && c.status === 'GATED_OUT') : undefined;
 }
 
 export function mergeSurvey(old: InspectionSurvey | undefined, add: InspectionSurvey | undefined, doorPhoto?: string): InspectionSurvey | undefined {
@@ -43,7 +54,8 @@ export function reinspectStockContainer(
 ): DepotState {
   assertPermission(state, 'GATE_IN_FIELD', 'chỉ Bộ phận Giám định / Hiện trường / Quản lý mới được giám định.');
   const c = state.containers.find((x) => x.id === input.containerId);
-  if (!c || c.status === 'GATED_OUT') throw new Error('Không tìm thấy container đang tồn bãi.');
+  const outOrder = c && c.status === 'GATED_OUT' ? pendingReleaseOrderOf(state, c) : undefined;
+  if (!c || (c.status === 'GATED_OUT' && !outOrder)) throw new Error('Không tìm thấy container đang tồn bãi.');
   // W-SURVEY → hoàn tất Giám định sau
   if (c.conditionClass === CONDITION_DEFERRED) {
     return completeRackInspection(state, {
@@ -76,13 +88,14 @@ export function reinspectStockContainer(
   const now = nowIso();
   // Người dùng 2026-12-06: cont ĐÃ LẬP LỆNH CẤP mà giám định ra DAMAGE → vẫn chuyển DAMAGE như bình thường,
   //   gắn PHÁT SINH CẤP VỎ (releaseDamage) → Xe nâng không xuất; Văn phòng phải ĐỔI CONTAINER khác cho khách (DEC-185 / DEC-192)
-  const onOrder = becameDamage && c.status === 'ALLOCATED';
-  let next = updateContainerById(state, c.id, { ...patch, ...(becameDamage ? { needsQuotation: true } : {}), ...(onOrder ? { releaseDamage: true } : {}) });
+  const onOrder = becameDamage && (c.status === 'ALLOCATED' || Boolean(outOrder));
+  // cont đã ra cổng: chưa vào Báo giá — đổi container (lý do hư) sẽ đưa cont về bãi + Chờ báo giá (DEC-185)
+  let next = updateContainerById(state, c.id, { ...patch, ...(becameDamage && !outOrder ? { needsQuotation: true } : {}), ...(onOrder ? { releaseDamage: true } : {}) });
   next = {
     ...next,
     gateInOrders: next.gateInOrders.map((o) => (o.masterDossierCode === c.masterDossierCode ? { ...o, ...patch, ...(survey ? { survey } : {}) } : o)),
     k80Tickets: next.k80Tickets.map((t) => (t.masterDossierCode === c.masterDossierCode ? { ...t, ...patch } : t)),
-    workOrders: becameDamage
+    workOrders: becameDamage && !outOrder
       ? [{
           id: newId('wo'), masterDossierCode: c.masterDossierCode, workOrderCode: `INSP-${c.masterDossierCode}-${now.slice(0, 10).replace(/-/g, '')}`,
           containerNo: c.containerNo, category: 'INSPECTION' as const, sourceOrderCode: c.masterDossierCode, items: [...remarks],
@@ -91,8 +104,8 @@ export function reinspectStockContainer(
       : next.workOrders,
   };
   next = addYardEvent(next, c.id, {
-    dept: 'Giám định', task: 'Giám định cont tồn bãi', action: 'SỬA', at: now,
-    detail: `${c.conditionClass} → ${input.conditionClass}${remarks.length ? ` (${remarks.join(', ')})` : ''}${becameDamage ? ' → Chờ báo giá' : ''}`,
+    dept: 'Giám định', task: outOrder ? 'Giám định lại cont vừa cấp ra' : 'Giám định cont tồn bãi', action: 'SỬA', at: now,
+    detail: `${c.conditionClass} → ${input.conditionClass}${remarks.length ? ` (${remarks.join(', ')})` : ''}${outOrder && becameDamage ? ` — lệnh ${outOrder.gateOutCode}: Văn phòng đổi container` : becameDamage ? ' → Chờ báo giá' : ''}`,
   });
   const photos = (added ? added.noDamagePhotos.length + added.wearTearPhotos.length + added.damages.reduce((s, d) => s + (d.photos?.length || 0), 0) : 0) + (input.doorPhotoUrl ? 1 : 0);
   return appendAudit(next, 'GIAM_DINH_GOP_TON_BAI', 'GATE_IN', c.masterDossierCode,

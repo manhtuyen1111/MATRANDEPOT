@@ -3246,3 +3246,33 @@ describe('Vòng đời cont — từ lúc vào đến lúc ra, tình huống ch�
     expect(shift.staff).not.toBe('-');
   });
 });
+
+describe('Người dùng 2026-12-06: cont vừa cấp ra phát hiện hư khi Giám định chụp Hạ vỏ lại; đổi cont chỉ chọn AV', () => {
+  it('Gộp vào hồ sơ cũ → DAMAGE + PHÁT SINH CẤP VỎ → chặn trả chứng từ → đổi cont (lý do hư) → cont cũ về hạ lại', async () => {
+    const m = await import('../src/services/stockReinspection');
+    const ops = await import('../src/services/depotOperations');
+    const route = await import('../src/services/driverRoute');
+    let { state: s } = gateInTts(createInitialState(), 'MSKU7654321');
+    s = placeInYard(s, 'MSKU7654321');
+    s = createReleaseOrder(as(s, 'usr-office'), { bookingNo: 'BK-VD-02', customerName: VIETLOG, containerNo: 'MSKU7654321', truckNo: '15H-1', driverPhone: '0987654321', feeCatalogIds: [FEE_LOLO_40HC_MSK] });
+    s = confirmReleasePayment(as(s, 'usr-office'), { gateOutOrderId: s.gateOutOrders[0].id, paymentCategory: 'TTS', ttsNote: 'x' });
+    s = executeGateOut(as(s, 'usr-forklift'), { containerNo: 'MSKU7654321' });
+    const c = m.stockContainerFor(s, 'MSKU7654321')!;
+    expect(c.status).toBe('GATED_OUT');
+    const before = s.gateInOrders.length;
+    s = m.reinspectStockContainer(as(s, 'usr-inspector'), { containerId: c.id, doorPhotoUrl: 'data:image/jpeg;base64,Z', conditionClass: 'DAMAGE', damageRemarks: ['Thủng sàn'], stuffingClass: 'E', manufactureYear: 2019 });
+    expect(s.gateInOrders.length).toBe(before);
+    expect(s.containers.find((x) => x.id === c.id)).toMatchObject({ conditionClass: 'DAMAGE', releaseDamage: true });
+    const go = s.gateOutOrders[0];
+    const ticket = s.k80Tickets.find((t) => t.operationMode === 'CAP_VO' && t.outDossierCode === go.gateOutCode)!;
+    expect(() => route.confirmDocumentsReturn(as(s, 'usr-office'), { scannedQrCode: ticket.qrCode })).toThrow(/HƯ HỎNG/);
+    const cands = ops.swapCandidates(s, go.id);
+    expect(cands.every((x) => x.conditionClass === 'AV')).toBe(true);
+    if (cands.length) {
+      s = ops.swapGateOutContainer(as(s, 'usr-office'), { gateOutOrderId: go.id, reason: 'DAMAGE', newContainerNo: cands[0].containerNo, note: '' });
+      expect(s.gateOutOrders[0].containerNo).toBe(cands[0].containerNo);
+    }
+    // cont không vừa cấp ra (đã trả chứng từ / không có lệnh) → không gộp
+    expect(m.stockContainerFor(s, 'TCLU0000001')).toBeUndefined();
+  });
+});

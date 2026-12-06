@@ -1453,6 +1453,7 @@ export function swapCandidates(state: DepotState, gateOutOrderId: string): Conta
     .filter(
       (c) =>
         c.status === 'IN_YARD' &&
+        c.conditionClass === 'AV' && // người dùng 2026-12-06: đổi cont chỉ chọn cont AV
         c.containerNo !== old.containerNo &&
         c.size === booking.size &&
         c.type === booking.type &&

@@ -778,8 +778,12 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                   {/* DEC-220: cont đang tồn bãi → gộp vào hồ sơ đang tồn, không tạo hồ sơ mới */}
                   {move === 'IN' && stockCont && (
                     <p className="rounded-md bg-warn-bg px-2.5 py-2 text-[11px] text-ink" data-testid="inspector-stock-merge">
-                      Cont <b className="font-mono">{stockCont.containerNo}</b> đang tồn bãi — hồ sơ <b className="font-mono">{stockCont.masterDossierCode}</b>.{' '}
-                      {stockCont.conditionClass === 'W-SURVEY' ? 'Lần chụp này tính là GIÁM ĐỊNH SAU cho cont.' : 'Ảnh + kết quả giám định sẽ GỘP vào hồ sơ này (không tạo hồ sơ mới).'}
+                      Cont <b className="font-mono">{stockCont.containerNo}</b> {stockCont.status === 'GATED_OUT' ? 'vừa CẤP RA (chưa trả chứng từ)' : 'đang tồn bãi'} — hồ sơ <b className="font-mono">{stockCont.masterDossierCode}</b>.{' '}
+                      {stockCont.conditionClass === 'W-SURVEY'
+                        ? 'Lần chụp này tính là GIÁM ĐỊNH SAU cho cont.'
+                        : stockCont.status === 'GATED_OUT'
+                        ? 'Ảnh + kết quả GỘP vào hồ sơ này. Nếu DAMAGE: Văn phòng không trả chứng từ, phải ĐỔI CONTAINER khác cho khách.'
+                        : 'Ảnh + kết quả giám định sẽ GỘP vào hồ sơ này (không tạo hồ sơ mới).'}
                     </p>
                   )}
                 </div>

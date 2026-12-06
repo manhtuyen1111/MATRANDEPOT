@@ -119,6 +119,11 @@ export function confirmDocumentsReturn(
   const { gateIn, gateOut } = ticketContext(state, ticket);
   let next = state;
   if (ticket.operationMode === 'CAP_VO' && gateOut) {
+    // Người dùng 2026-12-06: Giám định chụp lại cont vừa cấp ra và phát hiện hư → không trả chứng từ, phải đổi container
+    const out = state.containers.find((c) => c.masterDossierCode === gateOut.masterDossierCode && c.containerNo === gateOut.containerNo);
+    if (out?.releaseDamage && out.conditionClass === 'DAMAGE') {
+      throw new Error(`Container ${out.containerNo} bị Giám định phát hiện HƯ HỎNG — không trả chứng từ; bấm ĐỔI CONTAINER để đổi cont khác cho khách.`);
+    }
     next = { ...next, gateOutOrders: next.gateOutOrders.map((o) => (o.id === gateOut.id ? { ...o, documentsReturnedAt: now, documentsReturnedBy: by } : o)) };
   } else if (gateIn) {
     next = { ...next, gateInOrders: next.gateInOrders.map((o) => (o.id === gateIn.id ? { ...o, documentsReturnedAt: now, documentsReturnedBy: by } : o)) };
