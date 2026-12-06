@@ -319,7 +319,8 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
   // Điện thoại: đang ở màn ô vuông của bộ phận nào (Giám định / Văn phòng); mở app vào Giám định → màn ô vuông
   const [homeGroup, setHomeGroup] = useState<string | null>('GD');
   const [gdIntent, setGdIntent] = useState<InspectorIntent | undefined>(undefined); // ô tìm cont màn Giám định
-  const [gdNewKey, setGdNewKey] = useState(0); // + ở màn Giám định → mở Giám định mới GATE IN
+  const [gdNewKey, setGdNewKey] = useState(0);
+  const [vesselFocus, setVesselFocus] = useState(''); // ô tìm cont → mở màn tàu chọn sẵn cont // + ở màn Giám định → mở Giám định mới GATE IN
   // Màn Nâng hạ (MNR-V3): đang mở việc nào (null = màn chính). Mở từ link / K80 vào thẳng 1 việc xe nâng → mở đúng việc đó
   const [xnSub, setXnSub] = useState<ForkliftTaskId | null>(null);
   useEffect(() => {
@@ -630,10 +631,10 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
           {mobileHomeGroup && homeGroup === mobileHomeGroup.key && (
             <div className="lg:hidden">
               <DeptHome title={mobileHomeGroup.label} icon={mobileHomeGroup.icon}
-                top={mobileHomeGroup.key === 'GD' ? <InspectorQuickPanel state={state} onOpenVessel={() => { selectMenu('GD_NHAP_TAU'); setHomeGroup(null); }}
+                top={mobileHomeGroup.key === 'GD' ? <InspectorQuickPanel state={state} onOpenVessel={(m, no) => { setVesselFocus(no); selectMenu(m === 'XUAT_TAU' ? 'GD_XUAT_TAU' : 'GD_NHAP_TAU'); setHomeGroup(null); }}
                   onIntent={(i) => { setGdIntent(i); selectMenu(i.kind === 'OUT' ? 'GD_CAP_VO' : 'GD_HA_VO'); setHomeGroup(null); }} /> : undefined}
                 plus={mobileHomeGroup.key === 'GD' && canOpenMenu(state.currentUser, 'GD_HA_VO') ? { label: 'Giám định hạ vỏ mới', onClick: () => { selectMenu('GD_HA_VO'); setHomeGroup(null); setGdNewKey(Date.now()); } } : undefined}
-                onOpen={(id) => { selectMenu(id as WorkspaceMenuId); setHomeGroup(null); }}
+                onOpen={(id) => { setVesselFocus(''); selectMenu(id as WorkspaceMenuId); setHomeGroup(null); }}
                 tasks={[
                   // DEC-212: Văn phòng điện thoại có ô ĐIỀU HÀNH đầu tiên
                   ...(mobileHomeGroup.key === 'VP' && canOpenMenu(state.currentUser, 'DIEU_HANH') ? [{ id: 'DIEU_HANH', top: 'ĐIỀU HÀNH', bottom: 'BẢNG', icon: LayoutDashboard, tone: 'KHAC' as const }] : []),
@@ -668,18 +669,18 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
               tasks={FORKLIFT_TASKS.map((t) => t.id).filter((id) => canOpenMenu(state.currentUser, id === 'XN_HA_SC' ? 'XN_DAO_CHUYEN' : id))}
               badges={forkliftBadges}
               active={xnSub}
-              onOpen={setXnSub}
-              renderQuick={(onFocusChange) => <ForkliftQuickPanel state={state} onUpdateState={handleUpdateState} onOpenTask={setXnSub} onFocusChange={onFocusChange} />}
+              onOpen={(id) => { setVesselFocus(''); setXnSub(id); }}
+              renderQuick={(onFocusChange) => <ForkliftQuickPanel state={state} onUpdateState={handleUpdateState} onOpenTask={(id, no) => { setVesselFocus(no || ''); setXnSub(id); }} onFocusChange={onFocusChange} />}
               renderTask={(id) =>
                 id === 'XN_HA_SC' ? <RepairPlacementList state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />
                 : id === 'XN_DAO_CHUYEN' ? <YardShiftWorkspace state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />
-                : id === 'XN_NHAP_TAU' || id === 'XN_XUAT_TAU' ? <VesselFieldMobile key={id} kind={id} state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />
+                : id === 'XN_NHAP_TAU' || id === 'XN_XUAT_TAU' ? <VesselFieldMobile key={id} kind={id} focusNo={vesselFocus} state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />
                 : <FieldQueueWorkspaces key={id} mode={id} state={state} onUpdateState={handleUpdateState} initialScannedQr={simulatedQr} onOpenDossier={setActiveDossierCode} />
               }
             />
           )}
           {VESSEL_FIELD_MENUS.includes(activeMenu as VesselFieldMode) && !isForkliftMenu(activeMenu) && (
-            <VesselFieldMobile key={activeMenu} kind={activeMenu as VesselFieldMode} state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />
+            <VesselFieldMobile key={activeMenu} kind={activeMenu as VesselFieldMode} focusNo={vesselFocus} state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />
           )}
           {/* M&R Sửa chữa (2026-12-05, theo tab MNR app MNR-V3): Danh sách M&R + nút + nghiệm thu */}
           {activeMenu === 'SC_CHO_SUA_CHUA' && <RepairMobile state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />}

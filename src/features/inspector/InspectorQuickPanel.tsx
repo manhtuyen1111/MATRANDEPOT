@@ -9,7 +9,7 @@ import { matchContainerNo, normalizeContainerQuery } from '../../services/contai
 // ============================================================================
 // GIÁM ĐỊNH — TÌM CONT RỒI LÀM (người dùng 2026-12-06: "Giám định cũng như xe nâng — việc chính là CHỤP ẢNH giám định").
 //   Ô gõ số cont ở màn Giám định → tìm trong mọi việc chờ của Giám định:
-//     CHỤP ẢNH GATE OUT (cấp vỏ chờ chụp) · GIÁM ĐỊNH SAU (W-SURVEY trên kệ) · NHẬP TÀU (chờ giám định)
+//     CHỤP ẢNH GATE OUT (cấp vỏ chờ chụp) · GIÁM ĐỊNH SAU (W-SURVEY trên kệ) · NHẬP / XUẤT TÀU (chờ làm — mở màn tàu, chọn sẵn cont)
 //   → bấm → mở đúng màn chụp của cont đó. Không thấy cont → "Giám định hạ vỏ mới" với số đã gõ.
 // ============================================================================
 export type InspectorIntent =
@@ -17,17 +17,18 @@ export type InspectorIntent =
   | { kind: 'RACK'; id: string; nonce: number }
   | { kind: 'NEW'; no: string; nonce: number };
 
-type Hit = { key: string; no: string; sizeType: string; dossier: string; kind: 'OUT' | 'RACK' | 'NT'; label: string; id: string };
+type Hit = { key: string; no: string; sizeType: string; dossier: string; kind: 'OUT' | 'RACK' | 'NT' | 'XT'; label: string; id: string };
 const LOOK = {
   OUT: { icon: ArrowUpFromLine, tone: 'bg-op-cap-vo/10 text-op-cap-vo', label: 'CHỤP GATE OUT' },
   RACK: { icon: ClipboardCheck, tone: 'bg-amber-50 text-amber-800', label: 'GIÁM ĐỊNH SAU' },
   NT: { icon: Ship, tone: 'bg-op-nhap-tau/10 text-op-nhap-tau', label: 'NHẬP TÀU' },
+  XT: { icon: Ship, tone: 'bg-op-xuat-tau/15 text-amber-700', label: 'XUẤT TÀU' },
 };
 
 export const InspectorQuickPanel: React.FC<{
   state: DepotState;
   onIntent: (i: InspectorIntent) => void;
-  onOpenVessel: () => void;
+  onOpenVessel: (mode: 'NHAP_TAU' | 'XUAT_TAU', containerNo: string) => void;
 }> = ({ state, onIntent, onOpenVessel }) => {
   const [q, setQ] = useState('');
   const term = normalizeContainerQuery(q);
@@ -46,6 +47,10 @@ export const InspectorQuickPanel: React.FC<{
       if (vesselStepInfo(state, 'NT_INSPECT', i).status !== 'TODO') continue;
       out.push({ key: `n-${i.id}`, no: i.containerNo, sizeType: `${i.size}${i.type}`, dossier: l.vesselName, kind: 'NT', label: LOOK.NT.label, id: i.id });
     }
+    for (const l of openVesselLists(state, 'XUAT_TAU')) for (const i of l.items) {
+      if (!matchContainerNo(i.containerNo, term) || vesselStepInfo(state, 'XT_EXPORT', i).status !== 'TODO') continue;
+      out.push({ key: `x-${i.id}`, no: i.containerNo, sizeType: `${i.type}`, dossier: l.vesselName, kind: 'XT', label: LOOK.XT.label, id: i.id });
+    }
     return out.slice(0, 8);
   }, [term, state]);
   const exact = /^[A-Z]{4}\d{7}$/.test(term);
@@ -54,7 +59,7 @@ export const InspectorQuickPanel: React.FC<{
     setQ('');
     if (h.kind === 'OUT') onIntent({ kind: 'OUT', no: h.no, nonce: Date.now() });
     else if (h.kind === 'RACK') onIntent({ kind: 'RACK', id: h.id, nonce: Date.now() });
-    else onOpenVessel();
+    else onOpenVessel(h.kind === 'XT' ? 'XUAT_TAU' : 'NHAP_TAU', h.no);
   };
 
   return (

@@ -39,7 +39,8 @@ export const VesselFieldMobile: React.FC<{
   state: DepotState;
   onUpdateState: (next: DepotState) => void;
   onOpenDossier?: (code: string) => void;
-}> = ({ kind, state, onUpdateState, onOpenDossier }) => {
+  focusNo?: string; // 2026-12-06: mở từ ô tìm cont (Giám định / Xe nâng) → chọn sẵn cont này để tác nghiệp luôn
+}> = ({ kind, state, onUpdateState, onOpenDossier, focusNo }) => {
   const t = TITLES[kind];
   const isInspect = t.step === 'NT_INSPECT';
   const isPlace = t.step === 'NT_PLACE';
@@ -85,7 +86,19 @@ export const VesselFieldMobile: React.FC<{
     setError(null);
     setItemId(i.id);
     setCode(i.containerNo);
-  };
+  }
+  // chọn sẵn cont từ ô tìm (1 lần khi mở)
+  const focused = React.useRef('');
+  React.useEffect(() => {
+    if (!focusNo || focused.current === focusNo) return;
+    const l = lists.find((x) => x.items.some((i) => i.containerNo === focusNo));
+    const it = l?.items.find((i) => i.containerNo === focusNo);
+    if (!l || !it) return;
+    focused.current = focusNo;
+    setListId(l.id);
+    if (vesselStepInfo(state, t.step, it).status === 'TODO') pick(it);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusNo]);;
 
   // Bấm tìm: đúng 1 cont khớp → mở; cont đã làm / chưa tới lượt → báo rõ, không cho làm trùng
   const lookup = (e: React.FormEvent) => {

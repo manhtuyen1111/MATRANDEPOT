@@ -32,7 +32,7 @@ const MAX = 8;
 export const ForkliftQuickPanel: React.FC<{
   state: DepotState;
   onUpdateState: (s: DepotState) => void;
-  onOpenTask: (id: ForkliftTaskId) => void;
+  onOpenTask: (id: ForkliftTaskId, containerNo?: string) => void;
   onFocusChange?: (busy: boolean) => void; // đang tìm / đang làm → màn Nâng hạ ẩn lưới ô vuông cho gọn
 }> = ({ state, onUpdateState, onOpenTask, onFocusChange }) => {
   const [q, setQ] = useState('');
@@ -67,16 +67,18 @@ export const ForkliftQuickPanel: React.FC<{
       if (c.status === 'GATED_OUT' || !matchContainerNo(c.containerNo, term)) continue;
       const h = actionOf.get(c.id);
       if (h) out.push(h);
-      else if (vesselNos.has(c.containerNo) && c.status !== 'IN_YARD') out.push({ c, action: 'TAU', vesselTask: vesselNos.get(c.containerNo) });
+      else if (vesselNos.has(c.containerNo) && (vesselNos.get(c.containerNo) === 'XN_XUAT_TAU' || c.status !== 'IN_YARD')) out.push({ c, action: 'TAU', vesselTask: vesselNos.get(c.containerNo) });
       else if ((c.status === 'IN_YARD' || c.status === 'ALLOCATED') && c.currentBlock) out.push({ c, action: 'DOI' });
     }
     const order: Action[] = ['CAP', 'HA', 'HA_SC', 'TAU', 'DOI'];
     return out.sort((a, b) => order.indexOf(a.action) - order.indexOf(b.action) || a.c.containerNo.localeCompare(b.c.containerNo)).slice(0, MAX);
   }, [term, state.containers, actionOf, vesselNos]);
 
+  const waitingImport = useMemo(() => term.length < 3 ? [] : openVesselLists(state, 'NHAP_TAU').flatMap((l) => l.items)
+    .filter((i) => i.status === 'PENDING' && matchContainerNo(i.containerNo, term) && !hits.some((h) => h.c.containerNo === i.containerNo)).map((i) => i.containerNo).slice(0, 5), [term, state, hits]);
   const pick = (h: Hit) => {
     setError(null); setSuccess(null);
-    if (h.action === 'TAU' && h.vesselTask) return onOpenTask(h.vesselTask);
+    if (h.action === 'TAU' && h.vesselTask) return onOpenTask(h.vesselTask, h.c.containerNo); // mở màn tàu, chọn sẵn cont
     setSel(h); setSlot(EMPTY_SLOT);
   };
   const run = (fn: () => DepotState, msg: string) => {
@@ -172,7 +174,9 @@ export const ForkliftQuickPanel: React.FC<{
               </li>
             );
           })}
-          {!hits.length && <li className="px-3 py-5 text-center text-xs text-ink-muted">Không có cont "{q}" trong bãi / việc xe nâng.</li>}
+          {/* cont NHẬP TÀU chưa giám định → báo rõ (xe nâng chưa hạ được) */}
+          {waitingImport.map((no) => <li key={no} className="px-3 py-2.5 text-xs text-ink-muted"><b className="font-mono text-ink">{no}</b> — NHẬP TÀU, chờ Giám định xong mới hạ bãi.</li>)}
+          {!hits.length && !waitingImport.length && <li className="px-3 py-5 text-center text-xs text-ink-muted">Không có cont "{q}" trong bãi / việc xe nâng.</li>}
         </ul>
       )}
     </div>
