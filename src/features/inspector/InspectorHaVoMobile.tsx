@@ -818,7 +818,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
 
                 {/* DEC-204: PHƯƠNG THỨC — GIÁM ĐỊNH TRỰC TIẾP (form eEIR / AV-DAMAGE) | GIÁM ĐỊNH SAU (W-SURVEY lên kệ — chỉ chọn Vệ sinh) */}
                 <div className="space-y-1.5 rounded-lg border border-line bg-white p-3">
-                  <span className="block text-xs font-bold text-ink">PHƯƠNG THỨC GIÁM ĐỊNH *</span>
+                  <span className="block text-xs font-bold text-ink">TIẾN TRÌNH GIÁM ĐỊNH *</span>
                   <div className="grid grid-cols-2 gap-2" data-testid="inspector-mode">
                     {([['DIRECT', 'GIÁM ĐỊNH LUÔN'], ['DEFERRED', 'GIÁM ĐỊNH SAU']] as const).map(([m, label]) => (
                       <button

@@ -1,4 +1,5 @@
 import { isSupabaseConfigured } from '../../lib/env';
+import { InspectionPhotoSet } from '../../components/InspectionPhotoSet';
 import React, { useMemo, useState } from 'react';
 import { cancelPendingTransaction, confirmGateInPaymentAndComplete, confirmReleasePayment, createReleaseOrder, releaseAllocatedContainer, simulateDemoBankTransfer, verifyGateInOfficeAndCreatePayment } from '../../services/api';
 import { ClipboardList, Search, Truck } from 'lucide-react';
@@ -228,29 +229,31 @@ export const OfficeHaVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateStat
                     Hồ sơ {order.masterDossierCode}
                   </button>
                 }
-                right={<span className="text-[11px] text-ink-muted">Giám định: {order.fieldStaffName}</span>}
+                right={<span className="text-[11px] text-ink-muted">Giám định: <b className="text-ink">{order.fieldStaffName}</b> · {formatViTime(order.fieldRecordedAt)}</span>}
               >
-                <div className="flex flex-col gap-3 sm:flex-row">
-                  <div className="shrink-0 sm:w-64"><PhotoGallery photos={[order.doorPhotoUrl]} alt="Ảnh cửa container" className="h-40 w-full sm:w-64" autoShow /></div>
-                  <dl className="grid flex-1 grid-cols-[auto_1fr] content-start gap-x-4 gap-y-1.5 text-xs">
-                    <dt className="text-ink-muted">Trạng thái</dt>
-                    <dd>
-                      <ConditionBadge condition={order.conditionClass} />
-                      {order.damageRemarks.length > 0 && <span className="font-normal text-ink-muted"> — {order.damageRemarks.join(', ')}</span>}
-                    </dd>
-                    {order.toInspectionRack && (
-                      <>
-                        <dt className="text-ink-muted">Xe nâng</dt>
-                        <dd className="font-black text-amber-700">HẠ KỆ GIÁM ĐỊNH</dd>
-                      </>
-                    )}
-                    <dt className="text-ink-muted">Phân loại đóng hàng</dt>
-                    <dd className="font-bold">{order.stuffingClass || '-'}{order.shippingLineCode ? ` (hãng ${order.shippingLineCode})` : ''}</dd>
-                    <dt className="text-ink-muted">Vệ sinh</dt>
-                    <dd className="font-semibold">{order.cleaningItems.join(' + ')}</dd>
-                    <dt className="text-ink-muted">AGE</dt>
-                    <dd className="font-semibold">{order.manufactureYear}</dd>
+                {/* 2026-12-06: bỏ khung Ảnh cửa cont riêng — THÔNG TIN CƠ BẢN dạng ô + HỒ SƠ ẢNH GIÁM ĐỊNH (Mặt cửa / Không hư / Hao mòn / Hư hỏng) */}
+                <div className="space-y-2.5">
+                  <dl className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-5">
+                    {([
+                      ['Trạng thái', <ConditionBadge condition={order.conditionClass} />],
+                      ['Hãng tàu', order.shippingLineCode || '-'],
+                      ['Đóng hàng', order.stuffingClass || '-'],
+                      ['AGE', order.manufactureYear || '-'],
+                      ['Vệ sinh', order.cleaningItems.join(' + ') || '-'],
+                    ] as [string, React.ReactNode][]).map(([k, v]) => (
+                      <div key={k} className="min-w-0 rounded-lg bg-canvas px-2.5 py-1.5">
+                        <dt className="text-[10px] font-bold uppercase text-ink-muted">{k}</dt>
+                        <dd className="truncate font-semibold text-ink">{v}</dd>
+                      </div>
+                    ))}
                   </dl>
+                  {(order.toInspectionRack || order.damageRemarks.length > 0) && (
+                    <p className="flex flex-wrap gap-2 text-xs">
+                      {order.toInspectionRack && <span className="rounded bg-amber-100 px-2 py-0.5 font-black text-amber-800">HẠ KỆ GIÁM ĐỊNH</span>}
+                      {order.damageRemarks.length > 0 && <span className="rounded bg-danger-bg px-2 py-0.5 font-semibold text-danger-fg">Hư hỏng: {order.damageRemarks.join(', ')}</span>}
+                    </p>
+                  )}
+                  <InspectionPhotoSet order={order} />
                 </div>
               </SectionCard>
 

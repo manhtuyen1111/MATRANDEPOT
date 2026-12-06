@@ -1527,6 +1527,12 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-218 — Hồ sơ ảnh giám định thay khung Ảnh cửa cont (Văn phòng Hạ vỏ, Hồ sơ container)
+
+- Trạng thái: CONFIRMED (2026-12-06, người dùng: "Hạ vỏ không có phần Ảnh cửa cont nữa — hồ sơ có thông tin cơ bản + đính kèm hồ sơ hình ảnh giám định; cont giám định sau thì chưa có hồ sơ đó; Hồ sơ container gọn, dễ kiểm soát, tìm kiếm").
+- Thay DEC-182 (ảnh cửa tự hiện): Văn phòng Hạ vỏ + Hồ sơ container dùng `InspectionPhotoSet` — ảnh gom nhóm **Mặt cửa · Không hư · Hao mòn · Hư &lt;vị trí&gt;**, bấm XEM ẢNH mới tải (DEC-178). W-SURVEY: ghi rõ chưa có hồ sơ ảnh giám định.
+- Văn phòng Hạ vỏ: thông tin cơ bản dạng 5 ô (Trạng thái, Hãng, Đóng hàng, AGE, Vệ sinh) + nhãn Hạ kệ / Hư hỏng. Hồ sơ container: trạng thái `ConditionBadge`, lọc lịch sử theo bộ phận + ô tìm (tác nghiệp / nội dung / nhân viên); bản in A4 giữ đủ.
+
 ### DEC-217 — Trạng thái cont hiển thị đồng nhất toàn app (như Tồn vỏ)
 
 - Trạng thái: CONFIRMED (2026-12-06, người dùng: "Trạng thái AV luôn gắn với AV màu xanh như ở Tồn vỏ. Tất cả trạng thái của cont ở toàn app đều phải đồng nhất 1 cách hiển thị như trong Tồn vỏ").
