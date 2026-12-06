@@ -1527,6 +1527,14 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-220 — Giám định Hạ vỏ cont đang tồn bãi gộp vào hồ sơ đang tồn
+
+- Trạng thái: CONFIRMED (2026-12-06, người dùng: "Chụp ảnh giám định Hạ vỏ cho 1 cont đang tồn trên bãi thì gộp với ảnh + hồ sơ của cont đang tồn; cont không tồn bãi thì tạo key + hồ sơ mới"; chọn gộp **ảnh + kết quả**, cont W-SURVEY tính là **Giám định sau**).
+- Cont đang tồn bãi (`stockContainerFor`): không tạo HV- mới — gộp ảnh (cửa + bộ ảnh) vào `survey` hồ sơ cũ, cập nhật AV / DAMAGE, hư hỏng (cộng dồn), đóng hàng, AGE; AV → DAMAGE vào hàng chờ Báo giá. Không thu phí / K80 / Văn phòng. `src/services/stockReinspection.ts`, RPC `reinspect_stock_container` (migration `20261206000002`, pgTAP `0035`).
+- Cont W-SURVEY → `completeRackInspection` (Giám định sau).
+- Agent thêm (chờ người dùng xác nhận): DAMAGE → AV bằng giám định bị chặn (AV sau khi Sửa chữa xong); cont tồn bãi không chọn Giám định sau.
+- Cont không tồn bãi / bỏ trống số cont → tạo HV- mới như cũ.
+
 ### DEC-219 — Danh mục chuẩn: Mã tự sinh | Tên viết tắt | Tên đầy đủ | Mô tả
 
 - Trạng thái: CONFIRMED (2026-12-06, người dùng: "Mỗi Mã trong danh mục đều tự động tạo, không thể edit — Mã Hãng tàu HT01, Size, Type, Phân loại… thêm / sửa / xóa, mã tồn tại duy nhất"; chọn "Thêm mã tự tạo, giữ mã nghiệp vụ"; "Tất cả các danh mục theo một quy tắc chuẩn hóa Mã - Tên viết tắt - Tên đầy đủ - Mô tả").

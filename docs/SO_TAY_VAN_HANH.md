@@ -153,6 +153,7 @@ Quy trình mỗi tháng 12:
 | Ngày | Dữ liệu thử | Mở app | Ghi chú |
 |---|---|---|---|
 | 29/10/2026 | 200.000 lượt + 2.000 cont tồn | ~7 s | lần đo đầu |
+| 06/12/2026 | ~270.000 lượt (≈ 1,5–2 năm ở 400–500 cont/ngày) + **4.000 cont tồn** | Admin **3,7 s** (26 MB) · Xe nâng **0,7 s** (17 MB) · đồng bộ 0,08 s | Tìm số cont 0,02–0,3 s · mở hồ sơ 0,24 s · báo cáo phân trang 0,03–2,3 s · Excel Hạ vỏ 3 tháng (46.000 dòng) 11 s. Sửa 2 lỗi phát hiện khi đo: lệnh cấp chưa trả chứng từ chỉ tải 30 ngày gần nhất; lỗi mở hồ sơ container (lọc lệnh đổi cont). Máy đo: Supabase local trên Docker máy cá nhân — máy chủ thật nhanh hơn, mạng 4G chậm hơn |
 
 ---
 

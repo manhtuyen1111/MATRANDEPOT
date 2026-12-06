@@ -128,7 +128,9 @@ async function fetchRaw(client: SupabaseClient, since: string, until: string, pa
     all((a, b) => client.from('gate_in_orders').select('*').in('status', OPEN_GATE_IN).range(a, b)),
     win('gate_in_orders', 'created_at'),
     // + lệnh đã cấp ra chưa trả chứng từ (Trả chứng từ / Giám định chụp ảnh cấp vỏ — DEC-198), kể cả ngoài khoảng ngày
-    all((a, b) => client.from('gate_out_orders').select('*').or('status.in.(PAYMENT_PENDING,PENDING_FORKLIFT),and(status.eq.GATE_OUT_OK,documents_returned_at.is.null)').range(a, b)),
+    // Lệnh đã cấp ra chưa trả chứng từ: chỉ 30 ngày gần nhất — lệnh quên trả chứng từ lâu ngày không dồn vào mỗi lần mở app (thử tải 2026-12-06)
+    all((a, b) => client.from('gate_out_orders').select('*')
+      .or(`status.in.(PAYMENT_PENDING,PENDING_FORKLIFT),and(status.eq.GATE_OUT_OK,documents_returned_at.is.null,created_at.gte.${new Date(Date.now() - 30 * 86_400_000).toISOString()})`).range(a, b)),
     win('gate_out_orders', 'created_at'),
     win('release_bookings', 'created_at'),
     pay(() => all((a, b) => client.from('prepaid_receipts').select('*').in('status', ['PENDING_PAYMENT', 'ACTIVE']).range(a, b))),
@@ -230,7 +232,7 @@ export async function loadDossierState(client: SupabaseClient, base: DepotState,
     byIds(client, 'vessel_lists', 'id', itemsByCode.map((i) => i.list_id)),
   ]);
   // DEC-185: lệnh đã ĐỔI CONTAINER khỏi lượt này (chỉ mục gate_out_orders_swaps)
-  const outsSwapped = await all((a, b) => client.from('gate_out_orders').select('*').contains('swaps', [{ fromMasterDossierCode: visit }]).range(a, b));
+  const outsSwapped = await all((a, b) => client.from('gate_out_orders').select('*').filter('swaps', 'cs', JSON.stringify([{ fromMasterDossierCode: visit }])) /* cột jsonb: gửi chuỗi JSON (contains với mảng object bị đổi thành mảng Postgres → lỗi "invalid input syntax for type json") */.range(a, b));
   const gateOuts = merge(outsByCode, outsByVisit, outsSwapped);
   const tickets = await byIds(client, 'k80_tickets', 'dossier_code', [visit, ...gateOuts.map((o) => o.code)]);
   const raw = await expand(

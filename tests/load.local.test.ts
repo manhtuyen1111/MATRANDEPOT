@@ -118,7 +118,7 @@ describe.skipIf(!run)('Thử tải: 200.000 lượt vào – ra + 200.000 lượ
           if (!inYard) {
             const bi = crypto.randomUUID();
             rows.release_bookings.push({ id: bi, booking_no: `BK-LD${key}`, requester_name: 'MSK', receiver_name: payer, size: '40', type: 'HC', created_at: at(n - 600) });
-            rows.gate_out_orders.push({ code: `CV-LD${key}`, booking_id: bi, booking_no: `BK-LD${key}`, container_id: ci, dossier_code: code, container_no: no, truck_no: '15C-999.99', receiver_name: payer, created_by_name: by, status: 'GATE_OUT_OK', created_at: at(n - 600) });
+            rows.gate_out_orders.push({ code: `CV-LD${key}`, booking_id: bi, booking_no: `BK-LD${key}`, container_id: ci, dossier_code: code, container_no: no, truck_no: '15C-999.99', receiver_name: payer, created_by_name: by, status: 'GATE_OUT_OK', created_at: at(n - 600), documents_returned_at: at(n - 620) });
           }
         }
         // Thứ tự theo khóa ngoại
