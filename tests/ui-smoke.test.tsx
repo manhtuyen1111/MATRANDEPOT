@@ -1169,8 +1169,8 @@ describe('DEC-185: ĐỔI CONTAINER khi chờ trả chứng từ cấp vỏ', ()
     expect(strip(renderToString(<DocumentReturnWorkspace state={demo} onUpdateState={noop} />))).toContain('ĐỔI CONTAINER');
 
     const modal = strip(renderToString(<SwapContainerModal state={demo} gateOutOrderId={order.id} onClose={noop} onDone={noop} />));
-    expect(modal).toContain('1. Khách kén vỏ, yêu cầu đổi cont khác');
-    expect(modal).toContain('2. Container phát sinh hư hỏng, không đủ điều kiện cấp khách');
+    expect(modal).toContain('Khách kén vỏ, yêu cầu đổi cont khác'); // 2026-12-06: thẻ lý do (không đánh số)
+    expect(modal).toContain('Container phát sinh hư hỏng, không đủ điều kiện cấp khách');
     const fresh = swapCandidates(demo, order.id)[0];
     expect(modal).toContain(fresh.containerNo);
 
