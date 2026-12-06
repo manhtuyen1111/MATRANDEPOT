@@ -473,10 +473,11 @@ export const OfficeCapVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateSta
     <div className="space-y-4">
       <Feedback error={error} success={success} onClose={() => (setError(null), setSuccess(null))} />
 
-      {pendingOrders.length > 0 && (
-        <SectionCard title={`Hồ sơ cấp vỏ chờ thanh toán (${pendingOrders.length})`}>
+      {/* 2026-12-06 (người dùng): BỎ danh sách 'Hồ sơ cấp vỏ chờ thanh toán' — chỉ còn khung thanh toán của LỆNH VỪA LẬP (QR chờ ngân hàng / hủy), làm xong mới sang việc khác */}
+      {resumeOrder && (
+        <SectionCard title="Đang thanh toán lệnh cấp vỏ — làm xong mới sang việc khác">
           <ul className="space-y-2 text-xs">
-            {pendingOrders.map((o) => (
+            {[resumeOrder].map((o) => (
               <li key={o.id} className="rounded-md border border-line p-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span>
