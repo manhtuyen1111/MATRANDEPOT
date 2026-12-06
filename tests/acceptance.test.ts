@@ -2421,11 +2421,11 @@ describe('DEC-203: tình trạng eEIR khi Giám định Hạ vỏ cont MSK', () 
       cleaningItems: ['KHÔNG VỆ SINH'], manufactureYear: 2019, survey: survey0 && { size: '40', ...survey0, noDamagePhotos: [...BASE3, ...survey0.noDamagePhotos] }, // DEC-214: + trong cont + 2 vách
     });
 
-  it('DEC-214: Hạ vỏ trực tiếp thiếu 4 ảnh không hư bắt buộc (mặt cửa + trong cont + 2 vách) → từ chối', () => {
+  it('DEC-214 đã bỏ: Hạ vỏ trực tiếp không bắt buộc 4 ảnh không hư', () => {
     expect(() => recordGateInFieldStep(as(demo, 'usr-inspector'), {
       gateInType: 'CUSTOMER_RETURN', shippingLineCode: 'MSK', doorPhotoUrl: 'data:door', conditionClass: 'AV', stuffingClass: 'E',
       cleaningItems: ['KHÔNG VỆ SINH'], manufactureYear: 2019, survey: { size: '40', noDamagePhotos: ['data:in', 'data:left'], wearTearPhotos: [], damages: [] },
-    })).toThrow(/4 ảnh bắt buộc/);
+    })).not.toThrow(); // 2026-12-06: đã bỏ 4 ảnh không hư bắt buộc
   });
 
   it('không hư / hao mòn → AV; có hư bên thứ 3 → DAMAGE, remark = vị trí + loại hư', () => {

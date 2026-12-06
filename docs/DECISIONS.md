@@ -1553,7 +1553,9 @@ Quy ước trạng thái:
 - Hạ sửa chữa = đảo chuyển (`shiftContainer`, quyền FORKLIFT_OPS) với `note = 'HẠ SỬA CHỮA'` — chọn vị trí khu sửa chữa bằng `SlotPicker`. Không thêm cột database (lịch sử vị trí đã lưu ghi chú — RPC `shift_container p_note`).
 - Ô Xe nâng "MNR LIST / CHỜ HẠ SC" theo quyền Đảo chuyển; số chờ cộng vào mục Nâng hạ.
 
-### DEC-214 — Giám định Hạ vỏ: 4 ảnh không hư bắt buộc; mobile chỉ việc hiện trường
+### DEC-214 — Giám định Hạ vỏ: 4 ảnh không hư bắt buộc (ĐÃ BỎ 2026-12-06); mobile chỉ việc hiện trường
+
+- **2026-12-06 người dùng: "Bỏ logic ẢNH KHÔNG HƯ BẮT BUỘC".** Bỏ 4 ô Mặt cửa / Trong cont / 2 vách và kiểm tra ≥ 4 ảnh ở service. Giám định luôn: nhóm 1. KHÔNG HƯ chỉ có nút THÊM ẢNH; **ảnh không hư đầu tiên = ảnh mặt cửa** (`doorPhotoUrl` — vẫn bắt buộc ≥ 1 ảnh). Giám định sau: khung ẢNH MẶT CỬA *. Các ý dưới về 4 ảnh không còn áp dụng.
 
 - Trạng thái: CONFIRMED (2026-12-05, người dùng: "Xóa phần chụp ẢNH CỬA CONT … bắt buộc ít nhất 4 ảnh không hư: 1 mặt cửa, 1 trong cont, 2 vách. Ảnh mặt cửa làm nền cho văn phòng xác định số cont"; "MOVETYPE luôn Hạ vỏ, xóa Gate out"; "M&R mobile chỉ Sửa chữa … Văn phòng, Tài chính chỉ làm trên PC").
 - Hạ vỏ giám định trực tiếp: 4 ô chụp **Mặt cửa** (= `doorPhotoUrl`, Văn phòng đối chiếu số cont) · **Trong cont** · **Vách trái** · **Vách phải**; 3 ảnh sau đứng đầu `survey.noDamagePhotos`. Service: `validateSurvey(…, { requireBasePhotos: true })` ở `recordGateInFieldStep` (≥ 3 ảnh nhóm KHÔNG HƯ). W-SURVEY chỉ cần ảnh Mặt cửa. Trên kệ / Nhập tàu không áp dụng.

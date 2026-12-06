@@ -246,9 +246,13 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
     customDamageNote.trim().length > 0;
 
   const isStuffingValid = lineStuffing.length === 0 || (stuffingClass !== null && lineStuffing.includes(stuffingClass));
-  const slotsOk = isDeferred || Boolean(slotPhotos.INSIDE && slotPhotos.LEFT && slotPhotos.RIGHT);
+  // 2026-12-06: BỎ 4 ảnh không hư bắt buộc. Ảnh mặt cửa (bắt buộc ở nghiệp vụ) = ảnh khung Mặt cửa (giám định sau)
+  //   hoặc ẢNH KHÔNG HƯ ĐẦU TIÊN (giám định luôn — nhóm 1. KHÔNG HƯ chỉ còn nút THÊM ẢNH như Hao mòn).
+  const directSurvey = surveyMode && !isDeferred;
+  const effDoor = directSurvey ? survey.noDamagePhotos[0] || '' : doorPhotoDataUrl;
+  const slotsOk = true;
   const isAllFieldsValid = Boolean(
-    doorPhotoDataUrl && slotsOk &&
+    effDoor && slotsOk &&
       contNoOk &&
       lineCode &&
       conditionClass &&
@@ -258,10 +262,10 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
   );
 
   // Nút LƯU PHIẾU (như app giám định): số ảnh + câu nhắc còn thiếu gì
-  const photoCount = (doorPhotoDataUrl ? 1 : 0) + (isDeferred ? 0 : Object.values(slotPhotos).filter(Boolean).length) + (surveyMode && !isDeferred
+  const photoCount = (directSurvey ? 0 : doorPhotoDataUrl ? 1 : 0) + (surveyMode && !isDeferred
     ? survey.noDamagePhotos.length + survey.wearTearPhotos.length + survey.damages.reduce((s, d) => s + d.photos.length, 0)
     : 0);
-  const saveHint = !doorPhotoDataUrl ? 'Chụp ảnh mặt cửa.'
+  const saveHint = !effDoor ? (directSurvey ? 'Chụp ít nhất 1 ảnh KHÔNG HƯ (ảnh đầu tiên là mặt cửa, rõ số cont).' : 'Chụp ảnh mặt cửa.')
     : !slotsOk ? 'Chụp đủ 4 ảnh không hư: mặt cửa, trong cont, 2 vách.'
     : !conditionClass ? 'Chọn tình trạng giám định.'
     : surveyMode && !isDeferred && !survey.size ? 'Chọn Size cont.'
@@ -272,7 +276,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
 
   const handleNextToConfirm = () => {
     setErrorMsg(null);
-    if (!doorPhotoDataUrl || !slotsOk) {
+    if (!effDoor) {
       setErrorMsg(isDeferred ? 'Vui lòng chụp ảnh mặt cửa container.' : 'Vui lòng chụp đủ 4 ảnh không hư: mặt cửa, trong cont, vách trái, vách phải.');
       return;
     }
@@ -322,7 +326,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
 
       const next = recordGateInFieldStep(state, {
         gateInType: 'CUSTOMER_RETURN',
-        doorPhotoUrl: doorPhotoDataUrl,
+        doorPhotoUrl: effDoor,
         initialContainerHint: containerNo || undefined, // DEC-204: Văn phòng được điền sẵn, sửa được
         shippingLineCode: lineCode,
         conditionClass,
@@ -331,7 +335,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
         cleaningItems,
         manufactureYear: isDeferred ? undefined : parsedYear,
         // 4 ảnh bắt buộc: mặt cửa = doorPhotoUrl; trong cont + 2 vách đứng đầu nhóm KHÔNG HƯ
-        survey: surveyMode && !isDeferred ? { ...survey, noDamagePhotos: [slotPhotos.INSIDE!, slotPhotos.LEFT!, slotPhotos.RIGHT!, ...survey.noDamagePhotos] } : undefined, // DEC-203
+        survey: surveyMode && !isDeferred ? { ...survey, noDamagePhotos: survey.noDamagePhotos.slice(1) /* ảnh đầu = mặt cửa (doorPhotoUrl) */ } : undefined, // DEC-203
       });
 
       onUpdateState(next);
@@ -352,7 +356,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
   // 2026-12-05: ẢNH KHÔNG HƯ — 1 NÚT CHỤP, camera HƯỚNG DẪN lần lượt 4 ảnh bắt buộc (Mặt cửa → Trong cont → Vách trái → Vách phải),
   //   đủ 4 thì chụp tiếp = ảnh không hư thêm. Ô nhỏ bên dưới chỉ để xem / bấm chụp lại đúng ảnh đó.
   const SLOTS = ([['DOOR', 'Mặt cửa', 'rõ số container'], ['INSIDE', 'Trong cont', 'chụp từ cửa vào'], ['LEFT', 'Vách trái', 'toàn bộ vách'], ['RIGHT', 'Vách phải', 'toàn bộ vách']] as const)
-    .filter(([k]) => !isDeferred || k === 'DOOR');
+    .filter(([k]) => k === 'DOOR'); // 2026-12-06: bỏ 4 ảnh bắt buộc — khung riêng chỉ còn MẶT CỬA (giám định sau)
   type SlotKey = 'DOOR' | 'INSIDE' | 'LEFT' | 'RIGHT';
   const slotUrl = (k: SlotKey, sp = slotPhotos, door = doorPhotoDataUrl) => (k === 'DOOR' ? door : sp[k]);
   const nextSlot = (sp = slotPhotos, door = doorPhotoDataUrl) => SLOTS.find(([k]) => !slotUrl(k, sp, door));
@@ -927,12 +931,12 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                 {/* 2026-12-05: bỏ khung ẢNH CỬA CONT riêng → ẢNH KHÔNG HƯ BẮT BUỘC (4 ô): Mặt cửa (Văn phòng đối chiếu số cont) · Trong cont · Vách trái · Vách phải.
                     W-SURVEY chỉ cần ảnh Mặt cửa. Ảnh không hư thêm chụp ở nhóm 1. KHÔNG HƯ bên dưới. */}
                 {/* W-SURVEY (hoặc chưa vào giám định trực tiếp): khung ảnh bắt buộc riêng; trực tiếp → nằm trong nhóm 1. KHÔNG HƯ */}
-                {!(surveyMode && mode === 'DIRECT' && survey.size) && (
+                {(mode === 'DEFERRED' || !surveyMode) && (
                 <div className="space-y-2 rounded-xl border border-line bg-white p-3" data-testid="inspector-door-block">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-semibold text-ink">ẢNH KHÔNG HƯ BẮT BUỘC *</span>
+                    <span className="text-sm font-semibold text-ink">ẢNH MẶT CỬA *</span>
                     <span className="font-mono text-xs font-semibold text-ink-muted">
-                      {(doorPhotoDataUrl ? 1 : 0) + (isDeferred ? 0 : Object.values(slotPhotos).filter(Boolean).length)}/{isDeferred ? 1 : 4} ảnh
+                      {doorPhotoDataUrl ? 1 : 0}/1 ảnh
                     </span>
                   </div>
                   {renderSlots()}
@@ -946,7 +950,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                   surveyDirect={surveyMode && mode === 'DIRECT'}
                   hideCondition={mode === 'DEFERRED'}
                   stuffingOptions={lineStuffing} stuffingInfo={stuffingDescriptions(state, lineCode)}
-                  survey={surveyMode ? { value: survey, onChange: setSurvey, catalog: surveyCatalogOf(state, lineCode), hideSize: true, noDamageSlots: mode === 'DIRECT' ? { node: renderSlots(), count: (doorPhotoDataUrl ? 1 : 0) + Object.values(slotPhotos).filter(Boolean).length } : undefined } : undefined}
+                  survey={surveyMode ? { value: survey, onChange: setSurvey, catalog: surveyCatalogOf(state, lineCode), hideSize: true, hasDoorPhoto: false } : undefined}
                   value={{
                     condition: conditionClass || '',
                     damage: selectedDamageRemarks,

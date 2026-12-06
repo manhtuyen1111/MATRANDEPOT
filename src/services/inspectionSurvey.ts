@@ -100,7 +100,7 @@ export function damageItemProblem(d: Pick<InspectionDamageItem, 'side' | 'locati
 
 // Kiểm tra + chuẩn hóa (ảnh cửa cont đã chụp ở bước 1 → tính vào nhóm KHÔNG HƯ)
 // hasDoorPhoto: Hạ vỏ có ảnh cửa cont tính vào nhóm KHÔNG HƯ; Nhập tàu không chụp ảnh cửa (DEC-156)
-// DEC-214 (người dùng 2026-12-05): Giám định Hạ vỏ trực tiếp bắt buộc ≥ 4 ảnh không hư = ảnh mặt cửa (doorPhotoUrl) + trong cont + 2 vách
+// DEC-214 — ĐÃ BỎ 2026-12-06 (người dùng: "Bỏ logic ẢNH KHÔNG HƯ BẮT BUỘC"); giữ tùy chọn để không đổi chữ ký. Trước: Hạ vỏ trực tiếp bắt buộc ≥ 4 ảnh không hư = ảnh mặt cửa (doorPhotoUrl) + trong cont + 2 vách
 //   → nhóm KHÔNG HƯ phải có ≥ BASE_NO_DAMAGE_PHOTOS ảnh (requireBasePhotos). Trên kệ / Nhập tàu không áp dụng.
 export const BASE_NO_DAMAGE_PHOTOS = 3;
 export function validateSurvey(s: InspectionSurvey | undefined, opts: { hasDoorPhoto?: boolean; requireBasePhotos?: boolean } = {}): InspectionSurvey {
