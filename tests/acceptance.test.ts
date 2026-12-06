@@ -3167,6 +3167,9 @@ describe('Vòng đời cont — từ lúc vào đến lúc ra, tình huống ch�
     s = release(s, 'MSKU7654321');
     s = confirmReleasePayment(as(s, 'usr-office'), { gateOutOrderId: s.gateOutOrders[0].id, paymentCategory: 'TTS', ttsNote: 'x' });
     s = executeGateOut(as(s, 'usr-forklift'), { containerNo: 'MSKU7654321' });
+    // chưa trả chứng từ: Giám định chụp lại vẫn gộp hồ sơ cũ (người dùng 2026-12-06)
+    expect(m.stockContainerFor(s, 'MSKU7654321')?.status).toBe('GATED_OUT');
+    s = { ...s, gateOutOrders: s.gateOutOrders.map((o) => ({ ...o, documentsReturnedAt: new Date().toISOString() })) }; // đã trả chứng từ
     expect(m.stockContainerFor(s, 'MSKU7654321')).toBeUndefined();
     const { state: s2, order: o2 } = gateInTts(s, 'MSKU7654321');
     expect(o2.masterDossierCode).not.toBe(order.masterDossierCode);
