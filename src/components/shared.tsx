@@ -872,7 +872,7 @@ const LENS_ZOOM = 3;
 const ZOOM_STEPS = [1, 1.5, 2, 3, 4];
 
 // Ảnh trong kho chỉ lưu đường dẫn → xin link xem khi ảnh được hiện (DEC-178); ảnh data / http dùng thẳng
-function usePhotoSrc(src: string): string {
+export function usePhotoSrc(src: string): string {
   const [url, setUrl] = React.useState(() => cachedPhotoUrl(src) || '');
   React.useEffect(() => {
     let alive = true;

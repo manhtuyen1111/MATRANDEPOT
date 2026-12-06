@@ -1671,7 +1671,7 @@ describe('Hồ sơ ảnh giám định = file PDF (2026-12-06)', () => {
     const gi = demo.gateInOrders.find((g) => g.survey && g.conditionClass !== 'W-SURVEY')!;
     const blob = await buildInspectionPdf({ order: gi, sizeType: '40HC', depot: 'TEST' });
     expect(blob.size).toBeGreaterThan(500);
-    expect(renderToString(<InspectionPhotoSet order={gi} />)).toContain('PHIẾU GIÁM ĐỊNH (PDF');
+    expect(renderToString(<InspectionPhotoSet order={gi} />)).toContain('aria-label="Phiếu giám định PDF');
     const ws = demo.gateInOrders.find((g) => g.conditionClass === 'W-SURVEY')!;
     expect(renderToString(<InspectionPhotoSet order={ws} />)).toContain('chưa có hồ sơ');
   });

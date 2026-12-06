@@ -1,5 +1,5 @@
 import { isSupabaseConfigured } from '../../lib/env';
-import { InspectionPhotoSet } from '../../components/InspectionPhotoSet';
+import { InspectionPhotoSet, PhotoPdfSet } from '../../components/InspectionPhotoSet';
 import React, { useMemo, useState } from 'react';
 import { cancelPendingTransaction, confirmGateInPaymentAndComplete, confirmReleasePayment, createReleaseOrder, releaseAllocatedContainer, simulateDemoBankTransfer, verifyGateInOfficeAndCreatePayment } from '../../services/api';
 import { ClipboardList, Search, Truck } from 'lucide-react';
@@ -39,6 +39,10 @@ import { linkCls,
   LocationText,
   PhotoGallery,
 ConditionBadge,
+  CELL_MAX,
+  CellText,
+  Pager,
+  usePageSize,
 } from '../../components/shared';
 import { CONTAINER_SEARCH_HINT, matchContainerNo } from '../../services/containerSearch';
 
@@ -253,7 +257,7 @@ export const OfficeHaVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateStat
                       {order.damageRemarks.length > 0 && <span className="rounded bg-danger-bg px-2 py-0.5 font-semibold text-danger-fg">Hư hỏng: {order.damageRemarks.join(', ')}</span>}
                     </p>
                   )}
-                  <InspectionPhotoSet order={order} depot={state.companyProfile?.shortName} />
+                  <InspectionPhotoSet order={order} depot={state.companyProfile?.shortName} thumbs />
                 </div>
               </SectionCard>
 
@@ -364,6 +368,8 @@ export const OfficeCapVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateSta
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
+  const [readyPage, setReadyPage] = useState(1);
+  const [readySize, setReadySize] = usePageSize('cap-vo-san-sang', 20);
   const ready = useMemo(
     () =>
       state.containers
@@ -376,6 +382,8 @@ export const OfficeCapVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateSta
         .sort((a, b) => a.gateInAt.localeCompare(b.gateInAt)),
     [state.containers, filters]
   );
+  const readyPages = Math.max(1, Math.ceil(ready.length / readySize));
+  const readyCur = Math.min(readyPage, readyPages);
   const selected: ContainerRecord | undefined = state.containers.find((c) => c.id === selectedContainerId);
   const summary = bookingNo.trim() ? getBookingSummary(state, bookingNo) : undefined;
   const pendingOrders = state.gateOutOrders.filter((o) => o.status === 'PAYMENT_PENDING');
@@ -579,7 +587,7 @@ export const OfficeCapVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateSta
           </div>
 
           <div className="overflow-x-auto">
-            <table className="data-table w-full min-w-[520px] text-left text-xs">
+            <table className="data-table w-full whitespace-nowrap text-left text-xs">
               <thead className="border-b border-line text-[11px] uppercase text-ink-muted">
                 <tr>
                   <th className="py-2 pr-2">Số container</th>
@@ -597,7 +605,7 @@ export const OfficeCapVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateSta
                     <td colSpan={7} className="py-6 text-center text-ink-muted">Không có container phù hợp bộ lọc.</td>
                   </tr>
                 ) : (
-                  ready.map((c) => (
+                  ready.slice((readyCur - 1) * readySize, readyCur * readySize).map((c) => (
                     <tr
                       key={c.id}
                       onClick={() => {
@@ -612,13 +620,15 @@ export const OfficeCapVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateSta
                       <td className="py-2 pr-2"><ConditionBadge condition={c.conditionClass} /></td>
                       <td className="py-2 pr-2">{c.stuffingClass}</td>
                       <td className="py-2 pr-2 font-mono"><LocationText loc={c} /></td>
-                      <td className="py-2 text-[11px] font-semibold text-amber-900">{c.officeNote || "-"}</td>
+                      <td className="py-2 text-[11px] uppercase text-danger-fg"><CellText text={c.officeNote || '-'} max={CELL_MAX.SHORT} /></td>
                     </tr>
                   ))
                 )}
               </tbody>
             </table>
           </div>
+          {/* 2026-12-06: phân trang gọn (Pager chung) */}
+          {ready.length > 0 && <div className="-mx-4 -mb-4 mt-2"><Pager page={readyCur} pageCount={readyPages} total={ready.length} onPage={setReadyPage} pageSize={readySize} onPageSize={setReadySize} /></div>}
         </SectionCard>
 
         <form onSubmit={handleSubmit} className="space-y-4 lg:col-span-6">
@@ -707,6 +717,23 @@ export const OfficeCapVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateSta
                     </div>
                   </div>
                 ))}
+                {/* 2026-12-06: THÔNG TIN HÌNH ẢNH của cont đã chọn — Gate in (phiếu giám định) + Sửa chữa (nếu có), dạng PDF */}
+                {selected && (() => {
+                  const gi = state.gateInOrders.find((g) => g.masterDossierCode === selected.masterDossierCode);
+                  const repairs = state.workOrders.filter((w) => w.masterDossierCode === selected.masterDossierCode && w.category === 'REPAIR' && (w.repairPhotos?.length || 0) > 0);
+                  return (
+                    <div className="col-span-full space-y-1.5" data-testid="release-photo-info">
+                      <span className="block text-[10px] font-semibold uppercase text-ink-muted">Thông tin hình ảnh</span>
+                      <div className="flex flex-wrap gap-2">
+                        {gi ? <InspectionPhotoSet order={{ ...gi, size: selected.size, type: selected.type }} depot={state.companyProfile?.shortName} thumbs label="Gate in" /> : <span className="text-[11px] text-ink-muted">Chưa có ảnh Gate in.</span>}
+                        {repairs.map((w) => (
+                          <PhotoPdfSet key={w.id} label="Sửa chữa" title={`PHIEU SUA CHUA ${w.workOrderCode}`} photos={w.repairPhotos || []}
+                            info={[['Container', selected.containerNo], ['Ho so', w.masterDossierCode], ['To sua chua', w.repairTeamName || ''], ['Hoan thanh', formatViTime(w.completedAt)]]} />
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
             </div>
           </SectionCard>

@@ -100,3 +100,41 @@ export async function buildInspectionPdf({ order, sizeType, depot }: InspectionP
   for (let p = 1; p <= total; p++) { doc.setPage(p); text(`Page ${p} of ${total}`, PW - M - 18, PH - 10, { size: 7 }); }
   return doc.output('blob');
 }
+
+// PDF ẢNH ĐƠN GIẢN (ảnh sửa chữa, ảnh cấp vỏ…): tiêu đề + bảng thông tin + ảnh 2 / hàng
+export async function buildPhotosPdf(title: string, info: [string, string][], photoList: string[]): Promise<Blob> {
+  const { jsPDF } = await import('jspdf');
+  const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
+  const PW = 210, PH = 297, M = 15, W = PW - 2 * M, GAP = 6, CW = (W - GAP) / 2, CH = (CW * 4) / 3;
+  let y = M;
+  const t = (s: string, x: number, yy: number, bold = false, size = 9) => { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size); doc.text(plain(s), x, yy); };
+  t(title, M, y + 5, true, 13); y += 12;
+  for (const [k, v] of info) { t(k, M, y, true); t(v, M + 45, y); y += 6; }
+  y += 2;
+  for (let i = 0; i < photoList.length; i += 2) {
+    if (y + CH > PH - 18) { doc.addPage(); y = M; }
+    for (let j = 0; j < 2 && i + j < photoList.length; j++) {
+      const bx = M + j * (CW + GAP);
+      const img = await toDataUrl(photoList[i + j]);
+      if (img) { try { const p = doc.getImageProperties(img); const k = Math.min(CW / p.width, CH / p.height); doc.addImage(img, 'JPEG', bx + (CW - p.width * k) / 2, y + (CH - p.height * k) / 2, p.width * k, p.height * k, undefined, 'FAST'); } catch { /* bỏ qua */ } }
+      doc.setDrawColor(210, 210, 210); doc.rect(bx, y, CW, CH);
+    }
+    y += CH + 4;
+  }
+  const total = doc.getNumberOfPages();
+  for (let p = 1; p <= total; p++) { doc.setPage(p); t(`Page ${p} of ${total}`, PW - M - 18, PH - 10, false, 7); }
+  return doc.output('blob');
+}
+
+// Mở blob PDF ở tab mới (gọi trong sự kiện bấm — mở tab trước để trình duyệt không chặn)
+export async function openPdf(make: () => Promise<Blob>): Promise<void> {
+  const win = window.open('', '_blank');
+  try {
+    const url = URL.createObjectURL(await make());
+    if (win) win.location.href = url; else window.open(url, '_blank');
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  } catch (e) {
+    win?.close();
+    throw e;
+  }
+}
