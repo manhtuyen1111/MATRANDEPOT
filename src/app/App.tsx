@@ -466,7 +466,11 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
           <div key={g.key}>
             <button
               type="button"
-              onClick={() => toggleGroup(g.key)}
+              onClick={() => {
+                toggleGroup(g.key);
+                // Giám định: bấm bộ phận → màn ô vuông tác nghiệp (như Xe nâng — mọi cỡ màn)
+                if (HOME_GROUPS.includes(g.key)) { setHomeGroup(g.key); if (!containsActive) selectMenu(g.items[0].id); setDrawerOpen(false); }
+              }}
               aria-expanded={!collapsed}
               className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 font-semibold ${
                 containsActive ? 'text-navy-700' : 'text-ink'
@@ -485,7 +489,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
                     <li key={item.id}>
                       <button
                         type="button"
-                        onClick={() => selectMenu(item.id)}
+                        onClick={() => { setHomeGroup(null); selectMenu(item.id); }}
                         aria-current={active ? 'page' : undefined}
                         className={`flex w-full items-center gap-1.5 rounded-md px-2.5 py-1.5 text-left ${
                           active ? 'bg-navy-900 font-semibold text-white' : 'text-ink-muted hover:bg-navy-50 hover:text-ink'
@@ -577,9 +581,9 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
               <Menu className="h-4 w-4" />
             </button>
             <p className={`truncate text-xs text-ink-muted ${(mobileHomeGroup && homeGroup !== mobileHomeGroup.key) || (isForkliftMenu(activeMenu) && xnSub) ? 'hidden lg:block' : ''}`}>
-              {activeGroup && activeGroup.items.length > 1 && <span className={mobileHomeGroup && homeGroup === mobileHomeGroup.key ? 'hidden lg:inline' : undefined}>{activeGroup.label} / </span>}
+              {activeGroup && activeGroup.items.length > 1 && <span className={mobileHomeGroup && homeGroup === mobileHomeGroup.key ? 'hidden' : undefined}>{activeGroup.label} / </span>}
               {/* điện thoại đang ở màn ô vuông bộ phận → chỉ tên bộ phận */}
-              <span className="font-bold text-ink">{mobileHomeGroup && homeGroup === mobileHomeGroup.key ? <><span className="lg:hidden">{mobileHomeGroup.label}</span><span className="hidden lg:inline">{activeItem?.label}</span></> : activeItem?.label}</span>
+              <span className="font-bold text-ink">{mobileHomeGroup && homeGroup === mobileHomeGroup.key ? mobileHomeGroup.label : activeItem?.label}</span>
             </p>
             {activeItem?.mobile && (
               <span className="hidden shrink-0 items-center gap-1 rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 lg:inline-flex">
@@ -629,7 +633,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
           {/* Điện thoại: bộ phận nhiều màn → dải tab con dính dưới header */}
           {/* Điện thoại — Giám định / Văn phòng: màn chính ô vuông mỗi tác nghiệp (như Nâng hạ); mở 1 tác nghiệp → thanh "‹ bộ phận" */}
           {mobileHomeGroup && homeGroup === mobileHomeGroup.key && (
-            <div className="lg:hidden">
+            <div>
               <DeptHome title={mobileHomeGroup.label} icon={mobileHomeGroup.icon}
                 top={mobileHomeGroup.key === 'GD' ? <InspectorQuickPanel state={state} onOpenVessel={(m, no) => { setVesselFocus(no); selectMenu(m === 'XUAT_TAU' ? 'GD_XUAT_TAU' : 'GD_NHAP_TAU'); setHomeGroup(null); }}
                   onIntent={(i) => { setGdIntent(i); selectMenu(i.kind === 'OUT' ? 'GD_CAP_VO' : 'GD_HA_VO'); setHomeGroup(null); }} /> : undefined}
@@ -646,7 +650,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
             <DeptBackBar dept={mobileHomeGroup.label} label={activeItem?.label || ''} onBack={() => setHomeGroup(mobileHomeGroup.key)} />
           )}
           {!mobileHomeGroup && mobileItems.some((m) => m.top === activeGroup?.key) && <MobileSubTabs items={subTabs} active={activeMenu} onSelect={(id) => selectMenu(id as WorkspaceMenuId)} />}
-          <div className={mobileHomeGroup && homeGroup === mobileHomeGroup.key ? 'hidden lg:block' : undefined}>
+          <div className={mobileHomeGroup && homeGroup === mobileHomeGroup.key ? 'hidden' : undefined}>
           <Suspense fallback={<ScreenLoading />}>
           {activeMenu === 'DIEU_HANH' && <OperationsBoard state={state} onOpenMenu={(id) => { if (HOME_GROUPS.some((k) => MENU.find((g) => g.key === k)?.items.some((i) => i.id === id))) setHomeGroup(null); selectMenu(id); }} onOpenDossier={setActiveDossierCode} />}
           {activeMenu === 'TON_VO' && (

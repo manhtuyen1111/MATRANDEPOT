@@ -42,9 +42,9 @@ export const DeptHome: React.FC<{
   </div>
 );
 
-// Thanh quay lại màn chính bộ phận (chỉ điện thoại)
+// Thanh quay lại màn chính bộ phận (mọi cỡ màn — như Xe nâng)
 export const DeptBackBar: React.FC<{ dept: string; label: string; onBack: () => void }> = ({ dept, label, onBack }) => (
-  <div className="-mx-3 -mt-3 mb-3 flex items-center gap-2 border-b border-line bg-white px-2 py-1.5 sm:-mx-4 sm:-mt-4 lg:hidden" data-testid="dept-back">
+  <div className="-mx-3 -mt-3 mb-3 flex items-center gap-2 border-b border-line bg-white px-2 py-1.5 sm:-mx-4 sm:-mt-4" data-testid="dept-back">
     <button type="button" onClick={onBack} aria-label={`Về màn ${dept}`} className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink hover:bg-canvas">
       <ArrowLeft className="h-[18px] w-[18px]" />
     </button>
