@@ -10,7 +10,7 @@ import { LocationText, Pager, usePageSize } from '../../components/shared';
 // ============================================================================
 // GIÁM ĐỊNH — CẤP VỎ (người dùng 2026-12-05: giao diện như màn Đảo chuyển của Xe nâng)
 //   Ô tìm 7 số seri / tiếp đầu ngữ ở trên cùng → bên dưới DANH SÁCH CHỜ CHỤP ẢNH CẤP VỎ (thẻ, đủ thông tin, chia trang).
-//   Bấm thẻ (hoặc gõ đủ số trúng 1 cont) → mở màn chụp ảnh GATE OUT cho cont đó. Danh sách = pendingReleasePhotos (DEC-198).
+//   Gõ số chỉ để LỌC; bấm chọn thẻ mới mở màn "Chụp ảnh Gate Out" cho cont đó (như Nhập tàu). Danh sách = pendingReleasePhotos (DEC-198).
 // ============================================================================
 export const ReleasePhotoQueue: React.FC<{ state: DepotState; onPick: (containerNo: string) => void }> = ({ state, onPick }) => {
   const [q, setQ] = useState('');
@@ -26,9 +26,7 @@ export const ReleasePhotoQueue: React.FC<{ state: DepotState; onPick: (container
     const next = v.toUpperCase();
     setQ(next);
     setPage(1);
-    const n = normalizeContainerQuery(next);
-    const hits = queue.filter((o) => matchContainerNo(o.containerNo, n));
-    if ((/^\d{7}$/.test(n) || /^[A-Z]{4}\d{7}$/.test(n)) && hits.length === 1) onPick(hits[0].containerNo);
+    // 2026-12-06: chỉ lọc danh sách — người dùng chọn thẻ mới mở màn chụp (như Nhập tàu)
   };
 
   return (

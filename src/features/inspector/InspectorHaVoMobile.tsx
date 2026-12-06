@@ -695,7 +695,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
       {/* MODAL TẠO TÁC NGHIỆP MỚI THEO TỪNG BƯỚC (STEP-BY-STEP) */}
       {activeKey && (
         // Người dùng 2026-12-05: GIÁM ĐỊNH MỚI toàn màn hình như app giám định — Thông tin → Chụp → LƯU PHIẾU
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-canvas" role="dialog" aria-label="Giám định mới" data-testid="inspector-new">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-canvas" role="dialog" aria-label={move === 'OUT' ? 'Chụp ảnh Gate Out' : 'Giám định mới'} data-testid="inspector-new">
           <div className="sticky top-0 z-10 flex items-center gap-2 bg-navy-900 px-3 pb-2 text-white" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top, 0px))' }}>
             <button
               type="button"
@@ -709,7 +709,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
             >
               <X className="h-5 w-5" />
             </button>
-            <span className="flex-1 text-base font-bold">Giám định mới</span>
+            <span className="flex-1 text-base font-bold">{move === 'OUT' ? 'Chụp ảnh Gate Out' : 'Giám định mới'}</span>
             <span className="font-mono text-[11px] text-white/70" title="Mã dự kiến — cấp chính thức khi lưu">{activeKey}</span>
           </div>
           <div className="mx-auto w-full max-w-lg space-y-3 p-3 pb-28">
