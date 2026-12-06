@@ -1527,6 +1527,15 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-221 — Nhật ký cont trong bãi vào Hồ sơ container + Tồn vỏ DAMAGE → AV có lý do
+
+- Trạng thái: CONFIRMED (2026-12-06, người dùng: "Tất cả các cập nhật đối với 1 container trong bãi đều ghi trong hồ sơ container theo dòng thời gian — đủ thông tin: tác nghiệp gì, thời gian, người tác nghiệp"; "DAMAGE cập nhật thành AV tại Tồn vỏ, cột Trạng thái, phải điền Lý do").
+- `ContainerRecord.yardEvents` (Demo) / bảng `container_events` (database — trigger chép từ `audit_logs`: khóa / mở khóa, ghi chú, chuyển AV, giám định gộp). Hồ sơ container hiện từng lần (không chỉ lần gần nhất). Vị trí (hạ / đảo chuyển / sửa vị trí) vẫn từ lịch sử vị trí.
+- Tồn vỏ: ô DAMAGE có bút → nhập lý do → AV (`setContainerConditionAv` / RPC `yard_set_condition_av`, quyền CONTAINER_LOCK); đóng Báo giá / Sửa chữa đang mở, xóa cờ chờ báo giá / sửa chữa.
+- Cont **đã lập lệnh cấp** giám định ra DAMAGE (người dùng 2026-12-06): vẫn chuyển DAMAGE, gắn PHÁT SINH CẤP VỎ (`releaseDamage`) → Xe nâng không xuất (`executeGateOut`, trigger `gate_out_damage_guard`), Văn phòng ĐỔI CONTAINER (màn đổi chọn sẵn lý do hư hỏng).
+- Đảo chuyển: bấm cont trong Lịch sử đảo chuyển → lịch sử vị trí riêng cont (Tác nghiệp / Thời gian / Vị trí cũ → mới / Người tác nghiệp).
+- Migration `20261206000003_container_events` (pgTAP `0036`).
+
 ### DEC-220 — Giám định Hạ vỏ cont đang tồn bãi gộp vào hồ sơ đang tồn
 
 - Trạng thái: CONFIRMED (2026-12-06, người dùng: "Chụp ảnh giám định Hạ vỏ cho 1 cont đang tồn trên bãi thì gộp với ảnh + hồ sơ của cont đang tồn; cont không tồn bãi thì tạo key + hồ sơ mới"; chọn gộp **ảnh + kết quả**, cont W-SURVEY tính là **Giám định sau**).
