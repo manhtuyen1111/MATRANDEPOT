@@ -277,7 +277,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
       return;
     }
     if (!conditionClass) {
-      setErrorMsg('Vui lòng chọn GIÁM ĐỊNH TRỰC TIẾP hoặc W-SURVEY.');
+      setErrorMsg('Vui lòng chọn GIÁM ĐỊNH LUÔN hoặc GIÁM ĐỊNH SAU.');
       return;
     }
     if (isDeferred) {
@@ -820,7 +820,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                 <div className="space-y-1.5 rounded-lg border border-line bg-white p-3">
                   <span className="block text-xs font-bold text-ink">PHƯƠNG THỨC GIÁM ĐỊNH *</span>
                   <div className="grid grid-cols-2 gap-2" data-testid="inspector-mode">
-                    {([['DIRECT', 'GIÁM ĐỊNH TRỰC TIẾP'], ['DEFERRED', 'W-SURVEY']] as const).map(([m, label]) => (
+                    {([['DIRECT', 'GIÁM ĐỊNH LUÔN'], ['DEFERRED', 'GIÁM ĐỊNH SAU']] as const).map(([m, label]) => (
                       <button
                         key={m}
                         type="button"
@@ -883,7 +883,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                     <div className="mt-0.5 flex flex-wrap gap-1.5">
                       {(move === 'OUT'
                         ? ['GATE OUT', outContainer?.shippingLineCode, outContainer ? `${outContainer.size}${outContainer.type}` : '']
-                        : ['GATE IN', lineCode, mode === 'DEFERRED' ? 'W-SURVEY' : 'TRỰC TIẾP', surveyMode && survey.size ? `${survey.size}'` : '']
+                        : ['GATE IN', lineCode, mode === 'DEFERRED' ? 'GIÁM ĐỊNH SAU' : 'GIÁM ĐỊNH LUÔN', surveyMode && survey.size ? `${survey.size}'` : '']
                       ).filter(Boolean).map((x) => (
                         <span key={x} className="inline-flex items-center rounded-md bg-navy-50 px-1.5 py-0.5 text-xs font-semibold text-navy-700">{x}</span>
                       ))}
