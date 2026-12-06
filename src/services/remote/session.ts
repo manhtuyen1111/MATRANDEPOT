@@ -50,7 +50,9 @@ export async function signOut(client: SupabaseClient): Promise<void> {
 // Hồ sơ nhân viên của người đang đăng nhập. null = chưa đăng nhập.
 // Tài khoản bị khóa / không có hồ sơ → đăng xuất + báo lỗi (DEC-143: tài khoản khóa không đăng nhập được)
 export async function loadStaffSession(client: SupabaseClient): Promise<StaffSession | null> {
-  const { data: auth } = await client.auth.getUser();
+  // 2026-12-06: đọc phiên đã lưu trên máy (không gọi máy chủ xác thực) — truy vấn staff bên dưới vẫn kiểm tra token qua RLS
+  const { data: sess } = await client.auth.getSession();
+  const auth = { user: sess.session?.user ?? null };
   if (!auth.user) return null;
   const { data, error } = await client
     .from('staff')

@@ -37,7 +37,8 @@ export async function loadCatalogState(client: SupabaseClient, me: StaffSession)
     id: string; shipping_line_code: string; kind: CedexCode['kind']; code: string; name: string; note: string | null; is_active: boolean;
     side_codes: string[] | null; row_codes: string[] | null; col_codes: string[] | null; damage_codes: string[] | null; methods: string[] | null; eeir_type: number | null;
   };
-  const [cedex, repairCodes] = await Promise.all([
+  // 2026-12-06: CEDEX chạy song song với các danh mục khác (trước: 2 lượt nối tiếp)
+  const cedexP = Promise.all([
     seesCedex
       ? allRows<CedexRow>((from, to) => client.from('cedex_codes').select(cedexCols).order('id').range(from, to))
       : surveyCedex
@@ -49,7 +50,7 @@ export async function loadCatalogState(client: SupabaseClient, me: StaffSession)
         )
       : none,
   ]);
-  const [partners, sizes, types, blocks, fees, teams, company, staff, stuffing, grades, overtime, isoCodes] = await Promise.all([
+  const restP = Promise.all([
     rows<{ id: string; code: string; name: string; is_shipping_line: boolean; is_customer: boolean; allow_tts: boolean; is_priority: boolean; release_photo_required: boolean | null }>(
       client.from('partners').select('id, code, name, is_shipping_line, is_customer, allow_tts, is_priority, release_photo_required').eq('is_active', true).order('code')
     ),
@@ -85,6 +86,7 @@ export async function loadCatalogState(client: SupabaseClient, me: StaffSession)
     // DEC-195: mã ISO 6346 theo Size + Type
     rows<{ size: string; type: string; iso_code: string }>(client.from('container_iso_codes').select('size, type, iso_code')),
   ]);
+  const [[cedex, repairCodes], [partners, sizes, types, blocks, fees, teams, company, staff, stuffing, grades, overtime, isoCodes]] = await Promise.all([cedexP, restP]);
 
   const currentUser: StaffUser = { id: me.id, staffCode: me.staffCode, fullName: me.fullName, email: me.email, roles: me.roles, isActive: me.isActive };
   const base = createCleanState();

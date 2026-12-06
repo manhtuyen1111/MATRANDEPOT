@@ -155,18 +155,26 @@ async function expand(client: SupabaseClient, r: Roots, payments: boolean): Prom
   const missing = missingIds;
   const { gateOuts, prepaids, lists } = r;
   // DEC-198: cont của lệnh cấp đã ra khỏi bãi (hãng → có phải chụp ảnh cấp vỏ không)
-  const containers = merge(r.containers, await byIds(client, 'containers', 'id', missing(gateOuts.map((o) => o.container_id), r.containers)));
-
-  // Đợt 2: hồ sơ liên quan tới cont / lệnh / phiếu trả trước / danh sách tàu đã có
-  const [giById, bkById, txByPrepaid, ddByPrepaid, tkByDossier, works, history, items] = await Promise.all([
-    byIds(client, 'gate_in_orders', 'id', missing(containers.map((c) => c.gate_in_id), r.gateIns)),
+  // 2026-12-06 (mở app nhanh hơn): truy vấn KHÔNG phụ thuộc cont (booking, giao dịch / trừ tiền trả trước, cont của danh sách tàu)
+  //   chạy cùng lúc với bước lấy cont còn thiếu — bớt 1 lượt chờ mạng
+  const indepP = Promise.all([
     byIds(client, 'release_bookings', 'id', missing(gateOuts.map((o) => o.booking_id), r.bookings)),
     payments ? byIds(client, 'payment_transactions', 'prepaid_id', prepaids.map((p) => p.id)) : NONE,
     payments ? byIds(client, 'prepaid_deductions', 'prepaid_id', prepaids.map((p) => p.id)) : NONE,
-    byIds(client, 'k80_tickets', 'dossier_code', missing(containers.map((c) => c.dossier_code), r.tickets, 'dossier_code')),
-    byIds(client, 'work_orders', 'container_id', containers.map((c) => c.id)),
-    byIds(client, 'location_history', 'container_id', containers.map((c) => c.id)),
     byIds(client, 'vessel_list_items', 'list_id', lists.map((l) => l.id)),
+  ]);
+  indepP.catch(() => undefined); // lỗi sẽ ném ở await bên dưới
+  const containers = merge(r.containers, await byIds(client, 'containers', 'id', missing(gateOuts.map((o) => o.container_id), r.containers)));
+
+  // Đợt 2: hồ sơ liên quan tới cont đã có
+  const [[giById, tkByDossier, works, history], [bkById, txByPrepaid, ddByPrepaid, items]] = await Promise.all([
+    Promise.all([
+      byIds(client, 'gate_in_orders', 'id', missing(containers.map((c) => c.gate_in_id), r.gateIns)),
+      byIds(client, 'k80_tickets', 'dossier_code', missing(containers.map((c) => c.dossier_code), r.tickets, 'dossier_code')),
+      byIds(client, 'work_orders', 'container_id', containers.map((c) => c.id)),
+      byIds(client, 'location_history', 'container_id', containers.map((c) => c.id)),
+    ]),
+    indepP,
   ]);
   const gateIns = merge(r.gateIns, giById);
   const bookings = merge(r.bookings, bkById);
@@ -506,10 +514,14 @@ export function createWorkingSync(client: SupabaseClient, me: StaffSession): Wor
     return buildState(base, r);
   };
 
+  // 2026-12-06 (mở app nhanh hơn): mốc giờ máy chủ + dữ liệu làm việc + danh mục tải SONG SONG (trước: 3 lượt nối tiếp).
+  //   An toàn đồng bộ: refresh() lấy chồng OVERLAP_MS (1 phút) trước mốc → thay đổi xảy ra trong lúc tải vẫn được lấy lại.
   const full = async () => {
-    cursor = await serverNow(); // lấy mốc TRƯỚC khi tải → không sót thay đổi xảy ra trong lúc tải
-    raw = await fetchRaw(client, windowStart(), FAR, seesPayments(me));
-    return build(raw);
+    const [now, r, base] = await Promise.all([serverNow(), fetchRaw(client, windowStart(), FAR, seesPayments(me)), loadCatalogState(client, me)]);
+    cursor = now;
+    raw = r;
+    catalog = base;
+    return buildState(base, r);
   };
 
   const refresh = async (opts: { catalog?: boolean } = {}) => {
