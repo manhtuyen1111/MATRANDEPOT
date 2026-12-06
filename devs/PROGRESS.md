@@ -2,7 +2,24 @@
 
 > Agent cập nhật file này sau mỗi việc (skill `matran-docs-sync`). Bạn chỉ cần đọc mục A, B và F.
 
-**▶ ĐIỂM DỪNG 2026-12-06 — ĐỌC ĐẦU TIÊN** (Claude Code):
+**▶ ĐIỂM DỪNG 2026-12-07 — ĐỌC ĐẦU TIÊN** (Claude Code):
+- **Nhánh / commit:** `develop` đã push tới `7d548a6` (Vercel `https://matrandepot.vercel.app/?demo=1`). Database staging đã `db push` đủ tới **`20261206000003_container_events`** — không có migration chờ.
+- **Đã làm 06–07/12:**
+  - **DEC-219** danh mục chuẩn 4 cột Mã | Tên viết tắt | Tên đầy đủ | Mô tả (mã tự sinh HT/KH/SZ/TY/PL, `StandardCatalogTable`); nhãn **NT / XT** cho Nhập / Xuất tàu.
+  - Font như MNR-V3 (Be Vietnam Pro + JetBrains Mono, số 0 có chấm); Tồn vỏ cột Thanh toán chữ đen, TTS chỉ "TTS"; Báo giá / M&R màu đồng bộ Tồn vỏ.
+  - Mobile: bỏ nút ☰ (chỉ thanh bộ phận); Giám định màn ô vuông mọi cỡ màn; danh sách chờ 20 / trang, việc chờ lâu lên đầu; Đảo chuyển bấm cont xem lịch sử vị trí. **Đã gỡ** bản lùi nội dung 76px (gây lệch màn) — thanh bộ phận nổi đè, bấm "‹" để ẩn.
+  - **DEC-220** giám định cont tồn bãi = gộp hồ sơ cũ (ảnh + kết quả); ô tìm Giám định có kết quả **TỒN BÃI** → màn hiện thẻ thông tin bãi + nút TIẾP TỤC (không chọn hãng / movetype / tiến trình). Cont tồn bãi không chọn giám định sau.
+  - **DEC-221** Tồn vỏ DAMAGE → AV bắt buộc lý do (`yard_set_condition_av`); mọi cập nhật cont trong bãi ghi `container_events` → hiện trong hồ sơ.
+  - Cont đã lập lệnh cấp mà giám định ra DAMAGE → vẫn DAMAGE + PHÁT SINH CẤP VỎ, chặn xuất, Văn phòng đổi cont. Cont vừa cấp ra (GATE_OUT_OK, chưa trả chứng từ) chụp Hạ vỏ lại → gộp hồ sơ cũ, DAMAGE → chặn trả chứng từ. Đổi cont chỉ chọn cont AV. Thiết kế lại màn Đổi container.
+  - Thử tải 4.000 cont tồn / ~270k lượt (kết quả ở `docs/SO_TAY_VAN_HANH.md` mục 8); sổ tay vận hành `docs/SO_TAY_VAN_HANH.md`.
+- **Kiểm thử:** vitest 359 pass, build PASS, pgTAP 457 pass (local). Chụp màn Demo bằng Chrome headless. **Chưa thử:** chụp ảnh + lưu sau TIẾP TỤC (giám định cont tồn bãi) trên điện thoại / database thật.
+- **Chú ý lần sau:**
+  1. Supabase local: tạm đổi port 543xx → 545xx trong `supabase/config.toml` + `supabase/.temp/rest-version` → v16.6; **luôn khôi phục, không commit config.toml**. Tắt Docker sau khi xong.
+  2. Migration mới → giữ commit, người dùng `db push --linked` + kiểm `migration list --linked`, rồi mới push develop.
+  3. Lệnh cấp chưa trả chứng từ chỉ tải 30 ngày (`loadWorking.ts`) — đừng bỏ giới hạn (mở app từng lên 1,1 GB).
+- **Việc còn lại:** (1) script chuyển ảnh năm cũ sang kho lưu trữ + app đọc ảnh kho lưu trữ (trước 11/2027 — sổ tay); (2) giảm tải mở app cho màn hiện trường (chỉ tải cột cần); (3) chờ chốt: chuẩn 4 cột cho Vị trí bãi / Biểu giá / Tổ-bậc sửa chữa / CEDEX; (4) câu hỏi mở Cấp vỏ chuyển khoản đang chờ (mục dưới); (5) SePay; (6) khi ổn → PR `develop` → `main`.
+
+**▶ ĐIỂM DỪNG 2026-12-06** (Claude Code):
 - **Đã làm 06/12** (DEC-217, DEC-218, sửa DEC-214; `develop` đã push, Vercel build develop):
   - Mở app nhanh hơn: phiên đọc tại máy, danh mục + dữ liệu làm việc + mốc giờ tải song song, bớt lượt chờ khi tải hồ sơ liên quan.
   - Link **`?demo=1`** (Vercel / localhost) mở bản Demo đủ dữ liệu test, không đụng database (tắt khi `VITE_APP_ENV=production`).
@@ -45,7 +62,7 @@ Kiểm thử cũ (2026-10-27): `npm test` **163 pass, 3 bỏ qua** (test chạy 
 ## A. CẦN BẠN QUYẾT ĐỊNH
 | # | Nội dung | Ảnh hưởng |
 |---|---|---|
-| 0 | **2026-12-06 — DEC-219 chờ db push:** chạy `npx supabase db push --linked` (migration `20261206000001_catalog_codes`) → báo agent → agent push `develop` (3 commit đang giữ: mã danh mục, danh mục chuẩn 4 cột, Giám định màn ô vuông). Chưa db push mà push code → app staging lỗi đọc cột `catalog_code`. Cần chốt: có áp chuẩn 4 cột cho Vị trí bãi / Biểu giá / Tổ - bậc sửa chữa / CEDEX không | Danh mục |
+| 0 | ~~DEC-219 chờ db push~~ — đã db push + push develop (07/12). Còn cần chốt: có áp chuẩn 4 cột cho Vị trí bãi / Biểu giá / Tổ - bậc sửa chữa / CEDEX không | Danh mục |
 | 1 | Nhánh **`agent/claude/ui-design-v2`** **đã push đầy đủ** (DEC-050 → DEC-148, 2026-10-26 — bao gồm cả `p4-prep-xlsx`). **Thử trên trình duyệt + in giấy thật** (mục F → F5) rồi tạo Pull Request merge vào `main` | https://github.com/manhtuyen1111/MATRANDEPOT/pull/new/agent/claude/ui-design-v2 |
 | 1a | ~~Sửa tên hạng mục vệ sinh trong dữ liệu test~~ — đã sửa 2026-10-27 (người dùng đồng ý) | — |
 | 1b | ~~Q-042~~ — đã chốt: W-SURVEY không cấp vỏ (DEC-150) | — |
