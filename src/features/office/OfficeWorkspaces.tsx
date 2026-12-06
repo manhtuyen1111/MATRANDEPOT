@@ -178,8 +178,8 @@ export const OfficeHaVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateStat
       <Feedback error={error} success={success} onClose={() => (setError(null), setSuccess(null))} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <SectionCard
-          className="lg:col-span-4"
-          title="Hàng chờ Văn phòng — Hạ vỏ"
+          className="lg:sticky lg:top-16 lg:col-span-3 lg:self-start"
+          title="Hàng chờ Hạ vỏ"
           icon={<ClipboardList className="h-4 w-4 text-ink-muted" />}
           right={<span className="rounded bg-navy-900 px-2 py-0.5 text-[11px] font-bold text-white">{pendingOrders.length}</span>}
         >
@@ -187,20 +187,20 @@ export const OfficeHaVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateStat
             <p className="py-6 text-center text-xs text-ink-muted">Không có hồ sơ nào đang chờ.</p>
           ) : (
             // DEC-212: điện thoại — hàng chờ là dải thẻ kéo ngang (form xử lý ngay bên dưới, không phải kéo xuống); máy tính — cột trái
-            <ul className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:mx-0 lg:block lg:space-y-1.5 lg:overflow-visible lg:px-0 lg:pb-0">
+            <ul className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:mx-0 lg:block lg:max-h-[calc(100vh-12rem)] lg:space-y-1 lg:overflow-y-auto lg:px-0 lg:pb-0">
               {pendingOrders.map((o) => (
                 <li key={o.id} className="w-56 shrink-0 lg:w-auto">
 
                   <button
                     type="button"
                     onClick={() => selectOrder(o)}
-                    className={`flex w-full items-center justify-between gap-2 rounded-md border px-3 py-2 text-left text-xs ${
+                    className={`flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-left text-xs ${
                       order?.id === o.id ? 'border-navy-900 bg-navy-50' : 'border-line hover:bg-canvas'
                     }`}
                   >
-                    <span>
+                    <span className="min-w-0">
                       <span className="block whitespace-nowrap font-mono font-bold text-ink">{o.masterDossierCode}</span>
-                      <span className="text-[11px] text-ink-muted">{formatViTime(o.fieldRecordedAt)}</span>
+                      <span className="block truncate font-mono text-[11px] text-ink-muted">{o.containerNo || o.initialContainerHint || 'Chưa có số cont'} · {formatViTime(o.fieldRecordedAt).slice(11, 16)}</span>
                     </span>
                     <span className="text-right">
                       <span className={`block whitespace-nowrap font-bold ${o.conditionClass === 'DAMAGE' ? 'text-rose-700' : 'text-emerald-700'}`}>
@@ -216,7 +216,7 @@ export const OfficeHaVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateStat
           )}
         </SectionCard>
 
-        <div className="space-y-4 lg:col-span-8">
+        <div className="space-y-4 lg:col-span-9">
           {!order ? (
             <div className="rounded-lg border border-line bg-white py-12 text-center text-xs text-ink-muted">
               Tất cả hồ sơ Hạ vỏ đã được xử lý.
@@ -232,8 +232,8 @@ export const OfficeHaVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateStat
                 right={<span className="text-[11px] text-ink-muted">Giám định: {order.fieldStaffName}</span>}
               >
                 <div className="flex flex-col gap-3 sm:flex-row">
-                  <div className="shrink-0 sm:w-44"><PhotoGallery photos={[order.doorPhotoUrl]} alt="Ảnh cửa container" className="h-28 w-full sm:w-44" autoShow /></div>
-                  <dl className="grid flex-1 grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
+                  <div className="shrink-0 sm:w-64"><PhotoGallery photos={[order.doorPhotoUrl]} alt="Ảnh cửa container" className="h-40 w-full sm:w-64" autoShow /></div>
+                  <dl className="grid flex-1 grid-cols-[auto_1fr] content-start gap-x-4 gap-y-1.5 text-xs">
                     <dt className="text-ink-muted">Trạng thái</dt>
                     <dd className={`font-bold ${order.conditionClass === 'DAMAGE' ? 'text-rose-700' : 'text-emerald-700'}`}>
                       {conditionLabel(order.conditionClass)}
@@ -256,7 +256,7 @@ export const OfficeHaVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateStat
               </SectionCard>
 
               <SectionCard title="1. Thông tin hồ sơ">
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 xl:grid-cols-4">
                   <label>
                     <span className={labelCls}>Số container *</span>
                     <input value={form.contNo} onChange={(e) => set({ contNo: e.target.value.toUpperCase() })} placeholder="MSKU6829104" aria-invalid={Boolean(contConflict)} className={`${inputCls} font-mono font-bold uppercase ${contConflict ? "border-red-500 bg-red-50" : ""}`} />
@@ -311,6 +311,7 @@ export const OfficeHaVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateStat
                 </div>
               </SectionCard>
 
+              <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
               {section1Done && (
                 <FeeLinesEditor catalog={state.feeCatalog} selectedIds={feeIds} onChange={setFeeIds} suggestedId={suggested} disabled={Boolean(pendingTx)} />
               )}
@@ -327,6 +328,7 @@ export const OfficeHaVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateStat
                   </>
                 )
               )}
+              </div>
             </form>
           )}
         </div>
