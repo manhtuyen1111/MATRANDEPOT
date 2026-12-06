@@ -89,3 +89,8 @@ Không tự viết lại màu / bo / cỡ chữ cho các phần trên. Cần bi�
 1. Người dùng duyệt (trên Claude Design hoặc trong chat) → ghi DEC mới.
 2. Sửa `src/index.css` (`@theme`) + `docs/design/tokens.json` + file này.
 3. Cập nhật bản Claude Design để hai nơi khớp nhau.
+
+
+## Trạng thái container (DEC-217)
+
+Mọi màn hiển thị AV / DAMAGE / W-SURVEY dùng `<ConditionBadge condition={...} />` (`shared.tsx`) — cùng kiểu ô Tồn vỏ: AV nền xanh (`success`), DAMAGE nền đỏ (`danger`), W-SURVEY nền vàng (`accent-soft`). Không tự tô màu chữ trạng thái.

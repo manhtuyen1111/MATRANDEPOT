@@ -5,7 +5,7 @@ import type { GateInOrder, GateOutOrder } from '../../types/depot';
 import { conditionLabel } from '../../types/depot';
 import { formatDateTime, parseDateTime, QUICK_RANGE_OPTIONS, quickRange, type QuickRangeKey } from '../../services/datetime';
 import { pendingReleasePhotos, releaseContainerOf } from '../../services/releasePhoto';
-import { ExportExcelButton, Pager, usePageSize } from '../../components/shared';
+import { ExportExcelButton, Pager, usePageSize , ConditionBadge } from '../../components/shared';
 import { createPortal } from 'react-dom';
 
 // ============================================================================
@@ -147,7 +147,7 @@ export const InspectionHistoryList: React.FC<{
                 <div className="flex items-center gap-2 whitespace-nowrap">
                   <span className="font-mono text-sm font-bold tracking-wide text-ink">{r.containerNo}</span>
                   {r.line && <span className="rounded bg-canvas px-1.5 py-px text-[10px] font-bold text-ink-muted">{r.line}</span>}
-                  <span className={`ml-auto ${condPill(r.condition)} justify-center`}>{r.condition === 'CHỜ CHỤP' ? r.condition : conditionLabel(r.condition)}</span>
+                  {r.condition === 'CHỜ CHỤP' ? <span className={`ml-auto ${condPill(r.condition)} justify-center`}>{r.condition}</span> : <ConditionBadge condition={r.condition} className="ml-auto" />}
                 </div>
                 <div className="flex items-center gap-2 whitespace-nowrap text-[11px] text-ink-muted">
                   <span className="min-w-0 truncate font-mono font-semibold">{r.dossier || '—'}</span>

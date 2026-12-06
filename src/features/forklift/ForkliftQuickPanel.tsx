@@ -8,7 +8,7 @@ import { swapPlacementBlocker } from '../../services/depotOperations';
 import { pendingRepairPlacement, REPAIR_PLACE_NOTE } from '../../services/repairPlacement';
 import { matchContainerNo, normalizeContainerQuery } from '../../services/containerSearch';
 import { openVesselLists } from '../../services/vessel';
-import { EMPTY_SLOT, Feedback, isSlotComplete, LocationText, SlotPicker, SlotValue } from '../../components/shared';
+import { EMPTY_SLOT, Feedback, isSlotComplete, LocationText, SlotPicker, SlotValue , ConditionBadge } from '../../components/shared';
 import { getFieldQueue } from '../field-queues/FieldQueueWorkspaces';
 import type { ForkliftTaskId } from '../../components/ForkliftHome';
 
@@ -166,7 +166,7 @@ export const ForkliftQuickPanel: React.FC<{
                       <span className="text-[11px] font-bold text-ink-muted">{h.c.size}{h.c.type}</span>
                       <span className={`ml-auto rounded-md px-1.5 py-0.5 text-[10px] font-black ${A.tone}`}>{A.label}</span>
                     </span>
-                    <span className="block font-mono text-[11px] text-ink-muted">{h.c.currentBlock ? <LocationText loc={h.c} /> : 'Ngoài cổng'} · {conditionLabel(h.c.conditionClass)}</span>
+                    <span className="block font-mono text-[11px] text-ink-muted">{h.c.currentBlock ? <LocationText loc={h.c} /> : 'Ngoài cổng'} <ConditionBadge condition={h.c.conditionClass} className="ml-1 align-middle" /></span>
                     {/* 2026-12-06: GHI CHÚ (VD cont trong danh sách XUẤT TÀU — DEC-131 chỉ có thông tin ở ghi chú) */}
                     {h.c.officeNote?.trim() && <span className="mt-0.5 block truncate rounded bg-yellow-200 px-1.5 py-0.5 text-[11px] font-semibold text-ink">Ghi chú: {h.c.officeNote}</span>}
                   </span>

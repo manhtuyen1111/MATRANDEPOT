@@ -24,7 +24,7 @@ import { RepairOutputReport } from './RepairOutputReport';
 import { CleaningReport, ForkliftReport, InspectionReport } from './DepartmentReports';
 import { useReportState } from '../../components/useReportState';
 import { usePagedReport } from '../../components/usePagedReport';
-import { linkCls, DateRangeFilter, ExportExcelButton, Feedback, formatViTime, inputCls, labelCls, Pager, primaryBtn, SectionCard, usePageSize, CellText, CELL_MAX } from '../../components/shared';
+import { linkCls, DateRangeFilter, ExportExcelButton, Feedback, formatViTime, inputCls, labelCls, Pager, primaryBtn, SectionCard, usePageSize, CellText, CELL_MAX , ConditionBadge } from '../../components/shared';
 import { PaymentInfoCells } from '../../components/PaymentInfoCells';
 import { voucherPaymentInfo } from '../../services/payments';
 import { CONTAINER_SEARCH_HINT } from '../../services/containerSearch';
@@ -319,7 +319,7 @@ const OperationReport: React.FC<Props> = ({ state: live, section, onOpenDossier,
                       <td className="px-3 py-2"><CellText text={o.customerRep} max={CELL_MAX.MEDIUM} /></td>
                       <td className="px-3 py-2">{o.truckNo || '-'}</td>
                       <td className="px-3 py-2">{o.driverPhone || '-'}</td>
-                      <td className="px-3 py-2">{conditionLabel(o.conditionClass)}</td>
+                      <td className="px-3 py-2"><ConditionBadge condition={o.conditionClass} /></td>
                       <td className="px-3 py-2">{GATE_IN_STATUS[o.status]}</td>
                       <td className="px-3 py-2">{formatViTime(o.fieldRecordedAt)}</td>
                       <td className="px-3 py-2">{formatViTime(o.gateInOkAt)}</td>

@@ -1527,6 +1527,13 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-217 — Trạng thái cont hiển thị đồng nhất toàn app (như Tồn vỏ)
+
+- Trạng thái: CONFIRMED (2026-12-06, người dùng: "Trạng thái AV luôn gắn với AV màu xanh như ở Tồn vỏ. Tất cả trạng thái của cont ở toàn app đều phải đồng nhất 1 cách hiển thị như trong Tồn vỏ").
+- Mọi chỗ hiển thị trạng thái cont **AV / DAMAGE / W-SURVEY** trên màn hình dùng **`<ConditionBadge condition>`** (`src/components/shared.tsx`): ô chữ đậm nền màu theo `yardStatusTone` — **AV xanh**, **DAMAGE đỏ**, **W-SURVEY vàng** — chữ qua `conditionLabel`. Không tự tô màu chữ (`text-rose-700` / `text-emerald-700`…) cho trạng thái.
+- Ngoại lệ: phiếu in K80 / A4, Excel (chữ thường, không màu); khung nền đậm (navy) của màn quét Xe nâng giữ chữ màu sáng cho dễ đọc.
+- Đã áp dụng: Giám định (Đã giám định, Giám định sau, Cấp vỏ chờ chụp, chi tiết phiếu), Xe nâng (tìm cont), Văn phòng Hạ vỏ / Cấp vỏ, ô tìm cont đầu trang, báo cáo Giám định / Hạ vỏ, hàng chờ hiện trường.
+
 ### DEC-216 — Bắt buộc chụp ảnh cấp vỏ cấu hình theo hãng tàu
 
 - Trạng thái: CONFIRMED (2026-12-05, người dùng: "Chụp xong mới cho trả chứng từ … Cấu hình trong cấu hình Hãng tàu").

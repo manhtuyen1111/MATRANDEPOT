@@ -5,7 +5,7 @@ import { conditionLabel } from '../../types/depot';
 import { pendingReleasePhotos, releaseContainerOf } from '../../services/releasePhoto';
 import { matchContainerNo, normalizeContainerQuery } from '../../services/containerSearch';
 import { formatDateTime } from '../../services/datetime';
-import { LocationText, Pager, usePageSize } from '../../components/shared';
+import { LocationText, Pager, usePageSize , ConditionBadge } from '../../components/shared';
 
 // ============================================================================
 // GIÁM ĐỊNH — CẤP VỎ (người dùng 2026-12-05: giao diện như màn Đảo chuyển của Xe nâng)
@@ -61,7 +61,7 @@ export const ReleasePhotoQueue: React.FC<{ state: DepotState; onPick: (container
                       <span className="font-mono text-sm font-bold text-ink">{o.containerNo}</span>
                       {c && <span className="rounded bg-canvas px-1.5 text-[10px] font-bold text-ink-muted">{c.size}{c.type}</span>}
                       {c?.shippingLineCode && <span className="text-[10px] font-bold text-ink-muted">{c.shippingLineCode}</span>}
-                      <span className="ml-auto rounded-md bg-amber-50 px-1.5 py-0.5 text-[11px] font-bold text-amber-800">{c ? conditionLabel(c.conditionClass) : 'CHỜ CHỤP'}</span>
+                      {c ? <ConditionBadge condition={c.conditionClass} className="ml-auto" /> : <span className="ml-auto text-[11px] font-bold text-ink-muted">CHỜ CHỤP</span>}
                     </span>
                     <span className="flex items-center gap-2 whitespace-nowrap text-[11px] text-ink-muted">
                       <span className="font-mono font-semibold text-navy-700">{o.gateOutCode}</span>

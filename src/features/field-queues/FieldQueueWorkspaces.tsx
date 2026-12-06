@@ -25,6 +25,7 @@ import { linkCls,
   SlotPicker,
   SlotValue,
   LocationText,
+ConditionBadge,
 } from '../../components/shared';
 import { CONTAINER_SEARCH_HINT, matchContainerNo } from '../../services/containerSearch';
 
@@ -334,7 +335,7 @@ export const FieldQueueWorkspaces: React.FC<Props> = ({ mode, state, onUpdateSta
                 <dt className="text-ink-muted">Size / Type / AGE</dt>
                 <dd className="font-semibold">{scanned.size}/{scanned.type} • {scanned.manufactureYear}</dd>
                 <dt className="text-ink-muted">Trạng thái / Đóng hàng</dt>
-                <dd className="font-semibold">{conditionLabel(scanned.conditionClass)} • {scanned.stuffingClass}</dd>
+                <dd className="font-semibold"><ConditionBadge condition={scanned.conditionClass} /> • {scanned.stuffingClass}</dd>
               </>
             )}
             <dt className="text-ink-muted">Vệ sinh</dt>

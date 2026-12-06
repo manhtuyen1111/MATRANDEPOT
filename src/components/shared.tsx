@@ -1,5 +1,6 @@
 import React from 'react';
 import { CameraScanButton } from './Qr';
+import { conditionLabel } from '../types/depot';
 import { TransferQrCard } from './TransferQr';
 import {
   CheckCircle2,
@@ -1001,6 +1002,15 @@ const PhotoViewer: React.FC<{ src: string; alt: string; onClose: () => void }> =
 };
 
 // DEC-202: màu TRẠNG THÁI (AV xanh, DAMAGE đỏ) và TIẾN ĐỘ (mọi bước CHỜ nền nhẹ `accent-soft` chữ `text-ink` theo DESIGN_SYSTEM — DEC-145)
+// TRẠNG THÁI CONT DÙNG CHUNG TOÀN APP (người dùng 2026-12-06, DEC-217): cùng 1 kiểu như Tồn vỏ — AV xanh, DAMAGE đỏ, W-SURVEY vàng.
+//   Mọi màn hiển thị trạng thái cont (AV / DAMAGE / W-SURVEY) dùng <ConditionBadge>, không tự tô màu chữ.
+export const ConditionBadge: React.FC<{ condition?: string | null; className?: string }> = ({ condition, className = '' }) =>
+  condition ? (
+    <span data-testid="condition-badge" className={`inline-block whitespace-nowrap rounded px-2 py-0.5 text-[11px] font-bold ${yardStatusTone(condition)} ${className}`}>
+      {conditionLabel(condition)}
+    </span>
+  ) : null;
+
 export const yardStatusTone = (status: string) =>
   status === 'AV' ? 'bg-success-bg text-success-fg' : status === 'DAMAGE' ? 'bg-danger-bg text-danger-fg' : 'bg-accent-soft text-ink';
 

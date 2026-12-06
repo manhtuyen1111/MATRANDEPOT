@@ -40,6 +40,7 @@ import {
   primaryBtn,
   SectionCard,
   usePageSize,
+ConditionBadge,
 } from '../../components/shared';
 
 // ============================================================================
@@ -186,7 +187,7 @@ export const InspectionReport: React.FC<Props> = ({ state: live, onOpenDossier }
                   <td className="px-3 py-2 text-center">{o.type || '-'}</td>
                   <td className="px-3 py-2">{o.shippingLineCode || '-'}</td>
                   <td className="px-3 py-2">{INSPECTION_OPERATION_LABELS[o.gateInType]}</td>
-                  <td className="px-3 py-2 font-semibold">{conditionLabel(o.conditionClass)}</td>
+                  <td className="px-3 py-2"><ConditionBadge condition={o.conditionClass} /></td>
                   <td className="px-3 py-2"><CellText text={o.damageRemarks.join(', ')} max={CELL_MAX.MEDIUM} /></td>
                   <td className="px-3 py-2">{o.stuffingClass || '-'}</td>
                   <td className="px-3 py-2">{o.manufactureYear || '-'}</td>

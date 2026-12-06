@@ -3,7 +3,7 @@ import { Search, X } from 'lucide-react';
 import type { DepotState } from '../services/depotStore';
 import { CONTAINER_SEARCH_HINT, matchContainerNo, normalizeContainerQuery } from '../services/containerSearch';
 import { conditionLabel } from '../types/depot';
-import { LocationText } from './shared';
+import { ConditionBadge, LocationText } from './shared';
 
 // ============================================================================
 // Ô TÌM SỐ CONT Ở ĐẦU TRANG (người dùng 2026-12-05, bước 2 sắp xếp lại app): từ bất kỳ màn nào gõ số cont / 7 số seri
@@ -58,9 +58,9 @@ export const GlobalContainerSearch: React.FC<{ state: DepotState; onOpenDossier:
                   <span className="block font-mono text-sm font-bold text-ink">{c.containerNo} <span className="text-[11px] font-normal text-ink-muted">{c.size}/{c.type} · {c.shippingLineCode}</span></span>
                   <span className="block font-mono text-[11px] text-ink-muted">{c.masterDossierCode}{c.status !== 'GATED_OUT' && <> · <LocationText loc={c} /></>}</span>
                 </span>
-                <span className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold ${c.status === 'GATED_OUT' ? 'bg-canvas text-ink-muted' : c.conditionClass === 'DAMAGE' ? 'bg-danger-bg text-danger-fg' : 'bg-success-bg text-success-fg'}`}>
-                  {c.status === 'GATED_OUT' ? 'ĐÃ OUT' : conditionLabel(c.conditionClass)}
-                </span>
+                {c.status === 'GATED_OUT'
+                  ? <span className="shrink-0 rounded bg-canvas px-1.5 py-0.5 text-[10px] font-bold text-ink-muted">ĐÃ OUT</span>
+                  : <ConditionBadge condition={c.conditionClass} className="shrink-0" />}
               </button>
             </li>
           ))}

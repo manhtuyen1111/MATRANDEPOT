@@ -37,6 +37,7 @@ import { linkCls,
   suggestLoloFee,
   LocationText,
   PhotoGallery,
+ConditionBadge,
 } from '../../components/shared';
 import { CONTAINER_SEARCH_HINT, matchContainerNo } from '../../services/containerSearch';
 
@@ -203,9 +204,7 @@ export const OfficeHaVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateStat
                       <span className="block truncate font-mono text-[11px] text-ink-muted">{o.containerNo || o.initialContainerHint || 'Chưa có số cont'} · {formatViTime(o.fieldRecordedAt).slice(11, 16)}</span>
                     </span>
                     <span className="text-right">
-                      <span className={`block whitespace-nowrap font-bold ${o.conditionClass === 'DAMAGE' ? 'text-rose-700' : 'text-emerald-700'}`}>
-                        {conditionLabel(o.conditionClass)}
-                      </span>
+                      <ConditionBadge condition={o.conditionClass} />
                       {o.toInspectionRack && <span className="block text-[10px] font-bold text-amber-700">HẠ KỆ GĐ</span>}
                       {o.status === 'PAYMENT_PENDING' && <span className="text-[10px] text-amber-700">Chờ thanh toán</span>}
                     </span>
@@ -235,8 +234,8 @@ export const OfficeHaVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateStat
                   <div className="shrink-0 sm:w-64"><PhotoGallery photos={[order.doorPhotoUrl]} alt="Ảnh cửa container" className="h-40 w-full sm:w-64" autoShow /></div>
                   <dl className="grid flex-1 grid-cols-[auto_1fr] content-start gap-x-4 gap-y-1.5 text-xs">
                     <dt className="text-ink-muted">Trạng thái</dt>
-                    <dd className={`font-bold ${order.conditionClass === 'DAMAGE' ? 'text-rose-700' : 'text-emerald-700'}`}>
-                      {conditionLabel(order.conditionClass)}
+                    <dd>
+                      <ConditionBadge condition={order.conditionClass} />
                       {order.damageRemarks.length > 0 && <span className="font-normal text-ink-muted"> — {order.damageRemarks.join(', ')}</span>}
                     </dd>
                     {order.toInspectionRack && (
@@ -606,7 +605,7 @@ export const OfficeCapVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateSta
                       <td className="py-2 pr-2"><ContainerNo no={c.containerNo} locked={c.isOnHold} lockReason={c.officeNote || c.holdReason} /></td>
                       <td className="py-2 pr-2">{c.size}/{c.type}</td>
                       <td className="py-2 pr-2">{c.shippingLineCode}</td>
-                      <td className={`py-2 pr-2 font-bold ${c.conditionClass === 'DAMAGE' ? 'text-rose-700' : 'text-emerald-700'}`}>{conditionLabel(c.conditionClass)}</td>
+                      <td className="py-2 pr-2"><ConditionBadge condition={c.conditionClass} /></td>
                       <td className="py-2 pr-2">{c.stuffingClass}</td>
                       <td className="py-2 pr-2 font-mono"><LocationText loc={c} /></td>
                       <td className="py-2 text-[11px] font-semibold text-amber-900">{c.officeNote || "-"}</td>
@@ -693,7 +692,7 @@ export const OfficeCapVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateSta
                   ['Số container', selected ? <ContainerNo no={selected.containerNo} /> : null],
                   ['Size/Type', selected ? `${selected.size}/${selected.type}` : null],
                   ['Hãng tàu', selected?.shippingLineCode],
-                  ['Trạng thái', selected ? <strong className={selected.conditionClass === 'DAMAGE' ? 'text-rose-700' : 'text-emerald-700'}>{conditionLabel(selected.conditionClass)}</strong> : null],
+                  ['Trạng thái', selected ? <ConditionBadge condition={selected.conditionClass} /> : null],
                   ['Đóng hàng', selected?.stuffingClass],
                   ['Vị trí', selected ? <LocationText loc={selected} /> : null],
                 ] as [string, React.ReactNode][]).map(([label, value]) => (

@@ -1650,3 +1650,17 @@ describe('Giám định — tìm cont rồi làm (2026-12-06)', () => {
     expect(html).toContain('aria-label="Tìm container giám định"');
   });
 });
+
+describe('DEC-217: trạng thái cont đồng nhất như Tồn vỏ', () => {
+  it('ConditionBadge: AV xanh, DAMAGE đỏ, W-SURVEY nhãn W-SURVEY', async () => {
+    const { ConditionBadge } = await import('../src/components/shared');
+    expect(renderToString(<ConditionBadge condition="AV" />)).toContain('bg-success-bg text-success-fg');
+    expect(renderToString(<ConditionBadge condition="DAMAGE" />)).toContain('bg-danger-bg text-danger-fg');
+    expect(renderToString(<ConditionBadge condition="W-SURVEY" />)).toContain('W-SURVEY');
+    // màn mobile mới không tự tô màu chữ trạng thái
+    const fs = await import('node:fs');
+    for (const f of ['src/features/inspector/ReleasePhotoQueue.tsx', 'src/features/inspector/InspectionHistoryList.tsx', 'src/features/forklift/ForkliftQuickPanel.tsx']) {
+      expect(fs.readFileSync(f, 'utf8')).toContain('ConditionBadge');
+    }
+  });
+});

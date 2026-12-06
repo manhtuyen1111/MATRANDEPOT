@@ -11,7 +11,7 @@ import { ContainerScanner } from '../../components/ContainerScanner';
 import { PhotoThumbs } from '../../components/EeirSurveyFields';
 import { InspectionHistoryList, MoveBox } from './InspectionHistoryList';
 import { matchContainerNo } from '../../services/containerSearch';
-import { Pager, usePageSize } from '../../components/shared';
+import { ConditionBadge, Pager, usePageSize } from '../../components/shared';
 import { ReleasePhotoQueue } from './ReleasePhotoQueue';
 import type { InspectorIntent } from './InspectorQuickPanel';
 import { pendingReleasePhotos, RELEASE_PHOTO_MAX, RELEASE_PHOTO_MIN, releaseContainerOf } from '../../services/releasePhoto';
@@ -459,7 +459,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                     <span className="flex items-center gap-2 whitespace-nowrap">
                       <span className="font-mono text-sm font-bold tracking-wide text-ink">{c.containerNo}</span>
                       {c.shippingLineCode && <span className="rounded bg-canvas px-1.5 py-px text-[10px] font-bold text-ink-muted">{c.shippingLineCode}</span>}
-                      <span className={`ml-auto rounded-md px-1.5 py-0.5 text-[11px] font-bold ${onRack ? 'bg-amber-50 text-amber-800' : 'bg-canvas text-ink-muted'}`}>{onRack ? 'W-SURVEY' : 'CHỜ HẠ KỆ'}</span>
+                      {onRack ? <ConditionBadge condition="W-SURVEY" className="ml-auto" /> : <span className="ml-auto rounded px-2 py-0.5 text-[11px] font-bold bg-canvas text-ink-muted">CHỜ HẠ KỆ</span>}
                     </span>
                     <span className="flex items-center gap-2 whitespace-nowrap text-[11px] text-ink-muted">
                       <span className="min-w-0 truncate font-mono font-semibold">{c.masterDossierCode}</span>
@@ -615,11 +615,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                 <span className="text-[11px] text-ink-muted block">
                   Trạng thái
                 </span>
-                <span
-                  className={`inline-block rounded px-2 py-0.5 text-xs font-bold ${conditionTone(selectedOrder.conditionClass)}`}
-                >
-                  {conditionLabel(selectedOrder.conditionClass)}
-                </span>
+                <ConditionBadge condition={selectedOrder.conditionClass} />
                 {selectedOrder.damageRemarks.length > 0 && (
                   <p className="mt-1 text-[11px] text-rose-700">
                     Lỗi: {selectedOrder.damageRemarks.join(', ')}
