@@ -216,8 +216,3 @@ html, body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
-
-/* Thanh bộ phận mobile đang mở (MobileTabBar): nội dung lùi phải đúng bề rộng thanh — không che cột đầu danh sách */
-@media (max-width: 1023px) {
-  html.mnav-open main { padding-left: 76px; }
-}

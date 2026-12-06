@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowUpFromLine, Camera, ClipboardCheck, Search, Ship, X } from 'lucide-react';
+import { ArrowUpFromLine, Boxes, Camera, ClipboardCheck, Search, Ship, X } from 'lucide-react';
 import type { DepotState } from '../../services/depotStore';
 import { pendingRackInspections } from '../../services/depotOperations';
 import { pendingReleasePhotos } from '../../services/releasePhoto';
@@ -17,12 +17,13 @@ export type InspectorIntent =
   | { kind: 'RACK'; id: string; nonce: number }
   | { kind: 'NEW'; no: string; nonce: number };
 
-type Hit = { key: string; no: string; sizeType: string; dossier: string; kind: 'OUT' | 'RACK' | 'NT' | 'XT'; label: string; id: string };
+type Hit = { key: string; no: string; sizeType: string; dossier: string; kind: 'OUT' | 'RACK' | 'NT' | 'XT' | 'STOCK'; label: string; id: string };
 const LOOK = {
   OUT: { icon: ArrowUpFromLine, tone: 'bg-op-cap-vo/10 text-op-cap-vo', label: 'CHỤP GATE OUT' },
   RACK: { icon: ClipboardCheck, tone: 'bg-amber-50 text-amber-800', label: 'GIÁM ĐỊNH SAU' },
   NT: { icon: Ship, tone: 'bg-op-nhap-tau/10 text-op-nhap-tau', label: 'NHẬP TÀU' },
   XT: { icon: Ship, tone: 'bg-op-xuat-tau/15 text-amber-700', label: 'XUẤT TÀU' },
+  STOCK: { icon: Boxes, tone: 'bg-navy-50 text-navy-700', label: 'TỒN BÃI' }, // DEC-220: giám định cont đang tồn bãi (gộp hồ sơ)
 };
 
 export const InspectorQuickPanel: React.FC<{
@@ -51,6 +52,12 @@ export const InspectorQuickPanel: React.FC<{
       if (!matchContainerNo(i.containerNo, term) || vesselStepInfo(state, 'XT_EXPORT', i).status !== 'TODO') continue;
       out.push({ key: `x-${i.id}`, no: i.containerNo, sizeType: `${i.type}`, dossier: l.vesselName, kind: 'XT', label: LOOK.XT.label, id: i.id });
     }
+    // DEC-220 (người dùng 2026-12-06): cont ĐANG TỒN BÃI → bấm mở giám định, hiện đủ thông tin bãi rồi TIẾP TỤC
+    const seen = new Set(out.map((h) => h.no));
+    for (const c of state.containers) {
+      if (c.status === 'GATED_OUT' || seen.has(c.containerNo) || !matchContainerNo(c.containerNo, term)) continue;
+      out.push({ key: `s-${c.id}`, no: c.containerNo, sizeType: `${c.size}${c.type}`, dossier: c.masterDossierCode, kind: 'STOCK', label: LOOK.STOCK.label, id: c.id });
+    }
     return out.slice(0, 8);
   }, [term, state]);
 
@@ -58,6 +65,7 @@ export const InspectorQuickPanel: React.FC<{
     setQ('');
     if (h.kind === 'OUT') onIntent({ kind: 'OUT', no: h.no, nonce: Date.now() });
     else if (h.kind === 'RACK') onIntent({ kind: 'RACK', id: h.id, nonce: Date.now() });
+    else if (h.kind === 'STOCK') onIntent({ kind: 'NEW', no: h.no, nonce: Date.now() });
     else onOpenVessel(h.kind === 'XT' ? 'XUAT_TAU' : 'NHAP_TAU', h.no);
   };
 

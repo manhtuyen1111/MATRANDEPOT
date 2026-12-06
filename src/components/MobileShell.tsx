@@ -34,12 +34,6 @@ export const MobileTabBar: React.FC<{ items: MobileNavItem[]; active: string; on
     setHidden(next);
     try { localStorage.setItem(HIDE_KEY, next ? '1' : '0'); } catch { /* bỏ qua */ }
   };
-  // Rà soát 2026-12-06: thanh mở che cột đầu danh sách → nội dung lùi sang phải đúng bề rộng thanh (CSS html.mnav-open)
-  React.useEffect(() => {
-    const root = document.documentElement;
-    root.classList.toggle('mnav-open', items.length > 0 && !hidden);
-    return () => root.classList.remove('mnav-open');
-  }, [hidden, items.length]);
   if (!items.length) return null;
   const waiting = items.some((i) => i.urgent);
   // 2026-12-06: thiết kế lại — thanh nổi bo tròn tách mép, nền kính mờ; mục đang mở nền navy; số chờ dạng chấm nhỏ

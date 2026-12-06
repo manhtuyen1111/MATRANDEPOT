@@ -740,8 +740,9 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
             >
               <X className="h-5 w-5" />
             </button>
-            <span className="flex-1 text-base font-bold">{move === 'OUT' ? 'Chụp ảnh Gate Out' : 'Giám định mới'}</span>
-            <span className="font-mono text-[11px] text-white/70" title="Mã dự kiến — cấp chính thức khi lưu">{activeKey}</span>
+            <span className="flex-1 text-base font-bold">{move === 'OUT' ? 'Chụp ảnh Gate Out' : stockCont ? 'Giám định cont tồn bãi' : 'Giám định mới'}</span>
+            {/* DEC-220: cont tồn bãi gộp vào hồ sơ đang tồn — hiện mã hồ sơ cũ, không cấp mã mới */}
+            <span className="font-mono text-[11px] text-white/70" title={stockCont && move === 'IN' ? 'Gộp vào hồ sơ đang tồn' : 'Mã dự kiến — cấp chính thức khi lưu'}>{stockCont && move === 'IN' ? stockCont.masterDossierCode : activeKey}</span>
           </div>
           <div className="mx-auto w-full max-w-lg space-y-3 p-3 pb-28">
 
@@ -775,19 +776,49 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                   )}
                   {move === 'IN' && !containerNo && <p className="text-[11px] text-ink-muted">Bỏ trống được — chụp ảnh cửa rõ số cont ở bước sau, Văn phòng nhập sau.</p>}
                   {containerNo && !contNoOk && <p className="text-[11px] text-danger-fg">Số cont gồm 4 chữ + 7 số.</p>}
-                  {/* DEC-220: cont đang tồn bãi → gộp vào hồ sơ đang tồn, không tạo hồ sơ mới */}
-                  {move === 'IN' && stockCont && (
-                    <p className="rounded-md bg-warn-bg px-2.5 py-2 text-[11px] text-ink" data-testid="inspector-stock-merge">
-                      Cont <b className="font-mono">{stockCont.containerNo}</b> {stockCont.status === 'GATED_OUT' ? 'vừa CẤP RA (chưa trả chứng từ)' : 'đang tồn bãi'} — hồ sơ <b className="font-mono">{stockCont.masterDossierCode}</b>.{' '}
+                </div>
+
+                {/* DEC-220 + người dùng 2026-12-06: cont ĐANG TỒN BÃI → hiện đủ thông tin trong bãi, bấm TIẾP TỤC luôn
+                    (không chọn HÃNG TÀU / MOVETYPE / TIẾN TRÌNH — lấy theo cont; ảnh + kết quả gộp vào hồ sơ đang tồn) */}
+                {move === 'IN' && stockCont && (
+                  <div className="space-y-2 rounded-lg border-2 border-navy-900 bg-white p-3" data-testid="inspector-stock-merge">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-lg font-black text-ink">{stockCont.containerNo}</span>
+                      <ConditionBadge condition={stockCont.conditionClass} />
+                      <span className="ml-auto rounded bg-canvas px-1.5 py-0.5 text-[10px] font-bold uppercase text-ink-muted">
+                        {stockCont.status === 'GATED_OUT' ? 'Vừa cấp ra' : 'Đang tồn bãi'}
+                      </span>
+                    </div>
+                    <dl className="grid grid-cols-3 gap-1.5 text-[11px]">
+                      {([
+                        ['Hồ sơ', <span className="font-mono">{stockCont.masterDossierCode}</span>],
+                        ['Hãng tàu', stockCont.shippingLineCode || '-'],
+                        ['Size / Type', `${stockCont.size}${stockCont.type}`],
+                        ['Vị trí', stockCont.currentBlock ? <LocationText loc={stockCont} /> : '-'],
+                        ['AGE', stockCont.manufactureYear || '-'],
+                        ['Phân loại', stockCont.stuffingClass || '-'],
+                        ['Date in', <span className="font-mono">{formatDateTime(stockCont.gateInAt).slice(0, 16)}</span>],
+                        ['Hư hỏng', stockCont.damageRemarks?.length ? stockCont.damageRemarks.join(', ') : '-'],
+                        ['Khóa', stockCont.isOnHold ? 'ĐANG KHÓA' : '-'],
+                      ] as [string, React.ReactNode][]).map(([k, v]) => (
+                        <div key={k} className="min-w-0 rounded-md bg-canvas px-2 py-1.5">
+                          <dt className="text-ink-muted">{k}</dt>
+                          <dd className="truncate font-semibold text-ink">{v}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    {stockCont.officeNote?.trim() && <p className="rounded bg-amber-50 px-2 py-1 text-[11px] uppercase text-danger-fg">Ghi chú: {stockCont.officeNote}</p>}
+                    <p className="text-[11px] text-ink-muted">
                       {stockCont.conditionClass === 'W-SURVEY'
                         ? 'Lần chụp này tính là GIÁM ĐỊNH SAU cho cont.'
                         : stockCont.status === 'GATED_OUT'
                         ? 'Ảnh + kết quả GỘP vào hồ sơ này. Nếu DAMAGE: Văn phòng không trả chứng từ, phải ĐỔI CONTAINER khác cho khách.'
-                        : 'Ảnh + kết quả giám định sẽ GỘP vào hồ sơ này (không tạo hồ sơ mới).'}
+                        : 'Ảnh + kết quả giám định GỘP vào hồ sơ này (không tạo hồ sơ mới).'}
                     </p>
-                  )}
-                </div>
+                  </div>
+                )}
 
+                {!(move === 'IN' && stockCont) && (<>
                 {/* MoveType như app giám định: GATE IN (giám định hạ vỏ) | GATE OUT (chụp ảnh cấp vỏ) */}
                 <div className="space-y-1.5 rounded-lg border border-line bg-white p-3">
                   <span className="block text-xs font-bold text-ink">MOVETYPE *</span>
@@ -890,12 +921,27 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                   </div>
                 )}
                 </>)}
+                </>)}
 
                 <button
                   type="button"
                   data-testid="inspector-info-next"
-                  disabled={move === 'OUT' ? !outOrder : !lineCode || !contNoOk || !mode || (surveyMode && mode === 'DIRECT' && !survey.size)}
-                  onClick={() => { stopCameraStream(); setInfoDone(true); if (containerNo) rememberPrefix(containerNo); }}
+                  disabled={move === 'IN' && stockCont ? false : move === 'OUT' ? !outOrder : !lineCode || !contNoOk || !mode || (surveyMode && mode === 'DIRECT' && !survey.size)}
+                  onClick={() => {
+                    stopCameraStream();
+                    if (move === 'IN' && stockCont) {
+                      // cont tồn bãi: lấy hãng / size / AGE / phân loại / vệ sinh theo cont, giám định luôn
+                      setLineCode(stockCont.shippingLineCode);
+                      setMode('DIRECT');
+                      setConditionClass(usesInspectionSurvey(stockCont.shippingLineCode) ? 'AV' : null);
+                      setSurvey({ ...EMPTY_SURVEY, size: stockCont.size });
+                      if (stockCont.manufactureYear) setManufactureYear(String(stockCont.manufactureYear));
+                      if (stockCont.stuffingClass) setStuffingClass(stockCont.stuffingClass as never);
+                      setCleaningItems((stockCont.cleaningItems?.length ? stockCont.cleaningItems : ['KHÔNG VỆ SINH']) as FieldCleaningItem[]);
+                    }
+                    setInfoDone(true);
+                    if (containerNo) rememberPrefix(containerNo);
+                  }}
                   className="flex w-full items-center justify-center gap-2 rounded-lg bg-navy-900 px-4 py-3 text-sm font-bold text-white hover:bg-navy-700 disabled:opacity-45"
                 >
                   <span>TIẾP TỤC</span>
