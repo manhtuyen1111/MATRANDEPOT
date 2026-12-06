@@ -1,0 +1,103 @@
+import React, { useMemo, useState } from 'react';
+import { ArrowDownToLine, ArrowUpFromLine, Camera, ClipboardCheck, Search, Ship, X } from 'lucide-react';
+import type { DepotState } from '../../services/depotStore';
+import { pendingRackInspections } from '../../services/depotOperations';
+import { pendingReleasePhotos } from '../../services/releasePhoto';
+import { openVesselLists, vesselStepInfo } from '../../services/vessel';
+import { matchContainerNo, normalizeContainerQuery } from '../../services/containerSearch';
+
+// ============================================================================
+// GIÁM ĐỊNH — TÌM CONT RỒI LÀM (người dùng 2026-12-06: "Giám định cũng như xe nâng — việc chính là CHỤP ẢNH giám định").
+//   Ô gõ số cont ở màn Giám định → tìm trong mọi việc chờ của Giám định:
+//     CHỤP ẢNH GATE OUT (cấp vỏ chờ chụp) · GIÁM ĐỊNH SAU (W-SURVEY trên kệ) · NHẬP TÀU (chờ giám định)
+//   → bấm → mở đúng màn chụp của cont đó. Không thấy cont → "Giám định hạ vỏ mới" với số đã gõ.
+// ============================================================================
+export type InspectorIntent =
+  | { kind: 'OUT'; no: string; nonce: number }
+  | { kind: 'RACK'; id: string; nonce: number }
+  | { kind: 'NEW'; no: string; nonce: number };
+
+type Hit = { key: string; no: string; sizeType: string; dossier: string; kind: 'OUT' | 'RACK' | 'NT'; label: string; id: string };
+const LOOK = {
+  OUT: { icon: ArrowUpFromLine, tone: 'bg-op-cap-vo/10 text-op-cap-vo', label: 'CHỤP GATE OUT' },
+  RACK: { icon: ClipboardCheck, tone: 'bg-amber-50 text-amber-800', label: 'GIÁM ĐỊNH SAU' },
+  NT: { icon: Ship, tone: 'bg-op-nhap-tau/10 text-op-nhap-tau', label: 'NHẬP TÀU' },
+};
+
+export const InspectorQuickPanel: React.FC<{
+  state: DepotState;
+  onIntent: (i: InspectorIntent) => void;
+  onOpenVessel: () => void;
+}> = ({ state, onIntent, onOpenVessel }) => {
+  const [q, setQ] = useState('');
+  const term = normalizeContainerQuery(q);
+  const hits: Hit[] = useMemo(() => {
+    if (term.length < 3) return [];
+    const out: Hit[] = [];
+    for (const o of pendingReleasePhotos(state)) if (matchContainerNo(o.containerNo, term)) {
+      const c = state.containers.find((x) => x.masterDossierCode === o.masterDossierCode && x.containerNo === o.containerNo);
+      out.push({ key: `o-${o.id}`, no: o.containerNo, sizeType: c ? `${c.size}${c.type}` : '', dossier: o.gateOutCode, kind: 'OUT', label: LOOK.OUT.label, id: o.id });
+    }
+    for (const c of pendingRackInspections(state)) if (matchContainerNo(c.containerNo, term)) {
+      out.push({ key: `r-${c.id}`, no: c.containerNo, sizeType: `${c.size}${c.type}`, dossier: c.masterDossierCode, kind: 'RACK', label: c.status === 'IN_YARD' ? LOOK.RACK.label : 'CHỜ HẠ KỆ', id: c.id });
+    }
+    for (const l of openVesselLists(state, 'NHAP_TAU')) for (const i of l.items) {
+      if (!matchContainerNo(i.containerNo, term)) continue;
+      if (vesselStepInfo(state, 'NT_INSPECT', i).status !== 'TODO') continue;
+      out.push({ key: `n-${i.id}`, no: i.containerNo, sizeType: `${i.size}${i.type}`, dossier: l.vesselName, kind: 'NT', label: LOOK.NT.label, id: i.id });
+    }
+    return out.slice(0, 8);
+  }, [term, state]);
+  const exact = /^[A-Z]{4}\d{7}$/.test(term);
+
+  const open = (h: Hit) => {
+    setQ('');
+    if (h.kind === 'OUT') onIntent({ kind: 'OUT', no: h.no, nonce: Date.now() });
+    else if (h.kind === 'RACK') onIntent({ kind: 'RACK', id: h.id, nonce: Date.now() });
+    else onOpenVessel();
+  };
+
+  return (
+    <div className="space-y-2" data-testid="inspector-quick">
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-muted" />
+        <input value={q} onChange={(e) => setQ(e.target.value.toUpperCase())} placeholder="Gõ số cont (7 số seri)" aria-label="Tìm container giám định"
+          autoComplete="off" spellCheck={false}
+          className="input-xl h-14 w-full rounded-2xl border-2 border-navy-900 bg-white pl-11 pr-10 font-mono text-2xl font-bold uppercase tracking-[0.12em] text-ink placeholder:font-sans placeholder:text-base placeholder:font-normal placeholder:normal-case placeholder:tracking-normal" />
+        {q && <button type="button" onClick={() => setQ('')} aria-label="Xóa ô tìm" className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-ink-muted"><X className="h-4 w-4" /></button>}
+      </div>
+      {term.length >= 3 && (
+        <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white" data-testid="inspector-quick-results">
+          {hits.map((h) => {
+            const L = LOOK[h.kind];
+            const Icon = L.icon;
+            return (
+              <li key={h.key}>
+                <button type="button" onClick={() => open(h)} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left active:bg-canvas">
+                  <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${L.tone}`}><Icon className="h-5 w-5" /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-2">
+                      <span className="font-mono text-base font-black text-ink">{h.no}</span>
+                      <span className="text-[11px] font-bold text-ink-muted">{h.sizeType}</span>
+                      <span className={`ml-auto rounded-md px-1.5 py-0.5 text-[10px] font-black ${L.tone}`}>{h.label}</span>
+                    </span>
+                    <span className="block font-mono text-[11px] text-ink-muted">{h.dossier}</span>
+                  </span>
+                  <Camera className="h-4 w-4 shrink-0 text-ink-muted" />
+                </button>
+              </li>
+            );
+          })}
+          {/* không có việc chờ → giám định hạ vỏ mới với số đã gõ */}
+          <li>
+            <button type="button" onClick={() => { onIntent({ kind: 'NEW', no: exact ? term : '', nonce: Date.now() }); setQ(''); }}
+              className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left active:bg-canvas">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-op-ha-vo/10 text-op-ha-vo"><ArrowDownToLine className="h-5 w-5" /></span>
+              <span className="text-sm font-bold text-ink">Giám định HẠ VỎ mới{exact ? ` · ${term}` : ''}</span>
+            </button>
+          </li>
+        </ul>
+      )}
+    </div>
+  );
+};

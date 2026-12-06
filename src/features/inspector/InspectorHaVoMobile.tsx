@@ -13,6 +13,7 @@ import { InspectionHistoryList, MoveBox } from './InspectionHistoryList';
 import { matchContainerNo } from '../../services/containerSearch';
 import { Pager, usePageSize } from '../../components/shared';
 import { ReleasePhotoQueue } from './ReleasePhotoQueue';
+import type { InspectorIntent } from './InspectorQuickPanel';
 import { pendingReleasePhotos, RELEASE_PHOTO_MAX, RELEASE_PHOTO_MIN, releaseContainerOf } from '../../services/releasePhoto';
 import {
   ArrowLeft,
@@ -49,6 +50,7 @@ interface Props {
   state: DepotState;
   onUpdateState: (next: DepotState) => void;
   onOpenDossier?: (masterDossierCode: string) => void;
+  intent?: InspectorIntent; // ô tìm cont ở màn Giám định → mở đúng việc (chụp Gate Out / giám định sau / hạ vỏ mới)
   openNewKey?: number; // đổi giá trị → mở Giám định mới GATE IN (nút + ở màn ngoài Giám định)
   section?: 'HA_VO' | 'CAP_VO'; // 2026-12-05: Giám định tách 2 màn — Hạ vỏ (Đã giám định | Giám định sau) / Cấp vỏ
 }
@@ -63,6 +65,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
   onOpenDossier,
   section,
   openNewKey,
+  intent,
 }) => {
   // Danh sách màn hình chờ của Giám định — Hạ vỏ:
   // Cont nào Văn phòng đã thực hiện tác nghiệp xác nhận rồi (GATE_IN_OK) sẽ tự động ẩn, không hiển thị ở màn hình chờ của Giám định nữa.
@@ -175,6 +178,13 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   React.useEffect(() => { if (openNewKey) handleCreateNewKey('IN'); }, [openNewKey]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  React.useEffect(() => {
+    if (!intent || Date.now() - intent.nonce > 4000) return; // chỉ ý định vừa bấm (màn mở lại sau không tự mở lại)
+    if (intent.kind === 'OUT') handleCreateNewKey('OUT', intent.no);
+    else if (intent.kind === 'NEW') handleCreateNewKey('IN', intent.no);
+    else { setTab('TREN_KE'); setRackId(intent.id); }
+  }, [intent?.nonce]);
   const handleCreateNewKey = (m: 'IN' | 'OUT' = 'IN', cont = '') => {
     setMove(m);
     setOutPhotos([]);

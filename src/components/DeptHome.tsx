@@ -23,13 +23,15 @@ export const DeptHome: React.FC<{
   tasks: DeptTask[];
   onOpen: (id: string) => void;
   plus?: { label: string; onClick: () => void }; // nút + nổi (vị trí chung fabCls)
-}> = ({ title, icon: Head, tasks, onOpen, plus }) => (
+  top?: React.ReactNode; // 2026-12-06: ô TÌM CONT RỒI LÀM (Giám định) — ngay dưới tiêu đề
+}> = ({ title, icon: Head, tasks, onOpen, plus, top }) => (
   <div className="mx-auto w-full max-w-sm space-y-3" data-testid="dept-home">
     <div className="flex items-center gap-2 rounded-xl border border-line bg-white p-2.5">
       <span className="rounded-lg bg-navy-900 p-1.5 text-white"><Head className="h-4 w-4" /></span>
       <span className="text-sm font-bold uppercase tracking-tight text-ink">{title}</span>
       <span className="ml-auto font-mono text-xs text-ink-muted">{tasks.reduce((s, t) => s + (t.badge || 0), 0)} việc chờ</span>
     </div>
+    {top}
     <div className="grid grid-cols-3 gap-x-2 gap-y-4 px-1 py-1">
       {tasks.map((t) => <OpTile key={t.id} task={t} onOpen={onOpen} />)}
     </div>

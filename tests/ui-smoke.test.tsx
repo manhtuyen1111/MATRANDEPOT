@@ -1641,3 +1641,12 @@ describe('Xe nâng — tìm cont rồi làm (2026-12-06)', () => {
     expect(html).toContain('aria-label="Tìm container xe nâng"');
   });
 });
+
+describe('Giám định — tìm cont rồi làm (2026-12-06)', () => {
+  it('ô tìm ở màn Giám định; render được', async () => {
+    const { InspectorQuickPanel } = await import('../src/features/inspector/InspectorQuickPanel');
+    const html = renderToString(<InspectorQuickPanel state={as(createDemoState(), 'usr-inspector')} onIntent={noop} onOpenVessel={noop} />);
+    expect(html).toContain('data-testid="inspector-quick"');
+    expect(html).toContain('aria-label="Tìm container giám định"');
+  });
+});
