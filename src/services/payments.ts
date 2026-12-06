@@ -567,7 +567,8 @@ export interface ContainerPaymentInfo {
 }
 
 export function containerPaymentInfo(state: DepotState, c: { masterDossierCode: string }): ContainerPaymentInfo {
-  if (c.masterDossierCode.startsWith('NT-')) return { label: 'Không thu phí', receipt: '' };
+  // 2026-12-06 (người dùng): chưa có thông tin thanh toán → '-' (như cột Tiến độ) — gồm Nhập tàu (không thu phí) và chưa lập chứng từ
+  if (c.masterDossierCode.startsWith('NT-')) return { label: '-', receipt: '' };
   return voucherPaymentInfo(state, state.vouchers.find((v) => v.masterDossierCode === c.masterDossierCode && v.serviceType === 'GATE_IN'));
 }
 
@@ -592,7 +593,7 @@ function paymentIndex(state: DepotState) {
 }
 
 export function voucherPaymentInfo(state: DepotState, voucher: PaymentVoucher | undefined): ContainerPaymentInfo {
-  if (!voucher) return { label: 'Chưa lập chứng từ', receipt: '' };
+  if (!voucher) return { label: '-', receipt: '' };
   if (voucher.status !== 'CONFIRMED' && voucher.status !== 'DEFERRED') {
     return { label: 'Chưa thanh toán', receipt: '' };
   }

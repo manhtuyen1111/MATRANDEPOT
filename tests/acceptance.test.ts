@@ -1137,7 +1137,7 @@ describe('DEC-099: Tồn vỏ — hình thức thanh toán + phiếu thu của l
     expect(tts).toMatchObject({ category: 'TTS', label: 'THANH TOÁN SAU' });
     expect(tts.receipt).toBe(''); // DEC-104: TTS không có phiếu thu → để trống, không hiện chứng từ
     // Nhập tàu
-    expect(containerPaymentInfo(s, { masterDossierCode: 'NT-261025-001' })).toEqual({ label: 'Không thu phí', receipt: '' });
+    expect(containerPaymentInfo(s, { masterDossierCode: 'NT-261025-001' })).toEqual({ label: '-', receipt: '' });
     // Excel
     const c = s.containers.find((x) => x.masterDossierCode === g.masterDossierCode)!;
     const sheet = yardStockSheet([c], s);
