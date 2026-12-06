@@ -1352,7 +1352,7 @@ describe('Khung mobile: thanh tab đáy theo bộ phận + tab con + thanh trạ
     expect(html).toContain('lg:hidden');
     expect(html).toContain('aria-label="Giám định"');
     expect(html).toContain('aria-current="page"');
-    expect(html).toMatch(/animate-pulse bg-amber-500[^>]*>3</);
+    expect(html).toMatch(/bg-amber-500[^>]*>3</); // 2026-12-06: thanh bộ phận mới — chấm số chờ màu cam
     expect(renderToString(<MobileTabBar active="" onSelect={noop} items={[]} />)).toBe('');
     const { DeptHome } = await import('../src/components/DeptHome');
     const home = renderToString(<DeptHome title="Văn phòng" icon={Icon} onOpen={noop} tasks={[{ id: 'VP_HA_VO', top: 'HẠ', bottom: 'VỎ', icon: Icon, badge: 2 }, { id: 'VP_PHIEU_THU', top: 'PHIẾU', bottom: 'THU', icon: Icon }]} />).replace(/<!-- -->/g, '');

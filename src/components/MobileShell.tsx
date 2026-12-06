@@ -36,44 +36,43 @@ export const MobileTabBar: React.FC<{ items: MobileNavItem[]; active: string; on
   };
   if (!items.length) return null;
   const waiting = items.some((i) => i.urgent);
+  // 2026-12-06: thiết kế lại — thanh nổi bo tròn tách mép, nền kính mờ; mục đang mở nền navy; số chờ dạng chấm nhỏ
   return (
     <nav aria-label="Bộ phận" data-testid="mobile-tab-bar"
-      className="pointer-events-none fixed bottom-[calc(env(safe-area-inset-bottom,0px)+80px)] left-0 z-30 flex items-end lg:hidden">
+      className="pointer-events-none fixed bottom-[calc(env(safe-area-inset-bottom,0px)+84px)] left-2 z-30 lg:hidden">
       {hidden ? (
         <button type="button" onClick={toggle} aria-label="Hiện thanh bộ phận"
-          className="pointer-events-auto relative flex h-14 w-6 items-center justify-center rounded-r-2xl border border-l-0 border-line bg-white text-ink-muted shadow-lg">
-          <ChevronRight className="h-4 w-4" strokeWidth={3} />
-          {waiting && <span className="absolute -right-1.5 -top-1.5 h-3 w-3 animate-pulse rounded-full bg-amber-500" aria-label="Có việc đang chờ" />}
+          className="pointer-events-auto relative -ml-2 flex h-12 w-5 items-center justify-center rounded-r-full bg-navy-900/90 text-white shadow-lg backdrop-blur">
+          <ChevronRight className="h-3.5 w-3.5" strokeWidth={3} />
+          {waiting && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 animate-pulse rounded-full bg-amber-500 ring-2 ring-white" aria-label="Có việc đang chờ" />}
         </button>
       ) : (
-        <div className="pointer-events-auto flex items-end">
-          <div className="flex flex-col items-center gap-1 rounded-r-2xl border border-l-0 border-line bg-white/95 p-1.5 shadow-lg backdrop-blur">
-            {items.map((it) => {
-              const on = it.id === active;
-              const Icon = it.icon;
-              return (
-                <button key={it.id} type="button" onClick={() => onSelect(it.id)} aria-current={on ? 'page' : undefined} aria-label={it.bottom}
-                  className={`relative flex h-14 w-14 flex-col items-center justify-center gap-0.5 rounded-xl transition active:scale-90 ${on ? 'bg-navy-900 text-white shadow-sm' : 'text-ink-muted hover:bg-canvas'}`}>
-                  <Icon className={`h-5 w-5 ${on ? 'stroke-[2.5]' : ''}`} />
-                  <span className="w-full truncate px-0.5 text-center text-[9.5px] font-bold leading-tight">{it.bottom}</span>
-                  {(it.badge || 0) > 0 && (
-                    <span className={`absolute -right-1 -top-1 flex h-[17px] min-w-[17px] items-center justify-center rounded-full border-2 border-white px-1 font-mono text-[10px] font-bold leading-none text-white ${it.urgent ? 'animate-pulse bg-amber-500' : 'bg-navy-700'}`}>
-                      {it.badge! > 99 ? '99+' : it.badge}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-            <button type="button" onClick={toggle} aria-label="Ẩn thanh bộ phận" className="flex h-7 w-14 items-center justify-center rounded-lg text-ink-muted hover:bg-canvas">
-              <ChevronLeft className="h-4 w-4" strokeWidth={3} />
-            </button>
-          </div>
+        <div className="pointer-events-auto flex w-[60px] flex-col items-stretch gap-1 rounded-2xl bg-white/90 p-1 shadow-[0_8px_24px_-6px_rgba(15,23,42,0.25)] ring-1 ring-black/5 backdrop-blur-md">
+          {items.map((it) => {
+            const on = it.id === active;
+            const Icon = it.icon;
+            const n = it.badge || 0;
+            return (
+              <button key={it.id} type="button" onClick={() => onSelect(it.id)} aria-current={on ? 'page' : undefined} aria-label={it.bottom}
+                className={`relative flex h-[52px] flex-col items-center justify-center gap-1 rounded-xl transition-colors active:scale-95 ${on ? 'bg-navy-900 text-white' : 'text-ink-muted hover:bg-canvas'}`}>
+                <Icon className="h-[22px] w-[22px]" />
+                <span className={`w-full truncate px-0.5 text-center text-[9px] leading-none ${on ? 'font-bold' : 'font-semibold'}`}>{it.bottom}</span>
+                {n > 0 && (
+                  <span className={`absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 font-mono text-[9px] font-bold leading-none text-white ring-2 ${on ? 'ring-navy-900' : 'ring-white'} ${it.urgent ? 'bg-amber-500' : 'bg-navy-700'}`}>
+                    {n > 99 ? '99+' : n}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+          <button type="button" onClick={toggle} aria-label="Ẩn thanh bộ phận" className="flex h-6 items-center justify-center rounded-lg text-ink-muted/70 hover:bg-canvas">
+            <ChevronLeft className="h-3.5 w-3.5" strokeWidth={3} />
+          </button>
         </div>
       )}
     </nav>
   );
-};
-// Dải tab con của 1 bộ phận (VD Giám định: Hạ vỏ / Cấp vỏ · Nhập tàu · Xuất tàu) — dính dưới header, chỉ điện thoại
+};// Dải tab con của 1 bộ phận (VD Giám định: Hạ vỏ / Cấp vỏ · Nhập tàu · Xuất tàu) — dính dưới header, chỉ điện thoại
 export const MobileSubTabs: React.FC<{ items: { id: string; label: string; badge?: number; urgent?: boolean }[]; active: string; onSelect: (id: string) => void }> = ({ items, active, onSelect }) => {
   if (items.length < 2) return null;
   const fit = items.length <= 3;

@@ -11,7 +11,7 @@ import {
   PanelLeft,
   Settings2,
   Smartphone,
-  SprayCan,
+  Droplets,
   Wrench,
   X,
   ArrowDownToLine,
@@ -134,7 +134,7 @@ const MENU: MenuGroup[] = [
       { id: 'VP_XUAT_TAU', label: 'Xuất tàu' },
     ],
   },
-  { key: 'VS', label: 'Vệ sinh', icon: SprayCan, items: [
+  { key: 'VS', label: 'Vệ sinh', icon: Droplets, items: [
     { id: 'VS_CHO_VE_SINH', label: 'Chờ vệ sinh', mobile: true },
   ] },
   {

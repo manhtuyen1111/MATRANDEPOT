@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, ArrowDownToLine, ArrowUpFromLine, Calculator, ClipboardCheck, FileCheck2, Forklift, SprayCan, Wrench } from 'lucide-react';
+import { ArrowRight, ArrowDownToLine, ArrowUpFromLine, Calculator, ClipboardCheck, FileCheck2, Forklift, Droplets, Wrench } from 'lucide-react';
 import type { DepotState } from '../../services/depotStore';
 import type { WorkspaceMenuId } from '../../types/depot';
 import { canOpenMenu } from '../../services/permissions';
@@ -30,7 +30,7 @@ export function operationStages(state: DepotState): Stage[] {
       ...pendingRackInspections(state).filter((c) => c.status === 'IN_YARD').map((c) => ({ key: c.id, no: c.containerNo, dossier: c.masterDossierCode, note: 'W-SURVEY' })),
       ...pendingReleasePhotos(state).map((o) => ({ key: o.id, no: o.containerNo, dossier: o.gateOutCode, note: 'Ảnh cấp vỏ' })),
     ] },
-    { menu: 'VS_CHO_VE_SINH', phase: 'HIỆN TRƯỜNG', label: 'Chờ vệ sinh', icon: SprayCan, items: q('VS_CHO_VE_SINH') },
+    { menu: 'VS_CHO_VE_SINH', phase: 'HIỆN TRƯỜNG', label: 'Chờ vệ sinh', icon: Droplets, items: q('VS_CHO_VE_SINH') },
     { menu: 'XN_CHO_HA_VO', phase: 'HIỆN TRƯỜNG', label: 'Chờ nâng hạ', icon: Forklift, items: [
       ...q('XN_CHO_HA_VO').map((i) => ({ ...i, note: 'Hạ' })),
       ...q('XN_CHO_CAP_VO').map((i) => ({ ...i, note: 'Cấp' })),
