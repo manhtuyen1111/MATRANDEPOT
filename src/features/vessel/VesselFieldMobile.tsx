@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { surveyCatalogOf } from '../../services/damageSteps';
 import { executeVesselExport, inspectVesselImportItem, updateContainerLocation } from '../../services/api';
-import { CheckCircle2, Circle, Clock, Search, Truck, X } from 'lucide-react';
+import { CheckCircle2, ChevronDown, Circle, Clock, Search, Truck, X } from 'lucide-react';
 import {
   FieldConditionClass,
   FieldStuffingClass,
@@ -13,7 +13,7 @@ import { DepotState } from '../../services/depotStore';
 import { openVesselLists, sortVesselItems, VesselFieldStep, vesselStepInfo, vesselStepSummary } from '../../services/vessel';
 import { formatDateTime } from '../../services/datetime';
 import { stuffingOptions } from '../../services/stuffing';
-import { linkCls, EMPTY_SLOT, Feedback, inputCls, isSlotComplete, labelCls, primaryBtn, SlotPicker, SlotValue } from '../../components/shared';
+import { linkCls, EMPTY_SLOT, Feedback, inputCls, isSlotComplete, labelCls, Pager, primaryBtn, SlotPicker, SlotValue, usePageSize } from '../../components/shared';
 import { ChoiceButtons } from './VesselShared';
 import { EMPTY_INSPECTION, InspectionFields, InspectionValue, inspectionRemarks, isInspectionComplete } from '../../components/InspectionFields';
 import { CONTAINER_SEARCH_HINT, containerSerial as containerSerialOf, matchContainerNo } from '../../services/containerSearch';
@@ -53,6 +53,9 @@ export const VesselFieldMobile: React.FC<{
   const [code, setCode] = useState('');
   const [itemId, setItemId] = useState('');
   const [shown, setShown] = useState(PAGE);
+  const [showInfo, setShowInfo] = useState(false); // thẻ tàu: mặc định thu gọn
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = usePageSize('tau-hien-truong', 20);
   const [recent, setRecent] = useState<{ no: string; truck?: string; at: string; code?: string }[]>([]);
   const [truckNo, setTruckNo] = useState('');
   const [insp, setInsp] = useState<InspectionValue>(EMPTY_INSPECTION); // UI-02: form Giám định dùng chung
@@ -166,71 +169,68 @@ export const VesselFieldMobile: React.FC<{
         </p>
       ) : (
         <>
-          {/* TIẾN ĐỘ — luôn ở trên: tàu, xong / tổng, bạn đã làm, theo xe */}
-          <div className="space-y-2 rounded-lg border border-line bg-white p-3 text-xs">
-            {lists.length > 1 ? (
-              <select value={list.id} onChange={(e) => { setListId(e.target.value); resetForm(); setError(null); }} className={`${inputCls} py-2 text-sm font-black`} aria-label="Chọn tàu">
-                {lists.map((l) => {
-                  const s = vesselStepSummary(state, t.step, l);
-                  return <option key={l.id} value={l.id}>{l.vesselName} — xong {s.done}/{s.total}</option>;
-                })}
-              </select>
-            ) : (
-              <p className="text-sm font-black text-ink">Tàu {list.vesselName} <span className="font-mono text-[11px] font-normal text-ink-muted">{formatDateTime(list.plannedAt)}</span></p>
-            )}
-            <div className="flex items-end justify-between">
-              <p>
-                <span className="font-mono text-2xl font-black text-emerald-700">{sum.done}</span>
-                <span className="font-mono text-base font-bold text-ink-muted"> / {sum.total}</span>
-                <span className="ml-1 text-[11px] text-ink-muted">đã {t.doneWord}</span>
-              </p>
-              <p className="text-right text-[11px] text-ink-muted">
-                Chờ làm <strong className="text-ink">{sum.todo}</strong>
-                {sum.wait > 0 && <> • chưa tới lượt <strong className="text-amber-700">{sum.wait}</strong></>}
-                <br />
-                Bạn đã làm <strong className="text-navy-700">{sum.mine}</strong>
-              </p>
-            </div>
-            <div className="h-2.5 overflow-hidden rounded-full bg-line">
-              <div className="h-full bg-emerald-500 transition-all" style={{ width: `${pct}%` }} />
-            </div>
-            {!isPlace && sum.byTruck.length > 0 && (
-              <div className="flex flex-wrap gap-1.5 pt-0.5">
-                {sum.byTruck.map((b) => (
-                  <span key={b.truckNo} className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[11px] font-semibold ${b.count ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-line text-ink-muted'}`}>
-                    <Truck className="h-3 w-3" />
-                    {b.truckNo}: {b.count}
-                  </span>
-                ))}
+          {/* 2026-12-06: THẺ TÀU GỌN 1 dòng (tàu · xong/tổng · thanh tiến độ) — bấm ▾ xem chi tiết (giờ, chờ làm, bạn đã làm, theo xe, vừa làm) */}
+          <div className="overflow-hidden rounded-xl border border-line bg-white text-xs" data-testid="vessel-card">
+            <button type="button" onClick={() => setShowInfo((v) => !v)} aria-expanded={showInfo} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left">
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-2">
+                  <span className="truncate text-sm font-black text-ink">{list.vesselName}</span>
+                  {lists.length > 1 && <span className="shrink-0 rounded bg-canvas px-1.5 text-[10px] font-bold text-ink-muted">{lists.length} tàu</span>}
+                  <span className="ml-auto shrink-0 font-mono text-sm font-black"><span className="text-emerald-700">{sum.done}</span><span className="text-ink-muted">/{sum.total}</span></span>
+                </span>
+                <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-line"><span className="block h-full bg-emerald-500" style={{ width: `${pct}%` }} /></span>
+              </span>
+              <ChevronDown className={`h-4 w-4 shrink-0 text-ink-muted transition-transform ${showInfo ? 'rotate-180' : ''}`} />
+            </button>
+            {showInfo && (
+              <div className="space-y-2 border-t border-line px-3 py-2.5">
+                {lists.length > 1 && (
+                  <select value={list.id} onChange={(e) => { setListId(e.target.value); resetForm(); setError(null); }} className={`${inputCls} py-2 text-sm font-black`} aria-label="Chọn tàu">
+                    {lists.map((l) => {
+                      const s = vesselStepSummary(state, t.step, l);
+                      return <option key={l.id} value={l.id}>{l.vesselName} — xong {s.done}/{s.total}</option>;
+                    })}
+                  </select>
+                )}
+                <dl className="grid grid-cols-2 gap-1.5">
+                  <div className="rounded-lg bg-canvas px-2 py-1"><dt className="text-[10px] font-bold uppercase text-ink-muted">Thời gian</dt><dd className="font-mono font-semibold">{formatDateTime(list.plannedAt)}</dd></div>
+                  <div className="rounded-lg bg-canvas px-2 py-1"><dt className="text-[10px] font-bold uppercase text-ink-muted">Chờ làm</dt><dd className="font-semibold">{sum.todo}{sum.wait > 0 && <span className="text-amber-700"> · chưa tới lượt {sum.wait}</span>}</dd></div>
+                  <div className="rounded-lg bg-canvas px-2 py-1"><dt className="text-[10px] font-bold uppercase text-ink-muted">Đã {t.doneWord}</dt><dd className="font-semibold">{sum.done} / {sum.total}</dd></div>
+                  <div className="rounded-lg bg-canvas px-2 py-1"><dt className="text-[10px] font-bold uppercase text-ink-muted">Bạn đã làm</dt><dd className="font-semibold text-navy-700">{sum.mine}</dd></div>
+                </dl>
+                {!isPlace && sum.byTruck.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {sum.byTruck.map((b) => (
+                      <span key={b.truckNo} className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[11px] font-semibold ${b.count ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-line text-ink-muted'}`}>
+                        <Truck className="h-3 w-3" />{b.truckNo}: {b.count}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                {recent.length > 0 && (
+                  <ul className="space-y-0.5 rounded-lg bg-emerald-50 px-2 py-1.5 text-[11px] text-emerald-900">
+                    {recent.map((r, i) => (
+                      <li key={`${r.no}-${i}`} className="flex items-center gap-2">
+                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /><span className="font-mono font-black">{r.no}</span>
+                        <span className="ml-auto">{r.truck ? `xe ${r.truck} · ` : ''}{formatDateTime(r.at).slice(11)}</span>
+                        {r.code && <button type="button" onClick={() => onOpenDossier?.(r.code!)} className={linkCls}>{r.code}</button>}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             )}
           </div>
 
-          {recent.length > 0 && (
-            <div className="rounded-lg border border-emerald-300 bg-emerald-50 p-2.5 text-[11px] text-emerald-900">
-              <p className="mb-1 font-bold uppercase">Vừa {t.doneWord}</p>
-              <ul className="space-y-0.5">
-                {recent.map((r, i) => (
-                  <li key={`${r.no}-${i}`} className="flex flex-wrap items-center justify-between gap-1">
-                    <span className="flex items-center gap-1 font-mono text-sm font-black"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />{r.no}</span>
-                    <span>{r.truck ? `xe ${r.truck} • ` : ''}{formatDateTime(r.at).slice(11)}</span>
-                    {r.code && <button type="button" onClick={() => onOpenDossier?.(r.code!)} className={linkCls}>{r.code}</button>}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
           <Feedback error={error} onClose={() => setError(null)} />
 
-          <form onSubmit={lookup} className="space-y-2 rounded-lg border border-line bg-white p-3">
-            <span className={labelCls}>{isInspect ? 'Số container về thực tế *' : 'Tìm số container'} (gõ vài số cuối để lọc)</span>
-            <div className="flex gap-2">
-              <input value={code} onChange={(e) => { setCode(e.target.value.toUpperCase()); if (item) setItemId(''); }} placeholder={CONTAINER_SEARCH_HINT} className={`${inputCls} py-2.5 font-mono text-base font-bold uppercase`} />
-              <button type="submit" className={`${primaryBtn} shrink-0`} aria-label="Tìm"><Search className="h-4 w-4" /></button>
-            </div>
-          </form>
-
+          {!item && (
+            <form onSubmit={lookup} className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
+              <input value={code} onChange={(e) => { setCode(e.target.value.toUpperCase()); if (item) setItemId(''); }} placeholder={isInspect ? 'Số cont về thực tế / 7 số seri' : 'Tìm số container'}
+                aria-label="Tìm số container" enterKeyHint="search" className="h-10 w-full rounded-lg border border-line-strong bg-white pl-9 pr-3 font-mono text-sm font-bold uppercase text-ink placeholder:font-sans placeholder:font-normal placeholder:normal-case" />
+            </form>
+          )}
           {item && (
             <div className="space-y-3 rounded-lg border-2 border-navy-900 bg-white p-3 text-xs">
               <div className="relative rounded-lg bg-navy-900 px-4 py-3 text-white">
@@ -281,7 +281,7 @@ export const VesselFieldMobile: React.FC<{
                 ['DONE', `Đã xong (${sum.done})`],
                 ['ALL', `Tất cả (${sum.total})`],
               ] as [Tab, string][]).map(([k, lbl]) => (
-                <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => { setTab(k); setShown(PAGE); }}
+                <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => { setTab(k); setShown(PAGE); setPage(1); }}
                   className={`py-2.5 ${tab === k ? 'border-b-2 border-navy-900 text-navy-700' : 'text-ink-muted'}`}>
                   {lbl}
                 </button>
@@ -293,7 +293,7 @@ export const VesselFieldMobile: React.FC<{
               </p>
             ) : (
               <ul className="divide-y divide-line">
-                {shownRows.slice(0, shown).map(({ item: i, info }) => {
+                {shownRows.slice((Math.min(page, Math.max(1, Math.ceil(shownRows.length / pageSize))) - 1) * pageSize, Math.min(page, Math.max(1, Math.ceil(shownRows.length / pageSize))) * pageSize).map(({ item: i, info }) => {
                   const mine = info.status === 'DONE' && info.by === state.currentUser.fullName;
                   const Icon = info.status === 'DONE' ? CheckCircle2 : info.status === 'WAIT' ? Clock : Circle;
                   return (
@@ -326,11 +326,8 @@ export const VesselFieldMobile: React.FC<{
                 })}
               </ul>
             )}
-            {shownRows.length > shown && (
-              <button type="button" onClick={() => setShown(shown + PAGE)} className="w-full border-t border-line py-2.5 text-xs font-semibold text-navy-700">
-                Xem thêm ({shownRows.length - shown})
-              </button>
-            )}
+            {shownRows.length > 0 && <Pager page={Math.min(page, Math.max(1, Math.ceil(shownRows.length / pageSize)))} pageCount={Math.max(1, Math.ceil(shownRows.length / pageSize))} total={shownRows.length} onPage={setPage} pageSize={pageSize} onPageSize={setPageSize} />}
+
           </div>
         </>
       )}

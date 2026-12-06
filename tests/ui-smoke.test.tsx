@@ -303,10 +303,9 @@ describe('DEC-069: màn Nhập tàu / Xuất tàu', () => {
     expect(gd).toContain('TCLU1234567');
     expect(gd).toContain('Chờ làm (1)');
     expect(gd).toContain('Đã xong (0)');
-    expect(gd).toContain('Bạn đã làm');
-    expect(gd).toContain('15C-111.11: 0');
+    expect(gd).toContain('data-testid="vessel-card"'); // 2026-12-06: thẻ tàu gọn — chi tiết (Bạn đã làm…) mở khi bấm
     const xnNt = strip(renderToString(<VesselFieldMobile kind="XN_NHAP_TAU" state={as(both, 'usr-forklift')} onUpdateState={noop} />));
-    expect(xnNt).toContain('đã hạ bãi');
+    expect(xnNt).toContain('vessel-card');
     expect(xnNt).toContain('Chưa về — chờ Giám định');
     const xn = strip(renderToString(<VesselFieldMobile kind="XN_XUAT_TAU" state={as(both, 'usr-forklift')} onUpdateState={noop} />));
     expect(xn).toContain('max-w-lg');
