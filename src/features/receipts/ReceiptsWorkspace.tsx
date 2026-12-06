@@ -20,6 +20,8 @@ import type { InvoiceStatus, PaymentReceipt } from '../../types/depot';
 import { ReceiptViewButton } from '../../components/ReceiptPrint';
 import { quickRange, fileStamp } from '../../services/datetime';
 import { linkCls,
+  CELL_MAX,
+  CellText,
   DateRangeFilter,
   DetailDrawer,
   ExportExcelButton,
@@ -364,6 +366,7 @@ export const ReceiptsWorkspace: React.FC<{
           {selected && (
             <DetailDrawer
               open
+              wide
               onClose={() => setSelectedTxId("")}
               title={selected.receipt ? `Phiếu thu ${selected.receipt.receiptNo}` : 'Yêu cầu thanh toán (chưa phát hành phiếu thu)'}
               actions={
@@ -384,10 +387,11 @@ export const ReceiptsWorkspace: React.FC<{
                   </ul>
                 </div>
               )}
-              <p className="mb-3 rounded-md border border-line-strong bg-canvas px-3 py-2 text-center text-sm font-black tracking-wide text-ink">
+              <p className="mb-3 rounded-lg bg-navy-900 px-3 py-2 text-center text-sm font-black tracking-wide text-white">
                 TÁC NGHIỆP: {RECEIPT_OPERATION_LABELS[operationOf(selected)]}
               </p>
-              <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
+              {/* 2026-12-06: 2 cặp nhãn / giá trị mỗi hàng, mỗi giá trị 1 dòng (dài thì cắt "…", rê chuột xem đủ) */}
+              <dl className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 rounded-lg border border-line p-3 text-xs lg:grid-cols-[7.5rem_minmax(0,1fr)_7.5rem_minmax(0,1fr)] [&>dd]:truncate [&>dd]:whitespace-nowrap">
                 <dt className="text-ink-muted">Trạng thái</dt>
                 <dd><span className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${STATUS_STYLE[selected.transaction.status]}`}>{PAYMENT_TX_STATUS_LABELS[selected.transaction.status]}</span></dd>
                 <dt className="text-ink-muted">Số tiền</dt>
@@ -528,8 +532,8 @@ export const MasterUsagePanel: React.FC<{
     </div>
   );
   return (
-    <div className="mt-3 space-y-2 rounded-md border-2 border-line-strong p-3 text-xs">
-      <p className="font-black uppercase text-ink">Sử dụng phiếu thu trả trước {usage.master.receiptCode}</p>
+    <div className="mt-3 space-y-2.5 rounded-xl border border-line-strong bg-white p-3 text-xs">
+      <p className="flex items-center justify-between gap-2 font-black uppercase text-ink"><span>Sử dụng phiếu thu trả trước</span><span className="font-mono text-navy-700">{usage.master.receiptCode}</span></p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {tile('Tổng nạp', formatVnd(usage.master.totalAmount), 'border-line text-ink')}
         {tile('Số lượt đã dùng', `${usage.usedCount} lượt`, 'border-line-strong bg-navy-50 text-navy-900')}
@@ -540,7 +544,7 @@ export const MasterUsagePanel: React.FC<{
         <p className="text-ink-muted">{usage.master.status === 'PENDING_PAYMENT' ? 'Chưa thu tiền nạp — chưa dùng được để trừ.' : 'Chưa có lượt tác nghiệp nào trừ vào phiếu thu trả trước này.'}</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="data-table w-full min-w-[820px] text-left">
+          <table className="data-table w-full whitespace-nowrap text-left text-[11px]">
             <thead className="border-b border-line text-[11px] uppercase text-ink-muted">
               <tr>
                 <th className="py-1.5 pr-2">#</th>
@@ -571,7 +575,7 @@ export const MasterUsagePanel: React.FC<{
                   <td className="py-1.5 pr-2 font-mono">{u.containerNo}</td>
                   <td className="py-1.5 pr-2 text-right font-mono font-bold">{formatVnd(u.amount)}</td>
                   <td className="py-1.5 pr-2 text-right font-mono">{formatVnd(u.balanceAfter)}</td>
-                  <td className="py-1.5 pr-2 text-[11px]">{u.performedBy}</td>
+                  <td className="py-1.5 pr-2"><CellText text={u.performedBy} max={CELL_MAX.SHORT} /></td>
                   {view && (
                     <td className="py-1.5">
                       {/* DEC-133: trạng thái hóa đơn từng lượt — bấm xem yêu cầu của khách */}

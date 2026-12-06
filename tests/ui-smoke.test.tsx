@@ -472,7 +472,7 @@ describe('DEC-077: phiếu thu trước — biểu giá × số lượng, bản 
 describe('DEC-079: khối Sử dụng phiếu thu trả trước', () => {
   it('Hiện tổng nạp, số lượt, đã trừ, còn lại và bảng từng lần trừ (link hồ sơ)', () => {
     const html = renderToString(<MasterUsagePanel state={base} code="PTT-2026-001" />).replace(/<!-- -->/g, '');
-    expect(html).toContain('Sử dụng phiếu thu trả trước PTT-2026-001');
+    expect(html).toMatch(/Sử dụng phiếu thu trả trước<\/span><span[^>]*>PTT-2026-001</);
     expect(html).toContain('1 lượt');
     expect(html).toContain('HV-261019-001');
     expect(html).toContain('Còn lại');
