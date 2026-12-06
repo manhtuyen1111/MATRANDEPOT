@@ -7,6 +7,7 @@
 // ============================================================================
 import * as ops from './depotOperations';
 import * as catalogCodes from './catalogCodes';
+import * as stock from './stockReinspection';
 import * as pay from './payments';
 import * as ves from './vessel';
 import * as inv from './invoice';
@@ -52,6 +53,29 @@ export const recordGateInFieldStep = wrap(ops.recordGateInFieldStep, ([, i], nex
 });
 export const deleteGateInFieldRecord = wrap(ops.deleteGateInFieldRecord, ([, i]) => async (c) => {
   await rpc(c, 'delete_gate_in_field_record', { p_gate_in_id: i.gateInId });
+});
+// DEC-220: giám định cont đang tồn bãi → gộp vào hồ sơ đang tồn (W-SURVEY → Giám định sau)
+export const reinspectStockContainer = wrap(stock.reinspectStockContainer, ([s, i]) => {
+  const ct = s.containers.find((x) => x.id === i.containerId);
+  const deferred = ct?.conditionClass === 'W-SURVEY';
+  return async (c) => {
+    const label = ct?.masterDossierCode || 'HV';
+    if (deferred) {
+      await rpc(c, 'complete_rack_inspection', {
+        p_request_id: requestId(), p_container_id: i.containerId, p_condition: i.conditionClass, p_stuffing: nul(i.stuffingClass),
+        p_manufacture_year: i.manufactureYear, p_damage_remarks: i.damageRemarks || [],
+      });
+      const survey = stock.mergeSurvey(undefined, i.survey ? { ...i.survey, size: ct?.size } : undefined, i.doorPhotoUrl);
+      if (survey) await rpc(c, 'record_rack_survey', { p_container_id: i.containerId, p_survey: await uploadSurveyPhotos(c, survey, label) });
+      return;
+    }
+    const door = i.doorPhotoUrl ? await uploadDoorPhoto(c, i.doorPhotoUrl, label) : null;
+    await rpc(c, 'reinspect_stock_container', {
+      p_request_id: requestId(), p_container_id: i.containerId, p_condition: i.conditionClass, p_stuffing: nul(i.stuffingClass),
+      p_manufacture_year: i.manufactureYear, p_damage_remarks: i.damageRemarks || [], p_door_photo_path: door,
+      p_survey: i.survey ? await uploadSurveyPhotos(c, { ...i.survey, size: ct?.size }, label) : null,
+    });
+  };
 });
 export const completeRackInspection = wrap(ops.completeRackInspection, ([, i], next) => {
   const ct = next.containers.find((x) => x.id === i.containerId);

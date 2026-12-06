@@ -3083,3 +3083,41 @@ describe('DEC-219 — Chuẩn Mã | Tên viết tắt | Tên đầy đủ | Mô 
     expect(() => m.updateCatalogInfo(as(s, 'usr-office'), { kind: 'SIZE', symbol: '20', name: 'x', description: '' })).toThrow();
   });
 });
+
+// DEC-220: giám định Hạ vỏ cont đang tồn bãi → gộp vào hồ sơ đang tồn
+describe('DEC-220 — Giám định cont đang tồn bãi gộp vào hồ sơ đang tồn', () => {
+  it('cont AV tồn bãi: gộp ảnh + kết quả DAMAGE → hàng chờ Báo giá, không tạo HV- mới', async () => {
+    const m = await import('../src/services/stockReinspection');
+    let { state: s } = gateInTts(createInitialState(), 'MSKU7654321');
+    s = placeInYard(s, 'MSKU7654321');
+    const c = m.stockContainerFor(s, 'MSKU7654321')!;
+    expect(c).toBeTruthy();
+    expect(m.stockContainerFor(s, 'TCLU0000001')).toBeUndefined();
+    const before = s.gateInOrders.length;
+    const n = m.reinspectStockContainer(as(s, 'usr-inspector'), { containerId: c.id, doorPhotoUrl: 'data:image/jpeg;base64,BBB', conditionClass: 'DAMAGE', damageRemarks: ['Móp vách'], stuffingClass: 'E', manufactureYear: 2019 });
+    expect(n.gateInOrders.length).toBe(before);
+    const after = n.containers.find((x) => x.id === c.id)!;
+    expect(after).toMatchObject({ conditionClass: 'DAMAGE', needsQuotation: true, masterDossierCode: c.masterDossierCode });
+    expect(n.workOrders.some((w) => w.category === 'INSPECTION' && w.masterDossierCode === c.masterDossierCode)).toBe(true);
+    expect(n.gateInOrders.find((o) => o.masterDossierCode === c.masterDossierCode)!.survey!.noDamagePhotos).toContain('data:image/jpeg;base64,BBB');
+  });
+  it('bị chặn: DAMAGE → AV, không phải Giám định, AGE sai', async () => {
+    const m = await import('../src/services/stockReinspection');
+    let { state: s } = gateInTts(createInitialState(), 'MSKU7654321');
+    s = placeInYard(s, 'MSKU7654321');
+    const c = m.stockContainerFor(s, 'MSKU7654321')!;
+    const d = m.reinspectStockContainer(as(s, 'usr-inspector'), { containerId: c.id, conditionClass: 'DAMAGE', damageRemarks: ['Móp vách'], stuffingClass: 'E', manufactureYear: 2019 });
+    expect(() => m.reinspectStockContainer(as(d, 'usr-inspector'), { containerId: c.id, conditionClass: 'AV', stuffingClass: 'E', manufactureYear: 2019 })).toThrow(/đang DAMAGE/);
+    expect(() => m.reinspectStockContainer(as(s, 'usr-office'), { containerId: c.id, conditionClass: 'AV', stuffingClass: 'E', manufactureYear: 2019 })).toThrow();
+    expect(() => m.reinspectStockContainer(as(s, 'usr-inspector'), { containerId: c.id, conditionClass: 'AV', stuffingClass: 'E', manufactureYear: 1900 })).toThrow(/AGE/);
+  });
+  it('cont W-SURVEY tồn bãi → tính là Giám định sau', async () => {
+    const m = await import('../src/services/stockReinspection');
+    let { state: s } = gateInTts(createInitialState(), 'MSKU1234567', { conditionClass: 'W-SURVEY', stuffingClass: undefined, manufactureYear: undefined });
+    s = placeInYard(s, 'MSKU1234567', { blockCode: 'BLOCK-DAMAGE', bay: '01', row: '01', tier: '01' });
+    const c = m.stockContainerFor(s, 'MSKU1234567')!;
+    const n = m.reinspectStockContainer(as(s, 'usr-inspector'), { containerId: c.id, conditionClass: 'AV', stuffingClass: 'E', manufactureYear: 2019 });
+    expect(n.containers.find((x) => x.id === c.id)!.conditionClass).toBe('AV');
+    expect(n.gateInOrders.find((o) => o.masterDossierCode === c.masterDossierCode)!.rackInspectedAt).toBeTruthy();
+  });
+});

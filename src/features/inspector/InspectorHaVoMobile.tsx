@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { surveyCatalogOf } from '../../services/damageSteps';
-import { completeRackInspection, deleteGateInFieldRecord, recordGateInFieldStep, recordReleasePhotos } from '../../services/api';
+import { completeRackInspection, deleteGateInFieldRecord, recordGateInFieldStep, recordReleasePhotos, reinspectStockContainer } from '../../services/api';
+import { stockContainerFor } from '../../services/stockReinspection';
 import { EMPTY_INSPECTION, InspectionFields, InspectionValue, inspectionRemarks, isInspectionComplete } from '../../components/InspectionFields';
 import { fabCls, ContainerNo, LocationText, linkCls, PhotoGallery } from '../../components/shared';
 import { EeirMoveLine } from '../../components/EeirMoveLine';
@@ -113,6 +114,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
   const isDeferred = conditionClass === 'W-SURVEY'; // DEC-147: W-SURVEY (LÊN KỆ)
   // DEC-204: bước 1 nhập SỐ CONT (mọi hãng, bỏ trống được) + hỏi API hãng tàu; bước 2 chọn GIÁM ĐỊNH TRỰC TIẾP / GIÁM ĐỊNH SAU
   const [containerNo, setContainerNo] = useState('');
+  const stockCont = stockContainerFor(state, containerNo); // DEC-220
   const [lookup, setLookup] = useState<EquipmentLookup | null>(null);
   const [lookingUp, setLookingUp] = useState(false);
   const [infoDone, setInfoDone] = useState(false);
@@ -322,6 +324,26 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
       const remarks = [...selectedDamageRemarks];
       if (customDamageNote.trim()) {
         remarks.push(customDamageNote.trim());
+      }
+
+      // DEC-220: cont đang tồn bãi → gộp vào hồ sơ đang tồn (W-SURVEY → giám định sau)
+      if (stockCont) {
+        if (isDeferred) throw new Error(`Cont ${stockCont.containerNo} đang tồn bãi — chọn GIÁM ĐỊNH LUÔN (không chọn giám định sau).`);
+        const merged = reinspectStockContainer(state, {
+          containerId: stockCont.id,
+          doorPhotoUrl: effDoor || undefined,
+          conditionClass,
+          damageRemarks: remarks,
+          stuffingClass: lineStuffing.length === 0 ? undefined : stuffingClass || undefined,
+          manufactureYear: parsedYear,
+          survey: surveyMode ? { ...survey, noDamagePhotos: survey.noDamagePhotos.slice(1) } : undefined,
+        });
+        onUpdateState(merged);
+        stopCameraStream();
+        setActiveKey(null);
+        setIsReadyToConfirmStep(false);
+        setSuccessMsg(`Đã gộp giám định vào hồ sơ đang tồn [${stockCont.masterDossierCode}] — ${stockCont.containerNo}.`);
+        return;
       }
 
       const next = recordGateInFieldStep(state, {
@@ -753,6 +775,13 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                   )}
                   {move === 'IN' && !containerNo && <p className="text-[11px] text-ink-muted">Bỏ trống được — chụp ảnh cửa rõ số cont ở bước sau, Văn phòng nhập sau.</p>}
                   {containerNo && !contNoOk && <p className="text-[11px] text-danger-fg">Số cont gồm 4 chữ + 7 số.</p>}
+                  {/* DEC-220: cont đang tồn bãi → gộp vào hồ sơ đang tồn, không tạo hồ sơ mới */}
+                  {move === 'IN' && stockCont && (
+                    <p className="rounded-md bg-warn-bg px-2.5 py-2 text-[11px] text-ink" data-testid="inspector-stock-merge">
+                      Cont <b className="font-mono">{stockCont.containerNo}</b> đang tồn bãi — hồ sơ <b className="font-mono">{stockCont.masterDossierCode}</b>.{' '}
+                      {stockCont.conditionClass === 'W-SURVEY' ? 'Lần chụp này tính là GIÁM ĐỊNH SAU cho cont.' : 'Ảnh + kết quả giám định sẽ GỘP vào hồ sơ này (không tạo hồ sơ mới).'}
+                    </p>
+                  )}
                 </div>
 
                 {/* MoveType như app giám định: GATE IN (giám định hạ vỏ) | GATE OUT (chụp ảnh cấp vỏ) */}
