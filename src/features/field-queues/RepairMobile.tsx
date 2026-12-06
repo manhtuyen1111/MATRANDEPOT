@@ -5,10 +5,10 @@ import type { ContainerRecord } from '../../types/depot';
 import { completeRepairTask } from '../../services/api';
 import { REPAIR_PHOTO_MAX, REPAIR_PHOTO_MIN } from '../../services/depotOperations';
 import { matchContainerNo, normalizeContainerQuery } from '../../services/containerSearch';
-import { formatDateTime, parseDateTime, quickRange } from '../../services/datetime';
+import { formatDateTime, parseDateTime, QUICK_RANGE_OPTIONS, quickRange, type QuickRangeKey } from '../../services/datetime';
 import { PhotoCamera } from '../../components/PhotoCamera';
 import { PhotoThumbs } from '../../components/EeirSurveyFields';
-import { fabCls, Feedback, LocationText, Pager, usePageSize } from '../../components/shared';
+import { CompactSelect, fabCls, Feedback, LocationText, Pager, usePageSize } from '../../components/shared';
 import { getFieldQueue } from './FieldQueueWorkspaces';
 
 // ============================================================================
@@ -41,18 +41,22 @@ export const RepairMobile: React.FC<{ state: DepotState; onUpdateState: (s: Depo
   const [success, setSuccess] = useState<string | null>(null);
 
   // ---- danh sách M&R
+  // 2026-12-06: lọc TRẠNG THÁI (Tất cả / Chờ sửa chữa / Hoàn thành) + THỜI GIAN (mặc định Hôm nay — áp cho cont đã hoàn thành; cont chờ luôn hiện)
+  const [statusF, setStatusF] = useState<'ALL' | 'TODO' | 'DONE'>('ALL');
+  const [range, setRange] = useState<string>('TODAY');
   const rows: Row[] = useMemo(() => {
-    const today = quickRange('TODAY');
-    const from = parseDateTime(today.dateFrom);
-    const to = parseDateTime(today.dateTo, 'end');
+    const r0 = range === 'ALL' ? null : quickRange(range as Exclude<QuickRangeKey, 'CUSTOM'>);
+    const from = r0 ? parseDateTime(r0.dateFrom) : new Date(0);
+    const to = r0 ? parseDateTime(r0.dateTo, 'end') : new Date(8.64e15);
     const pending: Row[] = queue.map((c) => ({ key: c.id, containerNo: c.containerNo, sizeType: `${c.size}${c.type}`, dossier: c.masterDossierCode, at: c.gateInAt, done: false, hours: hoursOf(c), container: c }));
     const done: Row[] = state.workOrders
       .filter((w) => w.category === 'REPAIR' && w.workStatus === 'COMPLETED' && w.completedAt && from && to && new Date(w.completedAt) >= from && new Date(w.completedAt) <= to)
       .map((w) => ({ key: w.id, containerNo: w.containerNo, sizeType: '', dossier: w.masterDossierCode, at: w.completedAt!, done: true, hours: w.laborHours, team: w.repairTeamName }))
       .sort((a, b) => b.at.localeCompare(a.at));
-    return [...pending, ...done];
+    return statusF === 'TODO' ? pending : statusF === 'DONE' ? done : [...pending, ...done];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state]);
+  }, [state, statusF, range]);
+  const doneCount = rows.filter((r) => r.done).length;
   const term = normalizeContainerQuery(q);
   const shown = term ? rows.filter((r) => matchContainerNo(r.containerNo, term)) : rows;
   const [page, setPage] = useState(1);
@@ -214,13 +218,20 @@ export const RepairMobile: React.FC<{ state: DepotState; onUpdateState: (s: Depo
         <span className="text-sm font-bold uppercase tracking-tight text-ink">Danh sách M&R</span>
         <span className="ml-auto flex items-center gap-1.5 text-[11px] font-bold">
           <span className={`rounded-full px-2 py-0.5 ${queue.length ? 'bg-amber-50 text-amber-800' : 'bg-canvas text-ink-muted'}`}>{queue.length} chờ SC</span>
-          <span className="rounded-full bg-success-bg px-2 py-0.5 text-success-fg">{rows.length - queue.length} xong hôm nay</span>
+          <span className="rounded-full bg-success-bg px-2 py-0.5 text-success-fg">{doneCount} hoàn thành</span>
         </span>
       </div>
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
-        <input value={q} onChange={(e) => setQ(e.target.value.toUpperCase())} placeholder="Tìm số container" aria-label="Tìm số container M&R"
-          className="h-9 w-full rounded-lg border border-line-strong bg-white pl-9 pr-3 font-mono text-sm" />
+      <div className="flex items-center gap-2">
+        <div className="relative min-w-0 flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
+          <input value={q} onChange={(e) => { setQ(e.target.value.toUpperCase()); setPage(1); }} placeholder="Tìm số cont" aria-label="Tìm số container M&R"
+            className="h-9 w-full rounded-lg border border-line-strong bg-white pl-9 pr-2 font-mono text-sm" />
+        </div>
+        <CompactSelect value={statusF} onChange={(v) => { setStatusF(v as 'ALL' | 'TODO' | 'DONE'); setPage(1); }} ariaLabel="Lọc trạng thái"
+          options={[{ value: 'ALL', label: 'Tất cả' }, { value: 'TODO', label: 'Chờ SC' }, { value: 'DONE', label: 'Hoàn thành' }]} />
+        <CompactSelect value={range} onChange={(v) => { setRange(v); setPage(1); }} ariaLabel="Thời gian"
+          options={[...QUICK_RANGE_OPTIONS.filter((o) => o.key !== 'CUSTOM').map((o) => ({ value: o.key, label: o.label })), { value: 'ALL', label: 'Tất cả' }]} />
+
       </div>
       <ul className="divide-y divide-line rounded-xl border border-line bg-white">
         {pageRows.map((r) => (

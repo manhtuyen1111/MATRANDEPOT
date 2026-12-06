@@ -266,7 +266,7 @@ export const YardFeature: React.FC<Props> = ({ state, onUpdateState, onOpenDossi
           const prog = yardProgress(state, c);
           return (
             <li key={c.id}>
-              <button type="button" onClick={() => onOpenDossier?.(c.masterDossierCode)} className="w-full space-y-1 rounded-xl border border-line bg-white px-3 py-2.5 text-left text-xs active:bg-canvas">
+              <button type="button" onClick={() => onOpenDossier?.(c.masterDossierCode)} className={`w-full space-y-1 rounded-xl border px-3 py-2.5 text-left text-xs active:bg-canvas ${c.officeNote?.trim() ? 'border-amber-200 bg-amber-50' : 'border-line bg-white'}`}>
                 <span className="flex items-center gap-2">
                   <span className="font-mono text-sm font-bold text-ink">{c.containerNo}</span>
                   {c.isOnHold && <Lock className="h-3.5 w-3.5 text-rose-600" aria-label="Container đang bị khóa" />}
@@ -283,7 +283,7 @@ export const YardFeature: React.FC<Props> = ({ state, onUpdateState, onOpenDossi
                   <LocationText loc={c} />
                   <span className="ml-auto">{c.masterDossierCode} · {storageDays(c.gateInAt, now)} ngày</span>
                 </span>
-                {c.officeNote?.trim() && <span className="block truncate rounded bg-yellow-200 px-1.5 py-0.5 text-[11px] text-ink">{c.officeNote}</span>}
+                {c.officeNote?.trim() && <span className="block truncate text-[11px] font-semibold text-ink">Ghi chú: {c.officeNote}</span>}
               </button>
             </li>
           );
@@ -333,7 +333,7 @@ export const YardFeature: React.FC<Props> = ({ state, onUpdateState, onOpenDossi
                 const prog = yardProgress(state, c);
                 return (
                   <React.Fragment key={c.id}>
-                    <tr onClick={() => onOpenDossier?.(c.masterDossierCode)} className={`cursor-pointer whitespace-nowrap hover:bg-canvas ${selected.has(c.id) ? 'bg-navy-50/60' : ''}`} data-testid="yard-row">{/* DEC-132: mỗi cont 1 dòng */}
+                    <tr onClick={() => onOpenDossier?.(c.masterDossierCode)} className={`cursor-pointer whitespace-nowrap hover:bg-canvas ${selected.has(c.id) ? 'bg-navy-50/60' : hasNote ? 'bg-amber-50' : ''}`} data-testid="yard-row">{/* DEC-132: mỗi cont 1 dòng */}
                       {canBulk && (
                         <td className="px-2 py-2.5" onClick={(e) => e.stopPropagation()}>
                           <input type="checkbox" aria-label={`Chọn ${c.containerNo}`} checked={selected.has(c.id)} onChange={() => toggleSelect(c.id)} />
@@ -393,7 +393,7 @@ export const YardFeature: React.FC<Props> = ({ state, onUpdateState, onOpenDossi
                       </td>
                       {/* DEC-099, DEC-126: THANH TOÁN | MÃ PHIẾU THU (thành phần dùng chung) */}
                       <PaymentInfoCells info={containerPaymentInfo(state, c)} onOpenReceipt={onOpenReceipt} />
-                      <td className={`px-2 py-2.5 ${hasNote && editingNoteId !== c.id ? 'bg-yellow-200' : ''}`} onClick={(e) => e.stopPropagation()}>
+                      <td className="px-2 py-2.5" onClick={(e) => e.stopPropagation()}>
                         {editingNoteId === c.id ? (
                           <div className="flex items-center gap-1">
                             <input value={noteDraft} onChange={(e) => setNoteDraft(e.target.value)} autoFocus className={inputCls} />

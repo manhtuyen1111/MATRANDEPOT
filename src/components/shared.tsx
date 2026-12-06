@@ -602,6 +602,17 @@ export const SlotPicker: React.FC<{
   );
 };
 
+// Ô CHỌN GỌN (2026-12-06): hiện nhãn chữ nhỏ + ▾; ô select thật trong suốt phủ lên (vẫn 16px → điện thoại không tự phóng to)
+export const CompactSelect: React.FC<{ value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; ariaLabel: string; className?: string }> = ({ value, onChange, options, ariaLabel, className = '' }) => (
+  <label className={`relative inline-flex h-9 shrink-0 items-center justify-between gap-1 rounded-lg border border-line-strong bg-white px-2.5 text-xs font-semibold text-ink ${className}`}>
+    <span className="truncate">{options.find((o) => o.value === value)?.label ?? value}</span>
+    <ChevronDown className="h-3.5 w-3.5 shrink-0 text-ink-muted" />
+    <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={ariaLabel} className="absolute inset-0 h-full w-full cursor-pointer opacity-0">
+      {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+    </select>
+  </label>
+);
+
 // NÚT + NỔI dùng chung mọi màn (2026-12-05): 1 vị trí cố định góc phải dưới, ngay trên thanh tab điện thoại
 export const fabCls = 'fixed bottom-20 right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-navy-900 text-white shadow-xl transition hover:bg-navy-700 active:scale-90 lg:bottom-8 lg:right-8';
 
