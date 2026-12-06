@@ -1,3 +1,5 @@
+import { ConditionBadge as ConditionBadgeX, yardStatusTone as yardStatusToneX } from '../../components/shared';
+import { YARD_PROGRESS_LABELS, yardCondition, yardProgress } from '../../services/yardStatus';
 import React, { useMemo, useState } from 'react';
 import { addVesselListItems, approveVesselList, createVesselList, deleteVesselList, removeVesselListItem, updateVesselList } from '../../services/api';
 import { CheckCircle2, ClipboardList, FileDown, ListChecks, ListPlus, Pencil, Plus, Printer, Search, Trash2, X } from 'lucide-react';
@@ -345,6 +347,10 @@ export const ExportPicker: React.FC<{ state: DepotState; picked: Set<string>; on
       ),
     [state.containers, bulkList, search, size, condition]
   );
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = usePageSize('xuat-tau-chon-cont', 20);
+  const pages = Math.max(1, Math.ceil(yard.length / pageSize));
+  const cur = Math.min(page, pages);
   const notFound = bulkList.filter((no) => !state.containers.some((c) => c.containerNo === no && (c.status === "IN_YARD" || c.status === "ALLOCATED")));
   const selectable = yard.filter((c) => !vesselExportBlocker(c));
   const allPicked = selectable.length > 0 && selectable.every((c) => picked.has(c.id));
@@ -413,44 +419,54 @@ export const ExportPicker: React.FC<{ state: DepotState; picked: Set<string>; on
           Không có trong tồn vỏ ({notFound.length}): <span className="font-mono">{notFound.join(', ')}</span>
         </p>
       )}
-      <div className="max-h-80 overflow-auto">
-        <table className="data-table w-full min-w-[760px] text-left">
-          <thead className="sticky top-0 border-b border-line bg-canvas text-[11px] uppercase text-ink-muted">
+      {/* 2026-12-06 (người dùng): danh sách đầy đủ như TỒN VỎ (bỏ cột Phương thức thanh toán), phân trang */}
+      <div className="overflow-x-auto">
+        <table className="data-table w-full whitespace-nowrap text-left text-xs">
+          <thead className="border-b border-line bg-canvas text-[11px] uppercase text-ink-muted">
             <tr>
               <th className="w-8 px-2 py-2">
                 <input type="checkbox" aria-label="Chọn tất cả" checked={allPicked} onChange={() => onChange(allPicked ? new Set() : new Set(selectable.map((c) => c.id)))} />
               </th>
+              <th className="px-2 py-2">Mã hồ sơ</th>
               <th className="px-2 py-2">Số container</th>
               <th className="px-2 py-2">Size</th>
               <th className="px-2 py-2">Type</th>
               <th className="px-2 py-2">Hãng tàu</th>
+              <th className="px-2 py-2">AGE</th>
+              <th className="px-2 py-2">Date in</th>
               <th className="px-2 py-2">Trạng thái</th>
+              <th className="px-2 py-2">Tiến độ</th>
               <th className="px-2 py-2">Phân loại</th>
-              <th className="px-2 py-2">Vị trí hiện tại</th>
               <th className="px-2 py-2 text-right">Lưu bãi</th>
+              <th className="px-2 py-2">Vị trí</th>
               <th className="px-2 py-2">Ghi chú</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
             {yard.length === 0 ? (
-              <tr><td colSpan={10} className="py-6 text-center text-ink-muted">Không có container tồn bãi khớp bộ lọc.</td></tr>
+              <tr><td colSpan={14} className="py-6 text-center text-ink-muted">Không có container tồn bãi khớp bộ lọc.</td></tr>
             ) : (
-              yard.map((c) => {
+              yard.slice((cur - 1) * pageSize, cur * pageSize).map((c) => {
                 const blocker = vesselExportBlocker(c);
+                const prog = yardProgress(state, c);
                 return (
-                  <tr key={c.id} onClick={() => !blocker && toggle(c.id)} className={blocker ? 'bg-canvas text-ink-muted' : `cursor-pointer ${picked.has(c.id) ? 'bg-navy-50' : 'hover:bg-canvas'}`}>
+                  <tr key={c.id} onClick={() => !blocker && toggle(c.id)} className={blocker ? 'bg-canvas text-ink-muted' : `cursor-pointer ${picked.has(c.id) ? 'bg-navy-50' : c.officeNote?.trim() ? 'bg-amber-50 hover:bg-canvas' : 'hover:bg-canvas'}`}>
                     <td className="px-2 py-1.5" onClick={(e) => e.stopPropagation()}>
                       <input type="checkbox" aria-label={`Chọn ${c.containerNo}`} disabled={Boolean(blocker)} checked={picked.has(c.id)} onChange={() => toggle(c.id)} />
                     </td>
+                    <td className="px-2 py-1.5 font-mono text-navy-700">{c.masterDossierCode}</td>
                     <td className="px-2 py-1.5"><ContainerNo no={c.containerNo} locked={c.isOnHold} lockReason={c.officeNote || c.holdReason} /></td>
                     <td className="px-2 py-1.5">{c.size}</td>
                     <td className="px-2 py-1.5">{c.type}</td>
                     <td className="px-2 py-1.5">{c.shippingLineCode}</td>
-                    <td className={`px-2 py-1.5 font-bold ${blocker ? '' : c.conditionClass === 'DAMAGE' ? 'text-rose-700' : 'text-emerald-700'}`}>{c.conditionClass}</td>
-                    <td className="px-2 py-1.5">{c.stuffingClass}</td>
-                    <td className="px-2 py-1.5 font-mono"><LocationText loc={c} /></td>
+                    <td className="px-2 py-1.5 font-mono">{c.manufactureYear || '-'}</td>
+                    <td className="px-2 py-1.5 font-mono">{formatDateTime(c.gateInAt)}</td>
+                    <td className="px-2 py-1.5"><ConditionBadgeX condition={yardCondition(c) || c.conditionClass} /></td>
+                    <td className="px-2 py-1.5">{prog ? <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${yardStatusToneX(prog)}`}>{YARD_PROGRESS_LABELS[prog]}</span> : '-'}</td>
+                    <td className="px-2 py-1.5">{c.stuffingClass || '-'}</td>
                     <td className="px-2 py-1.5 text-right font-mono">{storageDays(c.gateInAt)}</td>
-                    <td className="px-2 py-1.5 text-[11px]">{blocker ? <span className="font-semibold text-rose-700">{blocker}</span> : c.officeNote || ''}</td>
+                    <td className="px-2 py-1.5 font-mono"><LocationText loc={c} /></td>
+                    <td className="px-2 py-1.5 text-[11px]">{blocker ? <span className="font-semibold text-rose-700">{blocker}</span> : <span className="uppercase text-danger-fg"><CellText text={c.officeNote || ''} max={CELL_MAX.MEDIUM} /></span>}</td>
                   </tr>
                 );
               })
@@ -458,7 +474,7 @@ export const ExportPicker: React.FC<{ state: DepotState; picked: Set<string>; on
           </tbody>
         </table>
       </div>
-    </div>
+      {yard.length > 0 && <Pager page={cur} pageCount={pages} total={yard.length} onPage={setPage} pageSize={pageSize} onPageSize={setPageSize} />}    </div>
   );
 };
 
