@@ -125,6 +125,10 @@ export const YardShiftWorkspace: React.FC<{
             <dt className="text-ink-muted">Vị trí hiện tại</dt>
             <dd className="font-mono font-bold"><LocationText loc={selected} /></dd>
           </dl>
+          {/* 2026-12-06: GHI CHÚ đầy đủ (cont XUẤT TÀU chỉ có thông tin tàu ở ghi chú — DEC-131) */}
+          {selected.officeNote?.trim() && (
+            <p className="rounded bg-yellow-200 px-2 py-1.5 font-semibold text-ink" data-testid="shift-selected-note">Ghi chú: {selected.officeNote}</p>
+          )}
           <div className="space-y-2 rounded-md border border-line bg-canvas p-3">
             <span className="block font-bold text-ink">Vị trí mới *</span>
             {/* DEC-116: không nhập ghi chú tác nghiệp khi đảo chuyển */}
