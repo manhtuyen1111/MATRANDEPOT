@@ -455,42 +455,63 @@ export const PendingTransferPanel: React.FC<{
   // DEC-152 / DEC-154: database chưa nối ngân hàng → Văn phòng / Quản lý xác nhận tay sau khi đối chiếu sao kê
   const showManual = isSupabaseConfigured && can(state.currentUser, 'PAYMENT_CONFIRM');
   return (
-    <div className="space-y-3 rounded-lg border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950">
-      <p className="flex items-center gap-1.5 font-bold">
-        <Clock className="h-4 w-4" />
-        Đang chờ ngân hàng xác nhận chuyển khoản — chưa ghi nhận đã thu tiền
-      </p>
-      {/* DEC-210: QR VietQR thật — đúng số tiền + nội dung = mã tham chiếu (đối chiếu sao kê / báo có tự động sau này) */}
-      <TransferQrCard company={state.companyProfile} amount={transaction.amount} reference={transaction.paymentRef} />
-      <p className="text-[11px] text-amber-800">
-        Khách quét QR → chuyển đúng số tiền + nội dung. Hệ thống <b>chưa nối ngân hàng</b> (SePay / API làm sau): Văn phòng đối chiếu sao kê rồi bấm xác nhận.
-      </p>
-      <div className="flex flex-col gap-2 sm:flex-row">
-        {showDemo && (
-          <button type="button" onClick={onSimulate} className={primaryBtn}>
-            Giả lập ngân hàng báo có (DEMO)
-          </button>
-        )}
-        {showManual && (
-          <button type="button" onClick={onSimulate} className={primaryBtn} data-testid="manual-transfer-confirm">
-            Đã nhận tiền chuyển khoản (đối chiếu sao kê)
-          </button>
-        )}
-        <input
-          value={reason}
-          onChange={(e) => setReason(e.target.value)}
-          placeholder="Lý do hủy yêu cầu chuyển khoản..."
-          className={inputCls}
-        />
-        <button type="button" disabled={!reason.trim()} onClick={() => onCancel(reason)} className={`${secondaryBtn} shrink-0`}>
-          Hủy yêu cầu
-        </button>
-      </div>
-      {showDemo && (
-        <p className="text-[11px] text-amber-800">
-          Chế độ Demo chưa kết nối ngân hàng. Nút giả lập đi qua cùng cơ chế chống trùng như webhook thật và sẽ bị ẩn khi cấu hình Supabase.
+    // 2026-12-07 (người dùng): 2 cột — TRÁI: trạng thái, số tiền, các bước, nút xác nhận + hủy có lý do · PHẢI: mã QR + tài khoản
+    <div className="overflow-hidden rounded-xl border border-line bg-white text-xs text-ink" data-testid="pending-transfer">
+      <div className="flex items-center justify-between gap-2 border-b border-line bg-warn-bg px-4 py-2.5">
+        <p className="flex items-center gap-1.5 font-bold text-amber-900">
+          <Clock className="h-4 w-4 animate-pulse" />
+          CHỜ XÁC NHẬN CHUYỂN KHOẢN
         </p>
-      )}
+        <span className="rounded bg-white/70 px-2 py-0.5 text-[10px] font-semibold text-amber-900">Chưa ghi nhận đã thu</span>
+      </div>
+      <div className="grid grid-cols-1 gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="order-2 flex flex-col gap-4 lg:order-1">
+          <dl className="grid grid-cols-2 gap-2">
+            <div className="rounded-lg bg-canvas px-3 py-2">
+              <dt className="text-[10px] font-bold uppercase text-ink-muted">Số tiền</dt>
+              <dd className="font-mono text-xl font-black text-ink">{formatVnd(transaction.amount)}</dd>
+            </div>
+            <div className="min-w-0 rounded-lg bg-canvas px-3 py-2">
+              <dt className="text-[10px] font-bold uppercase text-ink-muted">Nội dung chuyển khoản</dt>
+              <dd className="truncate font-mono text-base font-black text-navy-900" title={transaction.paymentRef}>{transaction.paymentRef}</dd>
+            </div>
+          </dl>
+          <ol className="space-y-1.5 text-ink-muted">
+            {['Khách quét mã QR bằng app ngân hàng bất kỳ', 'Khách chuyển đúng số tiền + nội dung', 'Văn phòng đối chiếu sao kê → bấm xác nhận'].map((s, i) => (
+              <li key={s} className="flex items-center gap-2">
+                <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-navy-50 text-[10px] font-bold text-navy-700">{i + 1}</span>
+                {s}
+              </li>
+            ))}
+          </ol>
+          <div className="space-y-2">
+            {showDemo && (
+              <button type="button" onClick={onSimulate} className={`${primaryBtn} w-full`}>
+                Giả lập ngân hàng báo có (DEMO)
+              </button>
+            )}
+            {showManual && (
+              <button type="button" onClick={onSimulate} className={`${primaryBtn} w-full`} data-testid="manual-transfer-confirm">
+                Đã nhận tiền chuyển khoản
+              </button>
+            )}
+          </div>
+          <div className="mt-auto border-t border-line pt-3">
+            <span className={labelCls}>Hủy yêu cầu chuyển khoản</span>
+            <div className="flex gap-2">
+              <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Nhập lý do hủy..." className={inputCls} />
+              <button type="button" disabled={!reason.trim()} onClick={() => onCancel(reason)} className={`${secondaryBtn} shrink-0`}>
+                Hủy yêu cầu
+              </button>
+            </div>
+          </div>
+          {showDemo && <p className="text-[11px] text-ink-muted">Demo chưa nối ngân hàng — nút giả lập đi qua cùng cơ chế chống trùng như webhook thật.</p>}
+        </div>
+        {/* DEC-210: QR VietQR thật — đúng số tiền + nội dung = mã tham chiếu */}
+        <div className="order-1 lg:order-2">
+          <TransferQrCard company={state.companyProfile} amount={transaction.amount} reference={transaction.paymentRef} stacked />
+        </div>
+      </div>
     </div>
   );
 };

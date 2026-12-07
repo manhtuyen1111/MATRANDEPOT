@@ -33,7 +33,7 @@ const CopyRow: React.FC<{ label: string; value: string; big?: boolean; testId?: 
   );
 };
 
-export const TransferQrCard: React.FC<{ company: CompanyProfile; amount: number; reference: string; compact?: boolean }> = ({ company, amount, reference, compact }) => {
+export const TransferQrCard: React.FC<{ company: CompanyProfile; amount: number; reference: string; compact?: boolean; stacked?: boolean }> = ({ company, amount, reference, compact, stacked }) => {
   const [full, setFull] = React.useState(false);
   const input = { bankBin: company.bankBin || '', accountNo: company.bankAccountNo || '', amount, content: reference };
   const problem = vietQrProblem(input);
@@ -50,7 +50,8 @@ export const TransferQrCard: React.FC<{ company: CompanyProfile; amount: number;
   const bank = bankNameOf(company.bankBin);
   const holder = accountHolderName(company.bankAccountName || company.name);
   return (
-    <div className="grid grid-cols-1 gap-3 rounded-lg border border-line bg-white p-3 sm:grid-cols-[auto_1fr]" data-testid="transfer-qr">
+    // stacked: QR trên, thông tin tài khoản dưới (cột phải của khung chờ chuyển khoản — 2026-12-07)
+    <div className={`grid grid-cols-1 gap-3 rounded-lg border border-line bg-white p-3 ${stacked ? '' : 'sm:grid-cols-[auto_1fr]'}`} data-testid="transfer-qr">
       <div className="flex flex-col items-center gap-1.5">
         <QrImage value={payload} size={compact ? 150 : 190} className="rounded border border-line" />
         <span className="text-[11px] font-semibold text-ink-muted">VietQR • NAPAS 247</span>
