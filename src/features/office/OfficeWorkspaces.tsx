@@ -2,7 +2,7 @@ import { isSupabaseConfigured } from '../../lib/env';
 import { InspectionPhotoSet, PhotoPdfSet } from '../../components/InspectionPhotoSet';
 import React, { useMemo, useState } from 'react';
 import { cancelPendingTransaction, confirmGateInPaymentAndComplete, confirmReleasePayment, createReleaseOrder, releaseAllocatedContainer, simulateDemoBankTransfer, verifyGateInOfficeAndCreatePayment } from '../../services/api';
-import { ClipboardList, Search, Truck } from 'lucide-react';
+import { ClipboardList, Hourglass, Search, Truck } from 'lucide-react';
 import {
   ContainerRecord,
   FieldConditionClass,
@@ -197,16 +197,17 @@ export const OfficeHaVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateStat
             <ul className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:mx-0 lg:block lg:max-h-[calc(100vh-12rem)] lg:space-y-1 lg:overflow-y-auto lg:px-0 lg:pb-0">
               {pendingOrders.map((o) => (
                 <li key={o.id} className="w-80 shrink-0 lg:w-auto">
-                  {/* 2026-12-07 (người dùng): lưới 2 dòng
-                        Số cont (to)                         | Trạng thái (AV / DAMAGE / GIÁM ĐỊNH SAU)
-                        Mã hồ sơ (xám) | Thời gian vào bãi    | CHỜ THANH TOÁN */}
+                  {/* 2026-12-07 (người dùng): icon chờ thủ tục | Số cont (to) / Mã hồ sơ (xám) | Trạng thái / Thời gian vào bãi */}
                   <button
                     type="button"
                     onClick={() => selectOrder(o)}
-                    className={`grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-1.5 gap-y-0.5 rounded-lg border px-2 py-2 text-left text-xs ${
+                    className={`grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-0.5 rounded-lg border px-2 py-2 text-left text-xs ${
                       order?.id === o.id ? 'border-navy-900 bg-navy-50' : 'border-line hover:bg-canvas'
                     }`}
                   >
+                    <span className="row-span-2 grid h-9 w-9 place-items-center rounded-full bg-warn-bg text-amber-800" title="Chờ làm thủ tục" aria-label="Chờ làm thủ tục">
+                      <Hourglass className="h-4 w-4" />
+                    </span>
                     <span className="truncate font-mono text-base font-black leading-tight text-ink">{o.containerNo || o.initialContainerHint || 'Chưa có số cont'}</span>
                     {/* W-SURVEY / hạ kệ giám định: chỉ hiện GIÁM ĐỊNH SAU */}
                     <span className="justify-self-end">
@@ -214,13 +215,8 @@ export const OfficeHaVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateStat
                         ? <span className={`inline-block whitespace-nowrap rounded px-2 py-0.5 text-[11px] font-bold ${yardStatusTone('W-SURVEY')}`}>GIÁM ĐỊNH SAU</span>
                         : <ConditionBadge condition={o.conditionClass} />}
                     </span>
-                    <span className="flex min-w-0 items-center gap-1 whitespace-nowrap text-[10px] tabular-nums text-ink-muted">
-                      <span className="font-mono">{o.masterDossierCode}</span>
-                      <span title="Thời gian vào bãi">{formatViTime(o.fieldRecordedAt)}</span>
-                    </span>
-                    <span className="justify-self-end">
-                      {o.status === 'PAYMENT_PENDING' && <span className="whitespace-nowrap rounded bg-warn-bg px-1 py-0.5 text-[9px] font-bold text-amber-800">CHỜ THANH TOÁN</span>}
-                    </span>
+                    <span className="truncate font-mono text-[11px] text-ink-muted">{o.masterDossierCode}</span>
+                    <span className="justify-self-end whitespace-nowrap text-[10px] tabular-nums text-ink-muted" title="Thời gian vào bãi">{formatViTime(o.fieldRecordedAt)}</span>
                   </button>
                 </li>
               ))}
