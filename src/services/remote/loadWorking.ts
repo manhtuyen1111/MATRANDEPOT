@@ -30,7 +30,7 @@ export function workingWindowStart(now = new Date()): Date {
 const windowStart = () => workingWindowStart().toISOString();
 const PAGE = 1000;
 const CHUNK = 150;
-const PARALLEL = 6;
+const PARALLEL = 16; // 2026-12-07: HTTP/2 gửi nhiều lô cùng lúc trên 1 kết nối — 6 → 16 bớt số lượt chờ mạng khi tồn bãi lớn
 
 type Row = Record<string, any>;
 
@@ -169,18 +169,26 @@ async function expand(client: SupabaseClient, r: Roots, payments: boolean): Prom
   const containers = merge(r.containers, await byIds(client, 'containers', 'id', missing(gateOuts.map((o) => o.container_id), r.containers)));
 
   // Đợt 2: hồ sơ liên quan tới cont đã có
-  const [[giById, tkByDossier, works, history], [bkById, txByPrepaid, ddByPrepaid, items]] = await Promise.all([
+  // 2026-12-07 (mở app nhanh với tồn bãi lớn): chứng từ / giao dịch / phiếu thu Hạ vỏ mang CÙNG MÃ HỒ SƠ với cont
+  //   → tải luôn trong đợt này theo mã hồ sơ (trước: 3 đợt nối tiếp chứng từ → giao dịch → phiếu thu).
+  //   Các đợt sau vẫn tải bù phần còn thiếu (missing) → không mất dữ liệu nếu có dòng không ghi mã hồ sơ.
+  const codes = missing(containers.map((c) => c.dossier_code), r.tickets, 'dossier_code');
+  const [[giById, tkByDossier, works, history, vcByCode, txByCode, rcByCode], [bkById, txByPrepaid, ddByPrepaid, items]] = await Promise.all([
     Promise.all([
       byIds(client, 'gate_in_orders', 'id', missing(containers.map((c) => c.gate_in_id), r.gateIns)),
-      byIds(client, 'k80_tickets', 'dossier_code', missing(containers.map((c) => c.dossier_code), r.tickets, 'dossier_code')),
+      byIds(client, 'k80_tickets', 'dossier_code', codes),
       byIds(client, 'work_orders', 'container_id', containers.map((c) => c.id)),
       byIds(client, 'location_history', 'container_id', containers.map((c) => c.id)),
+      payments ? byIds(client, 'vouchers', 'dossier_code', missing(containers.map((c) => c.dossier_code), r.vouchers, 'dossier_code')) : NONE,
+      payments ? byIds(client, 'payment_transactions', 'dossier_code', missing(containers.map((c) => c.dossier_code), r.txs, 'dossier_code')) : NONE,
+      payments ? byIds(client, 'payment_receipts', 'dossier_code', missing(containers.map((c) => c.dossier_code), r.receipts, 'dossier_code')) : NONE,
     ]),
     indepP,
   ]);
   const gateIns = merge(r.gateIns, giById);
   const bookings = merge(r.bookings, bkById);
-  const txs = merge(r.txs, txByPrepaid);
+  r = { ...r, vouchers: merge(r.vouchers, vcByCode), receipts: merge(r.receipts, rcByCode) };
+  const txs = merge(r.txs, txByPrepaid, txByCode);
   const deductions = merge(r.deductions, ddByPrepaid);
   const tickets = merge(r.tickets, tkByDossier);
 
@@ -526,11 +534,16 @@ export function createWorkingSync(client: SupabaseClient, me: StaffSession): Wor
   // 2026-12-06 (mở app nhanh hơn): mốc giờ máy chủ + dữ liệu làm việc + danh mục tải SONG SONG (trước: 3 lượt nối tiếp).
   //   An toàn đồng bộ: refresh() lấy chồng OVERLAP_MS (1 phút) trước mốc → thay đổi xảy ra trong lúc tải vẫn được lấy lại.
   const full = async () => {
+    const t0 = performance.now();
     const [now, r, base] = await Promise.all([serverNow(), fetchRaw(client, windowStart(), FAR, seesPayments(me)), loadCatalogState(client, me)]);
+    const t1 = performance.now();
     cursor = now;
     raw = r;
     catalog = base;
-    return buildState(base, r);
+    const state = buildState(base, r);
+    // Đo mở app (xem ở F12 → Console): thời gian tải qua mạng / ghép dữ liệu trên máy
+    console.info(`[MỞ APP] tải ${Math.round(t1 - t0)} ms (${r.containers.length} cont, ${r.gateIns.length} lượt hạ vỏ, ${r.receipts.length} phiếu thu) · ghép ${Math.round(performance.now() - t1)} ms`);
+    return state;
   };
 
   const refresh = async (opts: { catalog?: boolean } = {}) => {
