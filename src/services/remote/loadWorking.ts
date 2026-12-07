@@ -35,13 +35,19 @@ const PARALLEL = 16; // 2026-12-07: HTTP/2 gửi nhiều lô cùng lúc trên 1 
 type Row = Record<string, any>;
 
 // Đọc hết theo trang (PostgREST trả tối đa 1.000 dòng / lần)
-async function all(build: (from: number, to: number) => PromiseLike<{ data: Row[] | null; error: { message: string } | null }>): Promise<Row[]> {
+// ahead > 1: gửi trước nhiều trang CÙNG LÚC (bảng lớn như cont tồn bãi 3–4 nghìn dòng: 4 lượt nối tiếp → 1 lượt)
+async function all(
+  build: (from: number, to: number) => PromiseLike<{ data: Row[] | null; error: { message: string } | null }>,
+  ahead = 1
+): Promise<Row[]> {
   const out: Row[] = [];
-  for (let from = 0; ; from += PAGE) {
-    const { data, error } = await build(from, from + PAGE - 1);
-    if (error) throw new Error(`Không tải được dữ liệu: ${error.message}`);
-    out.push(...(data || []));
-    if (!data || data.length < PAGE) return out;
+  for (let from = 0; ; from += PAGE * ahead) {
+    const pages = await Promise.all(Array.from({ length: ahead }, (_, k) => build(from + k * PAGE, from + (k + 1) * PAGE - 1)));
+    for (const { data, error } of pages) {
+      if (error) throw new Error(`Không tải được dữ liệu: ${error.message}`);
+      out.push(...(data || []));
+      if (!data || data.length < PAGE) return out;
+    }
   }
 }
 
@@ -123,7 +129,8 @@ async function fetchRaw(client: SupabaseClient, since: string, until: string, pa
 
   // Đợt 1: mọi thứ lọc theo trạng thái / thời gian
   const [contOpen, contWin, giOpen, giWin, goOpen, goWin, bkWin, ppOpen, ppWin, vcWin, txWin, txPending, rcWin, ddWin, tkWin, lsOpen, lsWin, feedbacks] = await Promise.all([
-    all((a, b) => client.from('containers').select('*').neq('status', 'GATED_OUT').range(a, b)),
+    // Cont tồn bãi (3–4 nghìn): 4 trang cùng lúc; order theo id để các trang không chồng / sót dòng
+    all((a, b) => client.from('containers').select('*').neq('status', 'GATED_OUT').order('id').range(a, b), 4),
     win('containers', 'gate_in_at'),
     all((a, b) => client.from('gate_in_orders').select('*').in('status', OPEN_GATE_IN).range(a, b)),
     win('gate_in_orders', 'created_at'),
