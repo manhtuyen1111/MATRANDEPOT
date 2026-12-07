@@ -63,8 +63,8 @@ begin
 end $$;
 
 reset role;
-select step, round(ms) as ms, n as so_dong_hoac_kb from diag order by step::text collate "C";
 select relname as bang, n_live_tup as so_dong from pg_stat_user_tables where schemaname = 'public'
   and relname in ('containers', 'gate_in_orders', 'vouchers', 'payment_transactions', 'payment_receipts', 'fee_lines', 'k80_tickets', 'work_orders', 'feedbacks', 'vessel_list_items')
   or relname like 'location_history%' order by n_live_tup desc limit 15;
+select step, round(ms) as ms, n as so_dong_hoac_kb from diag order by step::text collate "C";
 rollback;
