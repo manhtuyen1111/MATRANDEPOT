@@ -1,0 +1,2 @@
+﻿# Báo nhầm: tên khóa localStorage lưu cài đặt giao diện (UI_PREFS_KEY), không phải bí mật
+73b81f41fa4fdba6144b5c578a64f532a465c10f:src/app/App.tsx:generic-api-key:117

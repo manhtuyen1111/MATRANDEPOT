@@ -1,0 +1,51 @@
+# SEC-013: kiểm tra bắt buộc trước khi gộp vào main (develop không chạy — người dùng chọn 2026-12-07).
+# Bật "Require status checks" cho nhánh main trên GitHub để chặn gộp khi CI hỏng.
+name: CI main
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: Test + build + audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Thư viện không có lỗ hổng high / critical
+        run: npm audit --omit=dev --audit-level=high
+
+  secrets:
+    name: Quét khóa bí mật
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks
+        run: |
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest git /repo --redact --no-banner
+
+  database:
+    name: pgTAP (Supabase local)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Khởi động Supabase local (chỉ trong máy CI, không kết nối project thật)
+        run: supabase db start
+      - run: supabase test db
