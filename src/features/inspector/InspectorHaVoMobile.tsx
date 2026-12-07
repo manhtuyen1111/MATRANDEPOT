@@ -374,7 +374,8 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
           stuffingClass: isDeferred || lineStuffing.length === 0 ? undefined : stuffingClass || undefined,
           cleaningItems,
           manufactureYear: isDeferred ? undefined : parsedYear,
-          survey: surveyMode && !isDeferred ? { ...survey, size: vesselHit.item.size, noDamagePhotos: survey.noDamagePhotos.slice(1) } : undefined,
+          size: survey.size || vesselHit.item.size, // SIZE thực tế (mặc định theo danh sách tàu, sửa được)
+          survey: surveyMode && !isDeferred ? { ...survey, noDamagePhotos: survey.noDamagePhotos.slice(1) } : undefined,
         });
         onUpdateState(nextV);
         const code = nextV.vesselLists.find((l) => l.id === vesselHit.list.id)?.items.find((i) => i.id === vesselHit.item.id)?.dossierCode;
@@ -884,7 +885,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                     {(section === 'HA_VO' ? (['IN'] as const) : section === 'CAP_VO' ? (['OUT'] as const) : (['IN', 'OUT'] as const)).map((m) => (
                       <button key={m} type="button" aria-pressed={move === m} data-testid={`inspector-move-${m}`} onClick={() => { setMove(m); setOutPhotos([]); }}
                         className={`h-10 rounded-lg border text-sm font-semibold ${move === m ? 'border-navy-900 bg-navy-900 text-white shadow-sm' : 'border-line-strong bg-white text-ink opacity-50 hover:opacity-80'}`}>
-                        {section ? `GATE ${m} · ${eeirCurrentMove(m === 'IN' ? 'HA_VO' : 'CAP_VO')}` : `GATE ${m}`}{m === 'OUT' && releaseQueue.length > 0 ? ` (${releaseQueue.length} chờ)` : ''}
+                        {section ? `GATE ${m} · ${eeirCurrentMove(m === 'IN' ? (vesselHit ? 'NHAP_TAU' : 'HA_VO') : 'CAP_VO')}` : `GATE ${m}`}{m === 'OUT' && releaseQueue.length > 0 ? ` (${releaseQueue.length} chờ)` : ''}
                       </button>
                     ))}
                   </div>
@@ -920,25 +921,12 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                   <select
                     data-testid="inspector-line"
                     value={lineCode}
-                    onChange={(e) => { setLineCode(e.target.value); setStuffingClass(null); setConditionClass(null); setSurvey(EMPTY_SURVEY); setLookup(null); setMode(null); }}
+                    onChange={(e) => { setLineCode(e.target.value); setStuffingClass(null); setConditionClass(null); setSurvey(vesselHit ? { ...EMPTY_SURVEY, size: survey.size } : EMPTY_SURVEY); setLookup(null); setMode(null); }}
                     className="w-full rounded-lg border border-line-strong bg-white px-3 py-2.5 text-sm font-bold text-ink"
                   >
                     <option value="">-- Chọn hãng tàu --</option>
                     {shippingLines.map((p) => <option key={p.code} value={p.code}>{p.code} — {p.name}{p.isPriority ? ' (ưu tiên)' : ''}</option>)}
                   </select>
-                  {containerNo && contNoOk && lineCode && hasEquipmentSource(lineCode) && (
-                    <button type="button" data-testid="inspector-lookup" disabled={lookingUp} onClick={handleLookup}
-                      className="w-full rounded-lg border border-navy-900 bg-white py-2 text-xs font-bold text-navy-900 hover:bg-navy-50 disabled:opacity-45">
-                      {lookingUp ? 'Đang lấy thông tin…' : 'LẤY THÔNG TIN TỪ HÃNG TÀU'}
-                    </button>
-                  )}
-                  {lookup && (
-                    <p data-testid="inspector-lookup-result" className={`rounded border px-2 py-1.5 text-[11px] ${lookup.status === 'OK' ? 'border-success-fg bg-success-bg text-success-fg' : 'border-line bg-canvas text-ink-muted'}`}>
-                      {lookup.status === 'OK'
-                        ? `Đã lấy thông tin: ${[lookup.info.size && `Size ${lookup.info.size}`, lookup.info.type, lookup.info.isoCode, lookup.info.manufactureYear && `AGE ${lookup.info.manufactureYear}`, lookup.info.grade && `Hạng ${lookup.info.grade}`].filter(Boolean).join(' • ')}`
-                        : lookup.message}
-                    </p>
-                  )}
                 </div>
 
                 {/* DEC-204: PHƯƠNG THỨC — GIÁM ĐỊNH TRỰC TIẾP (form eEIR / AV-DAMAGE) | GIÁM ĐỊNH SAU (W-SURVEY lên kệ — chỉ chọn Vệ sinh) */}
@@ -964,9 +952,9 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                 </div>
 
                 {/* DEC-203: cont MSK giám định trực tiếp — chọn SIZE CONT ngay ở màn thông tin (số ô sơ đồ vị trí hư) */}
-                {surveyMode && mode === 'DIRECT' && (
+                {((surveyMode && mode === 'DIRECT') || vesselHit) && (
                   <div className="space-y-1.5 rounded-lg border border-line bg-white p-3" data-testid="inspector-size">
-                    <span className="block text-xs font-bold text-ink">SIZE CONT *</span>
+                    <span className="block text-xs font-bold text-ink">SIZE CONT *{vesselHit && <span className="ml-1 font-normal text-ink-muted">(danh sách tàu: {vesselHit.item.size}' — sửa theo thực tế)</span>}</span>
                     <div className="grid grid-cols-3 gap-2">
                       {SURVEY_SIZES.map((sz) => (
                         <button key={sz} type="button" aria-pressed={survey.size === sz} onClick={() => setSurvey((s) => ({ ...s, size: sz }))}
@@ -1063,7 +1051,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                     </div>
                   </>
                 ) : (<>
-                {isEeirLine(lineCode) && <EeirMoveLine state={state} source="HA_VO" />}
+                {isEeirLine(lineCode) && <EeirMoveLine state={state} source={vesselHit ? 'NHAP_TAU' : 'HA_VO'} />}
 
                 {/* 2026-12-05: bỏ khung ẢNH CỬA CONT riêng → ẢNH KHÔNG HƯ BẮT BUỘC (4 ô): Mặt cửa (Văn phòng đối chiếu số cont) · Trong cont · Vách trái · Vách phải.
                     W-SURVEY chỉ cần ảnh Mặt cửa. Ảnh không hư thêm chụp ở nhóm 1. KHÔNG HƯ bên dưới. */}

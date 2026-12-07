@@ -1,7 +1,7 @@
 -- pgTAP — DEC-224: Giám định NHẬP TÀU y hệt Hạ vỏ (hãng tàu đổi được, ảnh cửa bắt buộc, GIÁM ĐỊNH SAU → kệ).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(10);
+select plan(12);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000009a1', 'gd.nt@matrandepot.local'),
@@ -22,7 +22,7 @@ create or replace function pg_temp.login(uid uuid) returns void language sql as 
 $$;
 select pg_temp.login('00000000-0000-0000-0000-0000000009a2');
 select public.create_vessel_list('NHAP_TAU', 'ONE BETA', now(), array['15C-9'], 'MSK',
-  '[{"container_no":"ONEU3000001","size":"20","type":"DC"},{"container_no":"ONEU3000002","size":"40","type":"HC"}]'::jsonb) as nt \gset
+  '[{"container_no":"ONEU3000001","size":"20","type":"DC"},{"container_no":"ONEU3000002","size":"40","type":"HC"},{"container_no":"ONEU3000003","size":"20","type":"DC"}]'::jsonb) as nt \gset
 
 select pg_temp.login('00000000-0000-0000-0000-0000000009a1');
 select throws_like(format($$ select public.inspect_vessel_import_item(gen_random_uuid(), %L, (select id from public.vessel_list_items where container_no = 'ONEU3000001'),
@@ -53,5 +53,11 @@ select is((select condition_class::text || '/' || manufacture_year::text from pu
 select is((select condition_class::text from public.containers where container_no = 'ONEU3000002'), 'AV', 'Cont hết W-SURVEY');
 select lives_ok($$ select public.record_rack_survey((select id from public.containers where container_no = 'ONEU3000002'),
   '{"size":"40","noDamagePhotos":["ANH-GATE-IN/a.jpg"],"wearTearPhotos":[],"damages":[]}') $$, 'eEIR trên kệ cont Nhập tàu ghi vào dòng danh sách tàu');
+-- DEC-225: SIZE thực tế sửa được (danh sách 20 → thực tế 40)
+select public.inspect_vessel_import_item(gen_random_uuid(), :'nt', (select id from public.vessel_list_items where container_no = 'ONEU3000003'),
+  'ONEU3000003', '15C-9', 'AV', 'E', array['KHÔNG VỆ SINH'], 2019, '{}', 'ANH-GATE-IN/2026/12/07/NT-3-a1b2c3d4.jpg', null, '40') is not null as ok3;
+select is((select c.size || '/' || i.size from public.containers c join public.vessel_list_items i on i.container_id = c.id where c.container_no = 'ONEU3000003'), '40/40', 'Size thực tế ghi vào cont + dòng Nhập tàu');
+select is((select size from public.containers where container_no = 'ONEU3000001'), '20', 'Không sửa size → theo danh sách tàu');
+
 select * from finish();
 rollback;

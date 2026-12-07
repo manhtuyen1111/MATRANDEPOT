@@ -1527,6 +1527,12 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-225 — Giám định Hạ vỏ / Nhập tàu: bỏ nút LẤY THÔNG TIN TỪ HÃNG TÀU; Nhập tàu MOVETYPE riêng + SIZE sửa được
+
+- Trạng thái: CONFIRMED (2026-12-07, người dùng: "Bỏ ô LẤY THÔNG TIN TỪ HÃNG TÀU; khi Nhập tàu MOVETYPE sẽ khác — xem dữ liệu API eEIR; SIZE CONT lấy theo list Nhập tàu, sửa được theo thực tế").
+- Bỏ nút **LẤY THÔNG TIN TỪ HÃNG TÀU** ở màn Giám định (thay phần nút hỏi API của DEC-204; hàm `lookupEquipment` vẫn giữ trong service, chưa dùng ở màn).
+- **MOVETYPE** theo eEIR Maersk (`EEIR_SOURCE_MOVE`): Hạ vỏ = `GATE IN · IN - IMP`; cont Nhập tàu = `GATE IN · IN - POS` (cả dòng Current Move).
+- **SIZE CONT** (cont Nhập tàu, mọi hãng / mọi tiến trình): chọn sẵn size của danh sách tàu, Giám định sửa theo thực tế (phải có trong Danh mục) → lưu vào cont + dòng danh sách tàu. Migration `20261207000006_vessel_import_size` (`p_size`), test `0041`.
 ### DEC-224 — Giám định NHẬP TÀU làm y hệt Giám định Hạ vỏ
 
 - Trạng thái: CONFIRMED (2026-12-07, người dùng: "Luồng giám định khi Nhập tàu cũng giống y hệt giám định Hạ vỏ — hiển thị HÃNG TÀU *, TIẾN TRÌNH GIÁM ĐỊNH * … thông tin cập nhật vào Nhập tàu như hiện tại"). Thay DEC-156 (Nhập tàu không chụp ảnh) và phần "W-SURVEY chỉ ở Hạ vỏ" của DEC-147.

@@ -3340,3 +3340,20 @@ describe('DEC-224: Giám định Nhập tàu như Hạ vỏ', () => {
     expect(after.manufactureYear).toBe(2020);
   });
 });
+
+// DEC-225: Giám định Nhập tàu — SIZE mặc định theo danh sách tàu, sửa được theo thực tế
+describe('DEC-225: Nhập tàu sửa SIZE thực tế', () => {
+  it('Size thực tế ghi vào cont + dòng danh sách; size ngoài Danh mục bị chặn', () => {
+    const s0 = createVesselList223(as(createInitialState(), 'usr-office'), {
+      mode: 'NHAP_TAU', vesselName: 'Ever Gentle', plannedAt: new Date().toISOString(), truckNos: ['15C-111.11'], shippingLineCode: 'MAERSK',
+      importItems: [{ containerNo: 'TCLU1234567', size: '20', type: 'DC' }],
+    }).state;
+    const l = s0.vesselLists[0];
+    const input = { listId: l.id, itemId: l.items[0].id, actualContainerNo: 'TCLU1234567', truckNo: '15C-111.11', conditionClass: 'W-SURVEY' as const, cleaningItems: ['KHÔNG VỆ SINH'], doorPhotoUrl: 'data:x' };
+    expect(() => inspectNT224(as(s0, 'usr-inspector'), { ...input, size: '99' })).toThrow(/SIZE CONT/);
+    const s = inspectNT224(as(s0, 'usr-inspector'), { ...input, size: '40' });
+    const it = s.vesselLists[0].items[0];
+    expect(it.size).toBe('40');
+    expect(s.containers.find((c) => c.id === it.containerId)!.size).toBe('40');
+  });
+});

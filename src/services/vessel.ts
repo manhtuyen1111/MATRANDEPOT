@@ -317,6 +317,7 @@ export function inspectVesselImportItem(
     survey?: InspectionSurvey; // DEC-203: hãng MSK — tình trạng eEIR như Hạ vỏ
     shippingLineCode?: string; // DEC-224: mặc định hãng của danh sách, Giám định đổi được
     doorPhotoUrl?: string;     // DEC-224: ảnh cửa bắt buộc như Hạ vỏ (bỏ DEC-156)
+    size?: string;             // DEC-225: SIZE thực tế — mặc định theo danh sách tàu, Giám định sửa được
   }
 ): DepotState {
   assertPermission(state, 'VESSEL_IMPORT_INSPECT', 'chỉ Bộ phận Giám định / Quản lý được xác nhận container NHẬP TÀU.');
@@ -336,6 +337,9 @@ export function inspectVesselImportItem(
   const deferred = input.conditionClass === CONDITION_DEFERRED;
   const lineCode = (input.shippingLineCode || list.shippingLineCode || '').trim();
   if (!state.partners.some((p) => p.isShippingLine && p.code === lineCode)) throw new Error('Vui lòng chọn HÃNG TÀU theo Danh mục chung.');
+  // DEC-225: SIZE thực tế — mặc định theo danh sách tàu, Giám định sửa được theo Danh mục
+  const size = (input.size || item.size).trim();
+  if (!state.containerSizes.includes(size)) throw new Error(`SIZE CONT ${size} không có trong Danh mục.`);
   const doorPhotoUrl = input.doorPhotoUrl?.trim();
   if (!doorPhotoUrl) throw new Error('Bắt buộc phải chụp 1 ảnh cửa container nhìn rõ số container.');
   const stuffing = deferred ? undefined : resolveStuffing(state, lineCode, input.stuffingClass); // DEC-166: theo Danh mục của hãng tàu
@@ -349,7 +353,7 @@ export function inspectVesselImportItem(
   if (conflict) throw new Error(conflict);
   // DEC-203: cont Maersk — tình trạng eEIR như Hạ vỏ; SIZE lấy theo danh sách tàu; ảnh cửa tính vào KHÔNG HƯ (DEC-224)
   const survey = !deferred && (isEeirLine(lineCode) || input.survey)
-    ? validateSurvey(input.survey && { ...input.survey, size: item.size })
+    ? validateSurvey(input.survey && { ...input.survey, size })
     : undefined;
   if (survey && input.conditionClass !== surveyCondition(survey)) {
     throw new Error(`Trạng thái phải là ${surveyCondition(survey)} theo tình trạng eEIR (có hư do bên thứ 3 → DAMAGE, còn lại → AV).`);
@@ -384,7 +388,7 @@ export function inspectVesselImportItem(
     id: newId('cnt'),
     masterDossierCode: code,
     containerNo: actual,
-    size: item.size,
+    size,
     type: item.type,
     manufactureYear: year,
     shippingLineCode: lineCode,
@@ -412,7 +416,7 @@ export function inspectVesselImportItem(
   let next: DepotState = { ...allocated.state, containers: [container, ...allocated.state.containers], workOrders: [...workOrders, ...allocated.state.workOrders] };
   next = patchItem(next, list.id, item.id, {
     status: 'INSPECTED', dossierCode: code, containerId: container.id, truckNo, conditionClass: input.conditionClass,
-    stuffingClass: stuffing, cleaningItems, damageRemarks: remarks, manufactureYear: year, doorPhotoUrl, inspectedBy: actor, inspectedAt: now,
+    stuffingClass: stuffing, cleaningItems, damageRemarks: remarks, manufactureYear: year, size, doorPhotoUrl, inspectedBy: actor, inspectedAt: now,
     ...(survey ? { survey } : {}),
   });
   return appendAudit(

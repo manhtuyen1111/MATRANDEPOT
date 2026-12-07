@@ -269,7 +269,7 @@ export const inspectVesselImportItem = wrap(ves.inspectVesselImportItem, ([, i],
       p_request_id: requestId(), p_list_id: i.listId, p_item_id: i.itemId, p_actual_container_no: i.actualContainerNo, p_truck_no: i.truckNo,
       p_condition: i.conditionClass, p_stuffing: nul(i.stuffingClass), p_cleaning_items: i.cleaningItems, p_manufacture_year: i.manufactureYear ?? null,
       p_damage_remarks: item?.damageRemarks || i.damageRemarks || [], p_door_photo_path: door,
-      p_shipping_line: nul(i.shippingLineCode),
+      p_shipping_line: nul(i.shippingLineCode), p_size: nul(i.size), // DEC-225
     });
     // DEC-203: cont MSK — tải ảnh tình trạng eEIR lên kho rồi ghi (hàm gốc đã kiểm tra + chuẩn hóa)
     if (item?.survey) await rpc(c, 'record_vessel_import_survey', { p_item_id: i.itemId, p_survey: await uploadSurveyPhotos(c, item.survey, item.dossierCode || 'NT') });
