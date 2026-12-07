@@ -205,12 +205,13 @@ export const OfficeHaVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateStat
                     }`}
                   >
                     <span className="min-w-0">
-                      <span className="block whitespace-nowrap font-mono font-bold text-ink">{o.masterDossierCode}</span>
-                      <span className="block truncate font-mono text-[11px] text-ink-muted">{o.containerNo || o.initialContainerHint || 'Chưa có số cont'} · {formatViTime(o.fieldRecordedAt).slice(11, 16)}</span>
+                      {/* 2026-12-07: số cont to bên trên, mã hồ sơ xám bên dưới */}
+                      <span className="block truncate font-mono text-base font-black text-ink">{o.containerNo || o.initialContainerHint || 'Chưa có số cont'}</span>
+                      <span className="block whitespace-nowrap font-mono text-[11px] text-ink-muted">{o.masterDossierCode} · {formatViTime(o.fieldRecordedAt).slice(11, 16)}</span>
                     </span>
                     <span className="text-right">
-                      <ConditionBadge condition={o.conditionClass} />
-                      {o.toInspectionRack && <span className="block text-[10px] font-bold text-amber-700">HẠ KỆ GĐ</span>}
+                      {/* W-SURVEY / hạ kệ giám định: chỉ hiện GIÁM ĐỊNH SAU */}
+                      <ConditionBadge condition={o.toInspectionRack ? 'W-SURVEY' : o.conditionClass} />
                       {o.status === 'PAYMENT_PENDING' && <span className="text-[10px] text-amber-700">Chờ thanh toán</span>}
                     </span>
                   </button>
@@ -239,7 +240,7 @@ export const OfficeHaVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateStat
                 <div className="space-y-2.5">
                   <dl className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-5">
                     {([
-                      ['Trạng thái', <ConditionBadge condition={order.conditionClass} />],
+                      ['Trạng thái', <ConditionBadge condition={order.toInspectionRack ? 'W-SURVEY' : order.conditionClass} />],
                       ['Hãng tàu', order.shippingLineCode || '-'],
                       ['Đóng hàng', order.stuffingClass || '-'],
                       ['AGE', order.manufactureYear || '-'],
@@ -251,9 +252,8 @@ export const OfficeHaVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateStat
                       </div>
                     ))}
                   </dl>
-                  {(order.toInspectionRack || order.damageRemarks.length > 0) && (
+                  {order.damageRemarks.length > 0 && (
                     <p className="flex flex-wrap gap-2 text-xs">
-                      {order.toInspectionRack && <span className="rounded bg-amber-100 px-2 py-0.5 font-black text-amber-800">HẠ KỆ GIÁM ĐỊNH</span>}
                       {order.damageRemarks.length > 0 && <span className="rounded bg-danger-bg px-2 py-0.5 font-semibold text-danger-fg">Hư hỏng: {order.damageRemarks.join(', ')}</span>}
                     </p>
                   )}
