@@ -41,7 +41,8 @@ export const VesselFieldMobile: React.FC<{
   onUpdateState: (next: DepotState) => void;
   onOpenDossier?: (code: string) => void;
   focusNo?: string; // 2026-12-06: mở từ ô tìm cont (Giám định / Xe nâng) → chọn sẵn cont này để tác nghiệp luôn
-}> = ({ kind, state, onUpdateState, onOpenDossier, focusNo }) => {
+  onInspect?: (containerNo: string) => void; // DEC-224: Giám định Nhập tàu dùng chung form Giám định Hạ vỏ
+}> = ({ kind, state, onUpdateState, onOpenDossier, focusNo, onInspect }) => {
   const t = TITLES[kind];
   const isInspect = t.step === 'NT_INSPECT';
   const isPlace = t.step === 'NT_PLACE';
@@ -83,6 +84,7 @@ export const VesselFieldMobile: React.FC<{
   };
 
   const pick = (i: VesselListItem) => {
+    if (isInspect && onInspect) return onInspect(i.containerNo); // DEC-224
     resetForm();
     setError(null);
     setItemId(i.id);

@@ -24,13 +24,13 @@ select public.create_vessel_list('NHAP_TAU', 'MSK ALPHA', now(), array['15C-1'],
   '[{"container_no":"MSKU3000001","size":"20","type":"DC"},{"container_no":"MSKU3000002","size":"40","type":"HC"}]'::jsonb) as nt \gset
 select pg_temp.login('00000000-0000-0000-0000-0000000000a1');
 select public.inspect_vessel_import_item(gen_random_uuid(), :'nt', (select id from public.vessel_list_items where container_no = 'MSKU3000001'),
-  'MSKU3000001', '15C-1', 'AV', 'E', array['KHÔNG VỆ SINH'], 2019) is not null as ok1;
+  'MSKU3000001', '15C-1', 'AV', 'E', array['KHÔNG VỆ SINH'], 2019, '{}', 'ANH-GATE-IN/2026/12/07/NT-1-a1b2c3d4.jpg') is not null as ok1;
 select public.inspect_vessel_import_item(gen_random_uuid(), :'nt', (select id from public.vessel_list_items where container_no = 'MSKU3000002'),
-  'MSKU3000002', '15C-1', 'DAMAGE', 'E', array['KHÔNG VỆ SINH'], 2019, array['DB2N Móp']) is not null as ok2;
+  'MSKU3000002', '15C-1', 'DAMAGE', 'E', array['KHÔNG VỆ SINH'], 2019, array['DB2N Móp'], 'ANH-GATE-IN/2026/12/07/NT-1-a1b2c3d4.jpg') is not null as ok2;
 
 select lives_ok($$ select public.record_vessel_import_survey((select id from public.vessel_list_items where container_no = 'MSKU3000001'),
-  jsonb_build_object('size', '20', 'noDamagePhotos', (select jsonb_agg('ANH-GATE-IN/' || g || '.jpg') from generate_series(1, 20) g), 'wearTearPhotos', '[]'::jsonb, 'damages', '[]'::jsonb)) $$,
-  'AV: 20 ảnh không hư (không có ảnh cửa)');
+  jsonb_build_object('size', '20', 'noDamagePhotos', (select jsonb_agg('ANH-GATE-IN/' || g || '.jpg') from generate_series(1, 19) g), 'wearTearPhotos', '[]'::jsonb, 'damages', '[]'::jsonb)) $$,
+  'AV: ảnh cửa + 19 ảnh không hư (DEC-224)');
 select is((select survey->>'size' from public.vessel_list_items where container_no = 'MSKU3000001'), '20', 'Lưu tình trạng eEIR vào dòng danh sách tàu');
 select throws_like($$ select public.record_vessel_import_survey((select id from public.vessel_list_items where container_no = 'MSKU3000002'),
   '{"size":"20","noDamagePhotos":[],"wearTearPhotos":[],"damages":[{"side":"D","location":"DB2N","damageType":5,"source":3,"photos":["ANH-GATE-IN/x.jpg"]}]}') $$,

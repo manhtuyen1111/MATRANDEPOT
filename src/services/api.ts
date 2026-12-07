@@ -84,7 +84,9 @@ export const reinspectStockContainer = wrap(stock.reinspectStockContainer, ([s, 
 });
 export const completeRackInspection = wrap(ops.completeRackInspection, ([, i], next) => {
   const ct = next.containers.find((x) => x.id === i.containerId);
-  const gi = next.gateInOrders.find((o) => o.masterDossierCode === ct?.masterDossierCode);
+  // DEC-224: cont NHẬP TÀU giám định sau → eEIR nằm ở dòng danh sách tàu
+  const gi = next.gateInOrders.find((o) => o.masterDossierCode === ct?.masterDossierCode)
+    || next.vesselLists?.flatMap((l) => l.items).filter((x) => x.containerId === i.containerId).map((x) => ({ survey: x.survey, masterDossierCode: x.dossierCode || 'NT' }))[0];
   return async (c) => {
     await rpc(c, 'complete_rack_inspection', {
       p_request_id: requestId(), p_container_id: i.containerId, p_condition: i.conditionClass, p_stuffing: nul(i.stuffingClass),
@@ -262,10 +264,12 @@ export const removeVesselListItem = wrap(ves.removeVesselListItem, ([, i]) => as
 export const inspectVesselImportItem = wrap(ves.inspectVesselImportItem, ([, i], next) => {
   const item = next.vesselLists.find((l) => l.id === i.listId)?.items.find((x) => x.id === i.itemId);
   return async (c) => {
+    const door = i.doorPhotoUrl ? await uploadDoorPhoto(c, i.doorPhotoUrl, item?.dossierCode || 'NT') : null; // DEC-224
     await rpc(c, 'inspect_vessel_import_item', {
       p_request_id: requestId(), p_list_id: i.listId, p_item_id: i.itemId, p_actual_container_no: i.actualContainerNo, p_truck_no: i.truckNo,
-      p_condition: i.conditionClass, p_stuffing: nul(i.stuffingClass), p_cleaning_items: i.cleaningItems, p_manufacture_year: i.manufactureYear,
-      p_damage_remarks: item?.damageRemarks || i.damageRemarks || [], p_door_photo_path: null,
+      p_condition: i.conditionClass, p_stuffing: nul(i.stuffingClass), p_cleaning_items: i.cleaningItems, p_manufacture_year: i.manufactureYear ?? null,
+      p_damage_remarks: item?.damageRemarks || i.damageRemarks || [], p_door_photo_path: door,
+      p_shipping_line: nul(i.shippingLineCode),
     });
     // DEC-203: cont MSK — tải ảnh tình trạng eEIR lên kho rồi ghi (hàm gốc đã kiểm tra + chuẩn hóa)
     if (item?.survey) await rpc(c, 'record_vessel_import_survey', { p_item_id: i.itemId, p_survey: await uploadSurveyPhotos(c, item.survey, item.dossierCode || 'NT') });

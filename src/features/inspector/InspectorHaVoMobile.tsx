@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { surveyCatalogOf } from '../../services/damageSteps';
-import { completeRackInspection, deleteGateInFieldRecord, recordGateInFieldStep, recordReleasePhotos, reinspectStockContainer } from '../../services/api';
+import { completeRackInspection, deleteGateInFieldRecord, inspectVesselImportItem, recordGateInFieldStep, recordReleasePhotos, reinspectStockContainer } from '../../services/api';
 import { stockContainerFor } from '../../services/stockReinspection';
 import { pendingVesselImportFor } from '../../services/vessel';
+import { ChoiceButtons } from '../vessel/VesselShared';
 import { EMPTY_INSPECTION, InspectionFields, InspectionValue, inspectionRemarks, isInspectionComplete } from '../../components/InspectionFields';
 import { fabCls, ContainerNo, LocationText, linkCls, PhotoGallery, QUEUE_PAGE_SIZE } from '../../components/shared';
 import { EeirMoveLine } from '../../components/EeirMoveLine';
@@ -52,7 +53,6 @@ interface Props {
   state: DepotState;
   onUpdateState: (next: DepotState) => void;
   onOpenDossier?: (masterDossierCode: string) => void;
-  onOpenVessel?: (containerNo: string) => void; // DEC-223: cont thuộc Nhập tàu → mở màn Giám định Nhập tàu chọn sẵn cont
   intent?: InspectorIntent; // ô tìm cont ở màn Giám định → mở đúng việc (chụp Gate Out / giám định sau / hạ vỏ mới)
   openNewKey?: number; // đổi giá trị → mở Giám định mới GATE IN (nút + ở màn ngoài Giám định)
   section?: 'HA_VO' | 'CAP_VO'; // 2026-12-05: Giám định tách 2 màn — Hạ vỏ (Đã giám định | Giám định sau) / Cấp vỏ
@@ -69,7 +69,6 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
   section,
   openNewKey,
   intent,
-  onOpenVessel,
 }) => {
   // Danh sách màn hình chờ của Giám định — Hạ vỏ:
   // Cont nào Văn phòng đã thực hiện tác nghiệp xác nhận rồi (GATE_IN_OK) sẽ tự động ẩn, không hiển thị ở màn hình chờ của Giám định nữa.
@@ -164,7 +163,17 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
   // GATE OUT (gộp Giám định Cấp vỏ — DEC-198, người dùng 2026-12-05): cont Xe nâng đã cấp → chụp ảnh cấp vỏ
   const releaseQueue = pendingReleasePhotos(state);
   const [move, setMove] = useState<'IN' | 'OUT'>('IN');
-  const vesselHit = move === 'IN' && !stockCont ? pendingVesselImportFor(state, containerNo) : undefined; // DEC-223
+  // DEC-223 / DEC-224: cont thuộc NHẬP TÀU → giám định y hệt Hạ vỏ (hãng tàu, tiến trình, ảnh, eEIR) + SỐ XE; lưu vào danh sách Nhập tàu
+  const vesselHit = move === 'IN' && !stockCont ? pendingVesselImportFor(state, containerNo) : undefined;
+  const [vesselTruck, setVesselTruck] = useState('');
+  const vesselKey = vesselHit?.item.id;
+  React.useEffect(() => {
+    if (!vesselHit) return;
+    setVesselTruck('');
+    if (vesselHit.list.shippingLineCode) setLineCode(vesselHit.list.shippingLineCode); // mặc định hãng của danh sách, đổi được
+    setSurvey((s) => ({ ...s, size: vesselHit.item.size })); // size theo danh sách tàu
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vesselKey]);
   const [outPhotos, setOutPhotos] = useState<string[]>([]);
   const [outCamera, setOutCamera] = useState(false);
   const outOrder = move === 'OUT' ? releaseQueue.find((o) => o.containerNo === containerNo) : undefined;
@@ -260,6 +269,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
   const isAllFieldsValid = Boolean(
     effDoor && slotsOk &&
       contNoOk &&
+      (!vesselHit || vesselTruck) &&
       lineCode &&
       conditionClass &&
       cleaningItems.length > 0 &&
@@ -271,7 +281,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
   const photoCount = (directSurvey ? 0 : doorPhotoDataUrl ? 1 : 0) + (surveyMode && !isDeferred
     ? survey.noDamagePhotos.length + survey.wearTearPhotos.length + survey.damages.reduce((s, d) => s + d.photos.length, 0)
     : 0);
-  const saveHint = !effDoor ? (directSurvey ? 'Chụp ít nhất 1 ảnh KHÔNG HƯ (ảnh đầu tiên là mặt cửa, rõ số cont).' : 'Chụp ảnh mặt cửa.')
+  const saveHint = vesselHit && !vesselTruck ? 'Chọn SỐ XE nhập tàu.' : !effDoor ? (directSurvey ? 'Chụp ít nhất 1 ảnh KHÔNG HƯ (ảnh đầu tiên là mặt cửa, rõ số cont).' : 'Chụp ảnh mặt cửa.')
     : !slotsOk ? 'Chụp đủ 4 ảnh không hư: mặt cửa, trong cont, 2 vách.'
     : !conditionClass ? 'Chọn tình trạng giám định.'
     : surveyMode && !isDeferred && !survey.size ? 'Chọn Size cont.'
@@ -347,6 +357,31 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
         setActiveKey(null);
         setIsReadyToConfirmStep(false);
         setSuccessMsg(`Đã gộp giám định vào hồ sơ đang tồn [${stockCont.masterDossierCode}] — ${stockCont.containerNo}.`);
+        return;
+      }
+
+      // DEC-224: cont NHẬP TÀU → lưu vào danh sách Nhập tàu (mã NT-, không thu phí, không K80)
+      if (vesselHit) {
+        const nextV = inspectVesselImportItem(state, {
+          listId: vesselHit.list.id,
+          itemId: vesselHit.item.id,
+          actualContainerNo: containerNo,
+          truckNo: vesselTruck,
+          shippingLineCode: lineCode,
+          doorPhotoUrl: effDoor,
+          conditionClass,
+          damageRemarks: remarks,
+          stuffingClass: isDeferred || lineStuffing.length === 0 ? undefined : stuffingClass || undefined,
+          cleaningItems,
+          manufactureYear: isDeferred ? undefined : parsedYear,
+          survey: surveyMode && !isDeferred ? { ...survey, size: vesselHit.item.size, noDamagePhotos: survey.noDamagePhotos.slice(1) } : undefined,
+        });
+        onUpdateState(nextV);
+        const code = nextV.vesselLists.find((l) => l.id === vesselHit.list.id)?.items.find((i) => i.id === vesselHit.item.id)?.dossierCode;
+        stopCameraStream();
+        setActiveKey(null);
+        setIsReadyToConfirmStep(false);
+        setSuccessMsg(`Đã giám định NHẬP TÀU [${code || ''}] — ${vesselHit.item.containerNo} (tàu ${vesselHit.list.vesselName}, xe ${vesselTruck}).`);
         return;
       }
 
@@ -795,8 +830,11 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                       <dt className="text-ink-muted">Tàu</dt><dd className="font-semibold text-ink">{vesselHit.list.vesselName}</dd>
                       <dt className="text-ink-muted">Size / Type</dt><dd className="font-semibold text-ink">{vesselHit.item.size}{vesselHit.item.type}</dd>
                     </dl>
-                    <p className="text-[11px] text-ink-muted">Cont có trong danh sách NHẬP TÀU — giám định theo Nhập tàu (không tạo hồ sơ Hạ vỏ, không thu phí).</p>
-                    <button type="button" className={primaryBtn + ' w-full'} data-testid="inspector-open-vessel" onClick={() => { stopCameraStream(); setActiveKey(null); onOpenVessel?.(vesselHit.item.containerNo); }}>GIÁM ĐỊNH NHẬP TÀU</button>
+                    <p className="text-[11px] text-ink-muted">Cont có trong danh sách NHẬP TÀU — giám định như Hạ vỏ, kết quả lưu vào Nhập tàu (mã NT-, không thu phí).</p>
+                    <div className="space-y-1.5">
+                      <span className="block text-xs font-bold text-ink">SỐ XE *</span>
+                      <ChoiceButtons options={vesselHit.list.truckNos} value={vesselTruck} onChange={setVesselTruck} />
+                    </div>
                   </div>
                 )}
                 {move === 'IN' && stockCont && (
@@ -837,7 +875,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                   </div>
                 )}
 
-                {!(move === 'IN' && stockCont) && !vesselHit && (<>
+                {!(move === 'IN' && stockCont) && (<>
                 {/* MoveType như app giám định: GATE IN (giám định hạ vỏ) | GATE OUT (chụp ảnh cấp vỏ) */}
                 <div className="space-y-1.5 rounded-lg border border-line bg-white p-3">
                   <span className="block text-xs font-bold text-ink">MOVETYPE *</span>
@@ -945,8 +983,8 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                 <button
                   type="button"
                   data-testid="inspector-info-next"
-                  hidden={Boolean(vesselHit)}
-                  disabled={move === 'IN' && stockCont ? false : move === 'OUT' ? !outOrder : !lineCode || !contNoOk || !mode || (surveyMode && mode === 'DIRECT' && !survey.size)}
+                  data-vessel={vesselHit ? 'NT' : undefined}
+                  disabled={move === 'IN' && stockCont ? false : move === 'OUT' ? !outOrder : !lineCode || !contNoOk || !mode || (surveyMode && mode === 'DIRECT' && !survey.size) || Boolean(vesselHit && !vesselTruck)}
                   onClick={() => {
                     stopCameraStream();
                     if (move === 'IN' && stockCont) {

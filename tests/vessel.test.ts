@@ -49,6 +49,7 @@ describe('DEC-069: NHẬP TÀU', () => {
     const inspect = {
       listId, itemId: i1.id, actualContainerNo: 'tclu1234567', truckNo: '15C-111.11', conditionClass: 'DAMAGE' as const,
       damageRemarks: ['Móp vách'], stuffingClass: 'E' as const, cleaningItems: ['WW'], manufactureYear: 2015,
+      doorPhotoUrl: 'data:image/jpeg;base64,AAA', // DEC-224
     };
     expect(() => inspectVesselImportItem(as(s, 'usr-office'), inspect)).toThrow(/Không đủ quyền/);
     expect(() => inspectVesselImportItem(as(s, 'usr-inspector'), { ...inspect, actualContainerNo: 'TCLU9999999' })).toThrow(/không khớp/);
@@ -170,7 +171,7 @@ describe('DEC-070: Văn phòng sửa / thêm cont / xóa danh sách khi chưa du
     expect(s.vesselLists[0].items).toHaveLength(2);
 
     const it0 = s.vesselLists[0].items[0];
-    s = v.inspectVesselImportItem(as(s, 'usr-inspector'), {
+    s = v.inspectVesselImportItem(as(s, 'usr-inspector'), { doorPhotoUrl: 'data:image/jpeg;base64,AAA',
       listId, itemId: it0.id, actualContainerNo: it0.containerNo, truckNo: '15C-2', conditionClass: 'AV', stuffingClass: 'E', cleaningItems: ['KHÔNG VỆ SINH'], manufactureYear: 2015,
     });
     s = as(s, 'usr-office');
@@ -218,7 +219,7 @@ describe('DEC-071: theo dõi tác nghiệp hiện trường từng bộ phận',
       importItems: [{ containerNo: 'TCLU1000001', size: '20', type: 'DC' }, { containerNo: 'TCLU1000002', size: '40', type: 'HC' }],
     });
     const [a, b] = s.vesselLists[0].items;
-    s = v.inspectVesselImportItem(as(s, 'usr-inspector'), { listId, itemId: a.id, actualContainerNo: a.containerNo, truckNo: '15C-2', conditionClass: 'AV', stuffingClass: 'E', cleaningItems: ['WW'], manufactureYear: 2015 });
+    s = v.inspectVesselImportItem(as(s, 'usr-inspector'), { doorPhotoUrl: 'data:image/jpeg;base64,AAA', listId, itemId: a.id, actualContainerNo: a.containerNo, truckNo: '15C-2', conditionClass: 'AV', stuffingClass: 'E', cleaningItems: ['WW'], manufactureYear: 2015 });
     const list = () => s.vesselLists[0];
     const gd = v.vesselStepSummary(s, 'NT_INSPECT', list());
     expect(gd).toMatchObject({ total: 2, done: 1, todo: 1, wait: 0, mine: 1 });
@@ -244,7 +245,7 @@ describe('DEC-083: tác nghiệp hiện tại của cont (cho Vệ sinh / Xe nâ
     expect(containerOperation(s, yard[0])).toMatchObject({ code: 'HA_VO', label: 'HẠ VỎ' });
 
     const nt = createVesselList(s, { mode: 'NHAP_TAU', vesselName: 'Tàu Vào', plannedAt: PLANNED, truckNos: ['15C-1'], shippingLineCode: 'MAERSK', importItems: [{ containerNo: 'TCLU3333333', size: '20', type: 'DC' }] });
-    s = inspectVesselImportItem(as(nt.state, 'usr-inspector'), { listId: nt.listId, itemId: nt.state.vesselLists[0].items[0].id, actualContainerNo: 'TCLU3333333', truckNo: '15C-1', conditionClass: 'AV', stuffingClass: 'E', cleaningItems: ['WW'], manufactureYear: 2018 });
+    s = inspectVesselImportItem(as(nt.state, 'usr-inspector'), { doorPhotoUrl: 'data:image/jpeg;base64,AAA', listId: nt.listId, itemId: nt.state.vesselLists[0].items[0].id, actualContainerNo: 'TCLU3333333', truckNo: '15C-1', conditionClass: 'AV', stuffingClass: 'E', cleaningItems: ['WW'], manufactureYear: 2018 });
     const ntCont = s.containers.find((c) => c.containerNo === 'TCLU3333333')!;
     expect(containerOperation(s, ntCont)).toMatchObject({ code: 'NHAP_TAU', vesselName: 'TÀU VÀO', dossierCode: ntCont.masterDossierCode });
 
@@ -302,7 +303,7 @@ describe('DEC-163: phiếu EEIR Nhập tàu / Xuất tàu có mã QR + LỘ TRÌ
     let { state: s, listId } = createVesselList(as(createInitialState(), 'usr-office'), { ...base, importItems: [{ containerNo: 'TCLU1234567', size: '40', type: 'HC' }] });
     const item0 = s.vesselLists[0].items[0];
     expect(vesselQrCode(item0)).toBe(''); // chưa có mã hồ sơ → chưa có QR
-    s = inspectVesselImportItem(as(s, 'usr-inspector'), {
+    s = inspectVesselImportItem(as(s, 'usr-inspector'), { doorPhotoUrl: 'data:image/jpeg;base64,AAA',
       listId, itemId: item0.id, actualContainerNo: 'TCLU1234567', truckNo: '15C-1', conditionClass: 'AV', damageRemarks: [], stuffingClass: 'E', cleaningItems: ['WW'], manufactureYear: 2015,
     });
     const item = () => s.vesselLists[0].items[0];

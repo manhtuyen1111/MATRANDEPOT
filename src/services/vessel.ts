@@ -11,6 +11,7 @@ import {
   VesselMode,
   VESSEL_MODE_LABELS,
   InspectionSurvey,
+  CONDITION_DEFERRED,
 } from '../types/depot';
 import type { DepotState } from './depotStore';
 import { allocateCode } from './codes';
@@ -312,8 +313,10 @@ export function inspectVesselImportItem(
     damageRemarks?: string[];
     stuffingClass?: FieldStuffingClass;
     cleaningItems: (FieldCleaningItem | string)[];
-    manufactureYear: number;
+    manufactureYear?: number;  // DEC-224: bỏ trống khi GIÁM ĐỊNH SAU
     survey?: InspectionSurvey; // DEC-203: hãng MSK — tình trạng eEIR như Hạ vỏ
+    shippingLineCode?: string; // DEC-224: mặc định hãng của danh sách, Giám định đổi được
+    doorPhotoUrl?: string;     // DEC-224: ảnh cửa bắt buộc như Hạ vỏ (bỏ DEC-156)
   }
 ): DepotState {
   assertPermission(state, 'VESSEL_IMPORT_INSPECT', 'chỉ Bộ phận Giám định / Quản lý được xác nhận container NHẬP TÀU.');
@@ -326,19 +329,27 @@ export function inspectVesselImportItem(
   }
   const truckNo = input.truckNo.trim().toUpperCase();
   if (!list.truckNos.includes(truckNo)) throw new Error('Bắt buộc chọn SỐ XE trong danh sách xe nhập tàu.');
-  if (input.conditionClass !== 'AV' && input.conditionClass !== 'DAMAGE') throw new Error('Bắt buộc chọn TRẠNG THÁI: DAMAGE / AV.');
-  const stuffing = resolveStuffing(state, list.shippingLineCode, input.stuffingClass); // DEC-166: theo Danh mục của hãng tàu
+  if (input.conditionClass !== 'AV' && input.conditionClass !== 'DAMAGE' && input.conditionClass !== CONDITION_DEFERRED) {
+    throw new Error('Bắt buộc chọn TRẠNG THÁI: DAMAGE / AV, hoặc GIÁM ĐỊNH SAU.');
+  }
+  // DEC-224: giám định Nhập tàu như Hạ vỏ — hãng tàu (mặc định của danh sách), ảnh cửa bắt buộc, cho GIÁM ĐỊNH SAU
+  const deferred = input.conditionClass === CONDITION_DEFERRED;
+  const lineCode = (input.shippingLineCode || list.shippingLineCode || '').trim();
+  if (!state.partners.some((p) => p.isShippingLine && p.code === lineCode)) throw new Error('Vui lòng chọn HÃNG TÀU theo Danh mục chung.');
+  const doorPhotoUrl = input.doorPhotoUrl?.trim();
+  if (!doorPhotoUrl) throw new Error('Bắt buộc phải chụp 1 ảnh cửa container nhìn rõ số container.');
+  const stuffing = deferred ? undefined : resolveStuffing(state, lineCode, input.stuffingClass); // DEC-166: theo Danh mục của hãng tàu
   if (!input.cleaningItems?.some((i) => String(i).trim())) throw new Error('Bắt buộc chọn TÌNH TRẠNG VỆ SINH (1 hoặc nhiều phương án).');
   const cleaningItems = normalizeCleaningItems(input.cleaningItems);
-  const year = Number(input.manufactureYear);
-  if (!Number.isInteger(year) || year < 1980 || year > new Date().getFullYear() + 1) {
+  const year = deferred ? undefined : Number(input.manufactureYear);
+  if (year !== undefined && (!Number.isInteger(year) || year < 1980 || year > new Date().getFullYear() + 1)) {
     throw new Error('Năm sinh container (AGE) phải theo định dạng 4 chữ số hợp lệ (VD: 2001, 2002...).');
   }
   const conflict = gateInContainerConflict(state, actual);
   if (conflict) throw new Error(conflict);
-  // DEC-203: cont Maersk — tình trạng eEIR như Hạ vỏ; SIZE lấy theo danh sách tàu; không có ảnh cửa (DEC-156)
-  const survey = isEeirLine(list.shippingLineCode) || input.survey
-    ? validateSurvey(input.survey && { ...input.survey, size: item.size }, { hasDoorPhoto: false })
+  // DEC-203: cont Maersk — tình trạng eEIR như Hạ vỏ; SIZE lấy theo danh sách tàu; ảnh cửa tính vào KHÔNG HƯ (DEC-224)
+  const survey = !deferred && (isEeirLine(lineCode) || input.survey)
+    ? validateSurvey(input.survey && { ...input.survey, size: item.size })
     : undefined;
   if (survey && input.conditionClass !== surveyCondition(survey)) {
     throw new Error(`Trạng thái phải là ${surveyCondition(survey)} theo tình trạng eEIR (có hư do bên thứ 3 → DAMAGE, còn lại → AV).`);
@@ -349,7 +360,7 @@ export function inspectVesselImportItem(
   const now = nowIso();
   const actor = state.currentUser.fullName;
   const isDamage = input.conditionClass === 'DAMAGE';
-  const remarks = survey ? surveyRemarks(survey) : isDamage ? (input.damageRemarks || []).map((r) => r.trim()).filter(Boolean) : [];
+  const remarks = deferred ? [] : survey ? surveyRemarks(survey) : isDamage ? (input.damageRemarks || []).map((r) => r.trim()).filter(Boolean) : [];
   const requiresCleaning = cleaningItems.some((i) => i !== 'KHÔNG VỆ SINH');
   const qr = `QR-${code}`;
 
@@ -376,7 +387,7 @@ export function inspectVesselImportItem(
     size: item.size,
     type: item.type,
     manufactureYear: year,
-    shippingLineCode: list.shippingLineCode || '',
+    shippingLineCode: lineCode,
     customerRep: '',
     truckNo,
     status: 'WAITING_PLACEMENT',
@@ -393,7 +404,7 @@ export function inspectVesselImportItem(
     needsCleaning: requiresCleaning,
     needsQuotation: isDamage,
     needsRepair: false,
-    forkliftShiftTask: 'NONE',
+    forkliftShiftTask: deferred ? 'HA_KE_GIAM_DINH' : 'NONE', // DEC-147 / DEC-224: giám định sau → Xe nâng hạ lên kệ
     isOnHold: false,
     gateInAt: now,
   };
@@ -401,7 +412,7 @@ export function inspectVesselImportItem(
   let next: DepotState = { ...allocated.state, containers: [container, ...allocated.state.containers], workOrders: [...workOrders, ...allocated.state.workOrders] };
   next = patchItem(next, list.id, item.id, {
     status: 'INSPECTED', dossierCode: code, containerId: container.id, truckNo, conditionClass: input.conditionClass,
-    stuffingClass: stuffing, cleaningItems, damageRemarks: remarks, manufactureYear: year, inspectedBy: actor, inspectedAt: now,
+    stuffingClass: stuffing, cleaningItems, damageRemarks: remarks, manufactureYear: year, doorPhotoUrl, inspectedBy: actor, inspectedAt: now,
     ...(survey ? { survey } : {}),
   });
   return appendAudit(
@@ -409,7 +420,7 @@ export function inspectVesselImportItem(
     'NHAP_TAU_GIAM_DINH',
     'VESSEL',
     code,
-    `[Hồ sơ ${code}] Giám định xác nhận NHẬP TÀU ${actual} (tàu ${list.vesselName}, xe ${truckNo}): ${input.conditionClass}${remarks.length ? ` (${remarks.join(', ')})` : ''}, Đóng hàng ${stuffing || '-'}, Vệ sinh [${cleaningItems.join(', ')}], AGE ${year} -> ${requiresCleaning ? 'Chờ vệ sinh' : 'Chờ hạ vỏ'}`,
+    `[Hồ sơ ${code}] Giám định xác nhận NHẬP TÀU ${actual} (tàu ${list.vesselName}, xe ${truckNo}, hãng ${lineCode}): ${deferred ? 'GIÁM ĐỊNH SAU (LÊN KỆ)' : input.conditionClass}${remarks.length ? ` (${remarks.join(', ')})` : ''}, Đóng hàng ${stuffing || '-'}, Vệ sinh [${cleaningItems.join(', ')}], AGE ${year} -> ${requiresCleaning ? 'Chờ vệ sinh' : 'Chờ hạ vỏ'}`,
     code
   );
 }

@@ -636,7 +636,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
           {mobileHomeGroup && homeGroup === mobileHomeGroup.key && (
             <div>
               <DeptHome title={mobileHomeGroup.label} icon={mobileHomeGroup.icon}
-                top={mobileHomeGroup.key === 'GD' ? <InspectorQuickPanel state={state} onOpenVessel={(m, no) => { setVesselFocus(no); selectMenu(m === 'XUAT_TAU' ? 'GD_XUAT_TAU' : 'GD_NHAP_TAU'); setHomeGroup(null); }}
+                top={mobileHomeGroup.key === 'GD' ? <InspectorQuickPanel state={state} onOpenVessel={(m, no) => { setHomeGroup(null); if (m === 'NHAP_TAU') { setGdIntent({ kind: 'NEW', no, nonce: Date.now() }); selectMenu('GD_HA_VO'); return; } setVesselFocus(no); selectMenu('GD_XUAT_TAU'); }}
                   onIntent={(i) => { setGdIntent(i); selectMenu(i.kind === 'OUT' ? 'GD_CAP_VO' : 'GD_HA_VO'); setHomeGroup(null); }} /> : undefined}
                 plus={mobileHomeGroup.key === 'GD' && canOpenMenu(state.currentUser, 'GD_HA_VO') ? { label: 'Giám định hạ vỏ mới', onClick: () => { selectMenu('GD_HA_VO'); setHomeGroup(null); setGdNewKey(Date.now()); } } : undefined}
                 onOpen={(id) => { setVesselFocus(''); selectMenu(id as WorkspaceMenuId); setHomeGroup(null); }}
@@ -657,7 +657,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
           {activeMenu === 'TON_VO' && (
             <YardFeature state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} onOpenK80Ticket={setActiveK80Ticket} onOpenReceipt={openReceipt} />
           )}
-          {(activeMenu === 'GD_HA_VO' || activeMenu === 'GD_CAP_VO') && <InspectorHaVoMobile key={activeMenu} intent={gdIntent} onOpenVessel={(no) => { setVesselFocus(no); selectMenu('GD_NHAP_TAU'); }} openNewKey={activeMenu === 'GD_HA_VO' ? gdNewKey : undefined} section={activeMenu === 'GD_CAP_VO' ? 'CAP_VO' : 'HA_VO'} state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />}
+          {(activeMenu === 'GD_HA_VO' || activeMenu === 'GD_CAP_VO') && <InspectorHaVoMobile key={activeMenu} intent={gdIntent} openNewKey={activeMenu === 'GD_HA_VO' ? gdNewKey : undefined} section={activeMenu === 'GD_CAP_VO' ? 'CAP_VO' : 'HA_VO'} state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />}
           {activeMenu === 'VP_HA_VO' && (
             <OfficeHaVoWorkspace state={state} onUpdateState={handleUpdateState} onOpenK80Ticket={setActiveK80Ticket} onOpenDossier={setActiveDossierCode} />
           )}
@@ -685,7 +685,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
             />
           )}
           {VESSEL_FIELD_MENUS.includes(activeMenu as VesselFieldMode) && !isForkliftMenu(activeMenu) && (
-            <VesselFieldMobile key={activeMenu} kind={activeMenu as VesselFieldMode} focusNo={vesselFocus} state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />
+            <VesselFieldMobile key={activeMenu} kind={activeMenu as VesselFieldMode} focusNo={vesselFocus} onInspect={activeMenu === 'GD_NHAP_TAU' ? (no) => { setGdIntent({ kind: 'NEW', no, nonce: Date.now() }); selectMenu('GD_HA_VO'); } : undefined} state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />
           )}
           {/* M&R Sửa chữa (2026-12-05, theo tab MNR app MNR-V3): Danh sách M&R + nút + nghiệm thu */}
           {activeMenu === 'SC_CHO_SUA_CHUA' && <RepairMobile state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />}

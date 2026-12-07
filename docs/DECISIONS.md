@@ -1527,10 +1527,16 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-224 — Giám định NHẬP TÀU làm y hệt Giám định Hạ vỏ
+
+- Trạng thái: CONFIRMED (2026-12-07, người dùng: "Luồng giám định khi Nhập tàu cũng giống y hệt giám định Hạ vỏ — hiển thị HÃNG TÀU *, TIẾN TRÌNH GIÁM ĐỊNH * … thông tin cập nhật vào Nhập tàu như hiện tại"). Thay DEC-156 (Nhập tàu không chụp ảnh) và phần "W-SURVEY chỉ ở Hạ vỏ" của DEC-147.
+- Giám định → Nhập tàu: bấm cont trong danh sách → mở **đúng form Giám định Hạ vỏ** (`InspectorHaVoMobile`, cont nhận ra qua `pendingVesselImportFor` — DEC-223) + ô **SỐ XE** của danh sách tàu. Ô tìm cont màn Giám định cũng mở thẳng form này.
+- **HÃNG TÀU:** chọn sẵn hãng của danh sách, Giám định đổi được (ghi vào cont). **TIẾN TRÌNH:** giám định trực tiếp hoặc **GIÁM ĐỊNH SAU** (W-SURVEY → Xe nâng hạ kệ → tab Chờ giám định trên kệ; kết quả ghi cả vào dòng Nhập tàu). **Ảnh cửa bắt buộc** (eEIR: ảnh cửa tính vào KHÔNG HƯ). Size theo danh sách tàu.
+- Lưu vẫn bằng `inspectVesselImportItem` (mã NT-, không thu phí, không K80). Database: migration `20261207000005_vessel_import_like_gate_in` (`inspect_vessel_import_item` thêm `p_shipping_line`, cho W-SURVEY, bắt ảnh cửa; `complete_rack_inspection` / `record_rack_survey` nhận cont NT-), test `0041`.
 ### DEC-223 — Giám định Hạ vỏ gõ số cont thuộc NHẬP TÀU → chuyển sang Nhập tàu
 
 - Trạng thái: CONFIRMED (2026-12-07, người dùng: "Khi nhập tàu mà Giám định tiến hành Hạ vỏ như bình thường, thì khi đánh số cont vào sẽ ra thông tin và Nhập tàu bình thường" — chọn: tự chuyển sang Nhập tàu).
-- Màn Giám định → Hạ vỏ, bước 1: số cont có trong danh sách NHẬP TÀU đang mở, chưa giám định (`pendingVesselImportFor`, `src/services/vessel.ts`) → hiện khung **Nhập tàu** (tên tàu, size/type) thay các ô Hạ vỏ + nút **GIÁM ĐỊNH NHẬP TÀU** mở màn Giám định Nhập tàu chọn sẵn cont (luồng DEC-069: mã NT-, không thu phí, không K80).
+- Màn Giám định → Hạ vỏ, bước 1: số cont có trong danh sách NHẬP TÀU đang mở, chưa giám định (`pendingVesselImportFor`, `src/services/vessel.ts`) → hiện khung **Nhập tàu** (tên tàu, size/type, SỐ XE) rồi giám định tiếp ngay trên form Hạ vỏ, lưu vào Nhập tàu (DEC-224).
 - `recordGateInFieldStep` từ chối tạo HV- cho cont này. Cont đã giám định Nhập tàu / danh sách đã duyệt → Hạ vỏ như thường.
 ### DEC-222 — Mật khẩu tối thiểu 6 ký tự + bắt đổi mật khẩu lần đầu kiểm ở database (kiểm toán bảo mật)
 

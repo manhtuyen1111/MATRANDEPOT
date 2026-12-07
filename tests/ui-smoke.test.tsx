@@ -313,7 +313,7 @@ describe('DEC-069: màn Nhập tàu / Xuất tàu', () => {
     expect(strip(renderToString(<MasterDossierModal masterDossierCode={xtCode} state={both} onClose={noop} />))).toContain('Lập danh sách xuất tàu');
 
     const ntList = both.vesselLists.find((l) => l.mode === 'NHAP_TAU')!;
-    const inspected = inspectVesselImportItem(as(both, 'usr-inspector'), {
+    const inspected = inspectVesselImportItem(as(both, 'usr-inspector'), { doorPhotoUrl: 'data:image/jpeg;base64,AAA',
       listId: ntList.id, itemId: ntList.items[0].id, actualContainerNo: 'TCLU1234567', truckNo: '15C-111.11',
       conditionClass: 'AV', stuffingClass: 'E', cleaningItems: ['WW'], manufactureYear: 2015,
     });
@@ -333,7 +333,7 @@ describe('DEC-070: menu Vệ sinh không còn Nhập tàu; cont nhập tàu có 
       mode: 'NHAP_TAU', vesselName: 'Tàu VS', plannedAt: new Date().toISOString(), truckNos: ['15C-1'], shippingLineCode: 'MAERSK',
       importItems: [{ containerNo: 'TCLU5555555', size: '20', type: 'DC' }],
     });
-    const done = inspectVesselImportItem(as(s, 'usr-inspector'), {
+    const done = inspectVesselImportItem(as(s, 'usr-inspector'), { doorPhotoUrl: 'data:image/jpeg;base64,AAA',
       listId, itemId: s.vesselLists[0].items[0].id, actualContainerNo: 'TCLU5555555', truckNo: '15C-1',
       conditionClass: 'AV', stuffingClass: 'E', cleaningItems: ['WW'], manufactureYear: 2018,
     });
@@ -501,7 +501,7 @@ describe('DEC-081: EEIR cho hồ sơ Nhập tàu / Xuất tàu', () => {
       mode: 'NHAP_TAU', vesselName: 'Tàu EEIR', plannedAt: new Date().toISOString(), truckNos: ['15C-9'], shippingLineCode: 'MAERSK',
       importItems: [{ containerNo: 'TCLU8888888', size: '40', type: 'HC' }],
     });
-    s = inspectVesselImportItem(as(s, 'usr-inspector'), {
+    s = inspectVesselImportItem(as(s, 'usr-inspector'), { doorPhotoUrl: 'data:image/jpeg;base64,AAA',
       listId, itemId: s.vesselLists[0].items[0].id, actualContainerNo: 'TCLU8888888', truckNo: '15C-9',
       conditionClass: 'DAMAGE', damageRemarks: ['Móp vách'], stuffingClass: 'E', cleaningItems: ['WW'], manufactureYear: 2016,
     });
@@ -647,7 +647,7 @@ describe('DEC-089: dòng danh sách chờ Vệ sinh / Xe nâng — ô tác nghi�
     const strip = (h: string) => h.replace(/<!-- -->/g, '');
     const office = as(createInitialState(), 'usr-office');
     const nt = createVesselList(office, { mode: 'NHAP_TAU', vesselName: 'Tàu Tên Rất Dài', plannedAt: new Date().toISOString(), truckNos: ['15C-1'], shippingLineCode: 'MAERSK', importItems: [{ containerNo: 'TCLU4444444', size: '20', type: 'DC' }] });
-    const s = inspectVesselImportItem(as(nt.state, 'usr-inspector'), { listId: nt.listId, itemId: nt.state.vesselLists[0].items[0].id, actualContainerNo: 'TCLU4444444', truckNo: '15C-1', conditionClass: 'AV', stuffingClass: 'E', cleaningItems: ['WW'], manufactureYear: 2018 });
+    const s = inspectVesselImportItem(as(nt.state, 'usr-inspector'), { doorPhotoUrl: 'data:image/jpeg;base64,AAA', listId: nt.listId, itemId: nt.state.vesselLists[0].items[0].id, actualContainerNo: 'TCLU4444444', truckNo: '15C-1', conditionClass: 'AV', stuffingClass: 'E', cleaningItems: ['WW'], manufactureYear: 2018 });
     const c = s.containers.find((x) => x.containerNo === 'TCLU4444444')!;
     const html = strip(renderToString(<QueueListRow state={s} container={c} onClick={noop} />));
     const iOp = html.indexOf('NHẬP TÀU');

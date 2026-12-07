@@ -285,6 +285,11 @@ export function completeRackInspection(
       o.masterDossierCode === c.masterDossierCode ? { ...o, ...patch, ...(survey ? { survey } : {}), rackInspectedBy: actor, rackInspectedAt: now } : o
     ),
     k80Tickets: next.k80Tickets.map((t) => (t.masterDossierCode === c.masterDossierCode ? { ...t, ...patch } : t)),
+    // DEC-224: cont NHẬP TÀU giám định sau → ghi kết quả vào dòng danh sách tàu
+    vesselLists: (next.vesselLists || []).map((l) =>
+      l.mode !== 'NHAP_TAU' || !l.items.some((i) => i.containerId === c.id) ? l
+        : { ...l, items: l.items.map((i) => (i.containerId === c.id ? { ...i, ...patch, ...(survey ? { survey } : {}) } : i)) }
+    ),
     // Như Hạ vỏ thường: DAMAGE → hàng chờ Báo giá
     workOrders: isDamage
       ? [

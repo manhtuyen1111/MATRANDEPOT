@@ -2538,7 +2538,7 @@ describe('DEC-203: SIZE CONT trước khi giám định', () => {
   });
 });
 
-// DEC-203: Giám định NHẬP TÀU cont MSK — tình trạng eEIR như Hạ vỏ; size theo danh sách tàu; không ảnh cửa
+// DEC-203: Giám định NHẬP TÀU cont MSK — tình trạng eEIR như Hạ vỏ; size theo danh sách tàu; ảnh cửa bắt buộc (DEC-224)
 import { inspectVesselImportItem as inspectNT } from '../src/services/vessel';
 
 describe('DEC-203: Nhập tàu ghi tình trạng eEIR', () => {
@@ -2549,13 +2549,14 @@ describe('DEC-203: Nhập tàu ghi tình trạng eEIR', () => {
     inspectNT(as(demo, 'usr-inspector'), {
       listId: list.id, itemId: item.id, actualContainerNo: item.containerNo, truckNo: list.truckNos[0], conditionClass,
       stuffingClass: 'E', cleaningItems: ['KHÔNG VỆ SINH'], manufactureYear: 2018, survey,
+      doorPhotoUrl: 'data:image/jpeg;base64,AAA', // DEC-224: ảnh cửa bắt buộc
     });
 
   it('lưu tình trạng eEIR, size lấy theo danh sách (bỏ qua size gửi lên); có hư bên thứ 3 → DAMAGE', () => {
     const s = inspect({ size: '20', noDamagePhotos: Array(20).fill('data:a'), wearTearPhotos: [], damages: [] });
     const it = s.vesselLists.find((l) => l.id === list.id)!.items.find((i) => i.id === item.id)!;
     expect(it.survey?.size).toBe(item.size);
-    expect(it.survey?.noDamagePhotos).toHaveLength(20); // không có ảnh cửa → đủ 20 ảnh
+    expect(it.survey?.noDamagePhotos).toHaveLength(20);
     const dmg = inspect({ noDamagePhotos: [], wearTearPhotos: [], damages: [{ id: 'd', side: 'D', location: 'DB2N', damageType: 5, source: 3, photos: ['data:b'] }] }, 'DAMAGE');
     const it2 = dmg.vesselLists.find((l) => l.id === list.id)!.items.find((i) => i.id === item.id)!;
     expect(it2.damageRemarks).toEqual(['DB2N Móp']);
@@ -3301,5 +3302,41 @@ describe('DEC-223: Hạ vỏ nhận cont Nhập tàu', () => {
     const s = setup();
     expect(() => fieldStep(s, { initialContainerHint: 'TCLU1234567' })).toThrow(/NHẬP TÀU/);
     expect(fieldStep(s, { initialContainerHint: 'MSKU7654321' }).gateInOrders.length).toBe(s.gateInOrders.length + 1);
+  });
+});
+
+// DEC-224: Giám định NHẬP TÀU y hệt Hạ vỏ — hãng tàu đổi được, ảnh cửa bắt buộc, GIÁM ĐỊNH SAU → kệ → giám định bổ sung ghi vào danh sách tàu
+import { inspectVesselImportItem as inspectNT224 } from '../src/services/vessel';
+describe('DEC-224: Giám định Nhập tàu như Hạ vỏ', () => {
+  const setup = () => createVesselList223(as(createInitialState(), 'usr-office'), {
+    mode: 'NHAP_TAU', vesselName: 'Ever Gentle', plannedAt: new Date().toISOString(), truckNos: ['15C-111.11'], shippingLineCode: 'MAERSK',
+    importItems: [{ containerNo: 'TCLU1234567', size: '40', type: 'HC' }],
+  }).state;
+  const base = (s: DepotState) => {
+    const l = s.vesselLists[0];
+    return { listId: l.id, itemId: l.items[0].id, actualContainerNo: 'TCLU1234567', truckNo: '15C-111.11', cleaningItems: ['KHÔNG VỆ SINH'] };
+  };
+
+  it('Bắt buộc ảnh cửa; hãng tàu phải có trong Danh mục', () => {
+    const s = setup();
+    expect(() => inspectNT224(as(s, 'usr-inspector'), { ...base(s), conditionClass: 'AV', stuffingClass: 'E', manufactureYear: 2019 })).toThrow(/ảnh cửa/);
+    expect(() => inspectNT224(as(s, 'usr-inspector'), { ...base(s), conditionClass: 'AV', stuffingClass: 'E', manufactureYear: 2019, doorPhotoUrl: 'data:x', shippingLineCode: 'KHONG-CO' })).toThrow(/HÃNG TÀU/);
+  });
+
+  it('GIÁM ĐỊNH SAU: không cần Đóng hàng / AGE, cont đi hạ kệ; giám định trên kệ ghi vào dòng Nhập tàu', () => {
+    const s0 = setup();
+    let s = inspectNT224(as(s0, 'usr-inspector'), { ...base(s0), conditionClass: 'W-SURVEY', doorPhotoUrl: 'data:x' });
+    const it = s.vesselLists[0].items[0];
+    expect(it.status).toBe('INSPECTED');
+    expect(it.doorPhotoUrl).toBe('data:x');
+    const c = s.containers.find((x) => x.id === it.containerId)!;
+    expect(c.conditionClass).toBe('W-SURVEY');
+    expect(c.forkliftShiftTask).toBe('HA_KE_GIAM_DINH');
+    expect(pendingRackInspections(s).some((x) => x.id === c.id)).toBe(true);
+    s = { ...s, containers: s.containers.map((x) => (x.id === c.id ? { ...x, status: 'IN_YARD' as const, currentBlock: 'BLOCK-A' } : x)) }; // giả lập Xe nâng đã hạ kệ
+    s = completeRackInspection(as(s, 'usr-inspector'), { containerId: c.id, conditionClass: 'AV', stuffingClass: 'E', manufactureYear: 2020 });
+    const after = s.vesselLists[0].items[0];
+    expect(after.conditionClass).toBe('AV');
+    expect(after.manufactureYear).toBe(2020);
   });
 });

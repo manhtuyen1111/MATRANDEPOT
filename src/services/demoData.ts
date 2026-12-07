@@ -314,7 +314,7 @@ function bulkData(state: DepotState): DepotState {
     const doCount = v === 0 ? items.length : v === 1 ? 10 : 0;
     items.slice(0, doCount).forEach((it, j) => {
       const dmg = j % 6 === 5;
-      s = inspectVesselImportItem(as(s, 'usr-inspector'), {
+      s = inspectVesselImportItem(as(s, 'usr-inspector'), { doorPhotoUrl: 'data:image/jpeg;base64,AAA',
         listId: r.listId, itemId: it.id, actualContainerNo: it.containerNo, truckNo: trucks[j % 2],
         conditionClass: dmg ? 'DAMAGE' : 'AV', damageRemarks: dmg ? ['Móp vách sau'] : [], stuffingClass: (['E', 'M', 'K'] as const)[j % 3],
         cleaningItems: j % 4 === 0 ? ['WP - QUÉT'] : ['KHÔNG VỆ SINH'], manufactureYear: 2012 + (j % 10),
@@ -427,12 +427,12 @@ export function createDemoState(): DepotState {
   s = nt.state;
   const ntItems = s.vesselLists.find((l) => l.id === nt.listId)!.items;
   const ntItem = (no: string) => ntItems.find((i) => i.containerNo === no)!;
-  s = inspectVesselImportItem(as(s, 'usr-inspector'), {
+  s = inspectVesselImportItem(as(s, 'usr-inspector'), { doorPhotoUrl: 'data:image/jpeg;base64,AAA',
     listId: nt.listId, itemId: ntItem('MSKU4000011').id, actualContainerNo: 'MSKU4000011', truckNo: '15C-401.01',
     conditionClass: 'AV', damageRemarks: [], stuffingClass: 'E', cleaningItems: ['KHÔNG VỆ SINH'], manufactureYear: 2020, survey: ntSurvey(false),
   });
   s = place(s, 'MSKU4000011', 'BLOCK-A', '03', '01', '01');
-  s = inspectVesselImportItem(as(s, 'usr-inspector'), {
+  s = inspectVesselImportItem(as(s, 'usr-inspector'), { doorPhotoUrl: 'data:image/jpeg;base64,AAA',
     listId: nt.listId, itemId: ntItem('MSKU4000022').id, actualContainerNo: 'MSKU4000022', truckNo: '15C-402.02',
     conditionClass: 'DAMAGE', damageRemarks: ['Móp vách sau'], stuffingClass: 'E', cleaningItems: ['WW - RỬA NƯỚC'], manufactureYear: 2016, survey: ntSurvey(true),
   });

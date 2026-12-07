@@ -135,9 +135,9 @@ select pg_temp.login('00000000-0000-0000-0000-0000000000a1');
 select throws_like(format($$ select public.inspect_vessel_import_item(gen_random_uuid(), %L, (select id from public.vessel_list_items where container_no = 'MSKU3000001'),
   'MSKU3000009', '15C-1', 'AV', 'E', array['KHÔNG VỆ SINH'], 2019) $$, :'nt'), '%không khớp danh sách%', 'Số cont thực tế phải khớp');
 select throws_like(format($$ select public.inspect_vessel_import_item(gen_random_uuid(), %L, (select id from public.vessel_list_items where container_no = 'MSKU3000001'),
-  'MSKU3000001', '15C-1', 'W-SURVEY', 'E', array['KHÔNG VỆ SINH'], 2019) $$, :'nt'), '%DAMAGE / AV%', 'Nhập tàu không có W-SURVEY');
+  'MSKU3000001', '15C-1', 'W-SURVEY', 'E', array['KHÔNG VỆ SINH'], 2019) $$, :'nt'), '%ảnh cửa%', 'Nhập tàu bắt buộc ảnh cửa (DEC-224)');
 select matches((public.inspect_vessel_import_item(gen_random_uuid(), :'nt', (select id from public.vessel_list_items where container_no = 'MSKU3000001'),
-  'MSKU3000001', '15c-1', 'AV', 'E', array['KHÔNG VỆ SINH'], 2019)->>'code'), '^NT-\d{6}-001$', 'Giám định cấp mã NT-');
+  'MSKU3000001', '15c-1', 'AV', 'E', array['KHÔNG VỆ SINH'], 2019, '{}', 'ANH-GATE-IN/2026/12/07/NT-1-a1b2c3d4.jpg')->>'code'), '^NT-\d{6}-001$', 'Giám định cấp mã NT-');
 select pg_temp.login('00000000-0000-0000-0000-0000000000a4');
 select public.update_container_location(gen_random_uuid(), 'BLOCK-B', null, null, null, '', 'MSKU3000001');
 select is((select status::text from public.vessel_list_items where container_no = 'MSKU3000001'), 'DONE', 'Xe nâng hạ → cont Nhập tàu hoàn thành');
