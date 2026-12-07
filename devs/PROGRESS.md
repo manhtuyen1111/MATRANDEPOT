@@ -2,7 +2,7 @@
 
 > Agent cập nhật file này sau mỗi việc (skill `matran-docs-sync`). Bạn chỉ cần đọc mục A, B và F.
 
-**▶ KIỂM TOÁN BẢO MẬT 2026-12-07** — `docs/SECURITY/01 → 06`. Đã sửa SEC-001 (CRITICAL: nhân viên khóa được Admin qua view `staff_directory`), SEC-002 (HIGH: đọc nhật ký xuyên RLS qua partition), SEC-003/004 bằng migration **`20261207000001_security_hardening`** (+ pgTAP `0037`) — **chờ người dùng `db push` staging rồi production**. `vercel.json` header bảo mật. **Chờ duyệt:** SEC-005 (bắt đổi mật khẩu lần đầu ở database), SEC-006 (độ dài mật khẩu), SEC-007 (nâng `jspdf` / `dompurify`).
+**▶ KIỂM TOÁN BẢO MẬT 2026-12-07** — `docs/SECURITY/01 → 06`. Đã sửa SEC-001 (CRITICAL: nhân viên khóa được Admin qua view `staff_directory`), SEC-002 (HIGH: đọc nhật ký xuyên RLS qua partition), SEC-003/004 bằng migration **`20261207000001_security_hardening`** (+ pgTAP `0037`) ; SEC-005 (bắt đổi mật khẩu lần đầu kiểm ở database, DEC-222) bằng **`20261207000002_force_password_change`** (+ pgTAP `0038`) — **chờ người dùng `db push` 2 migration lên staging rồi production + deploy lại Edge Function `admin-create-staff` / `admin-reset-password`**. SEC-006: mật khẩu mới ≥ 6 ký tự. SEC-007: `jspdf` 4.2.1, `dompurify` 3.5.1 (0 critical / high). `vercel.json` header bảo mật.
 
 **▶ ĐIỂM DỪNG 2026-12-07 — ĐỌC ĐẦU TIÊN** (Claude Code):
 - **Nhánh / commit:** `develop` đã push tới `7d548a6` (Vercel `https://matrandepot.vercel.app/?demo=1`). Database staging đã `db push` đủ tới **`20261206000003_container_events`** — không có migration chờ.

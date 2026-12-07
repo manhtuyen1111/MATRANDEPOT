@@ -9,9 +9,9 @@ quét secret toàn bộ lịch sử Git. Không ghi giá trị khóa / dữ li�
 | Mức | Số lượng | Đã sửa (trong repo) | Còn lại |
 |---|---|---|---|
 | CRITICAL | 1 | 1 | 0 |
-| HIGH | 2 | 1 | 1 (SEC-005 — chờ duyệt vì đổi luồng xác thực) |
-| MEDIUM | 2 | 1 | 1 (SEC-006 — quyết định nghiệp vụ) |
-| LOW | 5 | 2 | 3 |
+| HIGH | 2 | 2 | 0 |
+| MEDIUM | 2 | 2 | 0 |
+| LOW | 5 | 3 | 2 (+ 7 CVE moderate qua `exceljs`) |
 | INFO | 4 | 0 | 4 |
 
 > "Đã sửa" ở tầng database = đã có migration `20261207000001_security_hardening.sql` + test; **có hiệu lực trên Supabase sau khi người dùng chạy `supabase db push`**.
@@ -39,18 +39,18 @@ quét secret toàn bộ lịch sử Git. Không ghi giá trị khóa / dữ li�
 - `catalog_code_assign`, `partner_code_assign`, `containers_aems_repair_guard`, `gate_in_survey_size_guard` (trigger — không gọi trực tiếp được), `maersk_line_codes`, `cedex_text_array`, `release_photo_lines` (trả mã cấu hình).
 - **Khắc phục:** thu hồi từ PUBLIC/anon (cấp lại `authenticated` nếu đang dùng); test khóa "anon chỉ gọi đúng 5 hàm trang hóa đơn". Hàm của extension `pg_trgm` bỏ qua (do extension sở hữu, hàm tính chuỗi).
 
-### SEC-005 — HIGH — "Bắt buộc đổi mật khẩu lần đầu" chỉ kiểm ở giao diện — **CHƯA SỬA, chờ duyệt**
+### SEC-005 — HIGH — "Bắt buộc đổi mật khẩu lần đầu" chỉ kiểm ở giao diện — **ĐÃ SỬA** (người dùng duyệt, DEC-222)
 - **Vị trí:** `src/app/RemoteApp.tsx:49` (chỉ chặn giao diện); `staff_password_changed()` (`20261027000004_catalog_staff_rpc.sql:267`) xóa cờ mà **không kiểm mật khẩu đã đổi thật**; `is_active_staff` / `assert_permission` không xét `must_change_password`.
 - **Khai thác:** tài khoản mới / vừa đặt lại có mật khẩu `123456`, tên đăng nhập đoán được (`tuan.lv`, DEC-143). Người ngoài gọi thẳng Supabase Auth bằng khóa anon → đăng nhập → gọi mọi RPC theo vai trò của nạn nhân, hoặc gọi `staff_password_changed` để tắt cờ.
-- **Đề xuất sửa:** (1) `is_active_staff` / `current_staff` coi tài khoản `must_change_password = true` là chưa hoạt động (trừ RPC đổi mật khẩu); (2) `staff_password_changed` chỉ xóa cờ khi hash mật khẩu trong `auth.users` khác hash lúc tạo / đặt lại. Ảnh hưởng: không đổi trải nghiệm người dùng đi đúng luồng giao diện.
+- **Đã sửa** (migration `20261207000002_force_password_change`, test `0038`, `supabase/functions/_shared/auth.ts`): (1) `is_active_staff` / `current_staff` coi tài khoản `must_change_password = true` là chưa hoạt động (trừ RPC đổi mật khẩu); (2) `staff_password_changed` chỉ xóa cờ khi hash mật khẩu trong `auth.users` khác hash lúc tạo / đặt lại. Ảnh hưởng: không đổi trải nghiệm người dùng đi đúng luồng giao diện.
 
-### SEC-006 — MEDIUM — Chính sách mật khẩu yếu (DEC-153: độ dài tùy ý)
+### SEC-006 — MEDIUM — Chính sách mật khẩu yếu (DEC-153: độ dài tùy ý) — **ĐÃ SỬA**: tối thiểu 6 ký tự (người dùng chọn, DEC-222)
 - Mật khẩu 1 ký tự hợp lệ (frontend ghép `::matran` để vượt giới hạn 6 ký tự của Supabase). Chống dò chỉ dựa vào rate limit mặc định của Supabase Auth.
-- **Đề xuất:** tối thiểu 8 ký tự cho Admin / Văn phòng / Kế toán; bật rate limit + CAPTCHA của Supabase Auth. Cần người dùng quyết định (đổi DEC-153).
+- **Đã sửa:** `validateNewPassword` chặn < 6 ký tự (chỉ kiểm ở client vì Supabase chỉ thấy mật khẩu đã ghép `::matran`). Khuyến nghị thêm: bật rate limit + CAPTCHA Supabase Auth.
 
 ### SEC-007 — LOW — Thư viện có CVE: `jspdf ≤4.2.0` (critical), `dompurify ≤3.4.18` (high, đi kèm jspdf), `glob`/`uuid` (moderate, qua `exceljs`)
 - **Đánh giá thực tế:** app chỉ dùng `jsPDF.addImage` với ảnh JPEG/PNG do app tạo (`src/components/inspectionPdf.ts`, `printNow.ts`); không dùng AcroForm, `addJS`, `html()`, giải mã BMP/GIF, không chạy ở Node → các đường khai thác không chạm tới. `exceljs` chỉ ghi file.
-- **Đề xuất:** nâng `jspdf` lên 4.2.1+ (breaking) và `dompurify` — cần người dùng đồng ý cài gói; test lại PDF giám định + Xuất PDF.
+- **Đã sửa** (người dùng đồng ý): `jspdf` 3.0.4 → 4.2.1, `dompurify` 3.4.17 → 3.5.1; `npm audit --omit=dev` còn 0 critical / 0 high. Test `tests/pdf-lib.test.ts` kiểm đúng các hàm app dùng. Còn 7 moderate qua `exceljs` (`glob`, `uuid` — đường chạy Node / tham số không dùng; "sửa" tự động sẽ hạ `exceljs` xuống 3.4.0 nên không làm).
 
 ### SEC-008 — LOW — Thiếu header bảo mật HTTP — **ĐÃ SỬA một phần**
 - Thêm `vercel.json`: `X-Content-Type-Options`, `X-Frame-Options: DENY` + CSP `frame-ancestors 'none'` (chống clickjacking), `Referrer-Policy`, `Permissions-Policy` (chỉ camera cho chính trang), HSTS.

@@ -1527,6 +1527,13 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-222 — Mật khẩu tối thiểu 6 ký tự + bắt đổi mật khẩu lần đầu kiểm ở database (kiểm toán bảo mật)
+
+- Trạng thái: CONFIRMED (2026-12-07, người dùng). Thay phần "bao nhiêu ký tự cũng được" của DEC-143 / DEC-153.
+- **Mật khẩu mới ≥ 6 ký tự** (mọi vai trò), khác 123456, khác mật khẩu hiện tại — `validateNewPassword` (`src/services/authPassword.ts`). Vẫn ghép `::matran` khi gửi Supabase.
+- **SEC-005:** tài khoản còn cờ `must_change_password` (mới tạo / vừa đặt lại) bị database coi là **chưa hoạt động** (`current_staff`, `is_active_staff`, `has_permission`, `has_any_role`) — không gọi RPC, không đọc dữ liệu; chỉ đọc hồ sơ của mình. `staff_password_changed` chỉ tắt cờ khi hash mật khẩu đã khác lúc tạo / đặt lại (`staff_password_baseline`). Migration `20261207000002_force_password_change`, test `0038`. Edge Function `requireAdmin` cũng chặn.
+- Chi tiết: `docs/SECURITY/02_SECURITY_AUDIT_REPORT.md`.
+
 ### DEC-221 — Nhật ký cont trong bãi vào Hồ sơ container + Tồn vỏ DAMAGE → AV có lý do
 
 - Trạng thái: CONFIRMED (2026-12-06, người dùng: "Tất cả các cập nhật đối với 1 container trong bãi đều ghi trong hồ sơ container theo dòng thời gian — đủ thông tin: tác nghiệp gì, thời gian, người tác nghiệp"; "DAMAGE cập nhật thành AV tại Tồn vỏ, cột Trạng thái, phải điền Lý do").

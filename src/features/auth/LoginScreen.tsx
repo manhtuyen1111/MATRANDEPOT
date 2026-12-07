@@ -217,7 +217,7 @@ export const ChangePasswordScreen: React.FC<{
         <span className={labelCls}>Nhập lại mật khẩu mới</span>
         <PasswordInput id="pw-confirm" value={confirm} onChange={setConfirm} autoComplete="new-password" />
       </label>
-      <p className="text-xs text-ink-muted">Bao nhiêu ký tự cũng được, nhưng không dùng {DEFAULT_PASSWORD}.</p>
+      <p className="text-xs text-ink-muted">Tối thiểu 6 ký tự, không dùng {DEFAULT_PASSWORD}.</p>
       <button type="submit" disabled={busy} className={`${primaryBtn} h-12 w-full text-base`}>
         <KeyRound className="h-4 w-4" />
         {busy ? 'Đang lưu…' : 'Lưu mật khẩu mới'}

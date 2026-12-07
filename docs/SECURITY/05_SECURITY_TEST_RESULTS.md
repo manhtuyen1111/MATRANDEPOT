@@ -20,15 +20,16 @@ Môi trường: container Postgres riêng `public.ecr.aws/supabase/postgres:17.1
 | Lần chạy | Hỏng |
 |---|---|
 | 48 migration (trước sửa) | 11 — gồm **10/14 của `0037_security_hardening`** (lỗ hổng có thật) + 2 lỗi môi trường bên dưới |
-| 49 migration (sau sửa) | 1 assertion + 1 lỗi môi trường — **chỉ lỗi môi trường**, `0037` pass 14/14 |
+| 49 migration (sau sửa SEC-001→004) | 1 assertion + 1 lỗi môi trường — **chỉ lỗi môi trường**, `0037` pass 14/14 |
+| 50 migration (thêm SEC-005), 38 file / 473 assertion | 1 assertion + 1 lỗi môi trường — **chỉ lỗi môi trường**, `0038` pass 12/12 |
 
 Lỗi môi trường (có cả trước và sau, không liên quan bản sửa): `0005_ops` #11 và `0016_db_health` cần dịch vụ Storage thật
 (`storage.objects` giả lập thiếu quyền / cột `metadata`). Chạy trên Supabase local đầy đủ (`supabase test db`) để xác nhận.
 
 ## 3. Ứng dụng
-- `npm test`: xem kết quả trong commit.
+- `npm test`: 361 pass / 14 skipped (gồm `tests/pdf-lib.test.ts` cho jsPDF 4 và kiểm độ dài mật khẩu).
 - `npm run build`: pass.
-- `npm audit --omit=dev`: 1 critical, 1 high, 7 moderate (SEC-007 — chưa nâng gói).
+- `npm audit --omit=dev`: trước 1 critical / 1 high / 7 moderate → sau **0 critical / 0 high** / 7 moderate (qua `exceljs`).
 
 ## 4. Secret scanning
 - `git log --all -G` các mẫu `eyJ[...]{20,}\.`, `sb_secret_`, `-----BEGIN`, `AKIA…`: 0 khóa thật (chỉ chữ hướng dẫn trong tài liệu).

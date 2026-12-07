@@ -50,10 +50,13 @@ export function validateLoginInput(username: string, password: string): string |
   return null;
 }
 
-// DEC-143 / DEC-144: mật khẩu mới bao nhiêu ký tự cũng được, không trống, khác 123456, khác mật khẩu hiện tại, nhập lại phải khớp
+// DEC-222 (SEC-006, thay "bao nhiêu ký tự cũng được" của DEC-143): mật khẩu mới ≥ 6 ký tự, khác 123456,
+// khác mật khẩu hiện tại, nhập lại phải khớp
+export const MIN_PASSWORD_LENGTH = 6;
 export function validateNewPassword(input: { current: string; next: string; confirm: string }): string | null {
   if (!input.current) return 'Vui lòng nhập MẬT KHẨU HIỆN TẠI.';
   if (!input.next) return 'Vui lòng nhập MẬT KHẨU MỚI.';
+  if (input.next.length < MIN_PASSWORD_LENGTH) return `Mật khẩu mới phải có ít nhất ${MIN_PASSWORD_LENGTH} ký tự.`;
   if (input.next === DEFAULT_PASSWORD) return `Không được dùng mật khẩu mặc định ${DEFAULT_PASSWORD}.`;
   if (input.next === input.current) return 'Mật khẩu mới phải khác mật khẩu hiện tại.';
   if (input.next !== input.confirm) return 'Nhập lại mật khẩu mới không khớp.';

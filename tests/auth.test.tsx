@@ -35,13 +35,14 @@ describe('DEC-151 / DEC-153: quy tắc đăng nhập dùng chung', () => {
     expect(validateLoginInput('tuan.lv', 'x')).toBeNull();
   });
 
-  it('đổi mật khẩu: bao nhiêu ký tự cũng được, cấm 123456, khác mật khẩu cũ, nhập lại khớp (DEC-143)', () => {
+  it('đổi mật khẩu: tối thiểu 6 ký tự, cấm 123456, khác mật khẩu cũ, nhập lại khớp (DEC-143, DEC-222)', () => {
     expect(validateNewPassword({ current: '', next: 'a', confirm: 'a' })).toMatch(/HIỆN TẠI/);
     expect(validateNewPassword({ current: '123456', next: '', confirm: '' })).toMatch(/MẬT KHẨU MỚI/);
+    expect(validateNewPassword({ current: '123456', next: 'abcde', confirm: 'abcde' })).toMatch(/ít nhất 6 ký tự/);
     expect(validateNewPassword({ current: 'x', next: '123456', confirm: '123456' })).toMatch(/mặc định/);
-    expect(validateNewPassword({ current: 'abc', next: 'abc', confirm: 'abc' })).toMatch(/khác mật khẩu hiện tại/);
-    expect(validateNewPassword({ current: '123456', next: 'a', confirm: 'b' })).toMatch(/không khớp/);
-    expect(validateNewPassword({ current: '123456', next: 'a', confirm: 'a' })).toBeNull();
+    expect(validateNewPassword({ current: 'abcdef', next: 'abcdef', confirm: 'abcdef' })).toMatch(/khác mật khẩu hiện tại/);
+    expect(validateNewPassword({ current: '123456', next: 'abcdef', confirm: 'abcdeg' })).toMatch(/không khớp/);
+    expect(validateNewPassword({ current: '123456', next: 'abcdef', confirm: 'abcdef' })).toBeNull();
   });
 
   it('lỗi Supabase → tiếng Việt; nhãn môi trường', () => {

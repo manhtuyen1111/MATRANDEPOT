@@ -7,6 +7,9 @@
 | SEC-003 | MEDIUM | như trên | `revoke all` bảng / sequence từ anon + default privileges | như trên |
 | SEC-004 | LOW | như trên | Thu hồi EXECUTE từ PUBLIC / anon cho hàm ngoài 5 hàm trang hóa đơn (cấp lại authenticated nếu đang dùng); default privileges cho hàm | như trên |
 | SEC-008 | LOW | `vercel.json` | Header chống clickjacking / MIME sniffing / referrer / quyền thiết bị / HSTS | Có hiệu lực khi Vercel deploy |
+| SEC-005 | HIGH | `supabase/migrations/20261207000002_force_password_change.sql`, `supabase/functions/_shared/auth.ts`, 35 file pgTAP (tắt cờ cho nhân viên giả lập) | Database coi tài khoản chưa đổi mật khẩu là chưa hoạt động; tắt cờ chỉ khi hash mật khẩu đã đổi (`staff_password_baseline`); Edge Function chặn Admin chưa đổi | Test `0038` 12/12. **Chờ `db push` + deploy lại Edge Function** |
+| SEC-006 | MEDIUM | `src/services/authPassword.ts`, `LoginScreen.tsx`, `tests/auth.test.tsx` | Mật khẩu mới ≥ 6 ký tự (DEC-222) | Có hiệu lực khi deploy frontend |
+| SEC-007 | LOW | `package.json`, `package-lock.json`, `tests/pdf-lib.test.ts` | `jspdf` 4.2.1, `dompurify` 3.5.1 | 0 critical / 0 high |
 | — | — | `supabase/tests/0037_security_hardening.test.sql` | 14 kiểm tra: 7 quét catalog (chặn tái phát) + 7 tấn công thật bằng `authenticated` / `anon` | Pass |
 
 Migration không xóa / sửa dữ liệu, chạy lại nhiều lần an toàn, không đổi giao diện hay nghiệp vụ.
