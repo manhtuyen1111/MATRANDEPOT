@@ -1,4 +1,4 @@
-# 02 — Báo cáo kiểm toán bảo mật (2026-12-07)
+﻿# 02 — Báo cáo kiểm toán bảo mật (2026-12-07)
 
 Phạm vi: `01_SECURITY_AUDIT_SCOPE.md`. Phương pháp: đọc code + quét catalog Postgres + **tấn công thật** trên database
 dựng từ đủ 48 migration (container `public.ecr.aws/supabase/postgres:17.12.0.002` riêng, không đụng project thật), `npm audit`,
@@ -11,7 +11,7 @@ quét secret toàn bộ lịch sử Git. Không ghi giá trị khóa / dữ li�
 | CRITICAL | 1 | 1 | 0 |
 | HIGH | 2 | 2 | 0 |
 | MEDIUM | 2 | 2 | 0 |
-| LOW | 5 | 3 | 2 (+ 7 CVE moderate qua `exceljs`) |
+| LOW | 5 | 4 | 1 (+ 7 CVE moderate qua `exceljs`) |
 | INFO | 4 | 0 | 4 |
 
 > "Đã sửa" ở tầng database = đã có migration `20261207000001_security_hardening.sql` + test; **có hiệu lực trên Supabase sau khi người dùng chạy `supabase db push`**.
@@ -59,7 +59,7 @@ quét secret toàn bộ lịch sử Git. Không ghi giá trị khóa / dữ li�
 ### SEC-009 — LOW — Upload ảnh không ràng buộc đường dẫn
 - Policy `door_photos_upload` / `repair_photos_upload` chỉ kiểm bucket + quyền. Không có policy UPDATE/DELETE nên **không ghi đè / xóa** được ảnh có sẵn; rủi ro: chiếm trước tên file / rác kho. Giới hạn dung lượng + MIME đã đặt ở bucket.
 
-### SEC-010 — LOW — Hàm chỉ-đọc không kiểm nhân viên đang hoạt động
+### SEC-010 — LOW — Hàm chỉ-đọc không kiểm nhân viên đang hoạt động — **ĐÃ SỬA** (migration `20261207000003`, test `0039`)
 - `gate_in_container_conflict`, `receipt_invoice_status` (security definer) — tài khoản đã khóa còn token hợp lệ (≤1 giờ) gọi được, lộ mã hồ sơ / vị trí 1 container. Đề xuất thêm `assert` nhân viên đang hoạt động.
 
 ### SEC-011 — INFO — Edge Function

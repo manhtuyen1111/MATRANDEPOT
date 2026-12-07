@@ -1,4 +1,4 @@
-# 03 — Nhật ký khắc phục
+﻿# 03 — Nhật ký khắc phục
 
 | Mã | Mức | File thay đổi | Giải pháp | Trạng thái |
 |---|---|---|---|---|
@@ -10,6 +10,7 @@
 | SEC-005 | HIGH | `supabase/migrations/20261207000002_force_password_change.sql`, `supabase/functions/_shared/auth.ts`, 35 file pgTAP (tắt cờ cho nhân viên giả lập) | Database coi tài khoản chưa đổi mật khẩu là chưa hoạt động; tắt cờ chỉ khi hash mật khẩu đã đổi (`staff_password_baseline`); Edge Function chặn Admin chưa đổi | Test `0038` 12/12. **Chờ `db push` + deploy lại Edge Function** |
 | SEC-006 | MEDIUM | `src/services/authPassword.ts`, `LoginScreen.tsx`, `tests/auth.test.tsx` | Mật khẩu mới ≥ 6 ký tự (DEC-222) | Có hiệu lực khi deploy frontend |
 | SEC-007 | LOW | `package.json`, `package-lock.json`, `tests/pdf-lib.test.ts` | `jspdf` 4.2.1, `dompurify` 3.5.1 | 0 critical / 0 high |
+| SEC-010 | LOW | `supabase/migrations/20261207000003_readonly_rpc_active_staff.sql`, test `0039` | `gate_in_container_conflict` / `receipt_invoice_status` từ chối người đăng nhập không phải nhân viên đang hoạt động; gọi nội bộ không phiên giữ nguyên | Test `0039` 6/6. **Chờ `db push`** |
 | — | — | `supabase/tests/0037_security_hardening.test.sql` | 14 kiểm tra: 7 quét catalog (chặn tái phát) + 7 tấn công thật bằng `authenticated` / `anon` | Pass |
 
 Migration không xóa / sửa dữ liệu, chạy lại nhiều lần an toàn, không đổi giao diện hay nghiệp vụ.
