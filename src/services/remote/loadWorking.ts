@@ -116,7 +116,7 @@ const NONE: Promise<Row[]> = Promise.resolve([]);
 // Gốc đã tải ở bước đầu (theo trạng thái / thời gian, hoặc theo 1 hồ sơ)
 type Roots = Pick<RawData, 'containers' | 'gateIns' | 'gateOuts' | 'bookings' | 'prepaids' | 'vouchers' | 'txs' | 'receipts' | 'deductions' | 'tickets' | 'lists' | 'feedbacks'>;
 
-async function fetchRaw(client: SupabaseClient, since: string, until: string, payments = true): Promise<RawData> {
+async function fetchRaw(client: SupabaseClient, since: string, until: string, payments = true, activeOnly = false): Promise<RawData> {
   // Chạy theo ĐỢT: truy vấn không phụ thuộc nhau gửi cùng lúc (trước đây ~25 lượt nối tiếp → chậm qua mạng thật)
   const win = (table: string, col: string) => all((a, b) => client.from(table).select('*').gte(col, since).lte(col, until).range(a, b));
   const pay = (q: () => Promise<Row[]>) => (payments ? q() : NONE);
@@ -149,11 +149,18 @@ async function fetchRaw(client: SupabaseClient, since: string, until: string, pa
     containers: merge(contOpen, contWin), gateIns: merge(giOpen, giWin), gateOuts: merge(goOpen, goWin), bookings: bkWin,
     prepaids: merge(ppOpen, ppWin), vouchers: vcWin, txs: merge(txWin, txPending), receipts: rcWin, deductions: ddWin,
     tickets: tkWin, lists: merge(lsOpen, lsWin), feedbacks,
-  }, payments);
+  }, payments, activeOnly ? since : undefined);
 }
 
 // Các đợt sau: hồ sơ liên quan tới gốc. Chỉ tải phần CHƯA có (trước đây tải trùng phần đã có theo thời gian — DEC-178)
-async function expand(client: SupabaseClient, r: Roots, payments: boolean): Promise<RawData> {
+// Cont ĐANG CÓ VIỆC (mở app bước 1 chỉ tải hồ sơ của các cont này): chưa vào bãi / đã cấp, chờ vệ sinh / báo giá / sửa chữa,
+// giám định sau, lệnh Xe nâng, đổi cont, xuất tàu, hoặc vào bãi từ mốc 'since'
+const isActiveContainer = (since: string) => (c: Row): boolean =>
+  c.status !== 'IN_YARD' || c.needs_cleaning || c.needs_quotation || c.needs_repair || c.condition_class === 'W-SURVEY'
+  || (c.forklift_task && c.forklift_task !== 'NONE') || c.allocated_gate_out_id || c.vessel_export_item_id || c.swap_return || c.release_damage
+  || String(c.gate_in_at || '') >= since;
+
+async function expand(client: SupabaseClient, r: Roots, payments: boolean, activeSince?: string): Promise<RawData> {
   const missing = missingIds;
   const { gateOuts, prepaids, lists } = r;
   // DEC-198: cont của lệnh cấp đã ra khỏi bãi (hãng → có phải chụp ảnh cấp vỏ không)
@@ -172,16 +179,18 @@ async function expand(client: SupabaseClient, r: Roots, payments: boolean): Prom
   // 2026-12-07 (mở app nhanh với tồn bãi lớn): chứng từ / giao dịch / phiếu thu Hạ vỏ mang CÙNG MÃ HỒ SƠ với cont
   //   → tải luôn trong đợt này theo mã hồ sơ (trước: 3 đợt nối tiếp chứng từ → giao dịch → phiếu thu).
   //   Các đợt sau vẫn tải bù phần còn thiếu (missing) → không mất dữ liệu nếu có dòng không ghi mã hồ sơ.
-  const codes = missing(containers.map((c) => c.dossier_code), r.tickets, 'dossier_code');
+  // Mở app bước 1: chỉ hồ sơ của cont ĐANG CÓ VIỆC (cont nằm yên trong bãi → tải ngầm ở bước 2)
+  const deep = activeSince ? containers.filter(isActiveContainer(activeSince)) : containers;
+  const codes = missing(deep.map((c) => c.dossier_code), r.tickets, 'dossier_code');
   const [[giById, tkByDossier, works, history, vcByCode, txByCode, rcByCode], [bkById, txByPrepaid, ddByPrepaid, items]] = await Promise.all([
     Promise.all([
-      byIds(client, 'gate_in_orders', 'id', missing(containers.map((c) => c.gate_in_id), r.gateIns)),
+      byIds(client, 'gate_in_orders', 'id', missing(deep.map((c) => c.gate_in_id), r.gateIns)),
       byIds(client, 'k80_tickets', 'dossier_code', codes),
-      byIds(client, 'work_orders', 'container_id', containers.map((c) => c.id)),
-      byIds(client, 'location_history', 'container_id', containers.map((c) => c.id)),
-      payments ? byIds(client, 'vouchers', 'dossier_code', missing(containers.map((c) => c.dossier_code), r.vouchers, 'dossier_code')) : NONE,
-      payments ? byIds(client, 'payment_transactions', 'dossier_code', missing(containers.map((c) => c.dossier_code), r.txs, 'dossier_code')) : NONE,
-      payments ? byIds(client, 'payment_receipts', 'dossier_code', missing(containers.map((c) => c.dossier_code), r.receipts, 'dossier_code')) : NONE,
+      byIds(client, 'work_orders', 'container_id', deep.map((c) => c.id)),
+      byIds(client, 'location_history', 'container_id', deep.map((c) => c.id)),
+      payments ? byIds(client, 'vouchers', 'dossier_code', missing(deep.map((c) => c.dossier_code), r.vouchers, 'dossier_code')) : NONE,
+      payments ? byIds(client, 'payment_transactions', 'dossier_code', missing(deep.map((c) => c.dossier_code), r.txs, 'dossier_code')) : NONE,
+      payments ? byIds(client, 'payment_receipts', 'dossier_code', missing(deep.map((c) => c.dossier_code), r.receipts, 'dossier_code')) : NONE,
     ]),
     indepP,
   ]);
@@ -513,6 +522,8 @@ export interface WorkingSync {
   full(): Promise<DepotState>;
   // catalog: false → dùng lại danh mục đã tải (sau khi lưu nghiệp vụ — nhanh hơn); mặc định tải lại cả danh mục
   refresh(opts?: { catalog?: boolean }): Promise<DepotState>;
+  // Bước 2 của mở app (tải ngầm phần còn lại) — null khi không có / đã xong
+  background(): Promise<DepotState> | null;
 }
 
 export function createWorkingSync(client: SupabaseClient, me: StaffSession): WorkingSync {
@@ -531,23 +542,49 @@ export function createWorkingSync(client: SupabaseClient, me: StaffSession): Wor
     return buildState(base, r);
   };
 
-  // 2026-12-06 (mở app nhanh hơn): mốc giờ máy chủ + dữ liệu làm việc + danh mục tải SONG SONG (trước: 3 lượt nối tiếp).
-  //   An toàn đồng bộ: refresh() lấy chồng OVERLAP_MS (1 phút) trước mốc → thay đổi xảy ra trong lúc tải vẫn được lấy lại.
-  const full = async () => {
+  // Các lần đồng bộ chạy LẦN LƯỢT (refresh sửa thẳng vào raw — 2 lần chồng nhau / bước tải ngầm thay raw giữa chừng sẽ mất dữ liệu)
+  let lock: Promise<unknown> = Promise.resolve();
+  const serial = <T,>(fn: () => Promise<T>): Promise<T> => {
+    const p = lock.then(fn, fn);
+    lock = p.catch(() => undefined);
+    return p;
+  };
+  let pending: Promise<DepotState> | null = null;
+
+  // 2026-12-07 MỞ APP 2 BƯỚC (tồn bãi lớn — thử 3.000 cont: ~20 MB, 4,8 giây):
+  //   Bước 1 (chờ): cont còn trong bãi + việc đang dở + hồ sơ 2 ngày gần nhất; hồ sơ (chứng từ / phiếu thu / K80 / lịch sử)
+  //     chỉ của cont ĐANG CÓ VIỆC (activeOnly) → mở app nhanh.
+  //   Bước 2 (ngầm): tải đủ như cũ (90 ngày + hồ sơ mọi cont tồn) → thay raw rồi refresh từ mốc lúc bắt đầu bước 2
+  //     → thao tác của người dùng trong lúc tải ngầm không bị mất. Quy tắc chặn cấp vỏ chỉ dùng cột của cont (releaseBlocker).
+  const fullNow = async (): Promise<DepotState> => {
     const t0 = performance.now();
-    const [now, r, base] = await Promise.all([serverNow(), fetchRaw(client, windowStart(), FAR, seesPayments(me)), loadCatalogState(client, me)]);
+    const quickSince = new Date(Date.now() - 2 * 86_400_000).toISOString();
+    const [now, r, base] = await Promise.all([serverNow(), fetchRaw(client, quickSince, FAR, seesPayments(me), true), loadCatalogState(client, me)]);
     const t1 = performance.now();
     cursor = now;
     raw = r;
     catalog = base;
     const state = buildState(base, r);
     // Đo mở app (xem ở F12 → Console): thời gian tải qua mạng / ghép dữ liệu trên máy
-    console.info(`[MỞ APP] tải ${Math.round(t1 - t0)} ms (${r.containers.length} cont, ${r.gateIns.length} lượt hạ vỏ, ${r.receipts.length} phiếu thu) · ghép ${Math.round(performance.now() - t1)} ms`);
+    console.info(`[MỞ APP] bước 1: tải ${Math.round(t1 - t0)} ms (${r.containers.length} cont, ${r.gateIns.length} lượt hạ vỏ, ${r.receipts.length} phiếu thu) · ghép ${Math.round(performance.now() - t1)} ms`);
+    const job = (async () => {
+      const t2 = performance.now();
+      const [at, r2] = await Promise.all([serverNow(), fetchRaw(client, windowStart(), FAR, seesPayments(me))]);
+      return serial(async () => {
+        raw = r2;
+        cursor = at; // refresh lấy lại mọi thay đổi từ lúc bắt đầu bước 2
+        const s = await refreshNow({ catalog: false });
+        console.info(`[MỞ APP] bước 2 (ngầm): ${Math.round(performance.now() - t2)} ms (${r2.containers.length} cont, ${r2.gateIns.length} lượt hạ vỏ, ${r2.receipts.length} phiếu thu)`);
+        return s;
+      });
+    })();
+    pending = job;
+    job.catch(() => undefined).finally(() => { if (pending === job) pending = null; });
     return state;
   };
 
-  const refresh = async (opts: { catalog?: boolean } = {}) => {
-    if (!raw) return full();
+  const refreshNow = async (opts: { catalog?: boolean } = {}): Promise<DepotState> => {
+    if (!raw) return fullNow();
     const r = raw;
     // Mốc mới lấy song song với truy vấn (bớt 1 lượt chờ mạng) — OVERLAP_MS bù độ lệch vài trăm ms
     const after = new Date(new Date(cursor).getTime() - OVERLAP_MS).toISOString();
@@ -576,7 +613,11 @@ export function createWorkingSync(client: SupabaseClient, me: StaffSession): Wor
     return build(r, opts.catalog ?? true);
   };
 
-  return { full, refresh };
+  return {
+    full: () => serial(fullNow),
+    refresh: (opts) => serial(() => refreshNow(opts)),
+    background: () => pending,
+  };
 }
 
 // ============================================================================

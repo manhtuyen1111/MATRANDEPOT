@@ -35,11 +35,26 @@ export const RemoteApp: React.FC = () => {
   const [busy, setBusy] = useState(false);
   const [reloading, setReloading] = useState(false); // bấm Tải lại → thanh chạy trên cùng
   const [syncError, setSyncError] = useState<{ message: string; reloaded: boolean } | null>(null);
+  const [bgLoading, setBgLoading] = useState(false); // mở app bước 2: đang tải ngầm hồ sơ cont nằm yên trong bãi
   const [offline, setOffline] = useState(isOffline());
   const queue = useRef<RemoteOp[]>([]);
   const running = useRef(false);
   const meRef = useRef<StaffSession | null>(null);
   const syncRef = useRef<WorkingSync | null>(null); // N8: mở app tải đủ, sau đó chỉ tải phần thay đổi
+
+  // Mở app bước 2 (tải ngầm): xong thì thay dữ liệu màn hình — trừ khi đang có thao tác chờ lưu
+  // (vòng lưu kế tiếp tự lấy dữ liệu đã đủ, không ghi đè thao tác vừa bấm — DEC-160)
+  const watchBackground = useCallback(() => {
+    const job = syncRef.current?.background();
+    if (!job) return;
+    setBgLoading(true);
+    job
+      .then((state) => {
+        if (!running.current && !queue.current.length) setPhase((p) => (p.kind === 'ready' ? { ...p, state } : p));
+      })
+      .catch((err) => console.warn('[MỞ APP] bước 2 lỗi — sẽ lấy lại ở lần đồng bộ sau', err))
+      .finally(() => setBgLoading(false));
+  }, []);
 
   const refresh = useCallback(async () => {
     try {
@@ -50,10 +65,11 @@ export const RemoteApp: React.FC = () => {
       setPhase({ kind: 'loading', step: `Xin chào ${me.fullName} — đang tải dữ liệu bãi…` });
       syncRef.current = createWorkingSync(client, me);
       setPhase({ kind: 'ready', me, state: await syncRef.current.full() });
+      watchBackground();
     } catch (err) {
       setPhase({ kind: 'signedOut', error: err instanceof Error ? err.message : 'Không tải được phiên đăng nhập.' });
     }
-  }, [client]);
+  }, [client, watchBackground]);
 
   // Tải lại dữ liệu thật (giữ phiên): sau mỗi lần lưu và theo lịch chỉ lấy phần thay đổi; bấm Tải lại → tải đủ
   const reloadData = useCallback(async (mode: 'delta' | 'full' = 'delta') => {
@@ -61,7 +77,8 @@ export const RemoteApp: React.FC = () => {
     if (!sync) return;
     const state = mode === 'full' ? await sync.full() : await sync.refresh();
     setPhase((p) => (p.kind === 'ready' ? { ...p, state } : p));
-  }, []);
+    if (mode === 'full') watchBackground();
+  }, [watchBackground]);
 
   // Chạy hàng chờ ghi: lần lượt, dừng ở lỗi đầu tiên (các thao tác sau có thể phụ thuộc thao tác lỗi)
   const flush = useCallback(async () => {
@@ -230,6 +247,7 @@ export const RemoteApp: React.FC = () => {
       />
       <SavingIndicator active={busy} />
       <StatusPill active={reloading && !busy} label="Đang tải lại dữ liệu…" />
+      <StatusPill active={bgLoading && !reloading && !busy} label="Đang tải thêm hồ sơ…" />
       {offline && (
         <div className="fixed inset-x-0 bottom-0 z-[70] bg-danger-bg px-4 py-2 text-center text-sm font-semibold text-danger-fg" role="alert" data-testid="offline-banner">
           Mất kết nối mạng — thao tác sẽ không được lưu. Có mạng lại, dữ liệu tự tải lại.
