@@ -96,7 +96,7 @@ describe('Màn đăng nhập / đổi mật khẩu (giao diện)', () => {
     const s = createInitialState();
     const remote = { fullName: 'Lê Văn Tuấn', username: 'tuan.lv', onSignOut: () => {}, onChangePassword: () => {}, onReload: () => {} };
     const menu = renderToString(<AccountMenu currentUser={s.currentUser} remote={remote} defaultOpen />).replace(/<!-- -->/g, '');
-    expect(menu).toContain('Thông tin nhân viên');
+    expect(menu).toContain('Hồ sơ nhân sự');
     expect(menu).toContain('data-testid="session-user"');
     expect(menu).toContain('Lê Văn Tuấn');
     expect(menu).toContain('data-testid="reload-data"');

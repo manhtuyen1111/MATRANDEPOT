@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Database, Download, IdCard, KeyRound, LogOut, RefreshCw, ShieldCheck, Smartphone, UserCheck, X } from 'lucide-react';
+import { CircleUserRound, Database, Download, IdCard, KeyRound, LogOut, RefreshCw, Smartphone, UserCheck, X } from 'lucide-react';
 import { promptInstall, useInstallOption } from '../lib/pwa';
 import { ROLE_LABELS, STAFF_GENDER_LABELS, StaffUser } from '../types/depot';
 
@@ -34,18 +34,20 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({ currentUser, remote, d
         onClick={() => setOpen((v) => !v)}
         aria-label="Quản trị hệ thống"
         aria-expanded={open}
-        title="Quản trị hệ thống"
-        className={`flex h-8 w-8 items-center justify-center rounded-md border ${open ? 'border-navy-900 bg-navy-900 text-white' : 'border-line bg-white text-ink-muted hover:bg-navy-50'}`}
+        title="Hồ sơ nhân sự — tài khoản của bạn"
+        className={`inline-flex h-8 items-center gap-1 rounded-md border px-2 font-semibold ${open ? 'border-navy-900 bg-navy-900 text-white' : 'border-line-strong bg-navy-50 text-navy-700 hover:bg-navy-50'}`}
         data-testid="account-menu"
       >
-        <ShieldCheck className="h-4 w-4" />
+        {/* 2026-12-07 (người dùng): icon người + chữ ngắn "Hồ sơ" để biết đây là khu vực hồ sơ nhân sự */}
+        <CircleUserRound className="h-4 w-4" />
+        <span>Hồ sơ</span>
       </button>
       {open && (
         <>
           <button type="button" aria-label="Đóng menu quản trị" className="fixed inset-0 z-30 cursor-default" onClick={() => setOpen(false)} />
           <div role="menu" className="absolute right-0 top-full z-40 mt-1 w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-line bg-white p-1.5 shadow-xl" data-testid="account-menu-panel">
             <div className="rounded-md bg-canvas px-3 py-2.5" data-testid="session-user">
-              <p className="text-[10px] font-bold uppercase tracking-wide text-ink-muted">Thông tin nhân viên</p>
+              <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-ink-muted"><CircleUserRound className="h-3.5 w-3.5" />Hồ sơ nhân sự</p>
               {remote ? (
                 <>
                   <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-ink">
