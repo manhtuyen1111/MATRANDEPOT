@@ -578,7 +578,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
         <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-line bg-white px-3 py-2 sm:px-4">
           <div className="flex min-w-0 items-center gap-2">
             {/* 2026-12-06 (người dùng): mobile không có nút ☰ — chỉ thao tác bằng bottomnav (còn ☰ khi vai trò không có màn mobile) */}
-            <button type="button" onClick={() => setDrawerOpen(true)} aria-label="Mở menu" className={`shrink-0 rounded-md border border-line p-1.5 text-ink-muted lg:hidden ${mobileItems.length ? '!hidden' : ''}`}>
+            <button type="button" onClick={() => setDrawerOpen(true)} aria-label="Mở menu" className={`shrink-0 rounded-md border border-line p-1.5 text-ink-muted lg:hidden`}>
               <Menu className="h-4 w-4" />
             </button>
             <p className={`truncate text-xs text-ink-muted ${(mobileHomeGroup && homeGroup !== mobileHomeGroup.key) || (isForkliftMenu(activeMenu) && xnSub) ? 'hidden lg:block' : ''}`}>
