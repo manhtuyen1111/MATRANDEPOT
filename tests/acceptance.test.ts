@@ -3279,3 +3279,27 @@ describe('Người dùng 2026-12-06: cont vừa cấp ra phát hiện hư khi Gi
     expect(m.stockContainerFor(s, 'TCLU0000001')).toBeUndefined();
   });
 });
+
+// DEC-223: Giám định Hạ vỏ gõ số cont thuộc danh sách NHẬP TÀU chưa giám định → chuyển sang Nhập tàu, không tạo HV-
+import { createVesselList as createVesselList223, pendingVesselImportFor } from '../src/services/vessel';
+describe('DEC-223: Hạ vỏ nhận cont Nhập tàu', () => {
+  const setup = () => createVesselList223(as(createInitialState(), 'usr-office'), {
+    mode: 'NHAP_TAU', vesselName: 'Ever Gentle', plannedAt: new Date().toISOString(), truckNos: ['15C-111.11'], shippingLineCode: 'MAERSK',
+    importItems: [{ containerNo: 'TCLU1234567', size: '40', type: 'HC' }],
+  }).state;
+
+  it('Tìm thấy cont trong danh sách Nhập tàu đang mở', () => {
+    const s = setup();
+    const hit = pendingVesselImportFor(s, 'tclu1234567');
+    expect(hit?.list.vesselName.toUpperCase()).toBe('EVER GENTLE');
+    expect(hit?.item.containerNo).toBe('TCLU1234567');
+    expect(pendingVesselImportFor(s, 'MSKU7654321')).toBeUndefined();
+    expect(pendingVesselImportFor(s, 'TCLU12')).toBeUndefined();
+  });
+
+  it('Không tạo hồ sơ Hạ vỏ cho cont Nhập tàu; cont khác vẫn Hạ vỏ bình thường', () => {
+    const s = setup();
+    expect(() => fieldStep(s, { initialContainerHint: 'TCLU1234567' })).toThrow(/NHẬP TÀU/);
+    expect(fieldStep(s, { initialContainerHint: 'MSKU7654321' }).gateInOrders.length).toBe(s.gateInOrders.length + 1);
+  });
+});

@@ -657,7 +657,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
           {activeMenu === 'TON_VO' && (
             <YardFeature state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} onOpenK80Ticket={setActiveK80Ticket} onOpenReceipt={openReceipt} />
           )}
-          {(activeMenu === 'GD_HA_VO' || activeMenu === 'GD_CAP_VO') && <InspectorHaVoMobile key={activeMenu} intent={gdIntent} openNewKey={activeMenu === 'GD_HA_VO' ? gdNewKey : undefined} section={activeMenu === 'GD_CAP_VO' ? 'CAP_VO' : 'HA_VO'} state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />}
+          {(activeMenu === 'GD_HA_VO' || activeMenu === 'GD_CAP_VO') && <InspectorHaVoMobile key={activeMenu} intent={gdIntent} onOpenVessel={(no) => { setVesselFocus(no); selectMenu('GD_NHAP_TAU'); }} openNewKey={activeMenu === 'GD_HA_VO' ? gdNewKey : undefined} section={activeMenu === 'GD_CAP_VO' ? 'CAP_VO' : 'HA_VO'} state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />}
           {activeMenu === 'VP_HA_VO' && (
             <OfficeHaVoWorkspace state={state} onUpdateState={handleUpdateState} onOpenK80Ticket={setActiveK80Ticket} onOpenDossier={setActiveDossierCode} />
           )}

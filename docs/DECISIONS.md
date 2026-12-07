@@ -1527,6 +1527,11 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-223 — Giám định Hạ vỏ gõ số cont thuộc NHẬP TÀU → chuyển sang Nhập tàu
+
+- Trạng thái: CONFIRMED (2026-12-07, người dùng: "Khi nhập tàu mà Giám định tiến hành Hạ vỏ như bình thường, thì khi đánh số cont vào sẽ ra thông tin và Nhập tàu bình thường" — chọn: tự chuyển sang Nhập tàu).
+- Màn Giám định → Hạ vỏ, bước 1: số cont có trong danh sách NHẬP TÀU đang mở, chưa giám định (`pendingVesselImportFor`, `src/services/vessel.ts`) → hiện khung **Nhập tàu** (tên tàu, size/type) thay các ô Hạ vỏ + nút **GIÁM ĐỊNH NHẬP TÀU** mở màn Giám định Nhập tàu chọn sẵn cont (luồng DEC-069: mã NT-, không thu phí, không K80).
+- `recordGateInFieldStep` từ chối tạo HV- cho cont này. Cont đã giám định Nhập tàu / danh sách đã duyệt → Hạ vỏ như thường.
 ### DEC-222 — Mật khẩu tối thiểu 6 ký tự + bắt đổi mật khẩu lần đầu kiểm ở database (kiểm toán bảo mật)
 
 - Trạng thái: CONFIRMED (2026-12-07, người dùng). Thay phần "bao nhiêu ký tự cũng được" của DEC-143 / DEC-153.

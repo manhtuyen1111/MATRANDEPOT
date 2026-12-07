@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { surveyCatalogOf } from '../../services/damageSteps';
 import { completeRackInspection, deleteGateInFieldRecord, recordGateInFieldStep, recordReleasePhotos, reinspectStockContainer } from '../../services/api';
 import { stockContainerFor } from '../../services/stockReinspection';
+import { pendingVesselImportFor } from '../../services/vessel';
 import { EMPTY_INSPECTION, InspectionFields, InspectionValue, inspectionRemarks, isInspectionComplete } from '../../components/InspectionFields';
 import { fabCls, ContainerNo, LocationText, linkCls, PhotoGallery, QUEUE_PAGE_SIZE } from '../../components/shared';
 import { EeirMoveLine } from '../../components/EeirMoveLine';
@@ -12,7 +13,7 @@ import { ContainerScanner } from '../../components/ContainerScanner';
 import { PhotoThumbs } from '../../components/EeirSurveyFields';
 import { InspectionHistoryList, MoveBox } from './InspectionHistoryList';
 import { matchContainerNo } from '../../services/containerSearch';
-import { ConditionBadge, Pager, secondaryBtn, usePageSize } from '../../components/shared';
+import { ConditionBadge, Pager, primaryBtn, secondaryBtn, usePageSize } from '../../components/shared';
 import { ReleasePhotoQueue } from './ReleasePhotoQueue';
 import type { InspectorIntent } from './InspectorQuickPanel';
 import { pendingReleasePhotos, RELEASE_PHOTO_MAX, RELEASE_PHOTO_MIN, releaseContainerOf } from '../../services/releasePhoto';
@@ -51,6 +52,7 @@ interface Props {
   state: DepotState;
   onUpdateState: (next: DepotState) => void;
   onOpenDossier?: (masterDossierCode: string) => void;
+  onOpenVessel?: (containerNo: string) => void; // DEC-223: cont thuộc Nhập tàu → mở màn Giám định Nhập tàu chọn sẵn cont
   intent?: InspectorIntent; // ô tìm cont ở màn Giám định → mở đúng việc (chụp Gate Out / giám định sau / hạ vỏ mới)
   openNewKey?: number; // đổi giá trị → mở Giám định mới GATE IN (nút + ở màn ngoài Giám định)
   section?: 'HA_VO' | 'CAP_VO'; // 2026-12-05: Giám định tách 2 màn — Hạ vỏ (Đã giám định | Giám định sau) / Cấp vỏ
@@ -67,6 +69,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
   section,
   openNewKey,
   intent,
+  onOpenVessel,
 }) => {
   // Danh sách màn hình chờ của Giám định — Hạ vỏ:
   // Cont nào Văn phòng đã thực hiện tác nghiệp xác nhận rồi (GATE_IN_OK) sẽ tự động ẩn, không hiển thị ở màn hình chờ của Giám định nữa.
@@ -161,6 +164,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
   // GATE OUT (gộp Giám định Cấp vỏ — DEC-198, người dùng 2026-12-05): cont Xe nâng đã cấp → chụp ảnh cấp vỏ
   const releaseQueue = pendingReleasePhotos(state);
   const [move, setMove] = useState<'IN' | 'OUT'>('IN');
+  const vesselHit = move === 'IN' && !stockCont ? pendingVesselImportFor(state, containerNo) : undefined; // DEC-223
   const [outPhotos, setOutPhotos] = useState<string[]>([]);
   const [outCamera, setOutCamera] = useState(false);
   const outOrder = move === 'OUT' ? releaseQueue.find((o) => o.containerNo === containerNo) : undefined;
@@ -780,6 +784,21 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
 
                 {/* DEC-220 + người dùng 2026-12-06: cont ĐANG TỒN BÃI → hiện đủ thông tin trong bãi, bấm TIẾP TỤC luôn
                     (không chọn HÃNG TÀU / MOVETYPE / TIẾN TRÌNH — lấy theo cont; ảnh + kết quả gộp vào hồ sơ đang tồn) */}
+                {/* DEC-223: cont thuộc NHẬP TÀU chưa giám định → chuyển sang Nhập tàu (không tạo HV-, không thu phí) */}
+                {vesselHit && (
+                  <div className="space-y-2 rounded-lg border-2 border-navy-900 bg-white p-3" data-testid="inspector-vessel-import">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-lg font-black text-ink">{vesselHit.item.containerNo}</span>
+                      <span className="ml-auto rounded bg-canvas px-1.5 py-0.5 text-[10px] font-bold uppercase text-ink-muted">Nhập tàu</span>
+                    </div>
+                    <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+                      <dt className="text-ink-muted">Tàu</dt><dd className="font-semibold text-ink">{vesselHit.list.vesselName}</dd>
+                      <dt className="text-ink-muted">Size / Type</dt><dd className="font-semibold text-ink">{vesselHit.item.size}{vesselHit.item.type}</dd>
+                    </dl>
+                    <p className="text-[11px] text-ink-muted">Cont có trong danh sách NHẬP TÀU — giám định theo Nhập tàu (không tạo hồ sơ Hạ vỏ, không thu phí).</p>
+                    <button type="button" className={primaryBtn + ' w-full'} data-testid="inspector-open-vessel" onClick={() => { stopCameraStream(); setActiveKey(null); onOpenVessel?.(vesselHit.item.containerNo); }}>GIÁM ĐỊNH NHẬP TÀU</button>
+                  </div>
+                )}
                 {move === 'IN' && stockCont && (
                   <div className="space-y-2 rounded-lg border-2 border-navy-900 bg-white p-3" data-testid="inspector-stock-merge">
                     <div className="flex items-center gap-2">
@@ -818,7 +837,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                   </div>
                 )}
 
-                {!(move === 'IN' && stockCont) && (<>
+                {!(move === 'IN' && stockCont) && !vesselHit && (<>
                 {/* MoveType như app giám định: GATE IN (giám định hạ vỏ) | GATE OUT (chụp ảnh cấp vỏ) */}
                 <div className="space-y-1.5 rounded-lg border border-line bg-white p-3">
                   <span className="block text-xs font-bold text-ink">MOVETYPE *</span>
@@ -926,6 +945,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                 <button
                   type="button"
                   data-testid="inspector-info-next"
+                  hidden={Boolean(vesselHit)}
                   disabled={move === 'IN' && stockCont ? false : move === 'OUT' ? !outOrder : !lineCode || !contNoOk || !mode || (surveyMode && mode === 'DIRECT' && !survey.size)}
                   onClick={() => {
                     stopCameraStream();

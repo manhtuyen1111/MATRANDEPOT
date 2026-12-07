@@ -565,6 +565,17 @@ export function openVesselLists(state: DepotState, mode: VesselMode): VesselList
   return (state.vesselLists || []).filter((l) => l.mode === mode && l.status === 'OPEN');
 }
 
+// DEC-223: cont có trong danh sách NHẬP TÀU đang mở, chưa giám định → Hạ vỏ phải chuyển sang Nhập tàu (không tạo HV-)
+export function pendingVesselImportFor(state: DepotState, containerNo: string): { list: VesselList; item: VesselListItem } | undefined {
+  const no = (containerNo || '').trim().toUpperCase();
+  if (!/^[A-Z]{4}\d{7}$/.test(no)) return undefined;
+  for (const list of openVesselLists(state, 'NHAP_TAU')) {
+    const item = list.items.find((i) => i.containerNo === no && vesselStepInfo(state, 'NT_INSPECT', i).status === 'TODO');
+    if (item) return { list, item };
+  }
+  return undefined;
+}
+
 // Đọc danh sách NHẬP TÀU dán từ Excel / gõ tay: mỗi dòng "SỐ CONT  SIZE  TYPE" (tab, dấu phẩy, khoảng trắng; "40HC" cũng được)
 export function parseVesselImportText(
   state: DepotState,

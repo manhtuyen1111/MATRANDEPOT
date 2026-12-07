@@ -33,7 +33,7 @@ import { withCatalogCodes } from './catalogCodes'; // DEC-219
 import { addYardEvent } from './yardEvents'; // DEC-221
 import { DepotState, hasRolePermission } from './depotStore';
 import { allocateCode } from './codes';
-import { markVesselImportPlaced } from './vessel';
+import { markVesselImportPlaced, pendingVesselImportFor } from './vessel';
 import { resolveStuffing } from './stuffing';
 import { ASSIGNABLE_ROLES } from './permissions';
 import { carrierBookingProblem } from './carriers/registry';
@@ -161,6 +161,9 @@ export function recordGateInFieldStep(
   if (!input.doorPhotoUrl?.trim()) {
     throw new Error('Bắt buộc phải chụp 1 ảnh cửa container nhìn rõ số container.');
   }
+  // DEC-223: cont thuộc danh sách NHẬP TÀU chưa giám định → giám định theo Nhập tàu, không tạo hồ sơ Hạ vỏ
+  const vesselHit = pendingVesselImportFor(state, input.initialContainerHint || '');
+  if (vesselHit) throw new Error(`Container ${vesselHit.item.containerNo} thuộc NHẬP TÀU ${vesselHit.list.vesselName} — giám định ở màn Nhập tàu.`);
   // DEC-147: W-SURVEY (LÊN KỆ) thay ô tích HẠ KỆ GIÁM ĐỊNH (DEC-109) — chỉ cần ảnh + Vệ sinh
   const deferred = input.conditionClass === CONDITION_DEFERRED;
   const lineCode = input.shippingLineCode?.trim();
