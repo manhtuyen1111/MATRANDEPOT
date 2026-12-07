@@ -184,7 +184,7 @@ export const OfficeHaVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateStat
       <Feedback error={error} success={success} onClose={() => (setError(null), setSuccess(null))} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <SectionCard
-          className="lg:sticky lg:top-16 lg:col-span-3 lg:self-start"
+          className="lg:sticky lg:top-16 lg:col-span-4 lg:self-start"
           title="Hàng chờ Hạ vỏ"
           icon={<ClipboardList className="h-4 w-4 text-ink-muted" />}
           right={<span className="rounded bg-navy-900 px-2 py-0.5 text-[11px] font-bold text-white">{pendingOrders.length}</span>}
@@ -195,24 +195,26 @@ export const OfficeHaVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateStat
             // DEC-212: điện thoại — hàng chờ là dải thẻ kéo ngang (form xử lý ngay bên dưới, không phải kéo xuống); máy tính — cột trái
             <ul className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:mx-0 lg:block lg:max-h-[calc(100vh-12rem)] lg:space-y-1 lg:overflow-y-auto lg:px-0 lg:pb-0">
               {pendingOrders.map((o) => (
-                <li key={o.id} className="w-56 shrink-0 lg:w-auto">
-
+                <li key={o.id} className="w-80 shrink-0 lg:w-auto">
+                  {/* 2026-12-07 (người dùng): lưới 2 dòng
+                        Số cont (to)                         | Trạng thái (AV / DAMAGE / GIÁM ĐỊNH SAU)
+                        Mã hồ sơ (xám) | Thời gian vào bãi    | CHỜ THANH TOÁN */}
                   <button
                     type="button"
                     onClick={() => selectOrder(o)}
-                    className={`flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-left text-xs ${
+                    className={`grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-0.5 rounded-lg border px-2.5 py-2 text-left text-xs ${
                       order?.id === o.id ? 'border-navy-900 bg-navy-50' : 'border-line hover:bg-canvas'
                     }`}
                   >
-                    <span className="min-w-0">
-                      {/* 2026-12-07: số cont to bên trên, mã hồ sơ xám bên dưới */}
-                      <span className="block truncate font-mono text-base font-black text-ink">{o.containerNo || o.initialContainerHint || 'Chưa có số cont'}</span>
-                      <span className="block whitespace-nowrap font-mono text-[11px] text-ink-muted">{o.masterDossierCode} · {formatViTime(o.fieldRecordedAt).slice(11, 16)}</span>
+                    <span className="truncate font-mono text-base font-black leading-tight text-ink">{o.containerNo || o.initialContainerHint || 'Chưa có số cont'}</span>
+                    {/* W-SURVEY / hạ kệ giám định: chỉ hiện GIÁM ĐỊNH SAU */}
+                    <span className="justify-self-end"><ConditionBadge condition={o.toInspectionRack ? 'W-SURVEY' : o.conditionClass} /></span>
+                    <span className="flex min-w-0 items-center gap-2 font-mono text-[11px] text-ink-muted">
+                      <span className="whitespace-nowrap">{o.masterDossierCode}</span>
+                      <span className="truncate" title="Thời gian vào bãi">{formatViTime(o.fieldRecordedAt)}</span>
                     </span>
-                    <span className="text-right">
-                      {/* W-SURVEY / hạ kệ giám định: chỉ hiện GIÁM ĐỊNH SAU */}
-                      <ConditionBadge condition={o.toInspectionRack ? 'W-SURVEY' : o.conditionClass} />
-                      {o.status === 'PAYMENT_PENDING' && <span className="text-[10px] text-amber-700">Chờ thanh toán</span>}
+                    <span className="justify-self-end">
+                      {o.status === 'PAYMENT_PENDING' && <span className="whitespace-nowrap rounded bg-warn-bg px-1.5 py-0.5 text-[10px] font-bold text-amber-800">CHỜ THANH TOÁN</span>}
                     </span>
                   </button>
                 </li>
@@ -221,7 +223,7 @@ export const OfficeHaVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateStat
           )}
         </SectionCard>
 
-        <div className="space-y-4 lg:col-span-9">
+        <div className="space-y-4 lg:col-span-8">
           {!order ? (
             <div className="rounded-lg border border-line bg-white py-12 text-center text-xs text-ink-muted">
               Tất cả hồ sơ Hạ vỏ đã được xử lý.
