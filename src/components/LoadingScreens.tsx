@@ -24,18 +24,33 @@ const Spinner: React.FC<{ className?: string }> = ({ className = 'h-5 w-5 border
   <span className={`inline-block animate-[spin_1.4s_linear_infinite] rounded-full border-2 ${className}`} aria-hidden="true" />
 );
 
-export const AppLoading: React.FC<{ step?: string }> = ({ step = 'Đang tải dữ liệu…' }) => (
-  <div className="flex min-h-screen flex-col items-center justify-center gap-5 bg-canvas px-4" role="status" data-testid="app-loading">
-    <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-navy-900 text-xl font-black text-white shadow-[0_8px_32px_rgba(11,37,69,0.16)]">M</div>
-    <div className="text-center">
-      <p className="text-base font-extrabold text-ink">MATRAN DEPOT</p>
-      <p className="mt-2 flex items-center justify-center gap-2 text-sm text-ink-muted">
-        <Spinner className="h-4 w-4 border-line-strong border-t-navy-700" />
-        {step}
-      </p>
+// Số giây kể từ lúc mở trang (performance.now) — đếm liền mạch từ màn chờ tĩnh (index.html, public/boot.js) sang màn chờ React
+const pageSeconds = () => Math.floor((typeof performance !== 'undefined' ? performance.now() : 0) / 1000);
+function useElapsedSeconds(): number {
+  const [sec, setSec] = React.useState(pageSeconds);
+  React.useEffect(() => {
+    const t = setInterval(() => setSec(pageSeconds()), 250);
+    return () => clearInterval(t);
+  }, []);
+  return sec;
+}
+
+export const AppLoading: React.FC<{ step?: string }> = ({ step = 'Đang tải dữ liệu…' }) => {
+  const sec = useElapsedSeconds();
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center gap-5 bg-canvas px-4" role="status" data-testid="app-loading">
+      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-navy-900 text-xl font-black text-white shadow-[0_8px_32px_rgba(11,37,69,0.16)]">M</div>
+      <div className="text-center">
+        <p className="text-base font-extrabold text-ink">MATRAN DEPOT</p>
+        <p className="mt-2 flex items-center justify-center gap-2 text-sm text-ink-muted">
+          <Spinner className="h-4 w-4 border-line-strong border-t-navy-700" />
+          {step}
+        </p>
+        <p className="mt-1.5 font-mono text-xs tabular-nums text-ink-muted" data-testid="app-loading-seconds">{sec} giây</p>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export const ScreenLoading: React.FC = () => {
   const visible = useDelayed(true);

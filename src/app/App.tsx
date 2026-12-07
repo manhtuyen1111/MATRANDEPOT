@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import React, { lazy, startTransition, Suspense, useEffect, useMemo, useState } from 'react';
 import {
   Boxes,
   Building2,
@@ -387,9 +387,10 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
     setPrefs(next);
     writePrefs(next);
   };
+  // Chuyển màn mượt: đóng menu ngay, đổi màn trong startTransition → màn chưa tải xong thì giữ màn cũ (không nháy khung trống)
   const selectMenu = (id: WorkspaceMenuId) => {
-    setActiveMenu(id);
     setDrawerOpen(false);
+    startTransition(() => setActiveMenu(id));
   };
 
   // Khung mobile theo MNR-V3 (2026-12-05): nút nổi cho các việc HIỆN TRƯỜNG vai trò được làm
@@ -653,6 +654,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
           {!mobileHomeGroup && mobileItems.some((m) => m.top === activeGroup?.key) && <MobileSubTabs items={subTabs} active={activeMenu} onSelect={(id) => selectMenu(id as WorkspaceMenuId)} />}
           <div className={mobileHomeGroup && homeGroup === mobileHomeGroup.key ? 'hidden' : undefined}>
           <Suspense fallback={<ScreenLoading />}>
+          <div key={activeMenu} className="screen-enter">
           {activeMenu === 'DIEU_HANH' && <OperationsBoard state={state} onOpenMenu={(id) => { if (HOME_GROUPS.some((k) => MENU.find((g) => g.key === k)?.items.some((i) => i.id === id))) setHomeGroup(null); selectMenu(id); }} onOpenDossier={setActiveDossierCode} />}
           {activeMenu === 'TON_VO' && (
             <YardFeature state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} onOpenK80Ticket={setActiveK80Ticket} onOpenReceipt={openReceipt} />
@@ -709,6 +711,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
           {activeMenu === 'DM_DATABASE' && <DatabaseHealthWorkspace onAlertCount={setDbAlerts} />}
           {activeMenu === 'DM_EDI' && <EdiWorkspace state={state} onOpenDossier={setActiveDossierCode} />}
           {CATALOG_TABS[activeMenu] &&<MasterCatalogWorkspace state={state} onUpdateState={handleUpdateState} tab={CATALOG_TABS[activeMenu]} />}
+          </div>
           </Suspense>
           </div>
         </main>

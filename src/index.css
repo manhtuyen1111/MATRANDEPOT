@@ -216,3 +216,8 @@ html, body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+/* Chuyển màn mượt (2026-12-07): màn mới hiện dần 160 ms; người dùng tắt hiệu ứng trong hệ điều hành → không chạy */
+.screen-enter { animation: screen-enter 160ms ease-out both; }
+@keyframes screen-enter { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .screen-enter { animation: none; } }
