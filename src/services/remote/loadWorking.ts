@@ -122,7 +122,25 @@ const NONE: Promise<Row[]> = Promise.resolve([]);
 // Gốc đã tải ở bước đầu (theo trạng thái / thời gian, hoặc theo 1 hồ sơ)
 type Roots = Pick<RawData, 'containers' | 'gateIns' | 'gateOuts' | 'bookings' | 'prepaids' | 'vouchers' | 'txs' | 'receipts' | 'deductions' | 'tickets' | 'lists' | 'feedbacks'>;
 
+// Mở app bước 1 trong 1 lượt gọi (migration 20261207000007 — cùng dữ liệu với fetchRaw activeOnly, RLS như đọc bảng).
+// Chưa db push / lỗi → null → app tải theo cách cũ (không kẹt màn chờ).
+const RAW_KEYS: (keyof RawData)[] = ['containers', 'gateIns', 'gateOuts', 'bookings', 'prepaids', 'vouchers', 'txs', 'receipts', 'deductions',
+  'prints', 'groups', 'groupItems', 'fees', 'tickets', 'works', 'members', 'history', 'lists', 'items', 'feedbacks'];
+async function fetchSnapshot(client: SupabaseClient, since: string, payments: boolean): Promise<RawData | null> {
+  const { data, error } = await client.rpc('load_working_snapshot', { p_since: since, p_payments: payments });
+  if (error || !data || typeof data !== 'object') {
+    console.warn('[MỞ APP] load_working_snapshot không dùng được — tải theo cách cũ', error?.message);
+    return null;
+  }
+  const d = data as Record<string, Row[] | null>;
+  return Object.fromEntries(RAW_KEYS.map((k) => [k, Array.isArray(d[k]) ? d[k] : []])) as unknown as RawData;
+}
+
 async function fetchRaw(client: SupabaseClient, since: string, until: string, payments = true, activeOnly = false): Promise<RawData> {
+  if (activeOnly) {
+    const snap = await fetchSnapshot(client, since, payments);
+    if (snap) return snap;
+  }
   // Chạy theo ĐỢT: truy vấn không phụ thuộc nhau gửi cùng lúc (trước đây ~25 lượt nối tiếp → chậm qua mạng thật)
   const win = (table: string, col: string) => all((a, b) => client.from(table).select('*').gte(col, since).lte(col, until).range(a, b));
   const pay = (q: () => Promise<Row[]>) => (payments ? q() : NONE);
