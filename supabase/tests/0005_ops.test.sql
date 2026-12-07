@@ -41,7 +41,7 @@ select throws_ok($$ insert into storage.objects (bucket_id, name, owner) values 
 reset role;
 select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000a1', 'role', 'authenticated')::text, true);
 set local role authenticated;
-select lives_ok($$ insert into storage.objects (bucket_id, name, owner) values ('door-photos', 't/y.jpg', auth.uid()) $$, 'Giám định tải ảnh lên được');
+select lives_ok($$ insert into storage.objects (bucket_id, name, owner) values ('door-photos', 'ANH-GATE-IN/2026/12/07/HV-261207-0001-a1b2c3d4.jpg', auth.uid()) $$, 'Giám định tải ảnh lên được');
 reset role;
 
 select * from finish();

@@ -1,4 +1,4 @@
-﻿# 02 — Báo cáo kiểm toán bảo mật (2026-12-07)
+# 02 — Báo cáo kiểm toán bảo mật (2026-12-07)
 
 Phạm vi: `01_SECURITY_AUDIT_SCOPE.md`. Phương pháp: đọc code + quét catalog Postgres + **tấn công thật** trên database
 dựng từ đủ 48 migration (container `public.ecr.aws/supabase/postgres:17.12.0.002` riêng, không đụng project thật), `npm audit`,
@@ -11,7 +11,7 @@ quét secret toàn bộ lịch sử Git. Không ghi giá trị khóa / dữ li�
 | CRITICAL | 1 | 1 | 0 |
 | HIGH | 2 | 2 | 0 |
 | MEDIUM | 2 | 2 | 0 |
-| LOW | 5 | 4 | 1 (+ 7 CVE moderate qua `exceljs`) |
+| LOW | 5 | 5 | 0 (+ phần còn lại SEC-006/007/008, 7 CVE moderate qua `exceljs`) |
 | INFO | 4 | 0 | 4 |
 
 > "Đã sửa" ở tầng database = đã có migration `20261207000001_security_hardening.sql` + test; **có hiệu lực trên Supabase sau khi người dùng chạy `supabase db push`**.
@@ -56,7 +56,7 @@ quét secret toàn bộ lịch sử Git. Không ghi giá trị khóa / dữ li�
 - Thêm `vercel.json`: `X-Content-Type-Options`, `X-Frame-Options: DENY` + CSP `frame-ancestors 'none'` (chống clickjacking), `Referrer-Policy`, `Permissions-Policy` (chỉ camera cho chính trang), HSTS.
 - Chưa đặt CSP đầy đủ (`script-src`/`connect-src`) — cần chạy thử trên staging trước để không chặn Supabase / ảnh blob.
 
-### SEC-009 — LOW — Upload ảnh không ràng buộc đường dẫn
+### SEC-009 — LOW — Upload ảnh không ràng buộc đường dẫn — **ĐÃ SỬA** (migration `20261207000004`, test `0040`)
 - Policy `door_photos_upload` / `repair_photos_upload` chỉ kiểm bucket + quyền. Không có policy UPDATE/DELETE nên **không ghi đè / xóa** được ảnh có sẵn; rủi ro: chiếm trước tên file / rác kho. Giới hạn dung lượng + MIME đã đặt ở bucket.
 
 ### SEC-010 — LOW — Hàm chỉ-đọc không kiểm nhân viên đang hoạt động — **ĐÃ SỬA** (migration `20261207000003`, test `0039`)

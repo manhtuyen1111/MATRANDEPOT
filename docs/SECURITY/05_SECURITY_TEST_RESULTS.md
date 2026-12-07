@@ -1,4 +1,4 @@
-﻿# 05 — Kết quả kiểm thử
+# 05 — Kết quả kiểm thử
 
 Môi trường: container Postgres riêng `public.ecr.aws/supabase/postgres:17.12.0.002` (cổng 55432, xóa sau khi chạy) — áp đủ migration của repo.
 `auth.uid()` thay bằng bản giống Supabase thật (đọc `request.jwt.claims`); `storage.buckets/objects` là bảng giả lập tối thiểu.
@@ -23,6 +23,7 @@ Môi trường: container Postgres riêng `public.ecr.aws/supabase/postgres:17.1
 | 49 migration (sau sửa SEC-001→004) | 1 assertion + 1 lỗi môi trường — **chỉ lỗi môi trường**, `0037` pass 14/14 |
 | 50 migration (thêm SEC-005), 38 file / 473 assertion | 1 assertion + 1 lỗi môi trường — **chỉ lỗi môi trường**, `0038` pass 12/12 |
 | 51 migration (thêm SEC-010), 39 file / 479 assertion | 1 assertion + 1 lỗi môi trường — **chỉ lỗi môi trường**, `0039` pass 6/6 |
+| 52 migration (thêm SEC-009), 40 file / 486 assertion, `storage.objects` giả lập cấp INSERT cho authenticated như Storage thật | **0 assertion hỏng**; chỉ `0016_db_health` lỗi cột `metadata` (môi trường) |
 
 Lỗi môi trường (có cả trước và sau, không liên quan bản sửa): `0005_ops` #11 và `0016_db_health` cần dịch vụ Storage thật
 (`storage.objects` giả lập thiếu quyền / cột `metadata`). Chạy trên Supabase local đầy đủ (`supabase test db`) để xác nhận.
