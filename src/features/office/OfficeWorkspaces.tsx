@@ -39,6 +39,7 @@ import { linkCls,
   LocationText,
   PhotoGallery,
 ConditionBadge,
+  yardStatusTone,
   CELL_MAX,
   CellText,
   Pager,
@@ -202,19 +203,23 @@ export const OfficeHaVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateStat
                   <button
                     type="button"
                     onClick={() => selectOrder(o)}
-                    className={`grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-0.5 rounded-lg border px-2.5 py-2 text-left text-xs ${
+                    className={`grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-1.5 gap-y-0.5 rounded-lg border px-2 py-2 text-left text-xs ${
                       order?.id === o.id ? 'border-navy-900 bg-navy-50' : 'border-line hover:bg-canvas'
                     }`}
                   >
                     <span className="truncate font-mono text-base font-black leading-tight text-ink">{o.containerNo || o.initialContainerHint || 'Chưa có số cont'}</span>
                     {/* W-SURVEY / hạ kệ giám định: chỉ hiện GIÁM ĐỊNH SAU */}
-                    <span className="justify-self-end"><ConditionBadge condition={o.toInspectionRack ? 'W-SURVEY' : o.conditionClass} /></span>
-                    <span className="flex min-w-0 items-center gap-2 font-mono text-[11px] text-ink-muted">
-                      <span className="whitespace-nowrap">{o.masterDossierCode}</span>
-                      <span className="truncate" title="Thời gian vào bãi">{formatViTime(o.fieldRecordedAt)}</span>
+                    <span className="justify-self-end">
+                      {o.toInspectionRack || o.conditionClass === 'W-SURVEY'
+                        ? <span className={`inline-block whitespace-nowrap rounded px-2 py-0.5 text-[11px] font-bold ${yardStatusTone('W-SURVEY')}`}>GIÁM ĐỊNH SAU</span>
+                        : <ConditionBadge condition={o.conditionClass} />}
+                    </span>
+                    <span className="flex min-w-0 items-center gap-1 whitespace-nowrap text-[10px] tabular-nums text-ink-muted">
+                      <span className="font-mono">{o.masterDossierCode}</span>
+                      <span title="Thời gian vào bãi">{formatViTime(o.fieldRecordedAt)}</span>
                     </span>
                     <span className="justify-self-end">
-                      {o.status === 'PAYMENT_PENDING' && <span className="whitespace-nowrap rounded bg-warn-bg px-1.5 py-0.5 text-[10px] font-bold text-amber-800">CHỜ THANH TOÁN</span>}
+                      {o.status === 'PAYMENT_PENDING' && <span className="whitespace-nowrap rounded bg-warn-bg px-1 py-0.5 text-[9px] font-bold text-amber-800">CHỜ THANH TOÁN</span>}
                     </span>
                   </button>
                 </li>
@@ -319,7 +324,8 @@ export const OfficeHaVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateStat
                 </div>
               </SectionCard>
 
-              <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
+              {/* 2026-12-07: đang chờ chuyển khoản → Chi phí + khung QR xếp dọc, full chiều ngang (không ép 2 cột làm co QR) */}
+              <div className={`grid grid-cols-1 items-start gap-4 ${pendingTx ? '' : 'xl:grid-cols-2'}`}>
               {section1Done && (
                 <FeeLinesEditor catalog={state.feeCatalog} selectedIds={feeIds} onChange={setFeeIds} suggestedId={suggested} disabled={Boolean(pendingTx)} />
               )}

@@ -456,7 +456,7 @@ export const PendingTransferPanel: React.FC<{
   const showManual = isSupabaseConfigured && can(state.currentUser, 'PAYMENT_CONFIRM');
   return (
     // 2026-12-07 (người dùng): 2 cột — TRÁI: trạng thái, số tiền, các bước, nút xác nhận + hủy có lý do · PHẢI: mã QR + tài khoản
-    <div className="overflow-hidden rounded-xl border border-line bg-white text-xs text-ink" data-testid="pending-transfer">
+    <div className="@container overflow-hidden rounded-xl border border-line bg-white text-xs text-ink" data-testid="pending-transfer">
       <div className="flex items-center justify-between gap-2 border-b border-line bg-warn-bg px-4 py-2.5">
         <p className="flex items-center gap-1.5 font-bold text-amber-900">
           <Clock className="h-4 w-4 animate-pulse" />
@@ -464,8 +464,8 @@ export const PendingTransferPanel: React.FC<{
         </p>
         <span className="rounded bg-white/70 px-2 py-0.5 text-[10px] font-semibold text-amber-900">Chưa ghi nhận đã thu</span>
       </div>
-      <div className="grid grid-cols-1 gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="order-2 flex flex-col gap-4 lg:order-1">
+      <div className="grid grid-cols-1 gap-4 p-4 @2xl:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="order-2 flex flex-col gap-4 @2xl:order-1">
           <dl className="grid grid-cols-2 gap-2">
             <div className="rounded-lg bg-canvas px-3 py-2">
               <dt className="text-[10px] font-bold uppercase text-ink-muted">Số tiền</dt>
@@ -508,7 +508,7 @@ export const PendingTransferPanel: React.FC<{
           {showDemo && <p className="text-[11px] text-ink-muted">Demo chưa nối ngân hàng — nút giả lập đi qua cùng cơ chế chống trùng như webhook thật.</p>}
         </div>
         {/* DEC-210: QR VietQR thật — đúng số tiền + nội dung = mã tham chiếu */}
-        <div className="order-1 lg:order-2">
+        <div className="order-1 @2xl:order-2">
           <TransferQrCard company={state.companyProfile} amount={transaction.amount} reference={transaction.paymentRef} stacked />
         </div>
       </div>
