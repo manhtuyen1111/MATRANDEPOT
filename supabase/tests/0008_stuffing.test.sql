@@ -9,6 +9,7 @@ insert into auth.users (id, email) values
 insert into public.staff (id, staff_code, username, full_name) values
   ('00000000-0000-0000-0000-0000000000b1', 'S1', 'ad8.test', 'Admin Test'),
   ('00000000-0000-0000-0000-0000000000b2', 'S2', 'gd8.test', 'Giám định Test');
+update public.staff set must_change_password = false; -- SEC-005: nhân viên giả lập coi như đã đổi mật khẩu
 insert into public.staff_roles values ('00000000-0000-0000-0000-0000000000b1', 'ADMIN'), ('00000000-0000-0000-0000-0000000000b2', 'INSPECTOR');
 insert into public.partners (code, name, is_shipping_line) values ('LN1', 'Hãng 1', true), ('LN2', 'Hãng 2', true);
 create or replace function pg_temp.login(uid uuid) returns void language sql as $$

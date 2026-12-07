@@ -5,6 +5,7 @@ select plan(10);
 
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000b1', 'sy@matrandepot.local');
 insert into public.staff (id, staff_code, username, full_name) values ('00000000-0000-0000-0000-0000000000b1', 'S1', 'sy.test', 'Đồng bộ Test');
+update public.staff set must_change_password = false; -- SEC-005: nhân viên giả lập coi như đã đổi mật khẩu
 insert into public.staff_roles values ('00000000-0000-0000-0000-0000000000b1', 'ADMIN');
 
 select has_column('public', 'containers', 'sync_at', 'containers có sync_at');

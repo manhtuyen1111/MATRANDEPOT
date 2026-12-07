@@ -11,6 +11,7 @@ insert into public.staff (id, staff_code, username, full_name) values
   ('00000000-0000-0000-0000-0000000000d1', 'S1', 'gd.s', 'Giám định S'),
   ('00000000-0000-0000-0000-0000000000d2', 'S2', 'vp.s', 'Văn phòng S'),
   ('00000000-0000-0000-0000-0000000000d3', 'S3', 'xn.s', 'Xe nâng S');
+update public.staff set must_change_password = false; -- SEC-005: nhân viên giả lập coi như đã đổi mật khẩu
 insert into public.staff_roles values
   ('00000000-0000-0000-0000-0000000000d1', 'INSPECTOR'), ('00000000-0000-0000-0000-0000000000d2', 'OFFICE'), ('00000000-0000-0000-0000-0000000000d3', 'FORKLIFT');
 insert into public.container_sizes (code) values ('20') on conflict do nothing;

@@ -6,6 +6,7 @@ select plan(8);
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000f1', 'ad9@matrandepot.local'), ('00000000-0000-0000-0000-0000000000f2', 'vp9@matrandepot.local');
 insert into public.staff (id, staff_code, username, full_name) values
   ('00000000-0000-0000-0000-0000000000f1', 'A9', 'ad.f', 'Admin F'), ('00000000-0000-0000-0000-0000000000f2', 'V9', 'vp.f', 'Văn phòng F');
+update public.staff set must_change_password = false; -- SEC-005: nhân viên giả lập coi như đã đổi mật khẩu
 insert into public.staff_roles values ('00000000-0000-0000-0000-0000000000f1', 'ADMIN'), ('00000000-0000-0000-0000-0000000000f2', 'OFFICE');
 insert into public.partners (code, name, is_shipping_line) values ('MSK', 'MSK', true) on conflict do nothing;
 select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000f1', 'role', 'authenticated')::text, true);

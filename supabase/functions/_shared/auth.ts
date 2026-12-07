@@ -38,10 +38,12 @@ export async function requireAdmin(req: Request, admin: SupabaseClient): Promise
   if (error || !data.user) return json({ error: 'Phiên đăng nhập không hợp lệ.' }, 401);
   const { data: staff } = await admin
     .from('staff')
-    .select('id, is_active, staff_roles(role)')
+    .select('id, is_active, must_change_password, staff_roles(role)')
     .eq('id', data.user.id)
     .maybeSingle();
   const roles = (staff?.staff_roles as { role: string }[] | undefined)?.map((r) => r.role) || [];
   if (!staff?.is_active || !roles.includes('ADMIN')) return json({ error: 'Không đủ quyền: chỉ Admin.' }, 403);
+  // SEC-005: Admin chưa đổi mật khẩu lần đầu / sau đặt lại → chưa được thao tác
+  if (staff.must_change_password) return json({ error: 'Vui lòng đổi mật khẩu trước khi thao tác.' }, 403);
   return data.user.id;
 }

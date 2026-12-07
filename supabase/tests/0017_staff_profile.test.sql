@@ -12,6 +12,7 @@ insert into public.staff (id, staff_code, username, full_name) values
   ('00000000-0000-0000-0000-0000000000c1', 'P1', 'admin.p', 'Admin P'),
   ('00000000-0000-0000-0000-0000000000c2', 'P2', 'xn.p', 'Xe nâng P'),
   ('00000000-0000-0000-0000-0000000000c3', 'P3', 'vp.p', 'Văn phòng P');
+update public.staff set must_change_password = false; -- SEC-005: nhân viên giả lập coi như đã đổi mật khẩu
 insert into public.staff_roles values
   ('00000000-0000-0000-0000-0000000000c1', 'ADMIN'), ('00000000-0000-0000-0000-0000000000c2', 'FORKLIFT'), ('00000000-0000-0000-0000-0000000000c3', 'MANAGER');
 

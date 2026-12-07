@@ -9,6 +9,7 @@ insert into auth.users (id, email) values
 insert into public.staff (id, staff_code, username, full_name) values
   ('00000000-0000-0000-0000-0000000001a1', 'S111', 'sc11.test', 'Sửa chữa Test'),
   ('00000000-0000-0000-0000-0000000001a2', 'S112', 'vp11.test', 'Văn phòng Test');
+update public.staff set must_change_password = false; -- SEC-005: nhân viên giả lập coi như đã đổi mật khẩu
 insert into public.staff_roles values
   ('00000000-0000-0000-0000-0000000001a1', 'REPAIR_STAFF'),
   ('00000000-0000-0000-0000-0000000001a2', 'OFFICE');

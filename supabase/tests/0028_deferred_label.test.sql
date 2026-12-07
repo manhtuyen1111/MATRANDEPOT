@@ -5,6 +5,7 @@ select plan(3);
 
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000d1', 'gd@matrandepot.local');
 insert into public.staff (id, staff_code, username, full_name) values ('00000000-0000-0000-0000-0000000000d1', 'S1', 'gd.s', 'Giám định S');
+update public.staff set must_change_password = false; -- SEC-005: nhân viên giả lập coi như đã đổi mật khẩu
 insert into public.staff_roles values ('00000000-0000-0000-0000-0000000000d1', 'INSPECTOR');
 insert into public.partners (code, name, is_shipping_line) values ('MSK', 'MSK', true);
 insert into public.container_sizes (code) values ('20') on conflict do nothing;
