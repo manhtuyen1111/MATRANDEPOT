@@ -2,6 +2,8 @@
 
 > Agent cập nhật file này sau mỗi việc (skill `matran-docs-sync`). Bạn chỉ cần đọc mục A, B và F.
 
+**▶ KIỂM TOÁN BẢO MẬT 2026-12-07** — `docs/SECURITY/01 → 06`. Đã sửa SEC-001 (CRITICAL: nhân viên khóa được Admin qua view `staff_directory`), SEC-002 (HIGH: đọc nhật ký xuyên RLS qua partition), SEC-003/004 bằng migration **`20261207000001_security_hardening`** (+ pgTAP `0037`) — **chờ người dùng `db push` staging rồi production**. `vercel.json` header bảo mật. **Chờ duyệt:** SEC-005 (bắt đổi mật khẩu lần đầu ở database), SEC-006 (độ dài mật khẩu), SEC-007 (nâng `jspdf` / `dompurify`).
+
 **▶ ĐIỂM DỪNG 2026-12-07 — ĐỌC ĐẦU TIÊN** (Claude Code):
 - **Nhánh / commit:** `develop` đã push tới `7d548a6` (Vercel `https://matrandepot.vercel.app/?demo=1`). Database staging đã `db push` đủ tới **`20261206000003_container_events`** — không có migration chờ.
 - **Đã làm 06–07/12:**
