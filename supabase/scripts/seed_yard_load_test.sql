@@ -16,6 +16,7 @@ declare
   v_total int := 3000;               -- ĐỔI SỐ LƯỢNG Ở ĐÂY (tối đa 4.000 = 4 block × 1.000 ô)
   v_line text;
   v_stuffing text;
+  v_stuffs text[];
   v_staff uuid;
   v_staff_name text;
   v_sizes text[] := array['20', '40', '40', '45'];
@@ -44,9 +45,12 @@ begin
   end if;
 
   -- Danh mục có sẵn trên staging
-  select code into v_line from public.partners where is_shipping_line and is_active order by is_priority desc, code limit 1;
+  -- Hãng có mã Phân loại (đóng hàng) trước — cột Phân loại ở Tồn vỏ có dữ liệu
+  select p.code into v_line from public.partners p where p.is_shipping_line and p.is_active
+    order by exists (select 1 from public.stuffing_classes s where s.shipping_line_code = p.code) desc, p.is_priority desc, p.code limit 1;
   if v_line is null then raise exception 'Chưa có hãng tàu trong Danh mục.'; end if;
-  select code into v_stuffing from public.stuffing_classes where shipping_line_code = v_line order by sort_order limit 1;
+  v_stuffs := array(select code from public.stuffing_classes where shipping_line_code = v_line order by sort_order);
+  if coalesce(array_length(v_stuffs, 1), 0) = 0 then raise notice 'Hãng % chưa có mã Phân loại trong Danh mục — cột Phân loại sẽ trống.', v_line; end if;
   select s.id, s.full_name into v_staff, v_staff_name
     from public.staff s join public.staff_roles r on r.staff_id = s.id where r.role = 'ADMIN' and s.is_active order by s.created_at limit 1;
   if v_staff is null then raise exception 'Chưa có tài khoản Admin đang hoạt động.'; end if;
@@ -75,6 +79,7 @@ begin
     v_amount := v_fee[k];
     v_at := now() - ((n * 120.0 / v_total) || ' days')::interval - ((n % 600) || ' minutes')::interval;
     v_no := 'TSTU' || lpad(n::text, 7, '0');
+    v_stuffing := v_stuffs[1 + n % greatest(coalesce(array_length(v_stuffs, 1), 1), 1)]; -- chia đều các mã Phân loại
     v_code := 'HV-' || to_char(v_at, 'YYMMDD') || '-T' || lpad(n::text, 4, '0');
     v_damage := n % 7 = 3;
     v_cond := case when v_damage then 'DAMAGE' else 'AV' end;
@@ -137,7 +142,101 @@ begin
   raise notice 'Đã nạp % cont thử (TSTU…) vào BLOCK-TT1…TT4, hãng %.', v_total, v_line;
 end $$;
 
+-- ============================================================================
+-- PHẦN 2 — VIỆC ĐANG CHỜ ở mọi bộ phận (5–10 việc mỗi loại), tạo bằng CHÍNH CÁC HÀM NGHIỆP VỤ của app
+-- (chạy dưới tài khoản Admin như thao tác thật — đủ mã HV- / CV- / NT- / XT-, chứng từ, nhật ký, hàng chờ).
+-- Số cont mới: TSTG… (Hạ vỏ), TSTN… (Nhập tàu). Cấp vỏ / Xuất tàu lấy cont TSTU đang tồn.
+--   Hạ vỏ  : 8 chờ Văn phòng xác nhận · 6 chờ thanh toán · 8 chờ Xe nâng hạ (4 trong đó chờ Vệ sinh trước)
+--   Cấp vỏ : 6 chờ thanh toán · 8 chờ Xe nâng nâng · 6 đã ra cổng chờ trả chứng từ
+--   Tàu    : 1 danh sách NHẬP TÀU 10 cont chờ Giám định · 1 danh sách XUẤT TÀU 10 cont chờ Xe nâng
+-- Ảnh cửa chỉ là đường dẫn giả (không có file) — nút XEM ẢNH của các hồ sơ này sẽ không hiện ảnh.
+-- ============================================================================
+do $$
+declare
+  v_line text;
+  v_stuffing text;
+  v_stuffs text[];
+  v_staff uuid;
+  v_fee20 uuid; v_fee40 uuid;
+  v_gi uuid;
+  v_go uuid;
+  v_no text;
+  v_size text;
+  v_type text;
+  n int;
+  v_ids uuid[];
+  rc record;
+begin
+  if exists (select 1 from public.gate_in_orders where container_no like 'TSTG%' or initial_container_hint like 'TSTG%') then
+    raise exception 'Đã có việc chờ thử (TSTG…). Chạy cleanup_yard_load_test.sql trước rồi nạp lại.';
+  end if;
+  -- Hãng có mã Phân loại (đóng hàng) trước — cột Phân loại ở Tồn vỏ có dữ liệu
+  select p.code into v_line from public.partners p where p.is_shipping_line and p.is_active
+    order by exists (select 1 from public.stuffing_classes s where s.shipping_line_code = p.code) desc, p.is_priority desc, p.code limit 1;
+  v_stuffs := array(select code from public.stuffing_classes where shipping_line_code = v_line order by sort_order);
+  if coalesce(array_length(v_stuffs, 1), 0) = 0 then raise notice 'Hãng % chưa có mã Phân loại trong Danh mục — cột Phân loại sẽ trống.', v_line; end if;
+  select s.id into v_staff from public.staff s join public.staff_roles r on r.staff_id = s.id
+    where r.role = 'ADMIN' and s.is_active and not s.must_change_password order by s.created_at limit 1;
+  if v_staff is null then raise exception 'Cần 1 tài khoản Admin đang hoạt động và đã đổi mật khẩu.'; end if;
+  select id into v_fee20 from public.fee_catalog where is_active order by (size = '20') desc, (shipping_line_code = v_line) desc, amount desc limit 1;
+  select id into v_fee40 from public.fee_catalog where is_active order by (size = '40') desc, (shipping_line_code = v_line) desc, amount desc limit 1;
+  if v_fee20 is null then raise exception 'Danh mục Biểu giá chưa có khoản phí nào đang dùng.'; end if;
+
+  -- Đăng nhập Admin trong phiên SQL (các hàm nghiệp vụ kiểm quyền theo auth.uid())
+  perform set_config('request.jwt.claims', json_build_object('sub', v_staff, 'role', 'authenticated')::text, false);
+
+  -- HẠ VỎ: 22 lượt Giám định ghi nhận → 14 Văn phòng xác nhận → 8 thanh toán tiền mặt
+  for n in 1 .. 22 loop
+    v_no := 'TSTG' || lpad(n::text, 7, '0');
+    v_stuffing := v_stuffs[1 + n % greatest(coalesce(array_length(v_stuffs, 1), 1), 1)];
+    v_size := case when n % 2 = 0 then '40' else '20' end;
+    v_type := case when n % 2 = 0 then 'HC' else 'DC' end;
+    v_gi := (public.record_gate_in_field_step(gen_random_uuid(), 'ANH-GATE-IN/2026/01/01/THU-TAI-' || n || '.jpg', 'AV',
+      case when n > 14 and n % 2 = 0 then array['WW - RỬA NƯỚC'] else array['KHÔNG VỆ SINH'] end,
+      '{}', v_stuffing, 2015 + n % 8, v_no, v_line) ->> 'id')::uuid;
+    if n > 8 then
+      perform public.verify_gate_in_office(v_gi, v_no, v_size, v_type, '15C-' || lpad((700 + n)::text, 3, '0') || '.' || lpad(n::text, 2, '0'),
+        '0900000' || lpad(n::text, 3, '0'), 'KHÁCH THỬ TẢI', v_line, 'LENH-TT-' || n,
+        array[case when v_size = '20' then v_fee20 else v_fee40 end], v_stuffing);
+    end if;
+    if n > 14 then
+      perform public.confirm_gate_in_payment(gen_random_uuid(), v_gi, 'TTTT', null, null, 'CASH');
+    end if;
+  end loop;
+
+  -- CẤP VỎ: 20 lệnh từ cont TSTU AV không khóa → 14 thanh toán → 6 Xe nâng đã nâng ra cổng
+  n := 0;
+  for rc in select container_no, size from public.containers
+           where container_no like 'TSTU%' and status = 'IN_YARD' and condition_class = 'AV' and not is_on_hold
+           order by container_no desc limit 20 loop
+    n := n + 1;
+    v_go := (public.create_release_order(gen_random_uuid(), 'BKTT' || lpad(n::text, 6, '0'), 'KHÁCH THỬ TẢI', rc.container_no,
+      '15C-' || lpad((800 + n)::text, 3, '0') || '.' || lpad(n::text, 2, '0'), '0910000' || lpad(n::text, 3, '0'),
+      array[case when rc.size = '20' then v_fee20 else v_fee40 end]) ->> 'gate_out_id')::uuid;
+    if n > 6 then perform public.confirm_release_payment(gen_random_uuid(), v_go, 'TTTT', null, null, 'CASH'); end if;
+    if n > 14 then perform public.execute_gate_out(gen_random_uuid(), rc.container_no); end if;
+  end loop;
+
+  -- NHẬP TÀU: 10 cont chờ Giám định
+  perform public.create_vessel_list('NHAP_TAU', 'THỬ TẢI NHẬP', now(), array['15C-901.01', '15C-902.02'], v_line,
+    (select jsonb_agg(jsonb_build_object('container_no', 'TSTN' || lpad(g::text, 7, '0'), 'size', case when g % 2 = 0 then '40' else '20' end,
+      'type', case when g % 2 = 0 then 'HC' else 'DC' end)) from generate_series(1, 10) g));
+
+  -- XUẤT TÀU: 10 cont TSTU AV đang tồn (chưa có lệnh cấp) chờ Xe nâng
+  select array_agg(id) into v_ids from (
+    select id from public.containers where container_no like 'TSTU%' and status = 'IN_YARD' and condition_class = 'AV' and not is_on_hold
+    order by container_no limit 10) x;
+  perform public.create_vessel_list('XUAT_TAU', 'THỬ TẢI XUẤT', now(), array['15C-911.11', '15C-912.12'], null, null, v_ids, 'VNHPHTM');
+
+  perform set_config('request.jwt.claims', '', false);
+  raise notice 'Đã tạo việc chờ: Hạ vỏ 22, Cấp vỏ 20, Nhập tàu 10, Xuất tàu 10.';
+end $$;
+
 -- Kiểm tra nhanh
+select
+  (select count(*) from public.gate_in_orders where container_no like 'TSTG%' or initial_container_hint like 'TSTG%') as ha_vo_cho,
+  (select count(*) from public.gate_out_orders where container_no like 'TSTU%') as cap_vo_cho,
+  (select count(*) from public.vessel_list_items i join public.vessel_lists l on l.id = i.list_id where l.vessel_name like 'THỬ TẢI%') as tau_cho;
 select count(*) as cont_thu_dang_ton,
   count(*) filter (where condition_class = 'DAMAGE') as damage,
   count(*) filter (where is_on_hold) as dang_khoa
