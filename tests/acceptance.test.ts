@@ -3407,3 +3407,60 @@ describe('DEC-226 (bổ sung): Vị trí có mã tự sinh V1001…; Mã Vị tr
     expect(() => updateYardBlockCatalogItem(as(s, 'usr-office'), { blockCode: 'BLOCK-AV1', newBlockCode: 'AV' })).toThrow(/ADMIN/);
   });
 });
+
+describe('DEC-227: Import TỒN VỎ ĐẦU KỲ', () => {
+  const grid = (rows: string[][]) => [['Số container', 'Size', 'Type', 'Hãng tàu', 'Ngày vào bãi', 'Trạng thái', 'AGE', 'Phân loại', 'Booking / số lệnh hạ', 'Ghi chú giám định'], ...rows];
+  const cno = async (owner: string, serial: string) => {
+    const { checkDigit } = await import('../src/services/containerOcr');
+    return `${owner}${serial}${checkDigit(owner + serial)}`;
+  };
+  it('Xem trước báo lỗi từng dòng; Admin ghi tất cả hoặc không → TRONG BÃI, vị trí trống, mã HV- theo ngày vào bãi, không K80 / việc chờ', async () => {
+    const { parseOpeningStockGrid, importOpeningStock } = await import('../src/services/openingStock');
+    const d = as(createDemoState(), 'usr-admin');
+    const a = await cno('ZZZU', '100001');
+    const b = await cno('ZZZU', '100002');
+    const p = parseOpeningStockGrid(d, grid([
+      [a, '40', 'HC', 'MSK', '15/11/2026 08:30:00', 'AV', '2015', '', 'BK123', 'Móp cửa'],
+      [b, '20', 'DC', 'MSK', '01/10/2026 07:00:00', 'damage', '', '', '', ''],
+      [a, '40', 'HC', 'MSK', '15/11/2026 08:30:00', 'AV', '', '', '', ''],
+      ['ZZZU1000010', '40', 'HC', 'MSK', '15/11/2026 08:30:00', 'AV', '', '', '', ''],
+      [await cno('ZZZU', '100003'), '40', 'XX', 'MSK', '15/11/2026 08:30:00', 'AV', '', '', '', ''],
+      [await cno('ZZZU', '100004'), '40', 'HC', 'ABC', '15/11/2026', 'AV', '', '', '', ''],
+      [await cno('ZZZU', '100005'), '40', 'HC', 'MSK', '15/11/2099 08:00:00', 'AV', '', '', '', ''],
+      [await cno('ZZZU', '100006'), '40', 'HC', 'MSK', '15/11/2026 08:00:00', 'OK', '', '', '', ''],
+      [await cno('ZZZU', '100007'), '40', 'HC', 'MSK', '15/11/2026 08:00:00', 'AV', '1900', '', '', ''],
+      [await cno('ZZZU', '100008'), '40', 'HC', 'MSK', '15/11/2026 08:00:00', 'AV', '', 'ZZ', '', ''],
+    ]), new Date(2026, 11, 8));
+    expect(p.rows.map((r) => r.containerNo)).toEqual([a, b]);
+    expect(p.errors.map((e) => e.row)).toEqual([4, 5, 6, 7, 8, 9, 10, 11]);
+    expect(p.errors.map((e) => e.message).join('|')).toMatch(/trùng.*chữ số kiểm tra.*Type.*Hãng tàu.*sau thời điểm.*AV hoặc DAMAGE.*AGE.*Phân loại/);
+
+    expect(() => importOpeningStock(as(d, 'usr-office'), p.rows)).toThrow(/ADMIN/);
+    const bad = { ...p.rows[1], size: 'XX' };
+    expect(() => importOpeningStock(d, [p.rows[0], bad])).toThrow(/Dòng 2/);
+    const s = importOpeningStock(d, p.rows, new Date(2026, 11, 8));
+    const ca = s.containers.find((c) => c.containerNo === a)!;
+    const cb = s.containers.find((c) => c.containerNo === b)!;
+    expect(ca).toMatchObject({ status: 'IN_YARD', currentBlock: null, openingStock: true, manufactureYear: 2015, inspectionNote: 'Móp cửa', needsCleaning: false, needsQuotation: false, isPaid: false });
+    expect(cb).toMatchObject({ conditionClass: 'DAMAGE', manufactureYear: undefined, needsQuotation: false });
+    expect(ca.masterDossierCode).toMatch(/^HV-261115-\d{3}$/);
+    expect(cb.masterDossierCode).toMatch(/^HV-261001-\d{3}$/);
+    expect(s.gateInOrders.find((o) => o.masterDossierCode === ca.masterDossierCode)).toMatchObject({ openingStock: true, status: 'GATE_IN_OK', orderDocNo: 'BK123' });
+    expect(s.k80Tickets.length).toBe(d.k80Tickets.length);
+    expect(s.workOrders.length).toBe(d.workOrders.length);
+    expect(s.vouchers.length).toBe(d.vouchers.length);
+    expect(() => importOpeningStock(s, p.rows)).toThrow(/đang có trong bãi/);
+  });
+  it('Sửa AGE ở Tồn vỏ: chỉ cont tồn đầu kỳ, Văn phòng / Quản lý, năm hợp lệ', async () => {
+    const { parseOpeningStockGrid, importOpeningStock, updateOpeningStockAge } = await import('../src/services/openingStock');
+    const d = as(createDemoState(), 'usr-admin');
+    const a = await cno('ZZZU', '100001');
+    const s = as(importOpeningStock(d, parseOpeningStockGrid(d, grid([[a, '40', 'HC', 'MSK', '15/11/2026 08:30:00', 'AV', '', '', '', '']])).rows), 'usr-office');
+    const c = s.containers.find((x) => x.containerNo === a)!;
+    expect(updateOpeningStockAge(s, { containerId: c.id, manufactureYear: 2018 }).containers.find((x) => x.id === c.id)!.manufactureYear).toBe(2018);
+    expect(() => updateOpeningStockAge(s, { containerId: c.id, manufactureYear: 1970 })).toThrow(/AGE/);
+    const other = s.containers.find((x) => x.status !== 'GATED_OUT' && !x.openingStock)!;
+    expect(() => updateOpeningStockAge(s, { containerId: other.id, manufactureYear: 2018 })).toThrow(/TỒN ĐẦU KỲ/);
+    expect(() => updateOpeningStockAge(as(s, 'usr-forklift'), { containerId: c.id, manufactureYear: 2018 })).toThrow();
+  });
+});

@@ -505,6 +505,8 @@ export interface ContainerRecord {
   swapReturn?: { gateOutCode: string; reason: SwapReason; note?: string; toContainerNo: string; requestedBy: string; requestedAt: string };
   isoCode?: string; // DEC-195: mã ISO 6346 riêng của cont (VD lấy từ Maersk eEIR); trống = theo Danh mục Size + Type
   releaseDamage?: boolean; // DEC-185: nhãn PHÁT SINH CẤP VỎ — hư hỏng phát hiện khi cấp vỏ (giữ cho cả lượt lưu bãi)
+  openingStock?: boolean; // DEC-227: cont TỒN ĐẦU KỲ (import) — AGE được trống, sửa ở Tồn vỏ
+  inspectionNote?: string; // DEC-227: ghi chú giám định từ phần mềm cũ
   gateInAt: string;
   gateOutAt?: string;
 }
@@ -723,6 +725,7 @@ export interface GateInOrder {
   documentsReturnedAt?: string; // Văn phòng quét QR trả chứng từ cho lái xe (DEC-052)
   documentsReturnedBy?: string;
   cancelReason?: string;
+  openingStock?: boolean; // DEC-227: hồ sơ TỒN ĐẦU KỲ (import, không chứng từ / K80)
 }
 
 export interface ServiceWorkOrder {
