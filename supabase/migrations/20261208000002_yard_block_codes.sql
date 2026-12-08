@@ -110,3 +110,4 @@ end $$;
 revoke all on function public.catalog_update_yard_block(text, text, text, int, int, int, text, boolean) from public, anon;
 grant execute on function public.catalog_update_yard_block(text, text, text, int, int, int, text, boolean) to authenticated;
 revoke all on function public.next_yard_block_code() from public, anon;
+revoke all on function public.yard_block_code_assign() from public, anon, authenticated;

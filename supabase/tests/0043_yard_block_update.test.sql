@@ -35,7 +35,7 @@ select throws_like($$ select public.catalog_update_yard_block('KHONGCO', null, n
 select is((public.catalog_update_yard_block('TBLK', null, 'Khu mới', 25, 6, 5, 'mô tả', true)).capacity, 750, 'Sửa được: sức chứa 25 × 6 × 5');
 select is((select name || '|' || is_inspection_rack::text from public.yard_blocks where code = 'BLOCK-TBLK'), 'Khu mới|true', 'Lưu tên + kệ giám định');
 
-select like((select catalog_code from public.yard_blocks where code = 'BLOCK-TBLK'), 'V1%', 'Mã tự sinh V…');
+select ok((select catalog_code from public.yard_blocks where code = 'BLOCK-TBLK') ~ '^V1[0-9]{3}$', 'Mã tự sinh V1xxx');
 reset role; -- sửa thẳng bảng (bỏ qua RLS) để thử trigger
 select throws_like($$ update public.yard_blocks set catalog_code = 'V9999' where code = 'BLOCK-TBLK' $$, '%không sửa được%', 'Mã tự sinh không sửa được');
 select is((public.catalog_update_yard_block('TBLK', 'TBLK2', null, 25, 6, 5, null, null)).code, 'BLOCK-TBLK2', 'Đổi Mã Vị trí');
