@@ -5,7 +5,8 @@ import { stockContainerFor } from '../../services/stockReinspection';
 import { pendingVesselImportFor } from '../../services/vessel';
 import { ChoiceButtons } from '../vessel/VesselShared';
 import { EMPTY_INSPECTION, InspectionFields, InspectionValue, inspectionRemarks, isInspectionComplete } from '../../components/InspectionFields';
-import { fabCls, ContainerNo, LocationText, linkCls, PhotoGallery, QUEUE_PAGE_SIZE } from '../../components/shared';
+import { fabCls, ContainerNo, LocationText, linkCls, QUEUE_PAGE_SIZE } from '../../components/shared';
+import { InspectionPhotoSet } from '../../components/InspectionPhotoSet';
 import { EeirMoveLine } from '../../components/EeirMoveLine';
 import { eeirCurrentMove } from '../../services/carriers/maersk/eeir';
 import { PhotoCamera } from '../../components/PhotoCamera';
@@ -615,98 +616,57 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
       {/* 2026-12-05: chi tiết mở dạng tấm trượt từ đáy (điện thoại) / cửa sổ giữa (máy tính) — không phải kéo xuống tìm */}
       {selectedOrder && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center" role="dialog" aria-modal="true" aria-label="Chi tiết giám định" onClick={() => setSelectedOrder(null)}>
-        <div className="max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-4 shadow-xl sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2.5">
+        <div className="max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-4 shadow-xl sm:max-w-2xl sm:rounded-2xl" onClick={(e) => e.stopPropagation()} data-testid="inspection-detail">
+          {/* 2026-12-08: chi tiết Đã giám định — gọn, ô có nhãn chỉ đọc (DEC-137); ảnh cửa thay bằng Hồ sơ ảnh giám định */}
+          <div className="mb-3 flex items-start justify-between gap-2 border-b border-line pb-2.5">
             <div className="min-w-0">
-              <h3 className="font-mono text-lg font-black tracking-wide text-ink">{selectedOrder.containerNo || selectedOrder.initialContainerHint || '—'}</h3>
-              <span className="block font-mono text-xs font-semibold text-navy-700">
-                {selectedOrder.masterDossierCode || selectedOrder.orderCode}
-                {selectedOrder.shippingLineCode ? ` · ${selectedOrder.shippingLineCode}` : ''}
-                {selectedOrder.fieldStaffName ? ` · ${selectedOrder.fieldStaffName}` : ''}
+              <span className="block text-[11px] font-semibold uppercase text-ink-muted">Chi tiết giám định · Hạ vỏ</span>
+              <h3 className="font-mono text-xl font-black tracking-wide text-ink">{selectedOrder.containerNo || selectedOrder.initialContainerHint || '—'}</h3>
+              <span className="mt-0.5 flex flex-wrap items-center gap-1.5">
+                <ConditionBadge condition={selectedOrder.conditionClass} />
+                {selectedOrder.shippingLineCode && <span className="rounded bg-canvas px-1.5 py-px text-[11px] font-bold text-ink-muted">{selectedOrder.shippingLineCode}</span>}
+                {selectedOrder.size && <span className="rounded bg-canvas px-1.5 py-px text-[11px] font-bold text-ink-muted">{selectedOrder.size}{selectedOrder.type || ''}</span>}
               </span>
             </div>
-            <div className="flex items-center gap-2">
-              {onOpenDossier && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    onOpenDossier(
-                      selectedOrder.masterDossierCode || selectedOrder.orderCode
-                    )
-                  }
-                  className="rounded bg-navy-900 px-2.5 py-1 text-xs font-bold text-white hover:bg-navy-700"
-                >
-                  Xem tiến độ liên thông
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => setSelectedOrder(null)}
-                className="rounded border border-line px-2.5 py-1 text-xs font-medium text-ink-muted hover:bg-canvas"
-              >
-                Đóng chi tiết
-              </button>
-            </div>
+            <button type="button" onClick={() => setSelectedOrder(null)} aria-label="Đóng chi tiết" className="rounded-lg border border-line p-2 text-ink-muted hover:bg-canvas">
+              <X className="h-4 w-4" />
+            </button>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
-            <div className="md:col-span-5">
-              <p className="mb-1 text-xs font-semibold text-ink-muted">
-                Ảnh chụp cửa Container:
-              </p>
-              <PhotoGallery photos={[selectedOrder.doorPhotoUrl]} alt={`Ảnh cửa cont ${selectedOrder.orderCode}`} className="h-48 w-full" autoShow />
+          <InspectionPhotoSet order={selectedOrder} thumbs />
+
+          <div className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
+            {([
+              ['Mã hồ sơ', onOpenDossier
+                ? <button type="button" className={linkCls} onClick={() => onOpenDossier(selectedOrder.masterDossierCode || selectedOrder.orderCode)}>{selectedOrder.masterDossierCode || selectedOrder.orderCode}</button>
+                : (selectedOrder.masterDossierCode || selectedOrder.orderCode)],
+              ['Thời gian giám định', <span className="font-mono tabular-nums">{formatDateTime(selectedOrder.fieldRecordedAt)}</span>],
+              ['Nhân viên giám định', selectedOrder.fieldStaffName || '-'],
+              ['Trạng thái', conditionLabel(selectedOrder.conditionClass)],
+              ['Đóng hàng', selectedOrder.stuffingClass || '-'],
+              ['AGE', selectedOrder.manufactureYear || '-'],
+              ['Size / Type', selectedOrder.size ? `${selectedOrder.size}${selectedOrder.type || ''}` : '-'],
+              ['Hãng tàu', selectedOrder.shippingLineCode || '-'],
+              ['Khách hàng', selectedOrder.customerRep || '-'],
+              ['Số xe', selectedOrder.truckNo || '-'],
+              ['Văn phòng', selectedOrder.officeVerifiedAt ? `${selectedOrder.officeStaffName || ''} · ${formatDateTime(selectedOrder.officeVerifiedAt)}` : 'Chờ làm thủ tục'],
+              ...(selectedOrder.rackInspectedAt ? [['Giám định sau', `${selectedOrder.rackInspectedBy || ''} · ${formatDateTime(selectedOrder.rackInspectedAt)}`] as [string, React.ReactNode]] : []),
+            ] as [string, React.ReactNode][]).map(([k, v]) => (
+              <div key={k} className="min-w-0 rounded-md border border-line bg-canvas px-2.5 py-1.5">
+                <span className="block text-[11px] text-ink-muted">{k}</span>
+                <span className="block truncate font-semibold text-ink">{v}</span>
+              </div>
+            ))}
+            <div className="col-span-2 rounded-md border border-line bg-canvas px-2.5 py-1.5 sm:col-span-3">
+              <span className="block text-[11px] text-ink-muted">Vệ sinh</span>
+              <span className="block font-semibold text-ink">{selectedOrder.cleaningItems.join(', ') || '-'}</span>
             </div>
-
-            <div className="md:col-span-7 grid grid-cols-2 gap-2.5 text-xs">
-              <div className="rounded-md border border-line bg-canvas p-2.5">
-                <span className="text-[11px] text-ink-muted block">
-                  Số phiếu / Mã Hồ Sơ Chính
-                </span>
-                <span className="font-mono text-sm font-bold text-ink">
-                  {selectedOrder.masterDossierCode || selectedOrder.orderCode}
-                </span>
+            {selectedOrder.damageRemarks.length > 0 && (
+              <div className="col-span-2 rounded-md border border-danger-fg/30 bg-danger-bg px-2.5 py-1.5 sm:col-span-3">
+                <span className="block text-[11px] text-ink-muted">Hư hỏng</span>
+                <span className="block font-semibold text-danger-fg">{selectedOrder.damageRemarks.join(', ')}</span>
               </div>
-
-              <div className="rounded-md border border-line bg-canvas p-2.5">
-                <span className="text-[11px] text-ink-muted block">
-                  Thời gian xác nhận giám định
-                </span>
-                <span className="font-mono font-semibold text-ink">
-                  {formatDateTime(selectedOrder.fieldRecordedAt)}
-                </span>
-              </div>
-
-              <div className="rounded-md border border-line bg-canvas p-2.5">
-                <span className="text-[11px] text-ink-muted block">
-                  Trạng thái
-                </span>
-                <ConditionBadge condition={selectedOrder.conditionClass} />
-                {selectedOrder.damageRemarks.length > 0 && (
-                  <p className="mt-1 text-[11px] text-rose-700">
-                    Lỗi: {selectedOrder.damageRemarks.join(', ')}
-                  </p>
-                )}
-              </div>
-
-              <div className="rounded-md border border-line bg-canvas p-2.5">
-                <span className="text-[11px] text-ink-muted block">
-                  Phân loại đóng hàng & AGE
-                </span>
-                <span className="font-bold text-ink">
-                  Đóng hàng: {selectedOrder.stuffingClass || '-'} • AGE:{' '}
-                  {selectedOrder.manufactureYear || '-'}
-                </span>
-              </div>
-
-              <div className="col-span-2 rounded-md border border-line bg-canvas p-2.5">
-                <span className="text-[11px] text-ink-muted block">
-                  Tình trạng vệ sinh
-                </span>
-                <span className="font-bold text-ink">
-                  {selectedOrder.cleaningItems.join(', ')}
-                </span>
-              </div>
-            </div>
+            )}
           </div>
 
           {/* DEC-059: Giám định xóa hồ sơ khi Văn phòng chưa thao tác — xác nhận 2 bước */}
