@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { bulkToggleContainerHold, bulkUpdateOfficeNote, correctContainerLocation, setContainerConditionAv, toggleContainerHold, updateContainerOfficeNote } from '../../services/api';
+import { bulkToggleContainerHold, bulkUpdateOfficeNote, correctContainerLocation, setContainerConditionAv, toggleContainerHold, updateContainerOfficeNote, updateOpeningStockAge } from '../../services/api';
 import { Check, ListChecks, Lock, LockOpen, MessageSquarePlus, Pencil, Search, X } from 'lucide-react';
 import { DepotState } from '../../services/depotStore';
 import { BulkResult } from '../../services/depotOperations';
@@ -65,6 +65,8 @@ export const YardFeature: React.FC<Props> = ({ state, onUpdateState, onOpenDossi
   const [page, setPage] = useState(1);
   const [PAGE_SIZE, setPageSize] = usePageSize("yard", 50); // DEC-080
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
+  const [ageEditId, setAgeEditId] = useState<string | null>(null); // DEC-227: sửa AGE cont tồn đầu kỳ
+  const [ageDraft, setAgeDraft] = useState('');
   const [avEditId, setAvEditId] = useState<string | null>(null); // DEC-221
   const [avReason, setAvReason] = useState('');
   const [noteDraft, setNoteDraft] = useState('');
@@ -330,7 +332,7 @@ export const YardFeature: React.FC<Props> = ({ state, onUpdateState, onOpenDossi
             ) : (
               rows.map((c) => {
                 const hasNote = Boolean(c.officeNote?.trim());
-                const hasPosition = Boolean(c.currentBlock) && (c.status === 'IN_YARD' || c.status === 'ALLOCATED');
+                const hasPosition = (Boolean(c.currentBlock) || Boolean(c.openingStock)) && (c.status === 'IN_YARD' || c.status === 'ALLOCATED'); // DEC-227
                 const panelOpen = panel?.id === c.id;
                 const cond = yardCondition(c);
                 const prog = yardProgress(state, c);
@@ -366,7 +368,27 @@ export const YardFeature: React.FC<Props> = ({ state, onUpdateState, onOpenDossi
                       <td className="px-2 py-2.5 text-center">{c.size}</td>
                       <td className="px-2 py-2.5 text-center">{c.type}</td>
                       <td className="whitespace-nowrap px-2 py-2.5">{c.shippingLineCode}</td>
-                      <td className="px-2 py-2.5 text-center font-mono">{c.manufactureYear || '-'}</td>
+                      <td className="px-2 py-2.5 text-center font-mono" onClick={(e) => e.stopPropagation()}>
+                        {ageEditId === c.id ? (
+                          <div className="flex items-center gap-1">
+                            <input value={ageDraft} onChange={(e) => setAgeDraft(e.target.value.replace(/D/g, '').slice(0, 4))} autoFocus inputMode="numeric" placeholder="Năm" aria-label="AGE" className={`${inputCls} w-20`} />
+                            <button type="button" aria-label="Lưu AGE"
+                              onClick={() => { if (run(() => updateOpeningStockAge(state, { containerId: c.id, manufactureYear: ageDraft ? Number(ageDraft) : null }), `Đã lưu AGE ${c.containerNo}.`)) setAgeEditId(null); }}
+                              className="rounded bg-navy-900 p-1.5 text-white"><Check className="h-3.5 w-3.5" /></button>
+                            <button type="button" aria-label="Hủy" onClick={() => setAgeEditId(null)} className="rounded border border-line-strong p-1.5 text-ink-muted"><X className="h-3.5 w-3.5" /></button>
+                          </div>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5">
+                            {c.manufactureYear || '-'}
+                            {canNote && c.openingStock && (
+                              <button type="button" aria-label={`Sửa AGE ${c.containerNo}`} title="Sửa AGE (cont tồn đầu kỳ)"
+                                onClick={() => { setAgeEditId(c.id); setAgeDraft(c.manufactureYear ? String(c.manufactureYear) : ''); }} className="text-ink-muted hover:text-ink">
+                                <Pencil className="h-3 w-3" />
+                              </button>
+                            )}
+                          </span>
+                        )}
+                      </td>
                       <td className="whitespace-nowrap px-2 py-2.5 font-mono" title="Thời gian vào bãi (Hạ vỏ / Nhập tàu)">
                         {formatDateTime(c.gateInAt).slice(0, 10)} <span className="text-ink-muted">{formatDateTime(c.gateInAt).slice(11)}</span>
                       </td>

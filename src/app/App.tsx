@@ -96,6 +96,7 @@ const UserRoleCatalog = named(() => import('../features/catalog/UserRoleCatalog'
 const CompanyCatalog = named(() => import('../features/catalog/CompanyCatalog'), 'CompanyCatalog');
 const EdiWorkspace = named(() => import('../features/catalog/EdiWorkspace'), 'EdiWorkspace');
 const DatabaseHealthWorkspace = named(() => import('../features/catalog/DatabaseHealthWorkspace'), 'DatabaseHealthWorkspace');
+const OpeningStockImport = named(() => import('../features/catalog/OpeningStockImport'), 'OpeningStockImport');
 const FeedbackReport = named(() => import('../features/reports/FeedbackReport'), 'FeedbackReport');
 const MasterDossierModal = named(() => import('../components/MasterDossierModal'), 'MasterDossierModal');
 const K80TicketModal = named(() => import('../components/K80TicketModal'), 'K80TicketModal');
@@ -183,6 +184,7 @@ const MENU: MenuGroup[] = [
       { id: 'DM_USER', label: 'User - Role' }, // DEC-144: đổi tên menu (giữ lại)
       { id: 'DM_DATABASE', label: 'Database' }, // DEC-189: sức khỏe database (chỉ Admin)
       { id: 'DM_EDI', label: 'EDI hãng tàu' }, // DEC-197: CODECO chạy thử (chỉ Admin)
+      { id: 'DM_TON_DAU_KY', label: 'Import tồn đầu kỳ' }, // DEC-227: chỉ Admin
     ],
   },
 ];
@@ -710,6 +712,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
           {activeMenu === 'DM_CONG_TY' && <CompanyCatalog state={state} onUpdateState={handleUpdateState} />}
           {activeMenu === 'DM_DATABASE' && <DatabaseHealthWorkspace onAlertCount={setDbAlerts} />}
           {activeMenu === 'DM_EDI' && <EdiWorkspace state={state} onOpenDossier={setActiveDossierCode} />}
+          {activeMenu === 'DM_TON_DAU_KY' && <OpeningStockImport state={state} onUpdateState={handleUpdateState} />}
           {CATALOG_TABS[activeMenu] &&<MasterCatalogWorkspace state={state} onUpdateState={handleUpdateState} tab={CATALOG_TABS[activeMenu]} />}
           </div>
           </Suspense>

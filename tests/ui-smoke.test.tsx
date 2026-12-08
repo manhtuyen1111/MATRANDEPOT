@@ -1677,3 +1677,13 @@ describe('Hồ sơ ảnh giám định = file PDF (2026-12-06)', () => {
     expect(renderToString(<InspectionPhotoSet order={ws} />)).toContain('chưa có hồ sơ');
   });
 });
+
+describe('DEC-227: Danh mục chung → Import tồn đầu kỳ', () => {
+  it('màn có hướng dẫn cột, nút tải file; chưa có file thì khóa Ghi vào hệ thống', async () => {
+    const { OpeningStockImport } = await import('../src/features/catalog/OpeningStockImport');
+    const html = renderToString(<OpeningStockImport state={as(base, 'usr-admin')} onUpdateState={() => {}} />).replace(/<!-- -->/g, '');
+    expect(html).toContain('data-testid="opening-stock-import"');
+    expect(html).toContain('Số container | Size | Type | Hãng tàu | Ngày vào bãi | Trạng thái | AGE');
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>.*Ghi vào hệ thống/);
+  });
+});

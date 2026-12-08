@@ -101,6 +101,7 @@ export const MENU_ACCESS: Record<WorkspaceMenuId, AppRole[]> = {
   DM_USER: [],
   DM_DATABASE: [], // DEC-189: chỉ Admin (Admin thấy mọi menu — DEC-045)
   DM_EDI: [], // DEC-197: chỉ Admin (Q-054 — Văn phòng xem / gửi lại: chờ chốt)
+  DM_TON_DAU_KY: [], // DEC-227: Import tồn đầu kỳ — chỉ Admin
   BC_GOP_Y: PERMISSIONS.FEEDBACK_MANAGE, // DEC-120: chỉ Admin
 };
 
