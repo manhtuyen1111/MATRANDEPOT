@@ -13,6 +13,8 @@ import {
   createReleaseOrder,
   addDepotFeeCatalogItem,
   addPartnerCatalogItem,
+  addYardBlockCatalogItem,
+  deleteYardBlockCatalogItem,
   addStuffingClassCatalogItem,
   deleteDepotFeeCatalogItem,
   deletePartnerCatalogItem,
@@ -102,8 +104,17 @@ function seedCatalog(state: DepotState): DepotState {
     phone: '0912907980',
     email: 'Matran@gmail.com',
     taxCode: '',
-    bankAccount: '',
+    bankAccount: 'TCB - 29356868 - VND-TGTT-CTCP MATRAN',
+    bankBin: '970407', // Techcombank (vietQr.ts)
+    bankAccountNo: '29356868',
+    bankAccountName: 'VND-TGTT-CTCP MATRAN',
   });
+// Vị trí bãi thật (người dùng 2026-12-08): BLOCK-AV / BLOCK-DAMAGE / BLOCK-GD (kệ giám định) / BLOCK-SC
+  for (const b of [...s.yardBlocks]) s = deleteYardBlockCatalogItem(s, b.blockCode);
+  s = addYardBlockCatalogItem(s, { blockCode: 'AV', blockName: 'Khu AV', maxBay: 20, maxRow: 6, maxTier: 5, description: 'Container AV sẵn sàng cấp vỏ' });
+  s = addYardBlockCatalogItem(s, { blockCode: 'DAMAGE', blockName: 'Khu DAMAGE', maxBay: 10, maxRow: 4, maxTier: 3, description: 'Container DAMAGE chờ Báo giá / Sửa chữa' });
+  s = addYardBlockCatalogItem(s, { blockCode: 'GD', blockName: 'Kệ giám định', maxBay: 10, maxRow: 4, maxTier: 3, description: 'Cont GIÁM ĐỊNH SAU (W-SURVEY)', isInspectionRack: true });
+  s = addYardBlockCatalogItem(s, { blockCode: 'SC', blockName: 'Khu sửa chữa', maxBay: 10, maxRow: 4, maxTier: 3, description: 'Xưởng sửa chữa M&R' });
   for (const l of LOLO) s = addDepotFeeCatalogItem(s, { category: 'NANG_HA', size: l.size, type: l.type, shippingLineCode: 'ALL', defaultAmountInclVat: l.amount });
   for (const r of RAC) s = addDepotFeeCatalogItem(s, { category: 'THU_GOM_RAC', name: r.name, defaultAmountInclVat: r.amount });
   const lolo = (size: string, type: string) => s.feeCatalog.find((f) => f.category === 'NANG_HA' && f.size === size && f.type === type)!.id;
@@ -204,6 +215,15 @@ function gateIn(state: DepotState, c: GateInCase): DepotState {
 const place = (s: DepotState, containerNo: string, blockCode: string, bay?: string, row?: string, tier?: string) =>
   updateContainerLocation(as(s, 'usr-forklift'), { containerNo, blockCode, bay, row, tier, reason: 'Hạ vỏ' });
 
+// Hạ vào ô trống đầu tiên của BLOCK-AV (bay 01 → 19, tier 01; bay 20 dành cho Đảo chuyển)
+const placeAv = (s: DepotState, containerNo: string) => {
+  const taken = new Set(s.containers.filter((c) => c.status !== 'GATED_OUT' && c.currentBlock === 'BLOCK-AV').map((c) => `${c.currentBay}-${c.currentRow}-${c.currentTier}`));
+  for (let bay = 1; bay <= 19; bay++) for (let row = 1; row <= 6; row++) {
+    const [b, r] = [String(bay).padStart(2, '0'), String(row).padStart(2, '0')];
+    if (!taken.has(`${b}-${r}-01`)) return place(s, containerNo, 'BLOCK-AV', b, r, '01');
+  }
+  throw new Error('BLOCK-AV đầy');
+};
 // DEC-148: KHỐI DỮ LIỆU LỚN — nhiều lượt cho mọi tác nghiệp, đủ các trạng thái, để thử lọc / phân trang / Excel.
 // Vẫn chạy bằng hàm nghiệp vụ thật. Số cont MSKU5xxxxxx (Hạ vỏ), MSKU6xxxxxx (Nhập tàu).
 const BULK_GATE_IN = 80;
@@ -240,21 +260,19 @@ function bulkData(state: DepotState): DepotState {
     if (k % 3 !== 2) s = completeCleaningTask(as(s, 'usr-cleaning'), { containerNo: m.no });
   });
 
-  // Xe nâng hạ: AV → BLOCK-A (bay 04 → 20), DAMAGE / W-SURVEY → BLOCK-DAMAGE (bay 04 → 10); vài cont để chờ hạ
-  let a = 0;
+  // Xe nâng hạ: AV → BLOCK-AV (ô trống đầu tiên), DAMAGE → BLOCK-DAMAGE, W-SURVEY → BLOCK-GD (bay 04 → 10); vài cont để chờ hạ
   let d = 0;
   const placed: Bulk[] = [];
   made.forEach((m, k) => {
     const c = s.containers.find((x) => x.containerNo === m.no && x.status === 'WAITING_PLACEMENT');
     if (!c || c.needsCleaning || k % 11 === 10) return;
     if (m.damage || m.rack) {
-      s = place(s, m.no, 'BLOCK-DAMAGE', String(4 + Math.floor(d / 12)).padStart(2, '0'), String(1 + (Math.floor(d / 3) % 4)).padStart(2, '0'), String(1 + (d % 3)).padStart(2, '0'));
+      s = place(s, m.no, m.rack ? 'BLOCK-GD' : 'BLOCK-DAMAGE', String(4 + Math.floor(d / 12)).padStart(2, '0'), String(1 + (Math.floor(d / 3) % 4)).padStart(2, '0'), String(1 + (d % 3)).padStart(2, '0'));
       d++;
     } else if (k % 3 === 0) {
-      s = place(s, m.no, 'BLOCK-B');
+      s = placeAv(s, m.no);
     } else {
-      s = place(s, m.no, 'BLOCK-A', String(4 + Math.floor(a / 6)).padStart(2, '0'), String(1 + (a % 6)).padStart(2, '0'), '01');
-      a++;
+      s = placeAv(s, m.no);
     }
     placed.push(m);
   });
@@ -278,7 +296,7 @@ function bulkData(state: DepotState): DepotState {
   for (const no of av.slice(0, 4)) s = toggleContainerHold(as(s, 'usr-office'), { containerNo: no, hold: true, reason: 'Hãng tàu MSK yêu cầu giữ vỏ' });
   av.slice(4, 8).forEach((no, k) => {
     const c = s.containers.find((x) => x.containerNo === no && x.status === 'IN_YARD')!;
-    s = shiftContainer(as(s, 'usr-forklift'), { containerId: c.id, blockCode: 'BLOCK-A', bay: '20', row: String(1 + k).padStart(2, '0'), tier: '02', note: 'Gom cont cùng size' });
+    s = shiftContainer(as(s, 'usr-forklift'), { containerId: c.id, blockCode: 'BLOCK-AV', bay: '20', row: String(1 + k).padStart(2, '0'), tier: '02', note: 'Gom cont cùng size' });
   });
 
   // Cấp vỏ: 24 lệnh — 1/2 đã xuất bãi (TT), 1/4 TTS chờ Xe nâng, 1/4 chờ thanh toán
@@ -321,7 +339,7 @@ function bulkData(state: DepotState): DepotState {
         survey: ntSurvey(dmg), // DEC-203: hãng MSK
       });
       const c = s.containers.find((x) => x.containerNo === it.containerNo && x.status === 'WAITING_PLACEMENT');
-      if (v === 0 && c && !c.needsCleaning) s = place(s, it.containerNo, 'BLOCK-B');
+      if (v === 0 && c && !c.needsCleaning) s = placeAv(s, it.containerNo);
     });
   });
 
@@ -386,15 +404,15 @@ export function createDemoState(): DepotState {
   for (const c of cases) s = gateIn(s, c);
 
   // Vị trí: Block có Bay / Row / Tier và Block chỉ quản lý theo Block
-  s = place(s, 'MSKU1000011', 'BLOCK-A', '01', '01', '01');
-  s = place(s, 'MSKU1000022', 'BLOCK-A', '01', '01', '02');
-  s = place(s, 'MSKU1000033', 'BLOCK-B');
-  s = place(s, 'MSKU1000044', 'BLOCK-A', '02', '01', '01');
+  s = placeAv(s, 'MSKU1000011');
+  s = placeAv(s, 'MSKU1000022');
+  s = placeAv(s, 'MSKU1000033');
+  s = placeAv(s, 'MSKU1000044');
   s = place(s, 'MSKU1000055', 'BLOCK-DAMAGE', '01', '01', '01');
   s = place(s, 'MSKU1000066', 'BLOCK-DAMAGE', '01', '02', '01');
   s = place(s, 'MSKU1000077', 'BLOCK-DAMAGE', '02', '01', '01');
-  s = place(s, 'MSKU1000111', 'BLOCK-DAMAGE', '03', '01', '01'); // Hạ kệ giám định
-  for (const no of ['MSKU2000011', 'MSKU2000022', 'MSKU3000011', 'MSKU3000022']) s = place(s, no, 'BLOCK-B');
+  s = place(s, 'MSKU1000111', 'BLOCK-GD', '03', '01', '01'); // Hạ kệ giám định
+  for (const no of ['MSKU2000011', 'MSKU2000022', 'MSKU3000011', 'MSKU3000022']) s = placeAv(s, no);
   // MSKU1000088: chờ Vệ sinh; MSKU1000099: đã thanh toán, chờ Xe nâng hạ; MSKU1000100: chờ thanh toán
 
   // Khóa container (Remark Văn phòng)
@@ -431,7 +449,7 @@ export function createDemoState(): DepotState {
     listId: nt.listId, itemId: ntItem('MSKU4000011').id, actualContainerNo: 'MSKU4000011', truckNo: '15C-401.01',
     conditionClass: 'AV', damageRemarks: [], stuffingClass: 'E', cleaningItems: ['KHÔNG VỆ SINH'], manufactureYear: 2020, survey: ntSurvey(false),
   });
-  s = place(s, 'MSKU4000011', 'BLOCK-A', '03', '01', '01');
+  s = placeAv(s, 'MSKU4000011');
   s = inspectVesselImportItem(as(s, 'usr-inspector'), { doorPhotoUrl: 'data:image/jpeg;base64,AAA',
     listId: nt.listId, itemId: ntItem('MSKU4000022').id, actualContainerNo: 'MSKU4000022', truckNo: '15C-402.02',
     conditionClass: 'DAMAGE', damageRemarks: ['Móp vách sau'], stuffingClass: 'E', cleaningItems: ['WW - RỬA NƯỚC'], manufactureYear: 2016, survey: ntSurvey(true),

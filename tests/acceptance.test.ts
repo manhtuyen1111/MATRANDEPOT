@@ -3002,17 +3002,14 @@ describe('DEC-215: Xe nâng MNR LIST / CHỜ HẠ SC', () => {
     expect(list.length).toBeGreaterThan(0);
     const c = list[0];
     expect(c.needsRepair).toBe(true);
-    const blocks = demo.yardBlocks.filter((b) => !b.isInspectionRack && !b.maxBay && !b.maxRow && !b.maxTier);
-    const b1 = blocks[0]; // block không chia ô → đảo chuyển chỉ cần Block
-    const big = demo.yardBlocks.find((b) => !b.isInspectionRack && b.maxBay > 0)!;
+    // đổi sang ô cuối (trống) của 1 block không phải kệ, khác block đang đứng
     const p2 = (n: number) => String(n).padStart(2, '0');
-    const far = { blockCode: big.blockCode, bay: p2(big.maxBay), row: p2(big.maxRow), tier: p2(big.maxTier) }; // ô cuối cùng — trống
-    expect(b1 && big).toBeTruthy();
+    const lastSlot = (from?: string | null) => { const b = demo.yardBlocks.find((x) => !x.isInspectionRack && x.maxBay > 0 && x.blockCode !== from)!; return { blockCode: b.blockCode, bay: p2(b.maxBay), row: p2(b.maxRow), tier: p2(b.maxTier) }; };
     // đảo chuyển thường KHÔNG làm rời danh sách
-    const s1 = shiftContainer(as(demo, 'usr-forklift'), { containerId: c.id, ...(c.currentBlock === b1.blockCode ? far : { blockCode: b1.blockCode }) });
+    const s1 = shiftContainer(as(demo, 'usr-forklift'), { containerId: c.id, ...lastSlot(c.currentBlock) });
     expect(pendingRepairPlacement(s1).some((x) => x.id === c.id)).toBe(true);
     const now = s1.containers.find((x) => x.id === c.id)!;
-    const s2 = shiftContainer(as(s1, 'usr-forklift'), { containerId: c.id, ...(now.currentBlock === b1.blockCode ? far : { blockCode: b1.blockCode }), note: REPAIR_PLACE_NOTE });
+    const s2 = shiftContainer(as(s1, 'usr-forklift'), { containerId: c.id, ...lastSlot(now.currentBlock), note: REPAIR_PLACE_NOTE });
     expect(pendingRepairPlacement(s2).some((x) => x.id === c.id)).toBe(false);
   });
 });
@@ -3355,5 +3352,37 @@ describe('DEC-225: Nhập tàu sửa SIZE thực tế', () => {
     const it = s.vesselLists[0].items[0];
     expect(it.size).toBe('40');
     expect(s.containers.find((c) => c.id === it.containerId)!.size).toBe('40');
+  });
+});
+
+describe('2026-12-08: Danh mục Vị trí — sửa cấu hình; Demo dùng vị trí + tài khoản thật', () => {
+  it('Admin sửa tên / Bay / Row / Tier / kệ giám định; mã không đổi; nhân viên khác bị chặn', async () => {
+    const { updateYardBlockCatalogItem } = await import('../src/services/depotOperations');
+    let s = as(createInitialState(), 'usr-admin');
+    expect(() => updateYardBlockCatalogItem(as(s, 'usr-office'), { blockCode: 'BLOCK-B', maxBay: 5 })).toThrow(/ADMIN/);
+    expect(() => updateYardBlockCatalogItem(s, { blockCode: 'BLOCK-ZZ' })).toThrow(/Không tìm thấy/);
+    expect(() => updateYardBlockCatalogItem(s, { blockCode: 'BLOCK-B', maxBay: 1.5 })).toThrow(/số nguyên/);
+    s = updateYardBlockCatalogItem(s, { blockCode: 'BLOCK-B', blockName: 'Khu B mới', maxBay: 5, maxRow: 2, maxTier: 3, isInspectionRack: true });
+    expect(s.yardBlocks.find((b) => b.blockCode === 'BLOCK-B')).toMatchObject({ blockName: 'Khu B mới', maxBay: 5, maxRow: 2, maxTier: 3, capacity: 30, isInspectionRack: true });
+    expect(s.auditLogs.some((l) => l.actionCode === 'ADMIN_UPDATE_YARD_BLOCK')).toBe(true);
+  });
+
+  it('Không thu nhỏ / bỏ chiều đang có cont tồn bãi dùng tới', async () => {
+    const { updateYardBlockCatalogItem } = await import('../src/services/depotOperations');
+    const d = as(createDemoState(), 'usr-admin');
+    const c = d.containers.find((x) => x.status === 'IN_YARD' && x.currentBlock === 'BLOCK-AV' && Number(x.currentBay) >= 2)!;
+    expect(() => updateYardBlockCatalogItem(d, { blockCode: 'BLOCK-AV', maxBay: 1, maxRow: 6, maxTier: 5 })).toThrow(/đang có container/);
+    expect(() => updateYardBlockCatalogItem(d, { blockCode: 'BLOCK-AV', maxBay: 20, maxRow: 6, maxTier: 0 })).toThrow(/Tier/);
+    expect(c).toBeTruthy();
+    expect(updateYardBlockCatalogItem(d, { blockCode: 'BLOCK-AV', maxBay: 25, maxRow: 6, maxTier: 5 }).yardBlocks.find((b) => b.blockCode === 'BLOCK-AV')!.maxBay).toBe(25);
+  });
+
+  it('Demo: 4 vị trí BLOCK-AV / DAMAGE / GD (kệ) / SC; tài khoản TCB 29356868', () => {
+    const d = createDemoState();
+    expect(d.yardBlocks.map((b) => b.blockCode)).toEqual(['BLOCK-AV', 'BLOCK-DAMAGE', 'BLOCK-GD', 'BLOCK-SC']);
+    expect(d.yardBlocks.find((b) => b.isInspectionRack)!.blockCode).toBe('BLOCK-GD');
+    expect(d.companyProfile).toMatchObject({ bankBin: '970407', bankAccountNo: '29356868', bankAccountName: 'VND-TGTT-CTCP MATRAN' });
+    const used = new Set(d.containers.filter((c) => c.status !== 'GATED_OUT' && c.currentBlock).map((c) => c.currentBlock));
+    for (const b of used) expect(['BLOCK-AV', 'BLOCK-DAMAGE', 'BLOCK-GD', 'BLOCK-SC', 'BLOCK-CLEAN']).toContain(b);
   });
 });

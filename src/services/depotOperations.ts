@@ -1930,6 +1930,53 @@ export function addYardBlockCatalogItem(
   );
 }
 
+// 2026-12-08 (người dùng): Admin SỬA cấu hình vị trí (tên, mô tả, Bay / Row / Tier, kệ giám định). Mã không đổi.
+// Không cho thu nhỏ / bỏ chiều đang có cont tồn bãi dùng tới (tránh cont nằm ngoài cấu hình).
+export function updateYardBlockCatalogItem(
+  state: DepotState,
+  input: { blockCode: string; blockName?: string; maxBay?: number | null; maxRow?: number | null; maxTier?: number | null; description?: string; isInspectionRack?: boolean }
+): DepotState {
+  assertAdmin(state);
+  const block = state.yardBlocks.find((b) => b.blockCode === input.blockCode);
+  if (!block) throw new Error(`Không tìm thấy Vị trí ${input.blockCode}.`);
+  const dim = (label: string, v?: number | null): number => {
+    if (v === null || v === undefined || String(v).trim() === '' || Number(v) === 0) return 0;
+    const n = Number(v);
+    if (!Number.isInteger(n) || n < 1 || n > 999) throw new Error(`Số ${label} tối đa phải là số nguyên 1 → 999, hoặc để trống nếu không dùng.`);
+    return n;
+  };
+  const maxBay = dim('Bay', input.maxBay);
+  const maxRow = dim('Row', input.maxRow);
+  const maxTier = dim('Tier', input.maxTier);
+  const inBlock = state.containers.filter((c) => c.status !== 'GATED_OUT' && c.currentBlock === block.blockCode);
+  for (const [label, max, key] of [['Bay', maxBay, 'currentBay'], ['Row', maxRow, 'currentRow'], ['Tier', maxTier, 'currentTier']] as const) {
+    const used = Math.max(0, ...inBlock.map((c) => Number(c[key]) || 0));
+    if (used > 0 && (max === 0 || used > max)) {
+      throw new Error(`Không thể đặt ${label} tối đa = ${max || 'không dùng'}: đang có container tồn bãi ở ${label} ${String(used).padStart(2, '0')} trong ${block.blockCode}.`);
+    }
+  }
+  const used = [maxBay, maxRow, maxTier].filter((n) => n > 0);
+  const capacity = used.length ? used.reduce((a, b) => a * b, 1) : 0;
+  const next = {
+    ...block,
+    blockName: input.blockName?.trim() || block.blockName,
+    maxBay,
+    maxRow,
+    maxTier,
+    capacity,
+    description: input.description?.trim() ?? block.description,
+    isInspectionRack: input.isInspectionRack ?? block.isInspectionRack,
+  };
+  const dimsLabel = [maxBay && `Bay:${maxBay}`, maxRow && `Row:${maxRow}`, maxTier && `Tier:${maxTier}`].filter(Boolean).join(' / ') || 'chỉ Block';
+  return appendAudit(
+    { ...state, yardBlocks: state.yardBlocks.map((b) => (b.blockCode === block.blockCode ? next : b)) },
+    'ADMIN_UPDATE_YARD_BLOCK',
+    'CATALOG',
+    block.blockCode,
+    `[Admin Danh mục chung] Sửa VỊ TRÍ [${block.blockCode}] ${next.blockName} (${dimsLabel})`
+  );
+}
+
 // DEC-109: Admin đánh dấu / bỏ đánh dấu block là KỆ GIÁM ĐỊNH
 export function setYardBlockInspectionRack(state: DepotState, blockCode: string, isInspectionRack: boolean): DepotState {
   assertAdmin(state);

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { lineRequiresReleasePhoto } from '../../services/releasePhoto';
-import { setShippingLinePriority, setShippingLineReleasePhoto, addContainerSizeCatalogItem, addContainerTypeCatalogItem, addDepotFeeCatalogItem, addPartnerCatalogItem, addYardBlockCatalogItem, deleteContainerSizeCatalogItem, deleteContainerTypeCatalogItem, deleteDepotFeeCatalogItem, deletePartnerCatalogItem, deleteYardBlockCatalogItem, setYardBlockInspectionRack } from '../../services/api';
+import { setShippingLinePriority, setShippingLineReleasePhoto, addContainerSizeCatalogItem, addContainerTypeCatalogItem, addDepotFeeCatalogItem, addPartnerCatalogItem, addYardBlockCatalogItem, deleteContainerSizeCatalogItem, deleteContainerTypeCatalogItem, deleteDepotFeeCatalogItem, deletePartnerCatalogItem, deleteYardBlockCatalogItem, setYardBlockInspectionRack, updateYardBlockCatalogItem } from '../../services/api';
 import {
   Box,
   CheckCircle2,
@@ -10,6 +10,7 @@ import {
   Receipt,
   ShieldAlert,
   Ship,
+  Pencil,
   Trash2,
   UserCheck,
   Users,
@@ -89,6 +90,7 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
   const [maxTier, setMaxTier] = useState('');
   const [blockDesc, setBlockDesc] = useState('');
   const [blockIsRack, setBlockIsRack] = useState(false); // DEC-109
+  const [editingBlock, setEditingBlock] = useState<string | null>(null); // 2026-12-08: đang sửa vị trí (mã)
 
   // State form CONTAINER (SIZE - TYPE)
   const [newSize, setNewSize] = useState('');
@@ -169,27 +171,42 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
     e.preventDefault();
     clearFeedback();
     try {
-      const next = addYardBlockCatalogItem(state, {
-        blockCode,
+      const input = {
+        blockCode: editingBlock || blockCode,
         blockName,
         maxBay: maxBay ? Number(maxBay) : null,
         maxRow: maxRow ? Number(maxRow) : null,
         maxTier: maxTier ? Number(maxTier) : null,
         description: blockDesc,
         isInspectionRack: blockIsRack,
-      });
-      onUpdateState(next);
-      setBlockIsRack(false);
-      setBlockCode('');
-      setBlockName('');
-      setBlockDesc('');
-      setMaxBay('');
-      setMaxRow('');
-      setMaxTier('');
-      setSuccessMsg(`Đã thêm VỊ TRÍ [BLOCK-${blockCode.toUpperCase()}] vào Danh mục chung.`);
+      };
+      onUpdateState(editingBlock ? updateYardBlockCatalogItem(state, input) : addYardBlockCatalogItem(state, input));
+      setSuccessMsg(editingBlock ? `Đã lưu cấu hình VỊ TRÍ [${editingBlock}].` : `Đã thêm VỊ TRÍ [BLOCK-${blockCode.toUpperCase()}] vào Danh mục chung.`);
+      resetBlockForm();
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Lỗi thêm Vị trí');
+      setErrorMsg(err instanceof Error ? err.message : 'Lỗi lưu Vị trí');
     }
+  };
+  const resetBlockForm = () => {
+    setEditingBlock(null);
+    setBlockIsRack(false);
+    setBlockCode('');
+    setBlockName('');
+    setBlockDesc('');
+    setMaxBay('');
+    setMaxRow('');
+    setMaxTier('');
+  };
+  const startEditBlock = (b: (typeof state.yardBlocks)[number]) => {
+    clearFeedback();
+    setEditingBlock(b.blockCode);
+    setBlockCode(b.blockCode.replace(/^BLOCK-/, ''));
+    setBlockName(b.blockName);
+    setBlockDesc(b.description || '');
+    setMaxBay(b.maxBay ? String(b.maxBay) : '');
+    setMaxRow(b.maxRow ? String(b.maxRow) : '');
+    setMaxTier(b.maxTier ? String(b.maxTier) : '');
+    setBlockIsRack(Boolean(b.isInspectionRack));
   };
 
   // 4. Xử lý thêm SIZE / TYPE
@@ -447,7 +464,7 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           <div className="lg:col-span-4 rounded-xl border border-line bg-white p-4 text-xs space-y-3">
             <h3 className="text-sm font-bold text-ink">
-              Thêm Vị Trí / Khu Vực Bãi (Admin)
+              {editingBlock ? `Sửa cấu hình ${editingBlock}` : 'Thêm Vị Trí / Khu Vực Bãi (Admin)'}
             </h3>
             <form onSubmit={handleAddBlock} className="space-y-3">
               {/* DEC-082: mã luôn bắt đầu bằng BLOCK- — chỉ cần gõ A, B, C... */}
@@ -460,11 +477,22 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
                     value={blockCode}
                     onChange={(e) => setBlockCode(e.target.value.toUpperCase().replace(/^BLOCK[-\s]*/, ''))}
                     placeholder="A, B, C..."
-                    disabled={!isAdmin}
+                    disabled={!isAdmin || Boolean(editingBlock)}
                     className="w-full px-3 py-2 font-mono font-bold uppercase outline-none disabled:bg-navy-50"
                     required
                   />
                 </div>
+              </div>
+              <div>
+                <label className="mb-1 block font-bold text-ink">Tên khu vực</label>
+                <input
+                  type="text"
+                  value={blockName}
+                  onChange={(e) => setBlockName(e.target.value)}
+                  placeholder="Để trống → Khu + mã"
+                  disabled={!isAdmin}
+                  className="w-full rounded-lg border border-line-strong px-3 py-2 disabled:bg-navy-50"
+                />
               </div>
               <div>
                 <label className="mb-1 block font-bold text-ink">Mô tả thông tin</label>
@@ -515,9 +543,14 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
                 disabled={!isAdmin}
                 className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-navy-900 py-2.5 font-bold text-white hover:bg-navy-700 disabled:opacity-50"
               >
-                <Plus className="h-4 w-4" />
-                Thêm vào Danh Mục Vị Trí
+                {editingBlock ? <Pencil className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+                {editingBlock ? 'Lưu cấu hình' : 'Thêm vào Danh Mục Vị Trí'}
               </button>
+              {editingBlock && (
+                <button type="button" onClick={resetBlockForm} className="w-full rounded-lg border border-line-strong py-2 font-semibold text-ink hover:bg-canvas">
+                  Hủy sửa
+                </button>
+              )}
             </form>
           </div>
 
@@ -567,15 +600,29 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
                         }}
                       />
                     </td>
-                    <td className="px-4 py-2.5 text-right">
+                    <td className="px-4 py-2.5 text-right whitespace-nowrap">
+                      <button
+                        type="button"
+                        disabled={!isAdmin}
+                        onClick={() => startEditBlock(b)}
+                        className="mr-1.5 inline-flex items-center gap-1 rounded border border-line-strong bg-white px-2 py-1 text-[11px] font-bold text-ink hover:bg-canvas disabled:opacity-40"
+                      >
+                        <Pencil className="h-3 w-3" />
+                        Sửa
+                      </button>
                       <button
                         type="button"
                         disabled={!isAdmin}
                         onClick={() => {
                           clearFeedback();
-                          onUpdateState(
-                            deleteYardBlockCatalogItem(state, b.blockCode)
-                          );
+                          if (!window.confirm(`Xóa vị trí ${b.blockCode}?`)) return;
+                          try {
+                            onUpdateState(deleteYardBlockCatalogItem(state, b.blockCode));
+                            if (editingBlock === b.blockCode) resetBlockForm();
+                            setSuccessMsg(`Đã xóa VỊ TRÍ [${b.blockCode}].`);
+                          } catch (err) {
+                            setErrorMsg(err instanceof Error ? err.message : 'Lỗi xóa Vị trí');
+                          }
                         }}
                         className="inline-flex items-center gap-1 rounded border border-rose-200 bg-rose-50 px-2 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-40"
                       >

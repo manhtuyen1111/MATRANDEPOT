@@ -1527,6 +1527,14 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-226 — Danh mục Vị trí bãi: Thêm – Sửa cấu hình – Xóa; vị trí + tài khoản thật trong Demo
+
+- Trạng thái: CONFIRMED (2026-12-08, người dùng: "Vị trí bãi cho phép Thêm - sửa cấu hình - xóa"; "Thêm vào bản demo thông tin chuyển khoản TCB 29356868 VND-TGTT-CTCP MATRAN; vị trí BLOCK-AV / BLOCK-DAMAGE / BLOCK-GD / BLOCK-SC").
+- Admin **sửa** vị trí bằng `updateYardBlockCatalogItem` (tên, mô tả, Bay / Row / Tier, kệ giám định); **mã không đổi**. Database dùng lại RPC `catalog_upsert_yard_block` — không migration.
+- **Chặn thu nhỏ:** không đặt Bay / Row / Tier tối đa nhỏ hơn (hoặc bỏ) chiều mà cont tồn bãi trong block đang dùng. Chỉ kiểm ở service (RPC database chưa kiểm — chưa có migration).
+- Xóa giữ quy tắc cũ (không xóa block đang có cont), nay có hỏi xác nhận và hiện lỗi.
+- Demo: 4 vị trí **BLOCK-AV** (20×6×5), **BLOCK-DAMAGE**, **BLOCK-GD** (kệ giám định), **BLOCK-SC** (10×4×3 — kích thước tạm, Admin sửa được); công ty: Techcombank (BIN 970407) **29356868 – VND-TGTT-CTCP MATRAN**.
+
 ### DEC-225 — Giám định Hạ vỏ / Nhập tàu: bỏ nút LẤY THÔNG TIN TỪ HÃNG TÀU; Nhập tàu MOVETYPE riêng + SIZE sửa được
 
 - Trạng thái: CONFIRMED (2026-12-07, người dùng: "Bỏ ô LẤY THÔNG TIN TỪ HÃNG TÀU; khi Nhập tàu MOVETYPE sẽ khác — xem dữ liệu API eEIR; SIZE CONT lấy theo list Nhập tàu, sửa được theo thực tế").

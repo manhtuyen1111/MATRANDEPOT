@@ -327,7 +327,14 @@ export const addYardBlockCatalogItem = wrap(ops.addYardBlockCatalogItem, ([, i])
     p_description: i.description || '', p_is_inspection_rack: Boolean(i.isInspectionRack),
   });
 });
-export const setYardBlockInspectionRack = wrap(ops.setYardBlockInspectionRack, ([, code, isRack]) => async (c) => {
+// 2026-12-08: sửa cấu hình vị trí — RPC upsert sẵn có (theo mã), không cần migration
+export const updateYardBlockCatalogItem = wrap(ops.updateYardBlockCatalogItem, ([, i]) => async (c) => {
+  await rpc(c, 'catalog_upsert_yard_block', {
+    p_code: i.blockCode, p_name: nul(i.blockName), p_max_bay: i.maxBay || 0, p_max_row: i.maxRow || 0, p_max_tier: i.maxTier || 0, p_capacity: 0,
+    p_description: i.description || '', p_is_inspection_rack: Boolean(i.isInspectionRack),
+  });
+});
+export const setYardBlockInspectionRack =wrap(ops.setYardBlockInspectionRack, ([, code, isRack]) => async (c) => {
   await rpc(c, 'catalog_set_inspection_rack', { p_code: code, p_is_rack: isRack });
 });
 export const deleteYardBlockCatalogItem = wrap(ops.deleteYardBlockCatalogItem, ([, code]) => async (c) => {
