@@ -17,6 +17,7 @@ import * as route from './driverRoute';
 import * as rp from './releasePhoto';
 import * as cdx from './cedexCatalog';
 import * as aems from './aemsQuotation';
+import * as opening from './openingStock';
 import type { DepotState } from './depotStore';
 import { enqueue, isRemoteMode, mapId, realId, requestId, rpc, uploadDoorPhoto, uploadReleasePhotos, uploadRepairPhotos, uploadSurveyPhotos, type RemoteOp } from './remote/sync';
 import { callEdgeFunction } from './remote/edge';
@@ -478,3 +479,11 @@ export const updateStaffUser = wrap(ops.updateStaffUser, ([s, i], next) => {
 export const resetStaffPassword = async (staffId: string): Promise<void> => {
   await callEdgeFunction('admin-reset-password', { staff_id: staffId });
 };
+
+// DEC-227: Import TỒN VỎ ĐẦU KỲ (Admin, tất cả hoặc không) + sửa AGE ở Tồn vỏ — migration 20261208000003
+export const importOpeningStock = wrap(opening.importOpeningStock, ([, rows]) => async (c) => {
+  await rpc(c, 'import_opening_stock', { p_rows: rows.map(({ containerNo, size, type, shippingLineCode, gateInAt, conditionClass, manufactureYear, stuffingClass, bookingNo, inspectionNote }) => ({ containerNo, size, type, shippingLineCode, gateInAt, conditionClass, manufactureYear: manufactureYear ?? null, stuffingClass: stuffingClass ?? null, bookingNo: bookingNo ?? null, inspectionNote: inspectionNote ?? null })) });
+});
+export const updateOpeningStockAge = wrap(opening.updateOpeningStockAge, ([, i]) => async (c) => {
+  await rpc(c, 'update_opening_stock_age', { p_container_id: i.containerId, p_year: i.manufactureYear });
+});

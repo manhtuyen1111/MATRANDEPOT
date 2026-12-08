@@ -753,7 +753,7 @@ function placeSwapReturn(
 // ============================================================================
 function assertInYardWithPosition(container: ContainerRecord | undefined): ContainerRecord {
   if (!container) throw new Error('Không tìm thấy container đang tồn bãi.');
-  if ((container.status !== 'IN_YARD' && container.status !== 'ALLOCATED') || !container.currentBlock) {
+  if ((container.status !== 'IN_YARD' && container.status !== 'ALLOCATED') || (!container.currentBlock && !container.openingStock)) { // DEC-227: tồn đầu kỳ chưa có vị trí
     throw new Error(`Container ${container.containerNo} chưa có vị trí chính thức trong bãi.`);
   }
   return container;

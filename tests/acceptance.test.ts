@@ -3464,3 +3464,20 @@ describe('DEC-227: Import TỒN VỎ ĐẦU KỲ', () => {
     expect(() => updateOpeningStockAge(as(s, 'usr-forklift'), { containerId: c.id, manufactureYear: 2018 })).toThrow();
   });
 });
+
+describe('DEC-227: cont tồn đầu kỳ chưa có vị trí được xếp ô bằng Sửa vị trí', () => {
+  it('Văn phòng Sửa vị trí cont tồn đầu kỳ (chưa có block) → có vị trí; cont thường chưa có vị trí vẫn bị chặn', async () => {
+    const { parseOpeningStockGrid, importOpeningStock } = await import('../src/services/openingStock');
+    const { correctContainerLocation } = await import('../src/services/depotOperations');
+    const { checkDigit } = await import('../src/services/containerOcr');
+    const no = `ZZZU100009${checkDigit('ZZZU100009')}`;
+    const d = as(createDemoState(), 'usr-admin');
+    const s = as(importOpeningStock(d, parseOpeningStockGrid(d, [['Số container', 'Size', 'Type', 'Hãng tàu', 'Ngày vào bãi', 'Trạng thái'], [no, '40', 'HC', 'MSK', '15/11/2026 08:30:00', 'AV']]).rows), 'usr-office');
+    const c = s.containers.find((x) => x.containerNo === no)!;
+    const free = (() => { for (let bay = 1; bay <= 19; bay++) for (let row = 1; row <= 6; row++) { const k = [String(bay).padStart(2, '0'), String(row).padStart(2, '0'), '01']; if (!s.containers.some((x) => x.status !== 'GATED_OUT' && x.currentBlock === 'BLOCK-AV' && x.currentBay === k[0] && x.currentRow === k[1] && x.currentTier === k[2])) return k; } return null; })()!;
+    const t = correctContainerLocation(s, { containerId: c.id, blockCode: 'BLOCK-AV', bay: free[0], row: free[1], tier: free[2] });
+    expect(t.containers.find((x) => x.id === c.id)!.currentBlock).toBe('BLOCK-AV');
+    const plain = { ...c, id: 'x-plain', openingStock: undefined, containerNo: 'ZZZU0000000' };
+    expect(() => correctContainerLocation({ ...s, containers: [plain, ...s.containers] }, { containerId: 'x-plain', blockCode: 'BLOCK-AV', bay: free[0], row: free[1], tier: free[2] })).toThrow(/chưa có vị trí/);
+  });
+});

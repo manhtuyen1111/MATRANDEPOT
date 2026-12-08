@@ -361,6 +361,7 @@ function buildState(base: DepotState, raw: RawData): DepotState {
       vesselExportItemId: opt(c.vessel_export_item_id), gateInAt: c.gate_in_at, gateOutAt: opt(c.gate_out_at),
       swapReturn: opt(c.swap_return), releaseDamage: c.release_damage || undefined, // DEC-185
       isoCode: opt(c.iso_code), // DEC-195
+      openingStock: c.opening_stock || undefined, inspectionNote: opt(c.inspection_note), // DEC-227
     };
   };
 
@@ -376,7 +377,7 @@ function buildState(base: DepotState, raw: RawData): DepotState {
     feeLines: g.voucher_id ? feeOf(g.voucher_id) : undefined, feeAmount: num(g.fee_amount), voucherId: opt(g.voucher_id),
     voucherNo: g.voucher_id ? voucherNoById.get(g.voucher_id) : undefined, status: g.status, gateInOkAt: opt(g.gate_in_ok_at), gateInOkBy: opt(g.gate_in_ok_by_name),
     nextDepartments: g.next_departments || [], documentsReturnedAt: opt(g.documents_returned_at), documentsReturnedBy: opt(g.documents_returned_by_name),
-    cancelReason: opt(g.cancel_reason),
+    cancelReason: opt(g.cancel_reason), openingStock: g.opening_stock || undefined, // DEC-227
   });
 
   const mapGateOut = (o: Row): GateOutOrder => ({
