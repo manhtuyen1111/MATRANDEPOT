@@ -53,7 +53,7 @@ quét secret toàn bộ lịch sử Git. Không ghi giá trị khóa / dữ li�
 - **Đã sửa** (người dùng đồng ý): `jspdf` 3.0.4 → 4.2.1, `dompurify` 3.4.17 → 3.5.1; `npm audit --omit=dev` còn 0 critical / 0 high. Test `tests/pdf-lib.test.ts` kiểm đúng các hàm app dùng. Còn 7 moderate qua `exceljs` (`glob`, `uuid` — đường chạy Node / tham số không dùng; "sửa" tự động sẽ hạ `exceljs` xuống 3.4.0 nên không làm).
 
 ### SEC-008 — LOW — Thiếu header bảo mật HTTP — **ĐÃ SỬA một phần**
-- Thêm `vercel.json`: `X-Content-Type-Options`, `X-Frame-Options: DENY` + CSP `frame-ancestors 'none'` (chống clickjacking), `Referrer-Policy`, `Permissions-Policy` (chỉ camera cho chính trang), HSTS.
+- Thêm `vercel.json`: `X-Content-Type-Options`, `X-Frame-Options: SAMEORIGIN` + CSP `frame-ancestors 'self'` (chống clickjacking từ trang ngoài; cho phép khung xem mobile của chính app — 2026-12-08, trước là DENY / 'none' làm khung xem mobile báo "từ chối kết nối"), `Referrer-Policy`, `Permissions-Policy` (chỉ camera cho chính trang), HSTS.
 - Chưa đặt CSP đầy đủ (`script-src`/`connect-src`) — cần chạy thử trên staging trước để không chặn Supabase / ảnh blob.
 
 ### SEC-009 — LOW — Upload ảnh không ràng buộc đường dẫn — **ĐÃ SỬA** (migration `20261207000004`, test `0040`)
