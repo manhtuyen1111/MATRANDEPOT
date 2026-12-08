@@ -1530,8 +1530,8 @@ Quy ước trạng thái:
 ### DEC-226 — Danh mục Vị trí bãi: Thêm – Sửa cấu hình – Xóa; vị trí + tài khoản thật trong Demo
 
 - Trạng thái: CONFIRMED (2026-12-08, người dùng: "Vị trí bãi cho phép Thêm - sửa cấu hình - xóa"; "Thêm vào bản demo thông tin chuyển khoản TCB 29356868 VND-TGTT-CTCP MATRAN; vị trí BLOCK-AV / BLOCK-DAMAGE / BLOCK-GD / BLOCK-SC").
-- Admin **sửa** vị trí bằng `updateYardBlockCatalogItem` (tên, mô tả, Bay / Row / Tier, kệ giám định); **mã không đổi**. Database dùng lại RPC `catalog_upsert_yard_block` — không migration.
-- **Chặn thu nhỏ:** không đặt Bay / Row / Tier tối đa nhỏ hơn (hoặc bỏ) chiều mà cont tồn bãi trong block đang dùng. Chỉ kiểm ở service (RPC database chưa kiểm — chưa có migration).
+- Admin **sửa** vị trí bằng `updateYardBlockCatalogItem` (tên, mô tả, Bay / Row / Tier, kệ giám định); **mã không đổi**. Áp dụng toàn app (Demo + database): database dùng RPC riêng `catalog_update_yard_block` — **migration `20261208000001_yard_block_update`** (pgTAP `0043`).
+- **Chặn thu nhỏ:** không đặt Bay / Row / Tier tối đa nhỏ hơn (hoặc bỏ) chiều mà cont tồn bãi trong block đang dùng — kiểm ở cả service và RPC database.
 - Xóa giữ quy tắc cũ (không xóa block đang có cont), nay có hỏi xác nhận và hiện lỗi.
 - Demo: 4 vị trí **BLOCK-AV** (20×6×5), **BLOCK-DAMAGE**, **BLOCK-GD** (kệ giám định), **BLOCK-SC** (10×4×3 — kích thước tạm, Admin sửa được); công ty: Techcombank (BIN 970407) **29356868 – VND-TGTT-CTCP MATRAN**.
 
