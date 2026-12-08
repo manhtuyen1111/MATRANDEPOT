@@ -136,7 +136,7 @@ src/
 │   ├── yard/                  Tồn vỏ
 │   ├── reports/               Báo cáo theo bộ phận (tab), Góp ý
 │   ├── catalog/               Danh mục chung (Khách / Hãng tàu / Vị trí / Container / Phân loại / Biểu giá / Công ty /
-│   │                          Sửa chữa + CODE CEDEX / User - Role / Database / EDI)
+│   │                          Sửa chữa + CODE CEDEX / User - Role / Database / EDI / Import tồn đầu kỳ — OpeningStockImport.tsx)
 │   └── auth/                  Màn đăng nhập (chế độ database)
 ├── lib/                       env.ts (cấu hình môi trường) · supabase.ts (client) · pwa.ts (cài ứng dụng)
 ├── types/depot.ts             Kiểu dữ liệu toàn app
@@ -148,6 +148,7 @@ src/
     ├── inspectionSurvey.ts    Quy tắc Tình trạng eEIR (CEDEX, ảnh, AV/DAMAGE tự suy)
     ├── releasePhoto.ts        Ảnh cấp vỏ (hãng bật releasePhoto)
     ├── cedexCatalog.ts        Danh mục CODE CEDEX + mã sửa chữa, đọc / xuất Excel (DEC-206)
+    ├── openingStock.ts        Import tồn vỏ đầu kỳ — đọc Excel, kiểm tra, ghi tất cả hoặc không, sửa AGE (DEC-227)
     ├── aemsQuotation.ts       Báo giá AEMS: dòng tạo sẵn từ Giám định, lưu, trạng thái duyệt hãng, chặn chưa Approved (DEC-207)
     ├── stuffing.ts · yardStatus.ts · containerSearch.ts · photo.ts · datetime.ts · driverRoute.ts · dossierHistory.ts
     ├── permissions.ts         Ma trận quyền + MENU_ACCESS (nguồn duy nhất)
