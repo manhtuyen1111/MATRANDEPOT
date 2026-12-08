@@ -1527,6 +1527,16 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-227 — Import TỒN VỎ ĐẦU KỲ (Q-044)
+
+- Trạng thái: CONFIRMED (2026-12-08, người dùng — trả lời bộ câu hỏi `docs/IMPORT_TON_VO_BAN_DAU.md`).
+- **Ai / ở đâu:** chỉ **Admin**, màn **Danh mục chung → Import tồn đầu kỳ**. Tải file Excel → bảng kiểm tra (dòng hợp lệ / dòng lỗi + lý do) → **Ghi vào hệ thống** chỉ khi 0 lỗi; ghi **tất cả hoặc không** (database: 1 RPC trong 1 giao dịch).
+- **File mẫu 10 cột** (theo thứ tự): Số container* | Size* | Type* | Hãng tàu* | Ngày vào bãi* (`dd/MM/yyyy HH:mm:ss`) | Trạng thái* (AV / DAMAGE) | AGE | Phân loại | Booking / số lệnh hạ | Ghi chú giám định. Size, Type tách 2 cột; Hãng tàu, Size, Type, Phân loại ghi đúng **ký hiệu** trong Danh mục (người dùng tạo Danh mục đủ trước khi import — không tự tạo danh mục).
+- **Kiểm tra:** số cont chuẩn ISO + chữ số kiểm tra; không trùng trong file / không trùng cont đang trong bãi; ký hiệu có trong Danh mục (Phân loại theo hãng); ngày đúng định dạng, không sau thời điểm import; AGE (nếu có) là năm 1980 → năm nay.
+- **Dữ liệu tạo ra:** mỗi cont 1 hồ sơ `HV-` mới (cấp qua `codes.ts` / `next_code`, tác nghiệp **TỒN ĐẦU KỲ**), trạng thái **TRONG BÃI, vị trí trống** (xếp ô sau bằng Sửa vị trí / Đảo chuyển); `gateInAt` = Ngày vào bãi trong file (LƯU BÃI tính đúng). **Không** chứng từ, phiếu thu, K80 / QR dùng được, việc chờ (Báo giá / Sửa chữa / Vệ sinh chỉ ghi trạng thái AV / DAMAGE), **không gửi CODECO**; không mang công nợ TTS / số dư TTR; không import booking cấp vỏ, danh sách Xuất tàu, khóa.
+- **AGE được trống riêng cho cont tồn đầu kỳ** (ngoại lệ DEC-147) và **sửa được ở Tồn vỏ**.
+- Làm thử trên staging → đối chiếu tổng số theo Hãng / Size / Type → reset → import thật.
+
 ### DEC-226 — Danh mục Vị trí bãi: Thêm – Sửa cấu hình – Xóa; vị trí + tài khoản thật trong Demo
 
 - Trạng thái: CONFIRMED (2026-12-08, người dùng: "Vị trí bãi cho phép Thêm - sửa cấu hình - xóa"; "Thêm vào bản demo thông tin chuyển khoản TCB 29356868 VND-TGTT-CTCP MATRAN; vị trí BLOCK-AV / BLOCK-DAMAGE / BLOCK-GD / BLOCK-SC").

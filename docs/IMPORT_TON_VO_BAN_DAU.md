@@ -8,7 +8,14 @@
 - Câu nào chưa rõ thì để trống, mình sẽ bàn tiếp.
 - Khi đủ câu trả lời, Claude ghi thành DEC rồi mới viết công cụ import.
 
-Trạng thái: **ĐANG HỎI** (mở 2026-10-27).
+Trạng thái: **ĐÃ CHỐT → DEC-227** (mở 2026-10-27, chốt 2026-12-08).
+
+**Đã trả lời (2026-12-08):**
+- A1: dữ liệu ở **phần mềm cũ**, xuất ra Excel (chờ file mẫu).
+- C: tồn đầu kỳ **chưa có vị trí** → import **để trống vị trí**.
+- D3 / G3: **không** mang công nợ TTS / số dư TTR, chỉ mang cont.
+- E1 / E2: **chỉ ghi trạng thái** AV / DAMAGE, không tạo việc chờ Báo giá / Sửa chữa / Vệ sinh.
+- B1 / B2 — **file mẫu 10 cột** (theo thứ tự): Số container* | Size* | Type* | Hãng tàu* | Ngày vào bãi* (`dd/MM/yyyy HH:mm:ss`, có giờ) | Trạng thái* (AV / DAMAGE) | AGE (được trống, sửa ở Tồn vỏ) | Phân loại | Booking / số lệnh hạ | Ghi chú giám định. (* = bắt buộc). Không mang: khách hàng, số xe, khóa, mã hồ sơ cũ.
 
 ---
 
