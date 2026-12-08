@@ -1,7 +1,7 @@
 -- pgTAP — DEC-226: Admin sửa cấu hình vị trí; không thu nhỏ dưới ô đang có cont; người khác / anon bị chặn.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(7);
+select plan(11);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000bb01', 'ad.blk@matrandepot.local'),
@@ -22,18 +22,23 @@ create or replace function pg_temp.login(uid uuid) returns void language sql as 
   select set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated')::text, true);
 $$;
 
-select ok(not has_function_privilege('anon', 'public.catalog_update_yard_block(text, text, int, int, int, text, boolean)', 'EXECUTE'), 'anon không gọi được');
+select ok(not has_function_privilege('anon', 'public.catalog_update_yard_block(text, text, text, int, int, int, text, boolean)', 'EXECUTE'), 'anon không gọi được');
 
 set local role authenticated;
 select pg_temp.login('00000000-0000-0000-0000-00000000bb02');
-select throws_ok($$ select public.catalog_update_yard_block('TBLK', null, 20, 6, 5, null, null) $$, null, null, 'Văn phòng không sửa được');
+select throws_ok($$ select public.catalog_update_yard_block('TBLK', null, null, 20, 6, 5, null, null) $$, null, null, 'Văn phòng không sửa được');
 
 select pg_temp.login('00000000-0000-0000-0000-00000000bb01');
-select throws_like($$ select public.catalog_update_yard_block('TBLK', null, 10, 6, 5, null, null) $$, '%Bay%', 'Không thu nhỏ Bay dưới cont ở Bay 12');
-select throws_like($$ select public.catalog_update_yard_block('TBLK', null, 20, 6, 0, null, null) $$, '%Tier%', 'Không bỏ Tier khi cont đang dùng');
-select throws_like($$ select public.catalog_update_yard_block('KHONGCO', null, 1, 1, 1, null, null) $$, '%Không tìm thấy%', 'Mã không tồn tại');
-select is((public.catalog_update_yard_block('TBLK', 'Khu mới', 25, 6, 5, 'mô tả', true)).capacity, 750, 'Sửa được: sức chứa 25 × 6 × 5');
+select throws_like($$ select public.catalog_update_yard_block('TBLK', null, null, 10, 6, 5, null, null) $$, '%Bay%', 'Không thu nhỏ Bay dưới cont ở Bay 12');
+select throws_like($$ select public.catalog_update_yard_block('TBLK', null, null, 20, 6, 0, null, null) $$, '%Tier%', 'Không bỏ Tier khi cont đang dùng');
+select throws_like($$ select public.catalog_update_yard_block('KHONGCO', null, null, 1, 1, 1, null, null) $$, '%Không tìm thấy%', 'Mã không tồn tại');
+select is((public.catalog_update_yard_block('TBLK', null, 'Khu mới', 25, 6, 5, 'mô tả', true)).capacity, 750, 'Sửa được: sức chứa 25 × 6 × 5');
 select is((select name || '|' || is_inspection_rack::text from public.yard_blocks where code = 'BLOCK-TBLK'), 'Khu mới|true', 'Lưu tên + kệ giám định');
 
+select like((select catalog_code from public.yard_blocks where code = 'BLOCK-TBLK'), 'V1%', 'Mã tự sinh V…');
+reset role; -- sửa thẳng bảng (bỏ qua RLS) để thử trigger
+select throws_like($$ update public.yard_blocks set catalog_code = 'V9999' where code = 'BLOCK-TBLK' $$, '%không sửa được%', 'Mã tự sinh không sửa được');
+select is((public.catalog_update_yard_block('TBLK', 'TBLK2', null, 25, 6, 5, null, null)).code, 'BLOCK-TBLK2', 'Đổi Mã Vị trí');
+select is((select current_block from public.containers where container_no = 'TBLU0000001'), 'BLOCK-TBLK2', 'Cont đang đứng tự đổi theo mã mới');
 select * from finish();
 rollback;

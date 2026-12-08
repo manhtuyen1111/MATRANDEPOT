@@ -1921,7 +1921,7 @@ export function addYardBlockCatalogItem(
   return appendAudit(
     {
       ...state,
-      yardBlocks: [...state.yardBlocks, newBlock],
+      yardBlocks: withCatalogCodes({ ...state, yardBlocks: [...state.yardBlocks, newBlock] }).yardBlocks, // DEC-226: mã V1001…
     },
     'ADMIN_ADD_YARD_BLOCK',
     'CATALOG',
@@ -1934,7 +1934,7 @@ export function addYardBlockCatalogItem(
 // Không cho thu nhỏ / bỏ chiều đang có cont tồn bãi dùng tới (tránh cont nằm ngoài cấu hình).
 export function updateYardBlockCatalogItem(
   state: DepotState,
-  input: { blockCode: string; blockName?: string; maxBay?: number | null; maxRow?: number | null; maxTier?: number | null; description?: string; isInspectionRack?: boolean }
+  input: { blockCode: string; newBlockCode?: string; blockName?: string; maxBay?: number | null; maxRow?: number | null; maxTier?: number | null; description?: string; isInspectionRack?: boolean }
 ): DepotState {
   assertAdmin(state);
   const block = state.yardBlocks.find((b) => b.blockCode === input.blockCode);
@@ -1957,8 +1957,15 @@ export function updateYardBlockCatalogItem(
   }
   const used = [maxBay, maxRow, maxTier].filter((n) => n > 0);
   const capacity = used.length ? used.reduce((a, b) => a * b, 1) : 0;
+  // DEC-226: đổi Mã Vị trí (BLOCK-…) — không trùng; cont đang đứng + phiếu K80 theo mã mới; lịch sử vị trí giữ chữ cũ
+  const suffix = (input.newBlockCode ?? block.blockCode).trim().toUpperCase().replace(/^BLOCK[-\s]*/, '').replace(/\s+/g, '-');
+  if (!/^[A-Z0-9-]{1,20}$/.test(suffix)) throw new Error('Mã Vị trí chỉ gồm chữ, số, dấu gạch ngang (VD: A, B1, KHO-2).');
+  const newCode = `BLOCK-${suffix}`;
+  const renamed = newCode !== block.blockCode;
+  if (renamed && state.yardBlocks.some((b) => b.blockCode === newCode)) throw new Error(`Mã Vị trí "${newCode}" đã tồn tại trong Danh mục chung.`);
   const next = {
     ...block,
+    blockCode: newCode,
     blockName: input.blockName?.trim() || block.blockName,
     maxBay,
     maxRow,
@@ -1968,12 +1975,18 @@ export function updateYardBlockCatalogItem(
     isInspectionRack: input.isInspectionRack ?? block.isInspectionRack,
   };
   const dimsLabel = [maxBay && `Bay:${maxBay}`, maxRow && `Row:${maxRow}`, maxTier && `Tier:${maxTier}`].filter(Boolean).join(' / ') || 'chỉ Block';
+  const moved = renamed
+    ? {
+        containers: state.containers.map((c) => (c.currentBlock === block.blockCode ? { ...c, currentBlock: newCode } : c)),
+        k80Tickets: state.k80Tickets.map((t) => (t.targetBlock === block.blockCode ? { ...t, targetBlock: newCode } : t)),
+      }
+    : {};
   return appendAudit(
-    { ...state, yardBlocks: state.yardBlocks.map((b) => (b.blockCode === block.blockCode ? next : b)) },
+    { ...state, ...moved, yardBlocks: state.yardBlocks.map((b) => (b.blockCode === block.blockCode ? next : b)) },
     'ADMIN_UPDATE_YARD_BLOCK',
     'CATALOG',
-    block.blockCode,
-    `[Admin Danh mục chung] Sửa VỊ TRÍ [${block.blockCode}] ${next.blockName} (${dimsLabel})`
+    newCode,
+    `[Admin Danh mục chung] Sửa VỊ TRÍ [${block.blockCode}${renamed ? ` → ${newCode}` : ''}] ${next.blockName} (${dimsLabel})`
   );
 }
 

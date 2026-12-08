@@ -399,6 +399,7 @@ export interface Partner {
 }
 
 export interface YardBlock {
+  catalogCode?: string; // DEC-226: mã tự sinh V1001… (không sửa)
   blockCode: string;
   blockName: string;
   maxBay: number;

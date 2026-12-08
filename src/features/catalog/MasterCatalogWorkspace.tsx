@@ -173,6 +173,7 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
     try {
       const input = {
         blockCode: editingBlock || blockCode,
+        newBlockCode: editingBlock ? blockCode : undefined, // DEC-226: Mã Vị trí sửa được
         blockName,
         maxBay: maxBay ? Number(maxBay) : null,
         maxRow: maxRow ? Number(maxRow) : null,
@@ -181,7 +182,7 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
         isInspectionRack: blockIsRack,
       };
       onUpdateState(editingBlock ? updateYardBlockCatalogItem(state, input) : addYardBlockCatalogItem(state, input));
-      setSuccessMsg(editingBlock ? `Đã lưu cấu hình VỊ TRÍ [${editingBlock}].` : `Đã thêm VỊ TRÍ [BLOCK-${blockCode.toUpperCase()}] vào Danh mục chung.`);
+      setSuccessMsg(editingBlock ? `Đã lưu cấu hình VỊ TRÍ [BLOCK-${blockCode.toUpperCase()}].` : `Đã thêm VỊ TRÍ [BLOCK-${blockCode.toUpperCase()}] vào Danh mục chung.`);
       resetBlockForm();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Lỗi lưu Vị trí');
@@ -469,6 +470,12 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
             <form onSubmit={handleAddBlock} className="space-y-3">
               {/* DEC-082: mã luôn bắt đầu bằng BLOCK- — chỉ cần gõ A, B, C... */}
               <div>
+                <label className="mb-1 block font-bold text-ink">Mã (tự sinh)</label>
+                <div className="rounded-lg border border-line bg-canvas px-3 py-2 font-mono font-bold text-ink-muted">
+                  {editingBlock ? (state.yardBlocks.find((b) => b.blockCode === editingBlock)?.catalogCode || "-") : "Tự sinh khi lưu (V1001…)"}
+                </div>
+              </div>
+              <div>
                 <label className="mb-1 block font-bold text-ink">Mã Vị Trí *</label>
                 <div className="flex items-stretch overflow-hidden rounded-lg border border-line-strong">
                   <span className="flex items-center bg-navy-50 px-3 font-mono font-bold text-ink-muted">BLOCK-</span>
@@ -477,7 +484,7 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
                     value={blockCode}
                     onChange={(e) => setBlockCode(e.target.value.toUpperCase().replace(/^BLOCK[-\s]*/, ''))}
                     placeholder="A, B, C..."
-                    disabled={!isAdmin || Boolean(editingBlock)}
+                    disabled={!isAdmin}
                     className="w-full px-3 py-2 font-mono font-bold uppercase outline-none disabled:bg-navy-50"
                     required
                   />
@@ -561,6 +568,7 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
             <table className="data-table w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-line bg-navy-50 font-bold text-ink-muted">
+                  <th className="px-4 py-2.5">Mã</th>
                   <th className="px-4 py-2.5">Mã Vị Trí</th>
                   <th className="px-4 py-2.5">Tên Khu Vực</th>
                   <th className="px-4 py-2.5">Cấu hình Ô (Bay / Row / Tier)</th>
@@ -571,6 +579,7 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
               <tbody className="divide-y divide-line">
                 {state.yardBlocks.map((b) => (
                   <tr key={b.blockCode} className="hover:bg-canvas">
+                    <td className="px-4 py-2.5 font-mono text-ink-muted">{b.catalogCode || "-"}</td>
                     <td className="px-4 py-2.5 font-mono font-bold text-navy-700">
                       {b.blockCode}
                     </td>

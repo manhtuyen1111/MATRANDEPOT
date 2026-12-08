@@ -56,8 +56,8 @@ export async function loadCatalogState(client: SupabaseClient, me: StaffSession)
     ),
     rows<{ code: string; catalog_code: string | null; name: string | null; description: string | null }>(client.from('container_sizes').select('code, catalog_code, name, description').eq('is_active', true).order('sort_order')),
     rows<{ code: string; catalog_code: string | null; name: string | null; description: string | null }>(client.from('container_types').select('code, catalog_code, name, description').eq('is_active', true).order('sort_order')),
-    rows<{ code: string; name: string; max_bay: number; max_row: number; max_tier: number; capacity: number; description: string; is_inspection_rack: boolean }>(
-      client.from('yard_blocks').select('code, name, max_bay, max_row, max_tier, capacity, description, is_inspection_rack').eq('is_active', true).order('code')
+    rows<{ code: string; name: string; max_bay: number; max_row: number; max_tier: number; capacity: number; description: string; is_inspection_rack: boolean; catalog_code: string | null }>(
+      client.from('yard_blocks').select('code, name, max_bay, max_row, max_tier, capacity, description, is_inspection_rack, catalog_code').eq('is_active', true).order('code')
     ),
     rows<{ id: string; code: string; name: string; category: DepotFeeCatalogItem['category']; size: string | null; type: string | null; shipping_line_code: string | null; amount: number }>(
       client.from('fee_catalog').select('id, code, name, category, size, type, shipping_line_code, amount').eq('is_active', true).order('code')
@@ -116,7 +116,7 @@ export async function loadCatalogState(client: SupabaseClient, me: StaffSession)
     stuffingClasses: stuffing.map((s): StuffingClassItem => ({ id: s.id, shippingLineCode: s.shipping_line_code, code: s.code, catalogCode: s.catalog_code || undefined, name: s.name || undefined, description: s.description || undefined, isActive: s.is_active })),
     yardBlocks: blocks.map((b): YardBlock => ({
       blockCode: b.code, blockName: b.name, maxBay: b.max_bay, maxRow: b.max_row, maxTier: b.max_tier, capacity: b.capacity,
-      description: b.description, isInspectionRack: b.is_inspection_rack,
+      description: b.description, isInspectionRack: b.is_inspection_rack, catalogCode: b.catalog_code || undefined,
     })),
     feeCatalog: fees.map((f): DepotFeeCatalogItem => ({
       id: f.id, code: f.code, name: f.name, category: f.category, size: f.size || undefined, type: f.type || undefined,

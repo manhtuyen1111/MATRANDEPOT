@@ -48,7 +48,25 @@ export function withCatalogCodes(state: DepotState): DepotState {
     stuffCodes.push(catalogCode);
     return { ...s, catalogCode };
   });
-  return changed ? { ...state, partners, sizeCatalogCodes: sizeCodes, typeCatalogCodes: typeCodes, stuffingClasses } : state;
+  // DEC-226: Vị trí bãi V1001, V1002…
+  const blockCodes = (state.yardBlocks || []).map((b) => b.catalogCode);
+  const yardBlocks = (state.yardBlocks || []).map((b) => {
+    if (b.catalogCode) return b;
+    changed = true;
+    const catalogCode = nextYardBlockCode(blockCodes);
+    blockCodes.push(catalogCode);
+    return { ...b, catalogCode };
+  });
+  return changed ? { ...state, partners, sizeCatalogCodes: sizeCodes, typeCatalogCodes: typeCodes, stuffingClasses, yardBlocks } : state;
+}
+
+// DEC-226: mã tự sinh Vị trí bãi — V1001, V1002… (như database next_yard_block_code)
+export function nextYardBlockCode(existing: (string | undefined)[]): string {
+  const max = existing.reduce((m, c) => {
+    const hit = c ? /^V(\d+)$/.exec(c) : null;
+    return hit ? Math.max(m, Number(hit[1])) : m;
+  }, 1000);
+  return `V${max + 1}`;
 }
 
 const SYMBOL_RE = /^[A-Z0-9_-]+$/;

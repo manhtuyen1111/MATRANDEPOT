@@ -3386,3 +3386,24 @@ describe('2026-12-08: Danh mục Vị trí — sửa cấu hình; Demo dùng v�
     for (const b of used) expect(['BLOCK-AV', 'BLOCK-DAMAGE', 'BLOCK-GD', 'BLOCK-SC', 'BLOCK-CLEAN']).toContain(b);
   });
 });
+
+describe('DEC-226 (bổ sung): Vị trí có mã tự sinh V1001…; Mã Vị trí sửa được', () => {
+  it('Cấp mã V1001… không trùng; đổi Mã Vị trí → cont đang đứng + K80 theo mã mới; trùng mã bị chặn', async () => {
+    const { addYardBlockCatalogItem, updateYardBlockCatalogItem } = await import('../src/services/depotOperations');
+    let d = as(createDemoState(), 'usr-admin');
+    expect(d.yardBlocks.map((b) => b.catalogCode)).toEqual(['V1001', 'V1002', 'V1003', 'V1004']);
+    d = addYardBlockCatalogItem(d, { blockCode: 'X' });
+    expect(d.yardBlocks.find((b) => b.blockCode === 'BLOCK-X')!.catalogCode).toBe('V1005');
+    expect(() => updateYardBlockCatalogItem(d, { blockCode: 'BLOCK-AV', newBlockCode: 'X', maxBay: 20, maxRow: 6, maxTier: 5 })).toThrow(/đã tồn tại/);
+    expect(() => updateYardBlockCatalogItem(d, { blockCode: 'BLOCK-AV', newBlockCode: 'A V!', maxBay: 20, maxRow: 6, maxTier: 5 })).toThrow(/chữ, số/);
+    const inAv = d.containers.filter((c) => c.status !== 'GATED_OUT' && c.currentBlock === 'BLOCK-AV').length;
+    expect(inAv).toBeGreaterThan(0);
+    const s = updateYardBlockCatalogItem(d, { blockCode: 'BLOCK-AV', newBlockCode: 'AV1', maxBay: 20, maxRow: 6, maxTier: 5 });
+    const b = s.yardBlocks.find((x) => x.catalogCode === 'V1001')!;
+    expect(b.blockCode).toBe('BLOCK-AV1');
+    expect(s.containers.filter((c) => c.status !== 'GATED_OUT' && c.currentBlock === 'BLOCK-AV1').length).toBe(inAv);
+    expect(s.containers.some((c) => c.currentBlock === 'BLOCK-AV')).toBe(false);
+    expect(s.k80Tickets.some((t) => t.targetBlock === 'BLOCK-AV')).toBe(false);
+    expect(() => updateYardBlockCatalogItem(as(s, 'usr-office'), { blockCode: 'BLOCK-AV1', newBlockCode: 'AV' })).toThrow(/ADMIN/);
+  });
+});

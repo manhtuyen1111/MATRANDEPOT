@@ -1532,6 +1532,7 @@ Quy ước trạng thái:
 - Trạng thái: CONFIRMED (2026-12-08, người dùng: "Vị trí bãi cho phép Thêm - sửa cấu hình - xóa"; "Thêm vào bản demo thông tin chuyển khoản TCB 29356868 VND-TGTT-CTCP MATRAN; vị trí BLOCK-AV / BLOCK-DAMAGE / BLOCK-GD / BLOCK-SC").
 - Admin **sửa** vị trí bằng `updateYardBlockCatalogItem` (tên, mô tả, Bay / Row / Tier, kệ giám định); **mã không đổi**. Áp dụng toàn app (Demo + database): database dùng RPC riêng `catalog_update_yard_block` — **migration `20261208000001_yard_block_update`** (pgTAP `0043`).
 - **Chặn thu nhỏ:** không đặt Bay / Row / Tier tối đa nhỏ hơn (hoặc bỏ) chiều mà cont tồn bãi trong block đang dùng — kiểm ở cả service và RPC database.
+- **Mã tự sinh + Mã Vị trí sửa được (chuẩn DEC-219, người dùng 2026-12-08: "Mã Vị Trí phải là mã tự sinh V1001; Mã Vị Trí để chọn hiện tại có thể sửa được"):** mỗi vị trí có **Mã** `V1001, V1002…` (duy nhất, không sửa — `nextYardBlockCode`, database `catalog_code` + trigger). **Mã Vị trí** `BLOCK-…` (mã chọn khi hạ cont) sửa được, không trùng → cont đang đứng + phiếu K80 (`targetBlock`) đổi theo; **lịch sử vị trí giữ chữ cũ**. Database: migration `20261208000002_yard_block_codes` (FK `current_block` ON UPDATE CASCADE; `catalog_update_yard_block` thêm `p_new_code`).
 - Xóa giữ quy tắc cũ (không xóa block đang có cont), nay có hỏi xác nhận và hiện lỗi.
 - Demo: 4 vị trí **BLOCK-AV** (20×6×5), **BLOCK-DAMAGE**, **BLOCK-GD** (kệ giám định), **BLOCK-SC** (10×4×3 — kích thước tạm, Admin sửa được); công ty: Techcombank (BIN 970407) **29356868 – VND-TGTT-CTCP MATRAN**.
 

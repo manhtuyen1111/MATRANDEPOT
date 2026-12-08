@@ -327,10 +327,10 @@ export const addYardBlockCatalogItem = wrap(ops.addYardBlockCatalogItem, ([, i])
     p_description: i.description || '', p_is_inspection_rack: Boolean(i.isInspectionRack),
   });
 });
-// DEC-226: sửa cấu hình vị trí — RPC riêng (migration 20261208000001), database cũng chặn thu nhỏ dưới ô đang có cont
+// DEC-226: sửa cấu hình vị trí — RPC riêng (migration 20261208000001 + 000002: đổi Mã Vị trí), database cũng chặn thu nhỏ dưới ô đang có cont
 export const updateYardBlockCatalogItem = wrap(ops.updateYardBlockCatalogItem, ([, i]) => async (c) => {
   await rpc(c, 'catalog_update_yard_block', {
-    p_code: i.blockCode, p_name: nul(i.blockName), p_max_bay: i.maxBay || 0, p_max_row: i.maxRow || 0, p_max_tier: i.maxTier || 0,
+    p_code: i.blockCode, p_new_code: i.newBlockCode ?? null, p_name: nul(i.blockName), p_max_bay: i.maxBay || 0, p_max_row: i.maxRow || 0, p_max_tier: i.maxTier || 0,
     p_description: i.description ?? null, p_is_inspection_rack: i.isInspectionRack ?? null,
   });
 });
