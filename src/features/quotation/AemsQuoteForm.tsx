@@ -15,7 +15,7 @@ import {
   type AemsQuoteInput,
 } from '../../services/carriers/maersk/aems';
 import { formatDateTime } from '../../services/datetime';
-import { inputCls, labelCls, primaryBtn, secondaryBtn } from '../../components/shared';
+import { CellText, CELL_MAX, inputCls, labelCls, primaryBtn, secondaryBtn } from '../../components/shared';
 
 // DEC-207: BÁO GIÁ THEO AEMS (cont hãng bật aemsQuotation). Giao diện chỉ nhập + xem trước — tính / kiểm tra ở services
 // (previewAemsQuote = cùng hàm với lúc lưu). Bố cục như AEMS: đầu phiếu → dòng sửa chữa → giờ công → tổng tiền → ghi chú.
@@ -111,7 +111,8 @@ export const AemsQuoteForm: React.FC<{
             {rows.map((r, i) => {
               const code = repairOptions.find((x) => x.repairCode === r.repairCode.toUpperCase());
               return (
-                <tr key={i} data-testid="aems-line">
+                <React.Fragment key={i}>
+                <tr data-testid="aems-line">
                   <td className="px-1 py-1 w-24">
                     <select value={r.damageCode} onChange={(e) => set(i, { damageCode: e.target.value })} disabled={locked} className={cell}>
                       <option value="">--</option>
@@ -131,7 +132,6 @@ export const AemsQuoteForm: React.FC<{
                       className={cell}
                       data-testid="aems-repair-code"
                     />
-                    {code && <span className="block max-w-[14rem] truncate text-[10px] font-normal normal-case text-ink-muted" title={code.repairName}>{code.repairName}</span>}
                   </td>
                   <td className="px-1 py-1 w-24"><input value={r.locCode} maxLength={4} onChange={(e) => set(i, { locCode: e.target.value.toUpperCase() })} disabled={locked} placeholder="BR5N" className={cell} /></td>
                   <td className="px-1 py-1 w-20">
@@ -152,6 +152,15 @@ export const AemsQuoteForm: React.FC<{
                     )}
                   </td>
                 </tr>
+                {/* 2026-12-09: tên mã sửa chữa ở dòng phụ bên dưới — các ô nhập luôn thẳng hàng */}
+                {code && (
+                  <tr className="!border-t-0" data-testid="aems-line-remark">
+                    <td colSpan={9} className="px-2 pb-1.5 pt-0 text-[11px] text-ink-muted">
+                      <span className="font-mono font-semibold text-ink">{code.repairCode}</span> — <CellText text={code.repairName} max={CELL_MAX.LONG} />
+                    </td>
+                  </tr>
+                )}
+                </React.Fragment>
               );
             })}
           </tbody>
