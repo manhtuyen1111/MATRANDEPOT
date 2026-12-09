@@ -146,7 +146,6 @@ export const repairCodesOf = (state: DepotState, line: string) =>
 // ---------------------------------------------------------------------------
 // EXCEL — cột màn hình = cột file (DEC-129). Nhập: tìm dòng tiêu đề trong 10 dòng đầu, đọc chữ hiển thị (giữ số 0 đầu: 0003)
 // ---------------------------------------------------------------------------
-export const CEDEX_COLUMNS = ['Mã', 'Tên', 'Ghi chú', 'Trạng thái'];
 export const REPAIR_COLUMNS = ['Item Name', 'Repair Mode', 'Repair Name', 'Max Qty per work order', 'Fixed man hour applicable per work order', 'Repair Code', 'Material Rate (Excluding VAT)', 'Trạng thái'];
 const ACTIVE_TEXT = 'Đang dùng';
 const INACTIVE_TEXT = 'Ngừng dùng';

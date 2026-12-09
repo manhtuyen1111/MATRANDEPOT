@@ -33,13 +33,6 @@ export const isValidContainerNo = (no: string) =>
 const TO_LETTER: Record<string, string> = { '0': 'O', '1': 'I', '2': 'Z', '5': 'S', '8': 'B', '6': 'G', '4': 'A', '7': 'T' };
 const TO_DIGIT: Record<string, string> = { O: '0', Q: '0', D: '0', U: '0', I: '1', L: '1', T: '1', J: '1', Z: '2', S: '5', B: '8', G: '6', A: '4' };
 
-/**
- * Tìm số container hợp lệ trong chữ OCR đọc được (có thể nhiều dòng, có khoảng trắng / khung chữ số cuối).
- * Trả về số đúng chuẩn ISO 6346 hoặc null.
- */
-export function extractContainerNo(text: string): string | null {
-  return readContainerNo(text)?.no ?? null;
-}
 
 /** exact = OCR đọc đúng nguyên văn (không phải sửa ký tự nào) → tin cậy cao, nhận ngay. */
 export function readContainerNo(text: string): { no: string; exact: boolean } | null {

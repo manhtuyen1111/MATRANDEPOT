@@ -21,8 +21,6 @@ export const isContainerNoFormat = (no?: string) => CONTAINER_NO_PATTERN.test(cl
 // Nguồn API theo hãng: khai báo trong hồ sơ hãng (carriers/<hãng>/profile.ts → equipment)
 const sourceOf = (lineCode?: string) => carrierOf(lineCode)?.equipment;
 
-export const hasEquipmentSource = (lineCode?: string) => Boolean(sourceOf(lineCode));
-
 export async function lookupEquipment(lineCode: string | undefined, containerNo: string): Promise<EquipmentLookup> {
   const no = cleanContainerNo(containerNo);
   if (!isContainerNoFormat(no)) return { status: 'ERROR', message: 'Số cont phải gồm 4 chữ + 7 số (VD MSKU1234567).' };

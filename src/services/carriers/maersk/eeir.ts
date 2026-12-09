@@ -27,7 +27,6 @@ export const eeirSubType = (type: string) => SUB_TYPE[type] || '';
 export const isEeirContainer = (c: { shippingLineCode?: string; type: string }) => isMaerskLine(c.shippingLineCode) && EEIR_SUB_TYPES.includes(eeirSubType(c.type));
 
 export type EeirSource = 'HA_VO' | 'NHAP_TAU' | 'CAP_VO' | 'CAP_SALE' | 'XUAT_TAU';
-export const EEIR_SOURCE_LABELS: Record<EeirSource, string> = { HA_VO: 'Hạ vỏ', NHAP_TAU: 'Nhập tàu', CAP_VO: 'Cấp vỏ', CAP_SALE: 'Cấp sale', XUAT_TAU: 'Xuất tàu' };
 export type EeirMoveType = 'POS' | 'IMP' | 'EXP';
 const MOVE_TYPE_CODE: Record<EeirMoveType, number> = { POS: 1, IMP: 2, EXP: 3 };
 

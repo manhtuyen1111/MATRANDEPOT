@@ -100,18 +100,8 @@ export type WorkspaceMenuId =
 
 export type GateInType = 'CUSTOMER_RETURN' | 'VESSEL_IMPORT';
 
-export const GATE_IN_TYPE_LABELS: Record<GateInType, string> = {
-  CUSTOMER_RETURN: 'Khách trả rỗng theo lệnh hãng tàu (HẠ VỎ)',
-  VESSEL_IMPORT: 'NHẬP TÀU (Xe kéo bãi từ cảng về)',
-};
-
 export type GateOutType = 'EMPTY_RELEASE' | 'VESSEL_EXPORT' | 'SPECIAL_RETURN';
 
-export const GATE_OUT_TYPE_LABELS: Record<GateOutType, string> = {
-  EMPTY_RELEASE: 'CẤP VỎ theo lệnh hãng tàu',
-  VESSEL_EXPORT: 'XUẤT TÀU (Đưa container ra cảng)',
-  SPECIAL_RETURN: 'Trả container theo lệnh riêng',
-};
 
 // Phân loại Giám định Hạ vỏ đã xác nhận (DEC-016, DEC-021)
 // DEC-147: 'W-SURVEY' = chưa giám định được → hạ lên kệ; Giám định bổ sung AV / DAMAGE + Đóng hàng + AGE sau (completeRackInspection)

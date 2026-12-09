@@ -16,14 +16,6 @@ export function formatDateTime(value?: string | Date | null): string {
   return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
 
-// Mốc đầu / cuối ngày theo định dạng chuẩn — dùng làm giá trị mặc định cho bộ lọc
-export function startOfDayText(d = new Date()): string {
-  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} 00:00:00`;
-}
-export function endOfDayText(d = new Date()): string {
-  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} 23:59:59`;
-}
-
 /**
  * Đọc chuỗi thời gian người dùng nhập. Chấp nhận:
  *  - dd/MM/yyyy HH:mm:ss (chuẩn)  - dd/MM/yyyy HH:mm  - dd/MM/yyyy (khi đó dùng `fallbackTime`)
