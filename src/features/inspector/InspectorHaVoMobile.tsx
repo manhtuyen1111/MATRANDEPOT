@@ -127,6 +127,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
   const [tab, setTab] = useState<'HA_VO' | 'CAP_VO' | 'TREN_KE'>(section === 'CAP_VO' ? 'CAP_VO' : 'HA_VO');
   const rackQueue = pendingRackInspections(state);
   const [rackId, setRackId] = useState<string | null>(null);
+  const [rackContinue, setRackContinue] = useState(false); // 2026-12-09: xem thông tin trước, bấm TIẾP TỤC GIÁM ĐỊNH mới hiện form
   // Giám định sau: tìm + chia trang như Đã giám định
   const [rackQ, setRackQ] = useState('');
   const [rackPage, setRackPage] = useState(1);
@@ -145,10 +146,6 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
-  const onDossierLink = (code: string) =>
-    onOpenDossier ? (
-      <button type="button" onClick={() => onOpenDossier(code)} className={linkCls}>Xem hồ sơ {code}</button>
-    ) : null;
 
   // Ảnh cửa cont: dùng màn chụp chung PhotoCamera (toàn màn hình, chống rung, cảnh báo mờ, đèn, zoom) — 1 ảnh
   const stopCameraStream = () => { setCameraOpen(false); setSlotCam(null); };
@@ -518,23 +515,61 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
             const onRack = c.status === 'IN_YARD';
             return (
               <div key={c.id} className={`overflow-hidden rounded-xl border bg-white ${open ? 'border-navy-900' : 'border-line'}`}>
-                <button type="button" onClick={() => { setRackId(open ? null : c.id); setRackInsp(EMPTY_INSPECTION); setRackSurvey({ ...EMPTY_SURVEY, size: c.size }); setErrorMsg(null); }}
+                <button type="button" onClick={() => { setRackId(open ? null : c.id); setRackContinue(false); setRackInsp(EMPTY_INSPECTION); setRackSurvey({ ...EMPTY_SURVEY, size: c.size }); setErrorMsg(null); }}
                   className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left active:bg-canvas" aria-label={`IN ${c.containerNo}`}>
                   <MoveBox move="IN" done={false} />
                   <span className="min-w-0 flex-1 space-y-0.5">
                     <span className="flex items-center gap-2 whitespace-nowrap">
                       <span className="font-mono text-sm font-bold tracking-wide text-ink">{c.containerNo}</span>
                       {c.shippingLineCode && <span className="rounded bg-canvas px-1.5 py-px text-[10px] font-bold text-ink-muted">{c.shippingLineCode}</span>}
-                      {onRack ? <ConditionBadge condition="W-SURVEY" className="ml-auto" /> : <span className="ml-auto rounded px-2 py-0.5 text-[11px] font-bold bg-canvas text-ink-muted">CHỜ HẠ KỆ</span>}
+                      {onRack ? <span className="ml-auto rounded bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-800">CHỜ GIÁM ĐỊNH</span> : <span className="ml-auto rounded px-2 py-0.5 text-[11px] font-bold bg-canvas text-ink-muted">CHỜ HẠ KỆ</span>}
                     </span>
                     <span className="flex items-center gap-2 whitespace-nowrap text-[11px] text-ink-muted">
-                      <span className="min-w-0 truncate font-mono font-semibold">{c.masterDossierCode}</span>
+                      <span className="min-w-0 truncate font-mono font-semibold">{c.currentBlock ? <LocationText loc={c} /> : "Chưa hạ kệ"}</span>
                       <span className="ml-auto shrink-0 font-mono tabular-nums">{formatDateTime(c.gateInAt)}</span>
                     </span>
                   </span>
                 </button>                {open && (
                   <div className="space-y-3 border-t border-line p-3">
-                    {onDossierLink(c.masterDossierCode)}
+                    {(() => {
+                      // 2026-12-09: thông tin đã có của cont (ô có nhãn chỉ đọc — DEC-137)
+                      const o = state.gateInOrders.find((g) => g.masterDossierCode === c.masterDossierCode);
+                      const cells: [string, React.ReactNode][] = [
+                        ['Mã hồ sơ', onOpenDossier ? <button type="button" className={linkCls} onClick={() => onOpenDossier(c.masterDossierCode)}>{c.masterDossierCode}</button> : c.masterDossierCode],
+                        ['Vị trí', c.currentBlock ? <LocationText loc={c} /> : 'Chưa hạ kệ'],
+                        ['Thời gian hạ vỏ', <span className="font-mono tabular-nums">{formatDateTime(c.gateInAt)}</span>],
+                        ['Size / Type', `${c.size}${c.type}`],
+                        ['Hãng tàu', c.shippingLineCode || '-'],
+                        ['Khách hàng', c.customerRep || '-'],
+                        ['Số xe', c.truckNo || '-'],
+                        ['Nhân viên giám định', o?.fieldStaffName || '-'],
+                        ['Trạng thái', 'CHỜ GIÁM ĐỊNH'],
+                      ];
+                      return (
+                        <>
+                          {o && <InspectionPhotoSet order={o} thumbs />}
+                          <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-3" data-testid="rack-detail">
+                            {cells.map(([k, v]) => (
+                              <div key={k} className="min-w-0 rounded-md border border-line bg-canvas px-2.5 py-1.5">
+                                <span className="block text-[11px] text-ink-muted">{k}</span>
+                                <span className="block truncate font-semibold text-ink">{v}</span>
+                              </div>
+                            ))}
+                            <div className="col-span-2 rounded-md border border-line bg-canvas px-2.5 py-1.5 sm:col-span-3">
+                              <span className="block text-[11px] text-ink-muted">Vệ sinh</span>
+                              <span className="block font-semibold text-ink">{c.cleaningItems.join(', ') || '-'}</span>
+                            </div>
+                          </div>
+                        </>
+                      );
+                    })()}
+                    {!rackContinue ? (
+                      <button type="button" disabled={!onRack} onClick={() => setRackContinue(true)} data-testid="rack-continue"
+                        className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-navy-900 text-sm font-bold text-white hover:bg-navy-700 disabled:opacity-45">
+                        <Send className="h-4 w-4" />
+                        {onRack ? 'TIẾP TỤC GIÁM ĐỊNH' : 'Chờ Xe nâng hạ lên kệ'}
+                      </button>
+                    ) : (<>
                     {isEeirLine(c.shippingLineCode) && <EeirMoveLine state={state} source="HA_VO" />}
                     <InspectionFields
                       value={rackInsp}
@@ -569,6 +604,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                       <Send className="h-4 w-4" />
                       {onRack ? 'XÁC NHẬN GIÁM ĐỊNH' : 'Chờ Xe nâng hạ lên kệ'}
                     </button>
+                    </>)}
                   </div>
                 )}
               </div>
