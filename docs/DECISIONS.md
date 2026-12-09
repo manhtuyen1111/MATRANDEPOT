@@ -1527,6 +1527,14 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-228 — Giám định sau: nhãn CHỜ GIÁM ĐỊNH, tiếp tục giám định ngay màn chụp ảnh, đổi Size, không cần chờ hạ kệ
+
+- Trạng thái: CONFIRMED (2026-12-09, người dùng).
+- Danh sách Giám định → Hạ vỏ → **Giám định sau**: 1 nhãn **CHỜ GIÁM ĐỊNH** (xanh khi đã có vị trí, vàng khi chưa — bỏ CHỜ HẠ KỆ / chữ W-SURVEY trên thẻ); dòng 2 là **vị trí Xe nâng đã hạ** (chưa có → icon định vị + "Chưa có"); không hiện mã hồ sơ ngoài danh sách.
+- Bấm thẻ → Hồ sơ ảnh giám định + ô thông tin chỉ đọc (DEC-137) → nút **TIẾP TỤC GIÁM ĐỊNH** mở thẳng màn **Giám định mới** (chụp ảnh eEIR) của cont đó, điền sẵn hãng / AGE / Phân loại / Vệ sinh; lưu như giám định cont tồn bãi (DEC-220 → `completeRackInspection`).
+- **SIZE CONT** ở đầu màn chọn sẵn size của cont, **đổi được** (theo Danh mục Size) → cập nhật size cont + hồ sơ Hạ vỏ / dòng Nhập tàu, ghi nhật ký. Không tính lại phí đã thu. Migration `20261209000001_rack_survey_size` (`record_rack_survey`).
+- **Cont chưa có vị trí vẫn giám định được** (bỏ chặn "chờ Xe nâng hạ lên kệ"); giám định xong khi chưa hạ → bỏ yêu cầu HẠ KỆ GIÁM ĐỊNH (`forkliftShiftTask = NONE`), Xe nâng hạ vị trí thường. Migration `20261209000002_rack_inspect_before_place` (`complete_rack_inspection`). Sửa DEC-109 / DEC-147 ở điểm này.
+
 ### DEC-227 — Import TỒN VỎ ĐẦU KỲ (Q-044)
 
 - Trạng thái: CONFIRMED (2026-12-08, người dùng — trả lời bộ câu hỏi `docs/IMPORT_TON_VO_BAN_DAU.md`).
