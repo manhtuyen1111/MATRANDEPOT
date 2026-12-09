@@ -262,7 +262,7 @@ export function completeRackInspection(
   const c = state.containers.find((x) => x.id === input.containerId);
   if (!c || c.status === 'GATED_OUT') throw new Error('Không tìm thấy container đang lưu bãi.');
   if (c.conditionClass !== CONDITION_DEFERRED) throw new Error(`Container ${c.containerNo} không ở trạng thái GIÁM ĐỊNH SAU (đã giám định).`);
-  if (c.status !== 'IN_YARD') throw new Error(`Container ${c.containerNo} chưa được Xe nâng hạ lên kệ — chưa giám định bổ sung được.`);
+  // 2026-12-09 (người dùng): chưa có vị trí vẫn giám định được — cont chưa hạ bỏ yêu cầu HẠ KỆ (Xe nâng hạ vị trí thường)
   if (input.conditionClass !== 'AV' && input.conditionClass !== 'DAMAGE') throw new Error('Vui lòng chọn TRẠNG THÁI AV hoặc DAMAGE.');
   const stuffing = resolveStuffing(state, c.shippingLineCode, input.stuffingClass); // DEC-166
   const year = assertManufactureYear(input.manufactureYear);
@@ -280,7 +280,7 @@ export function completeRackInspection(
   const patch = { conditionClass: input.conditionClass, damageRemarks: remarks, stuffingClass: stuffing, manufactureYear: year, size };
   const actor = state.currentUser.fullName;
   const now = nowIso();
-  let next = updateContainerById(state, c.id, { ...patch, needsQuotation: isDamage });
+  let next = updateContainerById(state, c.id, { ...patch, needsQuotation: isDamage, ...(c.status === 'WAITING_PLACEMENT' ? { forkliftShiftTask: 'NONE' as const } : {}) });
   next = {
     ...next,
     gateInOrders: next.gateInOrders.map((o) =>

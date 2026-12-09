@@ -1289,8 +1289,9 @@ describe('DEC-147: W-SURVEY (LÊN KỆ) + giám định bổ sung trên kệ', (
     expect(c).toMatchObject({ conditionClass: 'W-SURVEY', forkliftShiftTask: 'HA_KE_GIAM_DINH', needsCleaning: true, needsQuotation: false });
     expect(s.k80Tickets[0].conditionClass).toBe('W-SURVEY');
     expect(pendingRackInspections(s).map((x) => x.id)).toEqual([c.id]);
-    // Chưa hạ lên kệ → chưa giám định bổ sung được
-    expect(() => completeRackInspection(as(s, 'usr-inspector'), { containerId: c.id, conditionClass: 'AV', stuffingClass: 'E', manufactureYear: 2019 })).toThrow(/chưa được Xe nâng hạ lên kệ/);
+    // 2026-12-09: chưa hạ lên kệ vẫn giám định được → bỏ yêu cầu HẠ KỆ (Xe nâng hạ vị trí thường)
+    const early = completeRackInspection(as(s, 'usr-inspector'), { containerId: c.id, conditionClass: 'AV', stuffingClass: 'E', manufactureYear: 2019 }).containers.find((x) => x.id === c.id)!;
+    expect(early).toMatchObject({ conditionClass: 'AV', status: 'WAITING_PLACEMENT', forkliftShiftTask: 'NONE' });
     s = completeCleaningTask(as(s, 'usr-cleaning'), { containerNo: 'MSKU1234567' });
     s = placeInYard(s, 'MSKU1234567', { blockCode: 'BLOCK-DAMAGE', bay: '01', row: '01', tier: '01' });
     expect(releaseBlocker(s.containers.find((x) => x.id === c.id)!)).toMatch(/GIÁM ĐỊNH SAU/);

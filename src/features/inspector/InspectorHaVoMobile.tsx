@@ -523,7 +523,6 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
           {rackRows.length === 0 && <div className="rounded-xl border border-line bg-white p-8 text-center text-xs text-ink-muted">Không có cont nào chờ giám định sau (trên kệ).</div>}
           {rackPageRows.map((c) => {
             const open = rackId === c.id;
-            const onRack = c.status === 'IN_YARD';
             return (
               <div key={c.id} className={`overflow-hidden rounded-xl border bg-white ${open ? 'border-navy-900' : 'border-line'}`}>
                 <button type="button" onClick={() => { setRackId(open ? null : c.id); setErrorMsg(null); }}
@@ -574,10 +573,10 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                         </>
                       );
                     })()}
-                    <button type="button" disabled={!onRack} onClick={() => continueRackInspection(c)} data-testid="rack-continue"
+                    <button type="button" onClick={() => continueRackInspection(c)} data-testid="rack-continue"
                       className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-navy-900 text-sm font-bold text-white hover:bg-navy-700 disabled:opacity-45">
                       <Send className="h-4 w-4" />
-                      {onRack ? 'TIẾP TỤC GIÁM ĐỊNH' : 'Chờ Xe nâng hạ lên kệ'}
+                      TIẾP TỤC GIÁM ĐỊNH
                     </button>
                   </div>
                 )}
