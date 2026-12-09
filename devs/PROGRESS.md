@@ -2,6 +2,8 @@
 
 > Agent cập nhật file này sau mỗi việc (skill `matran-docs-sync`). Bạn chỉ cần đọc mục A, B và F.
 
+**▶ ĐIỂM DỪNG 2026-12-09 (2)** (Claude Code): staging **đã có đủ migration** đến `20261209000002` (db push "up to date"); pgTAP local 541 test — sửa 0016 (báo động nhầm tên bảng `staff_password_baseline`) + 0027 (theo DEC-228 đổi size). Giao diện: Báo giá khung mở rộng sang trái che cột Trạng thái (`DetailDrawer coverFrom`); Văn phòng Hạ vỏ hàng chờ rộng vừa nội dung, Hồ sơ chiếm phần còn lại; bảng AEMS tên Repair Code xuống dòng phụ. Đảo chuyển hiện cont tồn đầu kỳ chưa có vị trí; Báo cáo nhãn TỒN ĐẦU KỲ. Dọn code (noUnusedLocals), `.gitattributes`. Test 376 pass, build pass. Hướng refactor: tách `depotOperations.ts` dần theo mảng khi sửa mảng đó (không tách lớn trước khi chạy thật).
+
 **▶ ĐIỂM DỪNG 2026-12-09** (Claude Code): **DEC-228 Giám định sau** — nhãn CHỜ GIÁM ĐỊNH (xanh / vàng theo vị trí), TIẾP TỤC GIÁM ĐỊNH mở thẳng màn chụp ảnh, SIZE đổi được, chưa hạ kệ vẫn giám định được. **Chờ người dùng db push staging 3 migration: `20261208000003_opening_stock`, `20261209000001_rack_survey_size`, `20261209000002_rack_inspect_before_place`** (chưa chạy thử local — lệnh Supabase bị chặn quyền; chạy `npx supabase test db` trước). Test 374 pass, build pass.
 
 **▶ ĐIỂM DỪNG 2026-12-08 (2)** (Claude Code): **DEC-227 Import tồn vỏ đầu kỳ** (Q-044 đã chốt) — Danh mục chung → Import tồn đầu kỳ (chỉ Admin), Tồn vỏ sửa AGE + xếp vị trí cont tồn đầu kỳ. **Migration `20261208000003_opening_stock` + pgTAP `0044` CHƯA chạy thử local** (lệnh bị chặn quyền) → người dùng chạy `npx supabase test db` rồi db push staging. Việc tiếp: người dùng nhập Danh mục thật (hãng, Size/Type, Phân loại) → xuất Excel phần mềm cũ theo file mẫu → import thử staging → đối chiếu.
