@@ -180,9 +180,9 @@ export const OfficeHaVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateStat
   return (
     <div className="space-y-4">
       <Feedback error={error} success={success} onClose={() => (setError(null), setSuccess(null))} />
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 lg:flex lg:items-start">{/* 2026-12-09: hàng chờ rộng vừa nội dung, Hồ sơ chiếm phần còn lại */}
         <SectionCard
-          className="lg:sticky lg:top-16 lg:col-span-4 lg:self-start"
+          className="lg:sticky lg:top-16 lg:w-max lg:min-w-[300px] lg:max-w-[420px] lg:shrink-0 lg:self-start"
           title="Hàng chờ Hạ vỏ"
           icon={<ClipboardList className="h-4 w-4 text-ink-muted" />}
           right={<span className="rounded bg-navy-900 px-2 py-0.5 text-[11px] font-bold text-white">{pendingOrders.length}</span>}
@@ -205,14 +205,14 @@ export const OfficeHaVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateStat
                     <span className="row-span-2 grid h-9 w-9 place-items-center rounded-full bg-warn-bg text-amber-800" title="Chờ làm thủ tục" aria-label="Chờ làm thủ tục">
                       <Hourglass className="h-4 w-4" />
                     </span>
-                    <span className="truncate font-mono text-base font-black leading-tight text-ink">{o.containerNo || o.initialContainerHint || 'Chưa có số cont'}</span>
+                    <span className="truncate whitespace-nowrap font-mono text-base font-black leading-tight text-ink">{o.containerNo || o.initialContainerHint || 'Chưa có số cont'}</span>
                     {/* W-SURVEY / hạ kệ giám định: chỉ hiện GIÁM ĐỊNH SAU */}
                     <span className="justify-self-end">
                       {o.toInspectionRack || o.conditionClass === 'W-SURVEY'
                         ? <span className={`inline-block whitespace-nowrap rounded px-2 py-0.5 text-[11px] font-bold ${yardStatusTone('W-SURVEY')}`}>GIÁM ĐỊNH SAU</span>
                         : <ConditionBadge condition={o.conditionClass} />}
                     </span>
-                    <span className="truncate font-mono text-[11px] text-ink-muted">{o.masterDossierCode}</span>
+                    <span className="truncate whitespace-nowrap font-mono text-[11px] text-ink-muted">{o.masterDossierCode}</span>
                     <span className="justify-self-end whitespace-nowrap text-[10px] tabular-nums text-ink-muted" title="Thời gian vào bãi">{formatViTime(o.fieldRecordedAt)}</span>
                   </button>
                 </li>
@@ -221,7 +221,7 @@ export const OfficeHaVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateStat
           )}
         </SectionCard>
 
-        <div className="space-y-4 lg:col-span-8">
+        <div className="space-y-4 lg:min-w-0 lg:flex-1">
           {!order ? (
             <div className="rounded-lg border border-line bg-white py-12 text-center text-xs text-ink-muted">
               Tất cả hồ sơ Hạ vỏ đã được xử lý.
