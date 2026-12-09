@@ -61,7 +61,7 @@ export function reinspectStockContainer(
     return completeRackInspection(state, {
       containerId: c.id, conditionClass: input.conditionClass, damageRemarks: input.damageRemarks,
       stuffingClass: input.stuffingClass, manufactureYear: input.manufactureYear,
-      survey: mergeSurvey(undefined, input.survey ? { ...input.survey, size: c.size } : undefined, input.doorPhotoUrl),
+      survey: mergeSurvey(undefined, input.survey ? { ...input.survey, size: input.survey.size || c.size } : undefined, input.doorPhotoUrl), // 2026-12-09: size đổi được
     });
   }
   if (input.conditionClass !== 'AV' && input.conditionClass !== 'DAMAGE') throw new Error('Cont đang tồn bãi: chọn TRẠNG THÁI AV hoặc DAMAGE.');

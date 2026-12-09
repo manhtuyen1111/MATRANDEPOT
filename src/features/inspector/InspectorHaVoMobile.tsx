@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { surveyCatalogOf } from '../../services/damageSteps';
-import { completeRackInspection, deleteGateInFieldRecord, inspectVesselImportItem, recordGateInFieldStep, recordReleasePhotos, reinspectStockContainer } from '../../services/api';
+import { deleteGateInFieldRecord, inspectVesselImportItem, recordGateInFieldStep, recordReleasePhotos, reinspectStockContainer } from '../../services/api';
 import { stockContainerFor } from '../../services/stockReinspection';
 import { pendingVesselImportFor } from '../../services/vessel';
 import { ChoiceButtons } from '../vessel/VesselShared';
-import { EMPTY_INSPECTION, InspectionFields, InspectionValue, inspectionRemarks, isInspectionComplete } from '../../components/InspectionFields';
+import { InspectionFields } from '../../components/InspectionFields';
 import { fabCls, ContainerNo, LocationText, linkCls, QUEUE_PAGE_SIZE } from '../../components/shared';
 import { InspectionPhotoSet } from '../../components/InspectionPhotoSet';
 import { EeirMoveLine } from '../../components/EeirMoveLine';
@@ -32,6 +32,7 @@ import {
   Send,
   ShieldAlert,
   X,
+  MapPin,
 } from 'lucide-react';
 import {
   FieldCleaningItem,
@@ -47,7 +48,7 @@ import { formatDateTime } from '../../services/datetime';
 import { priorityShippingLine, stuffingOptions, stuffingDescriptions } from '../../services/stuffing';
 import { damageSourceLabel, damageTypeLabel, EMPTY_SURVEY, isEeirLine, SURVEY_SIZES, surveyCondition, usesInspectionSurvey } from '../../services/inspectionSurvey';
 import { equipmentPrefill, EquipmentLookup, hasEquipmentSource, isContainerNoFormat, lookupEquipment, cleanContainerNo } from '../../services/carriers/equipment';
-import type { InspectionSurvey } from '../../types/depot';
+import type { ContainerRecord, InspectionSurvey } from '../../types/depot';
 import { conditionLabel } from '../../types/depot';
 
 interface Props {
@@ -127,7 +128,6 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
   const [tab, setTab] = useState<'HA_VO' | 'CAP_VO' | 'TREN_KE'>(section === 'CAP_VO' ? 'CAP_VO' : 'HA_VO');
   const rackQueue = pendingRackInspections(state);
   const [rackId, setRackId] = useState<string | null>(null);
-  const [rackContinue, setRackContinue] = useState(false); // 2026-12-09: xem thông tin trước, bấm TIẾP TỤC GIÁM ĐỊNH mới hiện form
   // Giám định sau: tìm + chia trang như Đã giám định
   const [rackQ, setRackQ] = useState('');
   const [rackPage, setRackPage] = useState(1);
@@ -136,8 +136,6 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
   const rackPages = Math.max(1, Math.ceil(rackRows.length / rackSize));
   const rackCur = Math.min(rackPage, rackPages);
   const rackPageRows = rackRows.slice((rackCur - 1) * rackSize, rackCur * rackSize);
-  const [rackInsp, setRackInsp] = useState<InspectionValue>(EMPTY_INSPECTION);
-  const [rackSurvey, setRackSurvey] = useState<InspectionSurvey>(EMPTY_SURVEY); // DEC-204: cont MSK trên kệ theo eEIR
 
   // Bước xác nhận cuối sau khi đã nhập đủ và bấm NEXT
   const [isReadyToConfirmStep, setIsReadyToConfirmStep] =
@@ -222,6 +220,19 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
     setIsReadyToConfirmStep(false);
     setErrorMsg(null);
     setSuccessMsg(null);
+  };
+  // 2026-12-09 (người dùng): Giám định sau → TIẾP TỤC GIÁM ĐỊNH mở thẳng màn giám định chụp ảnh (bỏ bước thông tin; lưu = DEC-220 → completeRackInspection)
+  const continueRackInspection = (c: ContainerRecord) => {
+    handleCreateNewKey('IN', c.containerNo);
+    setLineCode(c.shippingLineCode);
+    setMode('DIRECT');
+    setConditionClass(usesInspectionSurvey(c.shippingLineCode) ? 'AV' : null);
+    setSurvey({ ...EMPTY_SURVEY, size: c.size });
+    if (c.manufactureYear) setManufactureYear(String(c.manufactureYear));
+    if (c.stuffingClass) setStuffingClass(c.stuffingClass as never);
+    setCleaningItems((c.cleaningItems?.length ? c.cleaningItems : ['KHÔNG VỆ SINH']) as FieldCleaningItem[]);
+    setInfoDone(true);
+    setRackId(null);
   };
 
   // DEC-204: hỏi API hãng tàu theo số cont — ô nào API trả được thì tự điền (chưa kết nối / lỗi → Giám định tự nhập)
@@ -515,28 +526,28 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
             const onRack = c.status === 'IN_YARD';
             return (
               <div key={c.id} className={`overflow-hidden rounded-xl border bg-white ${open ? 'border-navy-900' : 'border-line'}`}>
-                <button type="button" onClick={() => { setRackId(open ? null : c.id); setRackContinue(false); setRackInsp(EMPTY_INSPECTION); setRackSurvey({ ...EMPTY_SURVEY, size: c.size }); setErrorMsg(null); }}
+                <button type="button" onClick={() => { setRackId(open ? null : c.id); setErrorMsg(null); }}
                   className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left active:bg-canvas" aria-label={`IN ${c.containerNo}`}>
                   <MoveBox move="IN" done={false} />
                   <span className="min-w-0 flex-1 space-y-0.5">
                     <span className="flex items-center gap-2 whitespace-nowrap">
                       <span className="font-mono text-sm font-bold tracking-wide text-ink">{c.containerNo}</span>
                       {c.shippingLineCode && <span className="rounded bg-canvas px-1.5 py-px text-[10px] font-bold text-ink-muted">{c.shippingLineCode}</span>}
-                      {onRack ? <span className="ml-auto rounded bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-800">CHỜ GIÁM ĐỊNH</span> : <span className="ml-auto rounded px-2 py-0.5 text-[11px] font-bold bg-canvas text-ink-muted">CHỜ HẠ KỆ</span>}
+                      <span className={`ml-auto rounded px-2 py-0.5 text-[11px] font-bold ${c.currentBlock ? "bg-success-bg text-success-fg" : "bg-amber-50 text-amber-800"}`}>CHỜ GIÁM ĐỊNH</span>
                     </span>
                     <span className="flex items-center gap-2 whitespace-nowrap text-[11px] text-ink-muted">
-                      <span className="min-w-0 truncate font-mono font-semibold">{c.currentBlock ? <LocationText loc={c} /> : "Chưa hạ kệ"}</span>
+                      <span className="min-w-0 truncate font-mono font-semibold">{c.currentBlock ? <LocationText loc={c} /> : <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" />Chưa có</span>}</span>
                       <span className="ml-auto shrink-0 font-mono tabular-nums">{formatDateTime(c.gateInAt)}</span>
                     </span>
                   </span>
                 </button>                {open && (
                   <div className="space-y-3 border-t border-line p-3">
-                    {!rackContinue && (() => {
+                    {(() => {
                       // 2026-12-09: thông tin đã có của cont (ô có nhãn chỉ đọc — DEC-137)
                       const o = state.gateInOrders.find((g) => g.masterDossierCode === c.masterDossierCode);
                       const cells: [string, React.ReactNode][] = [
                         ['Mã hồ sơ', onOpenDossier ? <button type="button" className={linkCls} onClick={() => onOpenDossier(c.masterDossierCode)}>{c.masterDossierCode}</button> : c.masterDossierCode],
-                        ['Vị trí', c.currentBlock ? <LocationText loc={c} /> : 'Chưa hạ kệ'],
+                        ['Vị trí', c.currentBlock ? <LocationText loc={c} /> : <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" />Chưa có</span>],
                         ['Thời gian hạ vỏ', <span className="font-mono tabular-nums">{formatDateTime(c.gateInAt)}</span>],
                         ['Size / Type', `${c.size}${c.type}`],
                         ['Hãng tàu', c.shippingLineCode || '-'],
@@ -563,48 +574,11 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                         </>
                       );
                     })()}
-                    {!rackContinue ? (
-                      <button type="button" disabled={!onRack} onClick={() => setRackContinue(true)} data-testid="rack-continue"
-                        className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-navy-900 text-sm font-bold text-white hover:bg-navy-700 disabled:opacity-45">
-                        <Send className="h-4 w-4" />
-                        {onRack ? 'TIẾP TỤC GIÁM ĐỊNH' : 'Chờ Xe nâng hạ lên kệ'}
-                      </button>
-                    ) : (<>
-                    {isEeirLine(c.shippingLineCode) && <EeirMoveLine state={state} source="HA_VO" />}
-                    <InspectionFields
-                      value={rackInsp}
-                      onChange={setRackInsp}
-                      hideCleaning
-                      stuffingOptions={stuffingOptions(state, c.shippingLineCode)} stuffingInfo={stuffingDescriptions(state, c.shippingLineCode)}
-                      survey={usesInspectionSurvey(c.shippingLineCode) ? { value: rackSurvey, onChange: setRackSurvey, hasDoorPhoto: true, catalog: surveyCatalogOf(state, c.shippingLineCode) } : undefined}
-                    />
-                    {errorMsg && <div className="rounded-lg border border-red-200 bg-red-50 p-2.5 text-xs text-red-800">{errorMsg}</div>}
-                    <button
-                      type="button"
-                      disabled={!onRack || !isInspectionComplete({ ...rackInsp, cleaning: c.cleaningItems }, stuffingOptions(state, c.shippingLineCode))}
-                      onClick={() => {
-                        setErrorMsg(null);
-                        try {
-                          onUpdateState(completeRackInspection(state, {
-                            containerId: c.id,
-                            conditionClass: rackInsp.condition as 'AV' | 'DAMAGE',
-                            damageRemarks: inspectionRemarks(rackInsp),
-                            stuffingClass: rackInsp.stuffing || undefined,
-                            manufactureYear: Number(rackInsp.year),
-                            survey: usesInspectionSurvey(c.shippingLineCode) ? rackSurvey : undefined, // DEC-204
-                          }));
-                          setSuccessMsg(`Đã giám định bổ sung ${c.containerNo} (${rackInsp.condition}).`);
-                          setRackId(null);
-                        } catch (err) {
-                          setErrorMsg(err instanceof Error ? err.message : 'Không lưu được giám định');
-                        }
-                      }}
-                      className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-navy-900 text-sm font-bold text-white hover:bg-navy-700 disabled:opacity-45"
-                    >
+                    <button type="button" disabled={!onRack} onClick={() => continueRackInspection(c)} data-testid="rack-continue"
+                      className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-navy-900 text-sm font-bold text-white hover:bg-navy-700 disabled:opacity-45">
                       <Send className="h-4 w-4" />
-                      {onRack ? 'XÁC NHẬN GIÁM ĐỊNH' : 'Chờ Xe nâng hạ lên kệ'}
+                      {onRack ? 'TIẾP TỤC GIÁM ĐỊNH' : 'Chờ Xe nâng hạ lên kệ'}
                     </button>
-                    </>)}
                   </div>
                 )}
               </div>
@@ -1071,7 +1045,8 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                   surveyDirect={surveyMode && mode === 'DIRECT'}
                   hideCondition={mode === 'DEFERRED'}
                   stuffingOptions={lineStuffing} stuffingInfo={stuffingDescriptions(state, lineCode)}
-                  survey={surveyMode ? { value: survey, onChange: setSurvey, catalog: surveyCatalogOf(state, lineCode), hideSize: true, hasDoorPhoto: false } : undefined}
+                  survey={surveyMode ? { value: survey, onChange: setSurvey, catalog: surveyCatalogOf(state, lineCode), hideSize: stockCont?.conditionClass !== 'W-SURVEY', // 2026-12-09: Giám định sau chỉnh được SIZE
+                    hasDoorPhoto: false } : undefined}
                   value={{
                     condition: conditionClass || '',
                     damage: selectedDamageRemarks,

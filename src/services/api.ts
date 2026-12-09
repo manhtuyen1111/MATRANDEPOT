@@ -71,7 +71,7 @@ export const reinspectStockContainer = wrap(stock.reinspectStockContainer, ([s, 
         p_request_id: requestId(), p_container_id: i.containerId, p_condition: i.conditionClass, p_stuffing: nul(i.stuffingClass),
         p_manufacture_year: i.manufactureYear, p_damage_remarks: i.damageRemarks || [],
       });
-      const survey = stock.mergeSurvey(undefined, i.survey ? { ...i.survey, size: ct?.size } : undefined, i.doorPhotoUrl);
+      const survey = stock.mergeSurvey(undefined, i.survey ? { ...i.survey, size: i.survey.size || ct?.size } : undefined, i.doorPhotoUrl);
       if (survey) await rpc(c, 'record_rack_survey', { p_container_id: i.containerId, p_survey: await uploadSurveyPhotos(c, survey, label) });
       return;
     }
