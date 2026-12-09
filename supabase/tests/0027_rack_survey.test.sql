@@ -43,8 +43,9 @@ select public.complete_rack_inspection(gen_random_uuid(), (select dmg from t), '
 select public.complete_rack_inspection(gen_random_uuid(), (select one from t), 'AV', 'E', 2018);
 
 select throws_like($$ select public.record_rack_survey((select av from t), (select ok_dmg from j)) $$, '%phải là DAMAGE%', 'Có hư bên thứ 3 mà AV → chặn');
-select throws_like($$ select public.record_rack_survey((select av from t), '{"size":"40","noDamagePhotos":[],"wearTearPhotos":[],"damages":[]}') $$,
-  '%Size phải theo container%', 'Size khác cont → chặn');
+-- DEC-228 (2026-12-09): Giám định sau đổi được size — chỉ chặn size không có trong Danh mục
+select throws_like($$ select public.record_rack_survey((select av from t), '{"size":"99","noDamagePhotos":[],"wearTearPhotos":[],"damages":[]}') $$,
+  '%không có trong Danh mục%', 'Size ngoài Danh mục → chặn');
 select lives_ok($$ select public.record_rack_survey((select dmg from t), (select ok_dmg from j)) $$, 'DAMAGE: lưu chỗ hư bên thứ 3');
 select is((select survey->'damages'->0->>'location' from public.gate_in_orders where code = 'HV-MSKU0000022'), 'LT34', 'Lưu vị trí CEDEX vào hồ sơ Hạ vỏ');
 select lives_ok($$ select public.record_rack_survey((select one from t), '{"size":"20","noDamagePhotos":[],"wearTearPhotos":[],"damages":[]}') $$,
