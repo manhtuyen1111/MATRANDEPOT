@@ -2640,11 +2640,14 @@ describe('DEC-204: Giám định trên kệ cont MSK theo eEIR', () => {
   const rack = (conditionClass: 'AV' | 'DAMAGE', survey?: InspectionSurvey) =>
     completeRackInspection(insp, { containerId: c.id, conditionClass, stuffingClass: 'E', manufactureYear: 2018, damageRemarks: ['x'], survey });
 
-  it('lưu tình trạng eEIR vào hồ sơ Hạ vỏ, size theo cont; DAMAGE → remark theo chỗ hư + chờ Báo giá', () => {
+  it('lưu tình trạng eEIR vào hồ sơ Hạ vỏ, đổi được size (2026-12-09); DAMAGE → remark theo chỗ hư + chờ Báo giá', () => {
     expect(c).toBeTruthy();
     const s = rack('DAMAGE', { size: '20', noDamagePhotos: [], wearTearPhotos: [], damages: [dmg] });
     const gi = s.gateInOrders.find((o) => o.masterDossierCode === c.masterDossierCode)!;
-    expect(gi.survey?.size).toBe(c.size);
+    expect(gi.survey?.size).toBe('20');
+    expect(gi.size).toBe('20');
+    expect(s.containers.find((x) => x.id === c.id)!.size).toBe('20');
+    expect(() => rack('DAMAGE', { size: '99', noDamagePhotos: [], wearTearPhotos: [], damages: [dmg] })).toThrow(/Size 99/);
     expect(gi.damageRemarks).toEqual(['LT34 Móp']);
     expect(s.containers.find((x) => x.id === c.id)).toMatchObject({ conditionClass: 'DAMAGE', needsQuotation: true });
     const av = rack('AV', { noDamagePhotos: ['data:1'], wearTearPhotos: [], damages: [] });

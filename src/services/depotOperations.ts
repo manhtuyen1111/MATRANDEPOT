@@ -267,15 +267,17 @@ export function completeRackInspection(
   const stuffing = resolveStuffing(state, c.shippingLineCode, input.stuffingClass); // DEC-166
   const year = assertManufactureYear(input.manufactureYear);
   const isDamage = input.conditionClass === 'DAMAGE';
-  // DEC-203: cont MSK — size theo cont đã nhập ở Văn phòng, ảnh cửa cont đã chụp lúc hạ vỏ tính vào KHÔNG HƯ
-  const survey = isEeirLine(c.shippingLineCode) || input.survey ? validateSurvey(input.survey && { ...input.survey, size: c.size }) : undefined;
+  // DEC-203: ảnh cửa cont đã chụp lúc hạ vỏ tính vào KHÔNG HƯ. 2026-12-09 (người dùng): SIZE chọn sẵn theo cont, Giám định sau đổi được (theo Danh mục)
+  const size = input.survey?.size && input.survey.size !== c.size ? input.survey.size : c.size;
+  if (size !== c.size && !(state.containerSizes || []).includes(size)) throw new Error(`Size ${size} không có trong Danh mục.`);
+  const survey = isEeirLine(c.shippingLineCode) || input.survey ? validateSurvey(input.survey && { ...input.survey, size }) : undefined;
   if (survey && input.conditionClass !== surveyCondition(survey)) {
     throw new Error(`Trạng thái phải là ${surveyCondition(survey)} theo tình trạng eEIR (có hư do bên thứ 3 → DAMAGE, còn lại → AV).`);
   }
   const remarks = survey ? surveyRemarks(survey) : isDamage ? (input.damageRemarks || []).map((r) => r.trim()).filter(Boolean) : [];
   if (isDamage && remarks.length === 0) throw new Error('Container DAMAGE: chọn ít nhất 1 lỗi hư hỏng hoặc nhập ghi chú.');
 
-  const patch = { conditionClass: input.conditionClass, damageRemarks: remarks, stuffingClass: stuffing, manufactureYear: year };
+  const patch = { conditionClass: input.conditionClass, damageRemarks: remarks, stuffingClass: stuffing, manufactureYear: year, size };
   const actor = state.currentUser.fullName;
   const now = nowIso();
   let next = updateContainerById(state, c.id, { ...patch, needsQuotation: isDamage });

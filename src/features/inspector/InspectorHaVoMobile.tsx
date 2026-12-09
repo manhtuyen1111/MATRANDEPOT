@@ -531,7 +531,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                   </span>
                 </button>                {open && (
                   <div className="space-y-3 border-t border-line p-3">
-                    {(() => {
+                    {!rackContinue && (() => {
                       // 2026-12-09: thông tin đã có của cont (ô có nhãn chỉ đọc — DEC-137)
                       const o = state.gateInOrders.find((g) => g.masterDossierCode === c.masterDossierCode);
                       const cells: [string, React.ReactNode][] = [
@@ -576,7 +576,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                       onChange={setRackInsp}
                       hideCleaning
                       stuffingOptions={stuffingOptions(state, c.shippingLineCode)} stuffingInfo={stuffingDescriptions(state, c.shippingLineCode)}
-                      survey={usesInspectionSurvey(c.shippingLineCode) ? { value: rackSurvey, onChange: setRackSurvey, fixedSize: c.size, hasDoorPhoto: true, catalog: surveyCatalogOf(state, c.shippingLineCode) } : undefined}
+                      survey={usesInspectionSurvey(c.shippingLineCode) ? { value: rackSurvey, onChange: setRackSurvey, hasDoorPhoto: true, catalog: surveyCatalogOf(state, c.shippingLineCode) } : undefined}
                     />
                     {errorMsg && <div className="rounded-lg border border-red-200 bg-red-50 p-2.5 text-xs text-red-800">{errorMsg}</div>}
                     <button
