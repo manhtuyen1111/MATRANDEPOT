@@ -1,0 +1,12 @@
+# Thống nhất xuống dòng LF cho mọi file chữ (repo đã lưu LF) — hết cảnh báo "LF will be replaced by CRLF"
+* text=auto eol=lf
+
+# File nhị phân — không đổi
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.pdf binary
+*.xlsx binary
+*.woff binary
+*.woff2 binary
