@@ -5,6 +5,7 @@ Ghi lại những thay đổi quan trọng của tài liệu, thiết kế, data
 ## [0.5.0-dev] — 2026-10-27 (nhánh `agent/claude/p4-database`)
 
 ### Added
+- 2026-12-09 (10): Báo giá AEMS — ô **Damage Code** chỉ hiện mã (BR, CU…), định nghĩa tiếng Anh ở dòng phụ **ngay dưới ô Damage**; tên **Repair Code** hiện đủ ở dòng phụ **ngay dưới ô Repair** (các ô khác không có dòng phụ); ô **Mode** gọn như các ô thông tin (chọn mã, tên Mode chữ nhỏ bên dưới).
 - 2026-12-09 (9): Báo giá AEMS — tên mã sửa chữa (Repair Code) hiện ở **dòng phụ bên dưới** dòng nhập, các ô Damage / Repair / Loc / TPI / Pcs / Man Hrs / Material / Total luôn thẳng hàng.
 - 2026-12-09 (8): Văn phòng → Hạ vỏ (máy tính) — **Hàng chờ Hạ vỏ rộng vừa đủ nội dung** (số cont, nhãn trạng thái, mã hồ sơ, giờ không bị cắt chữ; 300–420px), **Hồ sơ chiếm toàn bộ phần còn lại**. Điện thoại giữ như cũ.
 - 2026-12-09 (7): M&R → Báo giá — khung báo giá mở rộng sang trái, **luôn che hết cột Trạng thái** của danh sách Chờ báo giá (máy tính; `DetailDrawer coverFrom` đo vị trí cột khi mở / đổi cỡ cửa sổ). Điện thoại giữ toàn màn hình.

@@ -15,7 +15,7 @@ import {
   type AemsQuoteInput,
 } from '../../services/carriers/maersk/aems';
 import { formatDateTime } from '../../services/datetime';
-import { CellText, CELL_MAX, inputCls, labelCls, primaryBtn, secondaryBtn } from '../../components/shared';
+import { inputCls, labelCls, primaryBtn, secondaryBtn } from '../../components/shared';
 
 // DEC-207: BÁO GIÁ THEO AEMS (cont hãng bật aemsQuotation). Giao diện chỉ nhập + xem trước — tính / kiểm tra ở services
 // (previewAemsQuote = cùng hàm với lúc lưu). Bố cục như AEMS: đầu phiếu → dòng sửa chữa → giờ công → tổng tiền → ghi chú.
@@ -72,11 +72,13 @@ export const AemsQuoteForm: React.FC<{
   return (
     <div className="space-y-3 text-xs" data-testid="aems-quote">
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <label>
-          <span className={labelCls}>Mode</span>
-          <select value={mode} onChange={(e) => setMode(e.target.value)} disabled={locked} className={inputCls}>
-            {(modes.length ? modes : [AEMS_DEFAULT_MODE]).map((m) => <option key={m} value={m}>{m}{AEMS_MODE_NAMES[m] ? ` ${AEMS_MODE_NAMES[m]}` : ''}</option>)}
+        {/* 2026-12-09: ô Mode gọn như các ô thông tin bên cạnh — ô chọn chỉ mã, tên Mode chữ nhỏ bên dưới */}
+        <label className="rounded-md border border-line bg-canvas px-3 py-1.5">
+          <span className="block text-[10px] font-bold uppercase text-ink-muted">Mode</span>
+          <select value={mode} onChange={(e) => setMode(e.target.value)} disabled={locked} className="w-full rounded border border-line-strong bg-white px-1.5 py-0.5 font-mono font-semibold lg:text-xs" data-testid="aems-mode">
+            {(modes.length ? modes : [AEMS_DEFAULT_MODE]).map((m) => <option key={m} value={m} title={AEMS_MODE_NAMES[m] || m}>{m}</option>)}
           </select>
+          {AEMS_MODE_NAMES[mode] && <span className="mt-0.5 block text-[10px] leading-snug text-ink-muted">{AEMS_MODE_NAMES[mode]}</span>}
         </label>
         <div className="rounded-md border border-line bg-canvas px-3 py-1.5">
           <span className="block text-[10px] font-bold uppercase text-ink-muted">Cause</span>
@@ -110,13 +112,14 @@ export const AemsQuoteForm: React.FC<{
           <tbody className="divide-y divide-line">
             {rows.map((r, i) => {
               const code = repairOptions.find((x) => x.repairCode === r.repairCode.toUpperCase());
+              const dmg = cat.damageCodes.find((d) => d.code === r.damageCode);
               return (
                 <React.Fragment key={i}>
                 <tr data-testid="aems-line">
                   <td className="px-1 py-1 w-24">
                     <select value={r.damageCode} onChange={(e) => set(i, { damageCode: e.target.value })} disabled={locked} className={cell}>
                       <option value="">--</option>
-                      {cat.damageCodes.map((d) => <option key={d.code} value={d.code}>{d.code} — {d.name}</option>)}
+                      {cat.damageCodes.map((d) => <option key={d.code} value={d.code} title={d.name}>{d.code}</option>)}{/* 2026-12-09: ô chỉ hiện mã — định nghĩa ở dòng phụ */}
                     </select>
                   </td>
                   <td className="px-1 py-1 w-56">
@@ -152,12 +155,13 @@ export const AemsQuoteForm: React.FC<{
                     )}
                   </td>
                 </tr>
-                {/* 2026-12-09: tên mã sửa chữa ở dòng phụ bên dưới — các ô nhập luôn thẳng hàng */}
-                {code && (
-                  <tr className="!border-t-0" data-testid="aems-line-remark">
-                    <td colSpan={9} className="px-2 pb-1.5 pt-0 text-[11px] text-ink-muted">
-                      <span className="font-mono font-semibold text-ink">{code.repairCode}</span> — <CellText text={code.repairName} max={CELL_MAX.LONG} />
-                    </td>
+                {/* 2026-12-09: dòng phụ — định nghĩa Damage Code dưới ô Damage, tên Repair Code (đủ) dưới ô Repair; ô nhập luôn thẳng hàng.
+                    colSpan={1} để thoát chiều cao cố định 40px của .data-table (chỉ áp td không có colspan) */}
+                {(dmg || code) && (
+                  <tr className="!border-t-0 align-top" data-testid="aems-line-remark">
+                    <td colSpan={1} className="w-24 whitespace-normal px-2 pb-1.5 pt-0 text-[11px] leading-snug text-ink-muted" data-testid="aems-damage-name">{dmg?.name || ''}</td>
+                    <td colSpan={1} className="w-56 max-w-56 whitespace-normal px-2 pb-1.5 pt-0 text-[11px] leading-snug text-ink-muted" data-testid="aems-repair-name">{code?.repairName || ''}</td>
+                    <td colSpan={7} />
                   </tr>
                 )}
                 </React.Fragment>
