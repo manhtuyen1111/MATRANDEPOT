@@ -1655,7 +1655,7 @@ describe('DEC-217: trạng thái cont đồng nhất như Tồn vỏ', () => {
     const { ConditionBadge } = await import('../src/components/shared');
     expect(renderToString(<ConditionBadge condition="AV" />)).toContain('bg-success-bg text-success-fg');
     expect(renderToString(<ConditionBadge condition="DAMAGE" />)).toContain('bg-danger-bg text-danger-fg');
-    expect(renderToString(<ConditionBadge condition="W-SURVEY" />)).toContain('W-SURVEY');
+    expect(renderToString(<ConditionBadge condition="W-SURVEY" />)).toContain('GIÁM ĐỊNH SAU');
     // màn mobile mới không tự tô màu chữ trạng thái
     const fs = await import('node:fs');
     for (const f of ['src/features/inspector/ReleasePhotoQueue.tsx', 'src/features/inspector/InspectionHistoryList.tsx', 'src/features/forklift/ForkliftQuickPanel.tsx']) {

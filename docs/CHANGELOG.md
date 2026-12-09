@@ -5,6 +5,7 @@ Ghi lại những thay đổi quan trọng của tài liệu, thiết kế, data
 ## [0.5.0-dev] — 2026-10-27 (nhánh `agent/claude/p4-database`)
 
 ### Added
+- 2026-12-09 (4): **W-SURVEY hiển thị ở mọi nơi là GIÁM ĐỊNH SAU** — `DEFERRED_LABEL` đổi lại; form giám định, bộ lọc báo cáo, Nhập / Xuất tàu, Excel tàu, nhật ký, bảng điều hành dùng `conditionLabel`. Mã lưu không đổi, không migration.
 - 2026-12-09 (3): Giám định sau — cont **chưa có vị trí** (Xe nâng chưa hạ) vẫn TIẾP TỤC GIÁM ĐỊNH được; giám định xong thì bỏ yêu cầu HẠ KỆ GIÁM ĐỊNH (Xe nâng hạ vị trí thường). **Migration `20261209000002_rack_inspect_before_place`** (định nghĩa lại `complete_rack_inspection`) — phải db push.
 - 2026-12-09 (2): Giám định sau — chỉ 1 nhãn **CHỜ GIÁM ĐỊNH** (xanh khi đã có vị trí, vàng khi chưa; bỏ CHỜ HẠ KỆ); chưa có vị trí hiện icon định vị + "Chưa có"; **TIẾP TỤC GIÁM ĐỊNH** mở thẳng màn Giám định mới (chụp ảnh eEIR) của cont đó, có ô **SIZE CONT** đổi được ở đầu; lưu như giám định cont tồn bãi (DEC-220 → hoàn tất Giám định sau).
 - 2026-12-09: Giám định sau — bấm **TIẾP TỤC GIÁM ĐỊNH** ẩn khung thông tin, vào thẳng màn giám định chụp ảnh; **SIZE CONT** chọn sẵn theo cont, Giám định đổi được (theo Danh mục) → cập nhật size cont + hồ sơ Hạ vỏ / dòng Nhập tàu, ghi nhật ký. **Migration `20261209000001_rack_survey_size`** (định nghĩa lại `record_rack_survey`) — chưa chạy thử local; phải db push.

@@ -27,7 +27,7 @@ export function operationStages(state: DepotState): Stage[] {
     getFieldQueue(state, m).map((c) => ({ key: c.id, no: c.containerNo, dossier: c.outDossierCode || c.masterDossierCode, note: c.size ? `${c.size}/${c.type}` : undefined }));
   return [
     { menu: 'GD_HA_VO', phase: 'HIỆN TRƯỜNG', label: 'Chờ giám định', icon: ClipboardCheck, items: [
-      ...pendingRackInspections(state).filter((c) => c.status === 'IN_YARD').map((c) => ({ key: c.id, no: c.containerNo, dossier: c.masterDossierCode, note: 'W-SURVEY' })),
+      ...pendingRackInspections(state).filter((c) => c.status === 'IN_YARD').map((c) => ({ key: c.id, no: c.containerNo, dossier: c.masterDossierCode, note: 'GIÁM ĐỊNH SAU' })),
       ...pendingReleasePhotos(state).map((o) => ({ key: o.id, no: o.containerNo, dossier: o.gateOutCode, note: 'Ảnh cấp vỏ' })),
     ] },
     { menu: 'VS_CHO_VE_SINH', phase: 'HIỆN TRƯỜNG', label: 'Chờ vệ sinh', icon: Droplets, items: q('VS_CHO_VE_SINH') },

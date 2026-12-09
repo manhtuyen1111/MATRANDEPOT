@@ -219,7 +219,7 @@ export function recordGateInFieldStep(
     code,
     deferred
       ? `[Hồ sơ ${code}] Giám định xác nhận Hạ vỏ: GIÁM ĐỊNH SAU (LÊN KỆ), Vệ sinh [${normalizedCleaning.join(', ')}] — HẠ KỆ GIÁM ĐỊNH`
-      : `[Hồ sơ ${code}] Giám định xác nhận Hạ vỏ: Trạng thái ${input.conditionClass}${
+      : `[Hồ sơ ${code}] Giám định xác nhận Hạ vỏ: Trạng thái ${conditionLabel(input.conditionClass)}${
           remarks.length ? ` (${remarks.join(', ')})` : ''
         }, Hãng ${lineCode}, Đóng hàng ${stuffing || '-'}, Vệ sinh [${normalizedCleaning.join(', ')}], AGE ${year}${
           survey ? ` • eEIR: ${1 + survey.noDamagePhotos.length} ảnh không hư, ${survey.wearTearPhotos.length} ảnh hao mòn, ${survey.damages.length} chỗ hư bên thứ 3` : ''

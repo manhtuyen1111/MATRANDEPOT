@@ -163,7 +163,7 @@ export const InspectionReport: React.FC<Props> = ({ state: live, onOpenDossier }
               <option value="">Tất cả</option>
               <option value="AV">AV</option>
               <option value="DAMAGE">DAMAGE</option>
-              <option value="W-SURVEY">W-SURVEY</option>
+              <option value="W-SURVEY">GIÁM ĐỊNH SAU</option>
             </select>
           </label>
         </>

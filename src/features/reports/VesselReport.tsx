@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { conditionLabel } from '../../types/depot';
 import { Search } from 'lucide-react';
 import { VesselMode, VESSEL_MODE_LABELS } from '../../types/depot';
 import { DepotState } from '../../services/depotStore';
@@ -168,7 +169,7 @@ export const VesselReport: React.FC<{ state: DepotState; mode: VesselMode; onOpe
                     <td className="px-3 py-2 text-center">{i.type}</td>
                     <td className="px-3 py-2">{l.shippingLineCode || '-'}</td>
                     <td className="px-3 py-2 font-mono">{formatDateTime(l.plannedAt)}</td>
-                    <td className="px-3 py-2 text-center">{i.conditionClass || '-'}</td>
+                    <td className="px-3 py-2 text-center">{conditionLabel(i.conditionClass) || '-'}</td>
                     <td className="px-3 py-2 text-center">{i.stuffingClass || '-'}</td>
                     <td className="px-3 py-2">{i.truckNo || '-'}</td>
                     <td className="px-3 py-2">{STATUS[mode][i.status]}</td>

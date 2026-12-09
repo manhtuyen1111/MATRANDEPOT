@@ -1534,6 +1534,7 @@ Quy ước trạng thái:
 - Bấm thẻ → Hồ sơ ảnh giám định + ô thông tin chỉ đọc (DEC-137) → nút **TIẾP TỤC GIÁM ĐỊNH** mở thẳng màn **Giám định mới** (chụp ảnh eEIR) của cont đó, điền sẵn hãng / AGE / Phân loại / Vệ sinh; lưu như giám định cont tồn bãi (DEC-220 → `completeRackInspection`).
 - **SIZE CONT** ở đầu màn chọn sẵn size của cont, **đổi được** (theo Danh mục Size) → cập nhật size cont + hồ sơ Hạ vỏ / dòng Nhập tàu, ghi nhật ký. Không tính lại phí đã thu. Migration `20261209000001_rack_survey_size` (`record_rack_survey`).
 - **Cont chưa có vị trí vẫn giám định được** (bỏ chặn "chờ Xe nâng hạ lên kệ"); giám định xong khi chưa hạ → bỏ yêu cầu HẠ KỆ GIÁM ĐỊNH (`forkliftShiftTask = NONE`), Xe nâng hạ vị trí thường. Migration `20261209000002_rack_inspect_before_place` (`complete_rack_inspection`). Sửa DEC-109 / DEC-147 ở điểm này.
+- **Nhãn hiển thị (người dùng 2026-12-09: "W-SURVEY xuất hiện ở đâu thì chuyển thành GIÁM ĐỊNH SAU hết"):** `DEFERRED_LABEL` = **GIÁM ĐỊNH SAU** (bỏ đổi ngày 2026-12-05); mọi màn / phiếu / Excel / nhật ký in qua `conditionLabel`, kể cả ô chọn ở form giám định, bộ lọc báo cáo, Nhập / Xuất tàu, bảng điều hành. Mã lưu `W-SURVEY` giữ nguyên.
 
 ### DEC-227 — Import TỒN VỎ ĐẦU KỲ (Q-044)
 

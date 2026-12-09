@@ -1,4 +1,5 @@
 import { ConditionBadge as ConditionBadgeX, yardStatusTone as yardStatusToneX } from '../../components/shared';
+import { conditionLabel } from '../../types/depot';
 import { YARD_PROGRESS_LABELS, yardCondition, yardProgress } from '../../services/yardStatus';
 import React, { useMemo, useState } from 'react';
 import { addVesselListItems, approveVesselList, createVesselList, deleteVesselList, removeVesselListItem, updateVesselList } from '../../services/api';
@@ -686,7 +687,7 @@ export const ListDetail: React.FC<{
                     <td className="px-2 py-1.5">{i.size}</td>
                     <td className="px-2 py-1.5">{i.type}</td>
                     <td className="px-2 py-1.5">{line || '-'}</td>
-                    <td className="px-2 py-1.5">{i.conditionClass || '-'}</td>
+                    <td className="px-2 py-1.5">{conditionLabel(i.conditionClass) || '-'}</td>
                     <td className="px-2 py-1.5">{i.stuffingClass || '-'}</td>
                     {isImport ? (
                       <td className="px-2 py-1.5"><CellText text={i.cleaningItems?.join(', ')} max={CELL_MAX.SHORT} /></td>

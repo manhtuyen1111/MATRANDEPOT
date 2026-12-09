@@ -113,7 +113,7 @@ function seedCatalog(state: DepotState): DepotState {
   for (const b of [...s.yardBlocks]) s = deleteYardBlockCatalogItem(s, b.blockCode);
   s = addYardBlockCatalogItem(s, { blockCode: 'AV', blockName: 'Khu AV', maxBay: 20, maxRow: 6, maxTier: 5, description: 'Container AV sẵn sàng cấp vỏ' });
   s = addYardBlockCatalogItem(s, { blockCode: 'DAMAGE', blockName: 'Khu DAMAGE', maxBay: 10, maxRow: 4, maxTier: 3, description: 'Container DAMAGE chờ Báo giá / Sửa chữa' });
-  s = addYardBlockCatalogItem(s, { blockCode: 'GD', blockName: 'Kệ giám định', maxBay: 10, maxRow: 4, maxTier: 3, description: 'Cont GIÁM ĐỊNH SAU (W-SURVEY)', isInspectionRack: true });
+  s = addYardBlockCatalogItem(s, { blockCode: 'GD', blockName: 'Kệ giám định', maxBay: 10, maxRow: 4, maxTier: 3, description: 'Cont GIÁM ĐỊNH SAU', isInspectionRack: true });
   s = addYardBlockCatalogItem(s, { blockCode: 'SC', blockName: 'Khu sửa chữa', maxBay: 10, maxRow: 4, maxTier: 3, description: 'Xưởng sửa chữa M&R' });
   for (const l of LOLO) s = addDepotFeeCatalogItem(s, { category: 'NANG_HA', size: l.size, type: l.type, shippingLineCode: 'ALL', defaultAmountInclVat: l.amount });
   for (const r of RAC) s = addDepotFeeCatalogItem(s, { category: 'THU_GOM_RAC', name: r.name, defaultAmountInclVat: r.amount });

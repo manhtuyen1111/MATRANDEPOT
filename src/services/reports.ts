@@ -664,7 +664,7 @@ export function vesselReportSheet(mode: VesselMode, rows: VesselReportRow[]): Sh
     rows: rows.map(({ list: l, item: i }) => [
       l.vesselName, i.dossierCode || '', i.containerNo, i.size, i.type, l.shippingLineCode || '',
       fmt(l.plannedAt), l.status === 'APPROVED' ? `ĐÃ DUYỆT • ${l.approvedBy || ''} • ${fmt(l.approvedAt)}` : 'Chưa duyệt',
-      VESSEL_ITEM_STATUS[mode][i.status], i.truckNo || '', i.conditionClass || '', i.stuffingClass || '',
+      VESSEL_ITEM_STATUS[mode][i.status], i.truckNo || '', conditionLabel(i.conditionClass), i.stuffingClass || '',
       ...(isImport
         ? [(i.cleaningItems || []).join(', '), i.manufactureYear || '', (i.damageRemarks || []).join(', '), i.inspectedBy || '', fmt(i.inspectedAt)]
         : [i.locationAtList || '']),

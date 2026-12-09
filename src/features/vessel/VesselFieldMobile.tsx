@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { conditionLabel } from '../../types/depot';
 import { surveyCatalogOf } from '../../services/damageSteps';
 import { executeVesselExport, inspectVesselImportItem, updateContainerLocation } from '../../services/api';
 import { CheckCircle2, ChevronDown, Circle, Clock, Search, Truck, X } from 'lucide-react';
@@ -255,8 +256,8 @@ export const VesselFieldMobile: React.FC<{
                 <p className="font-mono text-3xl font-black tracking-wider">{item.containerNo}</p>
                 <p className="mt-1 text-sm font-bold">
                   {item.size} / {item.type}
-                  {t.mode === 'XUAT_TAU' && <> • {item.conditionClass} • {item.stuffingClass} • <span className="font-mono">{item.locationAtList}</span></>}
-                  {isPlace && <> • {item.conditionClass} • xe {item.truckNo}</>}
+                  {t.mode === 'XUAT_TAU' && <> • {conditionLabel(item.conditionClass)} • {item.stuffingClass} • <span className="font-mono">{item.locationAtList}</span></>}
+                  {isPlace && <> • {conditionLabel(item.conditionClass)} • xe {item.truckNo}</>}
                 </p>
               </div>
 
