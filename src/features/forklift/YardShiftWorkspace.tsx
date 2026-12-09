@@ -16,7 +16,6 @@ import {
   EMPTY_SLOT,
   Feedback,
   Pager,
-  usePageSize,
   inputCls,
   isSlotComplete,
   primaryBtn,
@@ -34,7 +33,6 @@ import { matchContainerNo } from '../../services/containerSearch';
 import { formatDateTime } from '../../services/datetime';
 import { LOCATION_ACTION_LABELS } from '../../services/reports';
 
-const PAGE_SIZE = 20;
 // DEC-092: phần chi tiết vị trí "17-02-02" (bỏ chiều không có) — đi sau ô tên Block rộng cố định
 const slotDetail = (c: { currentBay: string | null; currentRow: string | null; currentTier: string | null }) =>
   [c.currentBay, c.currentRow, c.currentTier].filter(Boolean).join("-");
@@ -53,7 +51,6 @@ export const YardShiftWorkspace: React.FC<{
   const blockCh = Math.max(4, ...state.yardBlocks.map((b) => blockLabel(b.blockCode).length)) + 2; // DEC-136: icon thay chữ BLOCK-
   const [selectedId, setSelectedId] = useState('');
   const [slot, setSlot] = useState<SlotValue>(EMPTY_SLOT);
-  const [showHistory, setShowHistory] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 

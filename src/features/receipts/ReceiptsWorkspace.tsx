@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { cancelPendingTransaction, confirmPrepaidCash, createMasterPrepaidReceipt, markInvoiceIssued, simulateDemoBankTransfer } from '../../services/api';
-import { CreditCard, FilePlus2, Printer, ReceiptText, Search, X } from 'lucide-react';
+import { CreditCard, FilePlus2, ReceiptText, Search, X } from 'lucide-react';
 import {
   DirectPaymentMethod,
   PAYMENT_METHOD_LABELS,

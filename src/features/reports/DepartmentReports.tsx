@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Search } from 'lucide-react';
 import type { GateInOrder } from '../../types/depot';
-import { conditionLabel } from '../../types/depot';
 import type { DepotState } from '../../services/depotStore';
 import {
   CLEANING_STATUS_LABELS,

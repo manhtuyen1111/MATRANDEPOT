@@ -2,7 +2,6 @@ import React from 'react';
 import { Search, X } from 'lucide-react';
 import type { DepotState } from '../services/depotStore';
 import { CONTAINER_SEARCH_HINT, matchContainerNo, normalizeContainerQuery } from '../services/containerSearch';
-import { conditionLabel } from '../types/depot';
 import { ConditionBadge, LocationText } from './shared';
 
 // ============================================================================

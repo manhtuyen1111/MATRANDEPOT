@@ -1,7 +1,6 @@
 import React from 'react';
 import { CheckCircle2, Clock, Eye, EyeOff, FileDown, FileText, Printer, ReceiptText, X } from 'lucide-react';
 import { ContainerStatus, K80InternalTicket, VesselList, VesselListItem } from '../types/depot';
-import { conditionLabel } from '../types/depot';
 import { DepotState } from '../services/depotStore';
 import { formatLocation } from '../services/core';
 import { containerIsoCode } from '../services/depotOperations';

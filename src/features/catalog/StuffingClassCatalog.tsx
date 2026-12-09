@@ -4,7 +4,7 @@ import { StandardCatalogTable } from './CatalogSymbol'; // DEC-219: chuẩn Mã 
 import { PackageCheck, Plus } from 'lucide-react';
 import { DepotState } from '../../services/depotStore';
 import { hasRolePermission } from '../../services/permissions';
-import { CellText, CELL_MAX, Feedback, inputCls, labelCls, primaryBtn, SectionCard } from '../../components/shared';
+import { Feedback, inputCls, labelCls, primaryBtn, SectionCard } from '../../components/shared';
 
 // DANH MỤC CHUNG — PHÂN LOẠI ĐÓNG HÀNG theo hãng tàu (DEC-166). Chỉ ADMIN cấu hình, vai trò khác xem.
 // Hãng không có mã nào đang dùng → Giám định không hỏi Đóng hàng. Không xóa cứng (hồ sơ cũ còn dùng mã) — chỉ ngừng dùng / mở lại.

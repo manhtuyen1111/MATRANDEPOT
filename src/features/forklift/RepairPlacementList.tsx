@@ -5,7 +5,7 @@ import { shiftContainer } from '../../services/api';
 import { openRepairOrderOf, pendingRepairPlacement, REPAIR_PLACE_NOTE } from '../../services/repairPlacement';
 import { matchContainerNo, normalizeContainerQuery } from '../../services/containerSearch';
 import { formatDateTime } from '../../services/datetime';
-import { EMPTY_SLOT, Feedback, isSlotComplete, LocationText, Pager, primaryBtn, SlotPicker, SlotValue, usePageSize, QUEUE_PAGE_SIZE } from '../../components/shared';
+import { EMPTY_SLOT, Feedback, isSlotComplete, LocationText, Pager, primaryBtn, SlotPicker, SlotValue, QUEUE_PAGE_SIZE } from '../../components/shared';
 
 // XE NÂNG — MNR LIST / CHỜ HẠ SC (DEC-215): ô tìm 7 số → danh sách thẻ (chia trang) → chọn cont → vị trí khu sửa chữa → HẠ SỬA CHỮA
 export const RepairPlacementList: React.FC<{ state: DepotState; onUpdateState: (s: DepotState) => void; onOpenDossier?: (code: string) => void }> = ({ state, onUpdateState }) => {

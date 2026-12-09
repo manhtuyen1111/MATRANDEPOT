@@ -10,7 +10,7 @@ import { exportPdf, printNow } from '../../components/printNow';
 import { FieldConditionClass, VesselList, VesselMode, VESSEL_MODE_LABELS } from '../../types/depot';
 import { DepotState } from '../../services/depotStore';
 import { parseTruckList, parseVesselImportText, sortVesselItems, vesselExportBlocker, vesselListProgress } from '../../services/vessel';
-import { formatLocation, parseContainerList, storageDays } from '../../services/core';
+import { parseContainerList, storageDays } from '../../services/core';
 import { formatDateTime, parseDateTime } from '../../services/datetime';
 import { can } from '../../services/permissions';
 import { linkCls, ContainerNo, DateTimeField, DetailDrawer, Feedback, inputCls, labelCls, Pager, primaryBtn, secondaryBtn, SectionCard, usePageSize, LocationText, CellText, CELL_MAX, BlockIcon, blockLabel } from '../../components/shared';

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { CameraScanButton } from '../../components/Qr';
 import { confirmDocumentsReturn, recordReceiptPrint } from '../../services/api';
-import { Camera, Eye, FileCheck2, Forklift, Printer, QrCode, Repeat, X } from 'lucide-react';
+import { Camera, Eye, FileCheck2, Forklift, QrCode, Repeat, X } from 'lucide-react';
 import { DepotState } from '../../services/depotStore';
 
 import { DocumentPack, previewDocumentPack, releaseTicketsInProgress, ticketsAwaitingReturn } from '../../services/driverRoute';

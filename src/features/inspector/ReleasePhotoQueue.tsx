@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
 import { Camera, Clock, Search, X } from 'lucide-react';
 import type { DepotState } from '../../services/depotStore';
-import { conditionLabel } from '../../types/depot';
 import { pendingReleasePhotos, releaseContainerOf } from '../../services/releasePhoto';
 import { matchContainerNo, normalizeContainerQuery } from '../../services/containerSearch';
 import { formatDateTime } from '../../services/datetime';
-import { LocationText, Pager, usePageSize , ConditionBadge, QUEUE_PAGE_SIZE } from '../../components/shared';
+import { LocationText, Pager, ConditionBadge, QUEUE_PAGE_SIZE } from '../../components/shared';
 
 // ============================================================================
 // GIÁM ĐỊNH — CẤP VỎ (người dùng 2026-12-05: giao diện như màn Đảo chuyển của Xe nâng)

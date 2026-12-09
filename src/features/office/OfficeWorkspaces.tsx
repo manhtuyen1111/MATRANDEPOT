@@ -12,11 +12,9 @@ import {
   RELEASE_PURPOSE_LABELS,
   ReleasePurpose,
 } from '../../types/depot';
-import { conditionLabel } from '../../types/depot';
 import { DepotState, formatVnd } from '../../services/depotStore';
 import { gateInContainerConflict, getBookingSummary, blockedOnlyByHold, releaseBlocker } from '../../services/depotOperations';
 import { pendingTransactionOf } from '../../services/payments';
-import { formatLocation } from '../../services/core';
 import { stuffingOptions } from '../../services/stuffing';
 import { linkCls,
   ContainerNo,
@@ -37,7 +35,6 @@ import { linkCls,
   SectionCard,
   suggestLoloFee,
   LocationText,
-  PhotoGallery,
 ConditionBadge,
   yardStatusTone,
   CELL_MAX,

@@ -6,7 +6,7 @@ import { bulkConfirmQuotationToRepair, confirmQuotationToRepair, saveAemsQuotati
 import { aemsRepairBlocker, usesAemsQuotation } from "../../services/aemsQuotation";
 import { AEMS_APPROVAL_LABELS } from "../../types/depot";
 import { AemsQuoteForm } from "./AemsQuoteForm";
-import { formatLocation, parseContainerList, storageDays } from "../../services/core";
+import { parseContainerList, storageDays } from "../../services/core";
 import { formatDateTime, fileStamp } from '../../services/datetime';
 import { yardStockSheet } from '../../services/reports';
 import { linkCls,

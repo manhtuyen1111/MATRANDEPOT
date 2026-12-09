@@ -5,7 +5,7 @@ import { stockContainerFor } from '../../services/stockReinspection';
 import { pendingVesselImportFor } from '../../services/vessel';
 import { ChoiceButtons } from '../vessel/VesselShared';
 import { InspectionFields } from '../../components/InspectionFields';
-import { fabCls, ContainerNo, LocationText, linkCls, QUEUE_PAGE_SIZE } from '../../components/shared';
+import { LocationText, linkCls, QUEUE_PAGE_SIZE } from '../../components/shared';
 import { InspectionPhotoSet } from '../../components/InspectionPhotoSet';
 import { EeirMoveLine } from '../../components/EeirMoveLine';
 import { eeirCurrentMove } from '../../services/carriers/maersk/eeir';
@@ -15,7 +15,7 @@ import { ContainerScanner } from '../../components/ContainerScanner';
 import { PhotoThumbs } from '../../components/EeirSurveyFields';
 import { InspectionHistoryList, MoveBox } from './InspectionHistoryList';
 import { matchContainerNo } from '../../services/containerSearch';
-import { ConditionBadge, Pager, primaryBtn, secondaryBtn, usePageSize } from '../../components/shared';
+import { ConditionBadge, Pager } from '../../components/shared';
 import { ReleasePhotoQueue } from './ReleasePhotoQueue';
 import type { InspectorIntent } from './InspectorQuickPanel';
 import { pendingReleasePhotos, RELEASE_PHOTO_MAX, RELEASE_PHOTO_MIN, releaseContainerOf } from '../../services/releasePhoto';
@@ -27,7 +27,6 @@ import {
   Search,
   CheckCircle2,
   Clock,
-  Eye,
   Plus,
   Send,
   ShieldAlert,
@@ -46,8 +45,8 @@ import { pendingRackInspections } from '../../services/depotOperations';
 import { peekNextCode } from '../../services/codes';
 import { formatDateTime } from '../../services/datetime';
 import { priorityShippingLine, stuffingOptions, stuffingDescriptions } from '../../services/stuffing';
-import { damageSourceLabel, damageTypeLabel, EMPTY_SURVEY, isEeirLine, SURVEY_SIZES, surveyCondition, usesInspectionSurvey } from '../../services/inspectionSurvey';
-import { equipmentPrefill, EquipmentLookup, hasEquipmentSource, isContainerNoFormat, lookupEquipment, cleanContainerNo } from '../../services/carriers/equipment';
+import { EMPTY_SURVEY, isEeirLine, SURVEY_SIZES, surveyCondition, usesInspectionSurvey } from '../../services/inspectionSurvey';
+import { isContainerNoFormat, cleanContainerNo } from '../../services/carriers/equipment';
 import type { ContainerRecord, InspectionSurvey } from '../../types/depot';
 import { conditionLabel } from '../../types/depot';
 
@@ -61,9 +60,6 @@ interface Props {
 }
 
 // DEC-147: màu ô trạng thái giám định
-const conditionTone = (c: string) =>
-  c === 'DAMAGE' ? 'bg-rose-100 text-rose-700' : c === 'W-SURVEY' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700';
-
 export const InspectorHaVoMobile: React.FC<Props> = ({
   state,
   onUpdateState,
@@ -93,7 +89,6 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
   // - Bấm NEXT: Chuyển sang bước XÁC NHẬN TÁC NGHIỆP
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const [doorPhotoDataUrl, setDoorPhotoDataUrl] = useState<string>('');
-  const [cameraOpen, setCameraOpen] = useState<boolean>(false);
   const [scanning, setScanning] = useState(false); // quét số cont bằng camera (ContainerScanner)
   const knownContainerNos = React.useMemo(() => state.containers.map((c) => c.containerNo), [state.containers]); // học tiếp đầu ngữ hay gặp
 
@@ -119,8 +114,6 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
   // DEC-204: bước 1 nhập SỐ CONT (mọi hãng, bỏ trống được) + hỏi API hãng tàu; bước 2 chọn GIÁM ĐỊNH TRỰC TIẾP / GIÁM ĐỊNH SAU
   const [containerNo, setContainerNo] = useState('');
   const stockCont = stockContainerFor(state, containerNo); // DEC-220
-  const [lookup, setLookup] = useState<EquipmentLookup | null>(null);
-  const [lookingUp, setLookingUp] = useState(false);
   const [infoDone, setInfoDone] = useState(false);
   const [mode, setMode] = useState<'DIRECT' | 'DEFERRED' | null>(null);
   const contNoOk = !containerNo || isContainerNoFormat(containerNo);
@@ -136,9 +129,6 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
   const rackPages = Math.max(1, Math.ceil(rackRows.length / rackSize));
   const rackCur = Math.min(rackPage, rackPages);
   const rackPageRows = rackRows.slice((rackCur - 1) * rackSize, rackCur * rackSize);
-
-  // Bước xác nhận cuối sau khi đã nhập đủ và bấm NEXT
-  const [isReadyToConfirmStep, setIsReadyToConfirmStep] =
     useState<boolean>(false);
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -146,14 +136,10 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
 
 
   // Ảnh cửa cont: dùng màn chụp chung PhotoCamera (toàn màn hình, chống rung, cảnh báo mờ, đèn, zoom) — 1 ảnh
-  const stopCameraStream = () => { setCameraOpen(false); setSlotCam(null); };
+  const stopCameraStream = () => setSlotCam(null);
   // 2026-12-05: ẢNH KHÔNG HƯ BẮT BUỘC — Mặt cửa (= ảnh cửa cont, Văn phòng đối chiếu số cont) + Trong cont + Vách trái + Vách phải
   const [slotPhotos, setSlotPhotos] = useState<{ INSIDE?: string; LEFT?: string; RIGHT?: string }>({});
   const [slotCam, setSlotCam] = useState<null | 'DOOR' | 'INSIDE' | 'LEFT' | 'RIGHT' | 'EXTRA'>(null);
-  const handleStartLiveCamera = () => {
-    setErrorMsg(null);
-    setCameraOpen(true);
-  };
 
   // Bấm dấu (+) góc phải dưới màn hình -> Tạo Mã Hồ Sơ Chính tự động & Chỉ hiển thị màn chụp ảnh cửa cont
   // GATE OUT (gộp Giám định Cấp vỏ — DEC-198, người dùng 2026-12-05): cont Xe nâng đã cấp → chụp ảnh cấp vỏ
@@ -214,10 +200,8 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
     setManufactureYear('');
     setSurvey(EMPTY_SURVEY);
     setContainerNo(cont);
-    setLookup(null);
     setInfoDone(false);
     setMode(null);
-    setIsReadyToConfirmStep(false);
     setErrorMsg(null);
     setSuccessMsg(null);
   };
@@ -235,18 +219,6 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
     setRackId(null);
   };
 
-  // DEC-204: hỏi API hãng tàu theo số cont — ô nào API trả được thì tự điền (chưa kết nối / lỗi → Giám định tự nhập)
-  const handleLookup = async () => {
-    setLookingUp(true);
-    const res = await lookupEquipment(lineCode, containerNo);
-    setLookingUp(false);
-    setLookup(res);
-    if (res.status !== 'OK') return;
-    const pre = equipmentPrefill(state, lineCode, res.info);
-    if (pre.size) setSurvey((s) => ({ ...s, size: pre.size }));
-    if (pre.manufactureYear) setManufactureYear(String(pre.manufactureYear));
-    if (pre.stuffingClass) setStuffingClass(pre.stuffingClass);
-  };
 
   // GIÁM ĐỊNH SAU = W-SURVEY (lên kệ, DEC-147): chỉ chọn Vệ sinh rồi xác nhận
   const chooseMode = (m: 'DIRECT' | 'DEFERRED') => {
@@ -364,7 +336,6 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
         onUpdateState(merged);
         stopCameraStream();
         setActiveKey(null);
-        setIsReadyToConfirmStep(false);
         setSuccessMsg(`Đã gộp giám định vào hồ sơ đang tồn [${stockCont.masterDossierCode}] — ${stockCont.containerNo}.`);
         return;
       }
@@ -390,7 +361,6 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
         const code = nextV.vesselLists.find((l) => l.id === vesselHit.list.id)?.items.find((i) => i.id === vesselHit.item.id)?.dossierCode;
         stopCameraStream();
         setActiveKey(null);
-        setIsReadyToConfirmStep(false);
         setSuccessMsg(`Đã giám định NHẬP TÀU [${code || ''}] — ${vesselHit.item.containerNo} (tàu ${vesselHit.list.vesselName}, xe ${vesselTruck}).`);
         return;
       }
@@ -413,7 +383,6 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
       const created = next.gateInOrders[0];
       stopCameraStream();
       setActiveKey(null);
-      setIsReadyToConfirmStep(false);
       setSuccessMsg(
         `Đã xác nhận tác nghiệp [${created.masterDossierCode}] — Đã đưa lên đầu danh sách chờ và chuyển sang Văn phòng.`
       );
@@ -743,7 +712,6 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
               onClick={() => {
                 stopCameraStream();
                 setActiveKey(null);
-                setIsReadyToConfirmStep(false);
               }}
               className="inline-flex h-9 w-9 items-center justify-center rounded-lg hover:bg-white/10"
             >
@@ -774,14 +742,14 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                   {/* tiêu đề SỐ CONTAINER + nút Quét nằm trong ContainerNoInput */}
                   <ContainerNoInput
                     value={containerNo}
-                    onChange={(v) => { setContainerNo(cleanContainerNo(v).slice(0, 11)); setLookup(null); }}
+                    onChange={(v) => { setContainerNo(cleanContainerNo(v).slice(0, 11)); }}
                     learnFrom={knownContainerNos}
                     autoFocus // bấm + → con trỏ vào ô số cont, bàn phím mở ngay
                     label="SỐ CONTAINER"
                     onScan={() => setScanning(true)}
                   />
                   {scanning && (
-                    <ContainerScanner onClose={() => setScanning(false)} onResult={(no) => { setScanning(false); setContainerNo(no); setLookup(null); }} />
+                    <ContainerScanner onClose={() => setScanning(false)} onResult={(no) => { setScanning(false); setContainerNo(no); }} />
                   )}
                   {move === 'IN' && !containerNo && <p className="text-[11px] text-ink-muted">Bỏ trống được — chụp ảnh cửa rõ số cont ở bước sau, Văn phòng nhập sau.</p>}
                   {containerNo && !contNoOk && <p className="text-[11px] text-danger-fg">Số cont gồm 4 chữ + 7 số.</p>}
@@ -890,7 +858,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                   <select
                     data-testid="inspector-line"
                     value={lineCode}
-                    onChange={(e) => { setLineCode(e.target.value); setStuffingClass(null); setConditionClass(null); setSurvey(vesselHit ? { ...EMPTY_SURVEY, size: survey.size } : EMPTY_SURVEY); setLookup(null); setMode(null); }}
+                    onChange={(e) => { setLineCode(e.target.value); setStuffingClass(null); setConditionClass(null); setSurvey(vesselHit ? { ...EMPTY_SURVEY, size: survey.size } : EMPTY_SURVEY); setMode(null); }}
                     className="w-full rounded-lg border border-line-strong bg-white px-3 py-2.5 text-sm font-bold text-ink"
                   >
                     <option value="">-- Chọn hãng tàu --</option>

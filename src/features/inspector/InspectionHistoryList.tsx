@@ -5,7 +5,7 @@ import type { GateInOrder, GateOutOrder } from '../../types/depot';
 import { conditionLabel } from '../../types/depot';
 import { formatDateTime, parseDateTime, QUICK_RANGE_OPTIONS, quickRange, type QuickRangeKey } from '../../services/datetime';
 import { pendingReleasePhotos, releaseContainerOf } from '../../services/releasePhoto';
-import { ExportExcelButton, Pager, usePageSize , ConditionBadge, QUEUE_PAGE_SIZE } from '../../components/shared';
+import { ExportExcelButton, Pager, ConditionBadge, QUEUE_PAGE_SIZE } from '../../components/shared';
 import { createPortal } from 'react-dom';
 
 // ============================================================================

@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { FileSpreadsheet, Search } from 'lucide-react';
 import { GateInOrder, GateOutOrder, GateOutType } from '../../types/depot';
-import { conditionLabel } from '../../types/depot';
 import { DepotState, formatVnd } from '../../services/depotStore';
 import {
   buildSummaryReport,

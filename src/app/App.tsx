@@ -2,7 +2,6 @@ import React, { lazy, startTransition, Suspense, useEffect, useMemo, useState } 
 import {
   Boxes,
   Building2,
-  Calculator,
   ChartColumn,
   ChevronDown,
   ClipboardCheck,
@@ -14,12 +13,9 @@ import {
   Droplets,
   Wrench,
   X,
-  ArrowDownToLine,
   LayoutDashboard,
-  ArrowUpFromLine,
   FileCheck2,
   ReceiptText,
-  Ship,
 } from 'lucide-react';
 import { DeptBackBar, DeptHome } from '../components/DeptHome';
 import { CapVoIcon, HaVoIcon, NhapTauIcon, XuatTauIcon, type OpTone } from '../components/OpIcons';
@@ -31,7 +27,7 @@ import { InspectorQuickPanel, type InspectorIntent } from '../features/inspector
 import { pendingRepairPlacement } from '../services/repairPlacement';
 import { startTableCards } from '../lib/tableCards';
 import { GlobalContainerSearch } from '../components/GlobalContainerSearch';
-import { K80InternalTicket, ROLE_LABELS, WorkspaceMenuId } from '../types/depot';
+import { K80InternalTicket, WorkspaceMenuId } from '../types/depot';
 import { DepotState, loadDepotState, resetDepotState, saveDepotState } from '../services/depotStore';
 import { createDemoState } from '../services/demoData';
 import { canOpenMenu } from '../services/permissions';

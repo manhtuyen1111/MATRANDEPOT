@@ -2,10 +2,9 @@ import React, { useState } from 'react';
 import { conditionLabel } from '../../types/depot';
 import { surveyCatalogOf } from '../../services/damageSteps';
 import { executeVesselExport, inspectVesselImportItem, updateContainerLocation } from '../../services/api';
-import { CheckCircle2, ChevronDown, Circle, Clock, Search, Truck, X } from 'lucide-react';
+import { CheckCircle2, ChevronDown, Search, Truck, X } from 'lucide-react';
 import {
   FieldConditionClass,
-  FieldStuffingClass,
   VesselListItem,
   VesselMode,
 } from '../../types/depot';
@@ -14,10 +13,10 @@ import { DepotState } from '../../services/depotStore';
 import { openVesselLists, sortVesselItems, VesselFieldStep, vesselStepInfo, vesselStepSummary } from '../../services/vessel';
 import { formatDateTime } from '../../services/datetime';
 import { stuffingDescriptions, stuffingOptions } from '../../services/stuffing';
-import { ConditionBadge, linkCls, EMPTY_SLOT, Feedback, inputCls, isSlotComplete, labelCls, Pager, primaryBtn, SlotPicker, SlotValue, usePageSize, QUEUE_PAGE_SIZE } from '../../components/shared';
+import { ConditionBadge, linkCls, EMPTY_SLOT, Feedback, inputCls, isSlotComplete, Pager, primaryBtn, SlotPicker, SlotValue, QUEUE_PAGE_SIZE } from '../../components/shared';
 import { ChoiceButtons } from './VesselShared';
 import { EMPTY_INSPECTION, InspectionFields, InspectionValue, inspectionRemarks, isInspectionComplete } from '../../components/InspectionFields';
-import { CONTAINER_SEARCH_HINT, containerSerial as containerSerialOf, matchContainerNo } from '../../services/containerSearch';
+import { containerSerial as containerSerialOf, matchContainerNo } from '../../services/containerSearch';
 import { EMPTY_SURVEY, usesInspectionSurvey } from '../../services/inspectionSurvey';
 import { EeirMoveLine } from '../../components/EeirMoveLine';
 import { MoveBox } from '../inspector/InspectionHistoryList';
@@ -32,7 +31,6 @@ const TITLES: Record<VesselFieldMode, { dept: string; name: string; mode: Vessel
   GD_XUAT_TAU: { dept: 'Bộ phận Giám định', name: 'Xuất tàu', mode: 'XUAT_TAU', step: 'XT_EXPORT', action: 'Xác nhận xuất tàu', doneWord: 'xuất tàu' },
   XN_XUAT_TAU: { dept: 'Bộ phận Xe nâng', name: 'Xuất tàu', mode: 'XUAT_TAU', step: 'XT_EXPORT', action: 'Xác nhận xuất tàu', doneWord: 'xuất tàu' },
 };
-const PAGE = 15;
 type Tab = 'TODO' | 'DONE' | 'ALL';
 
 // MOBILE — NHẬP TÀU / XUẤT TÀU (DEC-069, DEC-071): tiến độ + "đã làm / chờ làm" rõ ràng cho từng bộ phận
@@ -56,7 +54,6 @@ export const VesselFieldMobile: React.FC<{
   const [tab, setTab] = useState<Tab>('TODO');
   const [code, setCode] = useState('');
   const [itemId, setItemId] = useState('');
-  const [shown, setShown] = useState(PAGE);
   const [showInfo, setShowInfo] = useState(false); // thẻ tàu: mặc định thu gọn
   const [page, setPage] = useState(1);
   const pageSize = QUEUE_PAGE_SIZE; // danh sách chờ mobile: tối đa 20 / trang
@@ -298,7 +295,7 @@ export const VesselFieldMobile: React.FC<{
                 ['DONE', `Đã xong (${sum.done})`],
                 ['ALL', `Tất cả (${sum.total})`],
               ] as [Tab, string][]).map(([k, lbl]) => (
-                <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => { setTab(k); setShown(PAGE); setPage(1); }}
+                <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => { setTab(k); setPage(1); }}
                   className={`py-2.5 ${tab === k ? 'border-b-2 border-navy-900 text-navy-700' : 'text-ink-muted'}`}>
                   {lbl}
                 </button>
