@@ -3485,3 +3485,18 @@ describe('DEC-227: cont tồn đầu kỳ chưa có vị trí được xếp ô 
     expect(() => correctContainerLocation({ ...s, containers: [plain, ...s.containers] }, { containerId: 'x-plain', blockCode: 'BLOCK-AV', bay: free[0], row: free[1], tier: free[2] })).toThrow(/chưa có vị trí/);
   });
 });
+
+describe('DEC-227: Xe nâng Đảo chuyển xếp ô cont tồn đầu kỳ chưa có vị trí', () => {
+  it('shiftContainer nhận cont tồn đầu kỳ chưa có block → có vị trí + lịch sử ĐẢO CHUYỂN', async () => {
+    const { parseOpeningStockGrid, importOpeningStock } = await import('../src/services/openingStock');
+    const { shiftContainer } = await import('../src/services/depotOperations');
+    const { checkDigit } = await import('../src/services/containerOcr');
+    const no = `ZZZU100011${checkDigit('ZZZU100011')}`;
+    const d = as(createDemoState(), 'usr-admin');
+    const s = as(importOpeningStock(d, parseOpeningStockGrid(d, [['Số container', 'Size', 'Type', 'Hãng tàu', 'Ngày vào bãi', 'Trạng thái'], [no, '40', 'HC', 'MSK', '15/11/2026 08:30:00', 'AV']]).rows), 'usr-forklift');
+    const c = s.containers.find((x) => x.containerNo === no)!;
+    const t = shiftContainer(s, { containerId: c.id, blockCode: 'BLOCK-SC', bay: '10', row: '04', tier: '03' });
+    expect(t.containers.find((x) => x.id === c.id)).toMatchObject({ currentBlock: 'BLOCK-SC', currentBay: '10' });
+    expect(t.locationHistory.some((h) => h.masterDossierCode === c.masterDossierCode && h.actionType === 'YARD_SHIFT')).toBe(true);
+  });
+});

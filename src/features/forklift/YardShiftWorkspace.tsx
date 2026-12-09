@@ -57,11 +57,11 @@ export const YardShiftWorkspace: React.FC<{
   const inYard = useMemo(
     () =>
       state.containers
-        .filter((c) => (c.status === 'IN_YARD' || c.status === 'ALLOCATED') && c.currentBlock)
+        .filter((c) => (c.status === 'IN_YARD' || c.status === 'ALLOCATED') && (c.currentBlock || c.openingStock)) // DEC-227: cont tồn đầu kỳ chưa có vị trí — Xe nâng xếp ô
         .filter((c) => matchContainerNo(c.containerNo, search))
         .filter((c) => size === 'ALL' || c.size === size)
         .filter((c) => progress === 'ALL' || yardProgress(state, c) === progress)
-        .sort((a, b) => a.containerNo.localeCompare(b.containerNo)),
+        .sort((a, b) => Number(Boolean(a.currentBlock)) - Number(Boolean(b.currentBlock)) || a.containerNo.localeCompare(b.containerNo)), // chưa có vị trí lên đầu
     [state.containers, state.gateOutOrders, search, size, progress]
   );
   const yardPage = useQueuePage(inYard); // tối đa 20 / trang (thay Xem thêm)
@@ -212,7 +212,7 @@ export const YardShiftWorkspace: React.FC<{
                       </span>
                       <span className="mt-1 flex items-center gap-2 overflow-hidden whitespace-nowrap">
                         <span className="flex shrink-0 font-mono text-[11px] font-bold text-ink" data-testid="shift-slot">
-                          <span className="inline-flex shrink-0 items-center gap-0.5" style={{ width: `${blockCh}ch` }}>{c.currentBlock && <BlockIcon />}{blockLabel(c.currentBlock)}</span>
+                          <span className="inline-flex shrink-0 items-center gap-0.5" style={{ width: `${blockCh}ch` }}>{c.currentBlock ? <><BlockIcon />{blockLabel(c.currentBlock)}</> : <span className="inline-flex items-center gap-0.5 text-ink-muted"><BlockIcon />Chưa có</span>}</span>
                           <span className="truncate">{slotDetail(c) ? ` / ${slotDetail(c)}` : ''}</span>
                         </span>
                         <span
