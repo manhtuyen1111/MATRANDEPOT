@@ -29,6 +29,7 @@ import {
   updateContainerLocation,
   verifyGateInOfficeAndCreatePayment,
 } from '../src/services/depotOperations';
+import { gateInSheet as gateInSheetOf } from '../src/services/reports';
 import { buildSummaryReport, queryGateInReport, queryGateOutReport, queryReceipts, queryRepairReport, toSpreadsheetXml, toXlsxBuffer } from '../src/services/reports';
 import { allocateCode } from '../src/services/codes';
 import { canOpenMenu } from '../src/services/permissions';
@@ -3498,5 +3499,18 @@ describe('DEC-227: Xe nâng Đảo chuyển xếp ô cont tồn đầu kỳ chư
     const t = shiftContainer(s, { containerId: c.id, blockCode: 'BLOCK-SC', bay: '10', row: '04', tier: '03' });
     expect(t.containers.find((x) => x.id === c.id)).toMatchObject({ currentBlock: 'BLOCK-SC', currentBay: '10' });
     expect(t.locationHistory.some((h) => h.masterDossierCode === c.masterDossierCode && h.actionType === 'YARD_SHIFT')).toBe(true);
+  });
+});
+
+describe('DEC-227: Báo cáo Hạ vỏ gắn nhãn TỒN ĐẦU KỲ', () => {
+  it('Excel Hạ vỏ ghi TỒN ĐẦU KỲ ở cột Trạng thái hồ sơ', async () => {
+    const { parseOpeningStockGrid, importOpeningStock } = await import('../src/services/openingStock');
+    const { checkDigit } = await import('../src/services/containerOcr');
+    const no = `ZZZU100012${checkDigit('ZZZU100012')}`;
+    const d = as(createDemoState(), 'usr-admin');
+    const s = importOpeningStock(d, parseOpeningStockGrid(d, [['Số container', 'Size', 'Type', 'Hãng tàu', 'Ngày vào bãi', 'Trạng thái'], [no, '40', 'HC', 'MSK', '15/11/2026 08:30:00', 'AV']]).rows);
+    const o = s.gateInOrders.find((g) => g.containerNo === no)!;
+    const sheet = gateInSheetOf('HẠ VỎ', [o], s);
+    expect(sheet.rows[0][sheet.columns.indexOf('TRẠNG THÁI HỒ SƠ')]).toBe('TỒN ĐẦU KỲ');
   });
 });

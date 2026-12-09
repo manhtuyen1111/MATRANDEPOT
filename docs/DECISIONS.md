@@ -1532,7 +1532,7 @@ Quy ước trạng thái:
 - Trạng thái: CONFIRMED (2026-12-09, người dùng).
 - Danh sách Giám định → Hạ vỏ → **Giám định sau**: 1 nhãn **CHỜ GIÁM ĐỊNH** (xanh khi đã có vị trí, vàng khi chưa — bỏ CHỜ HẠ KỆ / chữ W-SURVEY trên thẻ); dòng 2 là **vị trí Xe nâng đã hạ** (chưa có → icon định vị + "Chưa có"); không hiện mã hồ sơ ngoài danh sách.
 - Bấm thẻ → Hồ sơ ảnh giám định + ô thông tin chỉ đọc (DEC-137) → nút **TIẾP TỤC GIÁM ĐỊNH** mở thẳng màn **Giám định mới** (chụp ảnh eEIR) của cont đó, điền sẵn hãng / AGE / Phân loại / Vệ sinh; lưu như giám định cont tồn bãi (DEC-220 → `completeRackInspection`).
-- **SIZE CONT** ở đầu màn chọn sẵn size của cont, **đổi được** (theo Danh mục Size) → cập nhật size cont + hồ sơ Hạ vỏ / dòng Nhập tàu, ghi nhật ký. Không tính lại phí đã thu. Migration `20261209000001_rack_survey_size` (`record_rack_survey`).
+- **SIZE CONT** ở đầu màn chọn sẵn size của cont, **đổi được** (theo Danh mục Size) → cập nhật size cont + hồ sơ Hạ vỏ / dòng Nhập tàu, ghi nhật ký. **Không tính lại phí đã thu** (người dùng xác nhận 2026-12-09 — chênh lệch Văn phòng xử lý ngoài). Migration `20261209000001_rack_survey_size` (`record_rack_survey`).
 - **Cont chưa có vị trí vẫn giám định được** (bỏ chặn "chờ Xe nâng hạ lên kệ"); giám định xong khi chưa hạ → bỏ yêu cầu HẠ KỆ GIÁM ĐỊNH (`forkliftShiftTask = NONE`), Xe nâng hạ vị trí thường. Migration `20261209000002_rack_inspect_before_place` (`complete_rack_inspection`). Sửa DEC-109 / DEC-147 ở điểm này.
 - **Nhãn hiển thị (người dùng 2026-12-09: "W-SURVEY xuất hiện ở đâu thì chuyển thành GIÁM ĐỊNH SAU hết"):** `DEFERRED_LABEL` = **GIÁM ĐỊNH SAU** (bỏ đổi ngày 2026-12-05); mọi màn / phiếu / Excel / nhật ký in qua `conditionLabel`, kể cả ô chọn ở form giám định, bộ lọc báo cáo, Nhập / Xuất tàu, bảng điều hành. Mã lưu `W-SURVEY` giữ nguyên.
 
@@ -1545,6 +1545,7 @@ Quy ước trạng thái:
 - **Dữ liệu tạo ra:** mỗi cont 1 hồ sơ `HV-` mới (cấp qua `codes.ts` / `next_code`, tác nghiệp **TỒN ĐẦU KỲ**), trạng thái **TRONG BÃI, vị trí trống** (xếp ô sau bằng Sửa vị trí / Đảo chuyển); `gateInAt` = Ngày vào bãi trong file (LƯU BÃI tính đúng). **Không** chứng từ, phiếu thu, K80 / QR dùng được, việc chờ (Báo giá / Sửa chữa / Vệ sinh chỉ ghi trạng thái AV / DAMAGE), **không gửi CODECO**; không mang công nợ TTS / số dư TTR; không import booking cấp vỏ, danh sách Xuất tàu, khóa.
 - **AGE được trống riêng cho cont tồn đầu kỳ** (ngoại lệ DEC-147) và **sửa được ở Tồn vỏ**.
 - Làm thử trên staging → đối chiếu tổng số theo Hãng / Size / Type → reset → import thật.
+- **Báo cáo (người dùng 2026-12-09):** cont tồn đầu kỳ **vẫn nằm trong Báo cáo Hạ vỏ / Giám định** (theo ngày vào bãi) nhưng **gắn nhãn TỒN ĐẦU KỲ** (cột Hồ sơ / Tác nghiệp, Excel cùng). Xe nâng → Đảo chuyển hiện cont tồn đầu kỳ chưa có vị trí (lên đầu) để xếp ô.
 
 ### DEC-226 — Danh mục Vị trí bãi: Thêm – Sửa cấu hình – Xóa; vị trí + tài khoản thật trong Demo
 

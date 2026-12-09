@@ -216,7 +216,7 @@ export function gateInSheet(name: string, orders: GateInOrder[], state?: DepotSt
     ],
     rows: orders.map((o) => [
       o.masterDossierCode, o.containerNo || '', o.size || '', o.type || '', o.shippingLineCode || '',
-      o.gateInType, o.status, o.customerRep || '', o.truckNo || '', o.driverPhone || '', o.orderDocNo || '',
+      o.gateInType, o.openingStock ? 'TỒN ĐẦU KỲ' : o.status, o.customerRep || '', o.truckNo || '', o.driverPhone || '', o.orderDocNo || '',
       conditionLabel(o.conditionClass), o.damageRemarks.join('; '), o.stuffingClass || '', o.cleaningItems.join(' + '),
       o.manufactureYear || '', o.fieldStaffName, fmt(o.fieldRecordedAt), o.officeStaffName || '', fmt(o.officeVerifiedAt),
       o.feeAmount || 0,
@@ -789,7 +789,7 @@ export function inspectionSheet(rows: GateInOrder[]): SheetData {
     ],
     rows: rows.map((o) => [
       o.masterDossierCode, o.containerNo || '', o.size || '', o.type || '', o.shippingLineCode || '',
-      INSPECTION_OPERATION_LABELS[o.gateInType], conditionLabel(o.conditionClass), o.damageRemarks.join('; '), o.stuffingClass || '', o.manufactureYear || '',
+      o.openingStock ? 'TỒN ĐẦU KỲ' : INSPECTION_OPERATION_LABELS[o.gateInType], conditionLabel(o.conditionClass), o.damageRemarks.join('; '), o.stuffingClass || '', o.manufactureYear || '',
       o.cleaningItems.join(' + '), o.fieldStaffName, fmt(o.fieldRecordedAt),
     ]),
   };

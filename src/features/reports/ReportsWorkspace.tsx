@@ -319,7 +319,7 @@ const OperationReport: React.FC<Props> = ({ state: live, section, onOpenDossier,
                       <td className="px-3 py-2">{o.truckNo || '-'}</td>
                       <td className="px-3 py-2">{o.driverPhone || '-'}</td>
                       <td className="px-3 py-2"><ConditionBadge condition={o.conditionClass} /></td>
-                      <td className="px-3 py-2">{GATE_IN_STATUS[o.status]}</td>
+                      <td className="px-3 py-2">{o.openingStock ? <span className="rounded bg-canvas px-1.5 py-0.5 text-[11px] font-bold text-ink-muted">TỒN ĐẦU KỲ</span> : GATE_IN_STATUS[o.status]}</td>{/* DEC-227 */}
                       <td className="px-3 py-2">{formatViTime(o.fieldRecordedAt)}</td>
                       <td className="px-3 py-2">{formatViTime(o.gateInOkAt)}</td>
                       {showMoney && <td className="px-3 py-2 text-right font-mono">{formatVnd(o.feeAmount || 0)}</td>}

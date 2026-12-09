@@ -185,7 +185,7 @@ export const InspectionReport: React.FC<Props> = ({ state: live, onOpenDossier }
                   <td className="px-3 py-2 text-center">{o.size || '-'}</td>
                   <td className="px-3 py-2 text-center">{o.type || '-'}</td>
                   <td className="px-3 py-2">{o.shippingLineCode || '-'}</td>
-                  <td className="px-3 py-2">{INSPECTION_OPERATION_LABELS[o.gateInType]}</td>
+                  <td className="px-3 py-2">{o.openingStock ? 'TỒN ĐẦU KỲ' : INSPECTION_OPERATION_LABELS[o.gateInType]}</td>
                   <td className="px-3 py-2"><ConditionBadge condition={o.conditionClass} /></td>
                   <td className="px-3 py-2"><CellText text={o.damageRemarks.join(', ')} max={CELL_MAX.MEDIUM} /></td>
                   <td className="px-3 py-2">{o.stuffingClass || '-'}</td>
