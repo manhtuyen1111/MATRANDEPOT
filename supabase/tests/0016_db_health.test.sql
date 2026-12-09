@@ -30,7 +30,10 @@ select ok(jsonb_typeof(public.db_health()->'storage') = 'array', 'Có số liệ
 select is(jsonb_array_length(public.db_health()->'partitions'), 2, 'Partition nhật ký + lịch sử vị trí');
 select is((public.db_health()->'limits'->>'dbMb')::int, 8192, 'Giới hạn mặc định gói Pro 8 GB');
 -- Không lộ thông tin đăng nhập / khóa / câu truy vấn
-select ok(public.db_health()::text !~* '(password|secret|api_key|jwt|postgres://|select )', 'Không có mật khẩu / khóa / chuỗi kết nối / câu truy vấn');
+-- Tên bảng (VD staff_password_baseline — DEC-222) chỉ là tên, không phải dữ liệu → bỏ phần 'tables' khi dò từ khóa; bảng chỉ có các khóa số liệu
+select ok((public.db_health() - 'tables')::text !~* '(password|secret|api_key|jwt|postgres://|select )'
+  and not exists (select 1 from jsonb_array_elements(public.db_health()->'tables') t, jsonb_object_keys(t) k where k not in ('name', 'sizeMb', 'bytes', 'rows', 'deadRows', 'vacuumedAt', 'indexBytes', 'tableBytes', 'totalBytes')),
+  'Không có mật khẩu / khóa / chuỗi kết nối / câu truy vấn');
 
 -- Sửa giới hạn
 select throws_like($$ select public.set_db_health_limits(0, 1000) $$, '%lớn hơn 0 MB%', 'Giới hạn phải > 0');
