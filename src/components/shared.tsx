@@ -832,8 +832,20 @@ export const DetailDrawer: React.FC<{
   onClose: () => void;
   actions?: React.ReactNode;
   wide?: boolean;
+  coverFrom?: React.RefObject<HTMLElement | null>; // máy tính: mép trái cửa sổ = mép trái phần tử này (VD cột Trạng thái) — che từ đó sang phải
   children: React.ReactNode;
-}> = ({ open, title, onClose, actions, wide, children }) => {
+}> = ({ open, title, onClose, actions, wide, coverFrom, children }) => {
+  const [left, setLeft] = React.useState<number | null>(null);
+  React.useLayoutEffect(() => {
+    if (!open) return;
+    const measure = () => {
+      const el = coverFrom?.current;
+      setLeft(el && window.innerWidth >= 1024 ? Math.max(0, Math.floor(el.getBoundingClientRect().left)) : null);
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [open, coverFrom]);
   React.useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -844,7 +856,7 @@ export const DetailDrawer: React.FC<{
   return (
     <div className="fixed inset-0 z-40 flex justify-end" role="dialog" aria-modal="true" aria-label="Chi tiết">
       <button type="button" aria-label="Đóng chi tiết" onClick={onClose} className="absolute inset-0 cursor-default bg-navy-900/30" />
-      <aside className={`relative flex h-full w-full flex-col bg-white shadow-2xl ${wide ? 'lg:w-[min(960px,75vw)]' : 'lg:w-[min(760px,60vw)]'}`}>
+      <aside className={`relative flex h-full w-full flex-col bg-white shadow-2xl ${wide ? 'lg:w-[min(960px,75vw)]' : 'lg:w-[min(760px,60vw)]'}`} style={left !== null ? { width: `max(${wide ? 960 : 760}px, calc(100vw - ${left}px))` } : undefined}>
         <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
           <h3 className="min-w-0 flex-1 text-sm font-black text-ink">{title}</h3>
           <div className="flex flex-wrap items-center gap-2">

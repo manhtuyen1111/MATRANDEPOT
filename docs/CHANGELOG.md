@@ -5,6 +5,7 @@ Ghi lại những thay đổi quan trọng của tài liệu, thiết kế, data
 ## [0.5.0-dev] — 2026-10-27 (nhánh `agent/claude/p4-database`)
 
 ### Added
+- 2026-12-09 (7): M&R → Báo giá — khung báo giá mở rộng sang trái, **luôn che hết cột Trạng thái** của danh sách Chờ báo giá (máy tính; `DetailDrawer coverFrom` đo vị trí cột khi mở / đổi cỡ cửa sổ). Điện thoại giữ toàn màn hình.
 - 2026-12-09 (6): Báo cáo Hạ vỏ / Giám định (màn + Excel) gắn nhãn **TỒN ĐẦU KỲ** cho cont import (DEC-227). Không migration.
 - 2026-12-09 (5): Xe nâng → **Đảo chuyển** hiện cả cont **tồn đầu kỳ chưa có vị trí** (lên đầu danh sách, ô vị trí "Chưa có") để xếp ô trực tiếp (DEC-227). Thêm `.gitattributes` (LF). Không migration.
 - 2026-12-09 (4): **W-SURVEY hiển thị ở mọi nơi là GIÁM ĐỊNH SAU** — `DEFERRED_LABEL` đổi lại; form giám định, bộ lọc báo cáo, Nhập / Xuất tàu, Excel tàu, nhật ký, bảng điều hành dùng `conditionLabel`. Mã lưu không đổi, không migration.

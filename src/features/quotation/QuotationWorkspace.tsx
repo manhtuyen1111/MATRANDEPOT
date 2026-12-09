@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { FileSpreadsheet, ListChecks, Search } from "lucide-react";
 import { ContainerRecord } from '../../types/depot';
 import { DepotState } from '../../services/depotStore';
@@ -35,6 +35,7 @@ export const QuotationWorkspace: React.FC<{
   onUpdateState: (next: DepotState) => void;
   onOpenDossier?: (code: string) => void;
 }> = ({ state, queue, onUpdateState, onOpenDossier }) => {
+  const statusThRef = useRef<HTMLTableCellElement>(null); // cột Trạng thái — mép trái khung báo giá
   const [search, setSearch] = useState('');
   const [size, setSize] = useState('ALL');
   const [type, setType] = useState('ALL');
@@ -215,7 +216,7 @@ export const QuotationWorkspace: React.FC<{
               <th className="w-12 px-2 py-2.5 text-center">Type</th>
               <th className="w-20 whitespace-nowrap px-2 py-2.5">Hãng tàu</th>
               <th className="w-40 whitespace-nowrap px-2 py-2.5">Date in</th>
-              <th className="w-20 whitespace-nowrap px-2 py-2.5 text-center">Trạng thái</th>
+              <th ref={statusThRef} className="w-20 whitespace-nowrap px-2 py-2.5 text-center">Trạng thái</th>
               <th className="w-16 whitespace-nowrap px-2 py-2.5 text-right">Lưu bãi</th>
               <th className="w-44 whitespace-nowrap px-2 py-2.5">Vị trí</th>
               <th className="min-w-[12rem] px-2 py-2.5">Tình trạng sửa chữa</th>
@@ -264,6 +265,7 @@ export const QuotationWorkspace: React.FC<{
       </div>
 
       <DetailDrawer
+        coverFrom={statusThRef} // người dùng 2026-12-09: khung báo giá mở rộng sang trái, luôn che hết cột Trạng thái
         wide={Boolean(selected && usesAemsQuotation(selected.shippingLineCode))}
         open={Boolean(selected)}
         onClose={() => setSelectedId('')}
