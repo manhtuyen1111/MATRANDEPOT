@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { CameraScanButton } from '../../components/Qr';
 import { confirmDocumentsReturn, recordReceiptPrint } from '../../services/api';
-import { Camera, Eye, FileCheck2, Forklift, QrCode, Repeat, X } from 'lucide-react';
+import { Ban, Camera, Eye, FileCheck2, Forklift, QrCode, Repeat, X } from 'lucide-react';
 import { DepotState } from '../../services/depotStore';
 
 import { DocumentPack, previewDocumentPack, releaseTicketsInProgress, ticketsAwaitingReturn } from '../../services/driverRoute';
@@ -10,6 +10,8 @@ import { PrintPortal } from '../../components/ReceiptPrint';
 import { CustomerSlipK80, slipPrintCount } from '../../components/K80TicketModal';
 import { printNow } from '../../components/printNow';
 import { canSwapGateOut } from '../../services/depotOperations';
+import { canCancelGateIn, canCancelReleaseOrder } from '../../services/cancellation';
+import { CancelPaidModal } from './CancelPaidModal';
 import { SwapContainerModal } from './SwapContainerModal';
 
 type Mode = 'HA_VO' | 'CAP_VO';
@@ -27,6 +29,7 @@ export const DocumentReturnWorkspace: React.FC<{
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [swapOrderId, setSwapOrderId] = useState<string | null>(null); // DEC-185
+  const [cancelTarget, setCancelTarget] = useState<{ kind: 'GATE_OUT' | 'GATE_IN'; id: string } | null>(null); // DEC-229
   const allWaiting = ticketsAwaitingReturn(state);
   const releaseRows = releaseTicketsInProgress(state); // DEC-192
 
@@ -121,6 +124,13 @@ export const DocumentReturnWorkspace: React.FC<{
                         {outOrder && canSwapGateOut(outOrder) && (
                           <button type="button" onClick={() => setSwapOrderId(outOrder.id)} className={secondaryBtn}><Repeat className="h-3.5 w-3.5" />ĐỔI CONTAINER</button>
                         )}
+                        {/* DEC-229: hủy lệnh / hồ sơ đã thu tiền (hoàn PHT- / cộng lại TTR / hủy công nợ) */}
+                        {outOrder && canCancelReleaseOrder(outOrder) && (
+                          <button type="button" onClick={() => setCancelTarget({ kind: 'GATE_OUT', id: outOrder.id })} className={`${secondaryBtn} text-danger-fg`}><Ban className="h-3.5 w-3.5" />HỦY LỆNH</button>
+                        )}
+                        {m === 'HA_VO' && (() => { const gi = state.gateInOrders.find((g) => g.masterDossierCode === t.masterDossierCode); return gi && canCancelGateIn(state, gi) ? (
+                          <button type="button" onClick={() => setCancelTarget({ kind: 'GATE_IN', id: gi.id })} className={`${secondaryBtn} text-danger-fg`}><Ban className="h-3.5 w-3.5" />HỦY HỒ SƠ</button>
+                        ) : null; })()}
                       </span>
                     </li>
                     );
@@ -133,6 +143,14 @@ export const DocumentReturnWorkspace: React.FC<{
       </div>
 
       {pack && <DocumentPackPrint state={state} pack={pack} onClose={() => setPack(null)} />}
+      {cancelTarget && (
+        <CancelPaidModal
+          state={state}
+          target={cancelTarget as { kind: 'GATE_OUT'; id: string } | { kind: 'GATE_IN'; id: string }}
+          onClose={() => setCancelTarget(null)}
+          onDone={(next, message) => { onUpdateState(next); setCancelTarget(null); setSuccess(message); }}
+        />
+      )}
       {swapOrderId && (
         <SwapContainerModal
           state={state}

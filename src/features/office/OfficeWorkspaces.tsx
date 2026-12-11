@@ -1,7 +1,7 @@
 import { isSupabaseConfigured } from '../../lib/env';
 import { InspectionPhotoSet, PhotoPdfSet } from '../../components/InspectionPhotoSet';
 import React, { useMemo, useState } from 'react';
-import { cancelPendingTransaction, confirmGateInPaymentAndComplete, confirmReleasePayment, createReleaseOrder, releaseAllocatedContainer, simulateDemoBankTransfer, verifyGateInOfficeAndCreatePayment } from '../../services/api';
+import { cancelPendingTransaction, confirmGateInPaymentAndComplete, confirmReleasePayment, createReleaseOrder, cancelReleaseOrder, simulateDemoBankTransfer, verifyGateInOfficeAndCreatePayment } from '../../services/api';
 import { ClipboardList, Hourglass, Search, Truck } from 'lucide-react';
 import {
   ContainerRecord,
@@ -462,7 +462,10 @@ export const OfficeCapVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateSta
   const handleCancelOrder = (o: GateOutOrder) => {
     setError(null);
     try {
-      onUpdateState(releaseAllocatedContainer(state, { containerNo: o.containerNo, reason: cancelReason }));
+      const next = cancelReleaseOrder(state, { gateOutOrderId: o.id, reason: cancelReason }); // DEC-229: cả lệnh đã thu tiền
+      onUpdateState(next);
+      const slip = (next.refunds || []).find((r) => r.voucherId === o.voucherId);
+      if (slip) { setSuccess(`Đã hủy lệnh ${o.gateOutCode}; hoàn tiền ${slip.refundNo} (${formatVnd(slip.amount)}) — Văn phòng trả khách. ${o.containerNo} trở lại tồn bãi.`); setCancelReason(''); setResumeOrderId(''); return; }
       setSuccess(`Đã hủy lệnh ${o.gateOutCode}; ${o.containerNo} trở lại tồn bãi.`);
       setCancelReason('');
       setResumeOrderId('');

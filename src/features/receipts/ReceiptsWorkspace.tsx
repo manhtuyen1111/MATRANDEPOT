@@ -325,7 +325,7 @@ export const ReceiptsWorkspace: React.FC<{
                         const usage = t.purpose === 'PREPAID_TOPUP' ? masterReceiptUsage(state, r?.masterReceiptCode || t.paymentRef) : undefined;
                         return (
                         <tr key={t.id} onClick={() => setSelectedTxId(t.id)} className={`cursor-pointer ${selectedTxId === t.id ? 'bg-navy-50' : 'hover:bg-canvas'}`}>
-                          <td className="whitespace-nowrap px-2 py-2">{r ? <button type="button" onClick={() => setSelectedTxId(t.id)} className={linkCls}>{r.receiptNo}</button> : '—'}</td>
+                          <td className="whitespace-nowrap px-2 py-2">{r ? <><button type="button" onClick={() => setSelectedTxId(t.id)} className={linkCls}>{r.receiptNo}</button>{r.refundNo && <span className="ml-1.5 rounded bg-danger-bg px-1.5 py-0.5 text-[10px] font-bold text-danger-fg" title={`Đã hoàn tiền — phiếu ${r.refundNo}`} data-testid="receipt-refunded">ĐÃ HOÀN {r.refundNo}</span>}</> : '—'}</td>
                           <td className="whitespace-nowrap px-2 py-2 font-bold">{RECEIPT_OPERATION_LABELS[operationOf(row)]}</td>
                           <td className="whitespace-nowrap px-2 py-2 font-mono font-bold">{t.containerNo || '-'}</td>
                           <td className="whitespace-nowrap px-2 py-2 text-right font-mono font-bold">{formatVnd(t.amount)}</td>

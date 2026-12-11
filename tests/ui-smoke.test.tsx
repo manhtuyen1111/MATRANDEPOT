@@ -1688,3 +1688,17 @@ describe('DEC-227: Danh mục chung → Import tồn đầu kỳ', () => {
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>.*Ghi vào hệ thống/);
   });
 });
+
+describe('DEC-229: hộp thoại Hủy đã thanh toán', () => {
+  it('báo trước cách xử lý tiền, nút XÁC NHẬN HỦY khóa khi chưa có lý do', async () => {
+    const { CancelPaidModal } = await import('../src/features/office/CancelPaidModal');
+    const { createDemoState } = await import('../src/services/demoData');
+    const d = as(createDemoState(), 'usr-office');
+    const o = d.gateOutOrders.find((x) => x.status === 'GATE_OUT_OK' && !x.documentsReturnedAt)!;
+    const html = renderToString(<CancelPaidModal state={d} target={{ kind: 'GATE_OUT', id: o.id }} onClose={() => {}} onDone={() => {}} />).replace(/<!-- -->/g, '');
+    expect(html).toContain('data-testid="cancel-paid"');
+    expect(html).toContain('Hoàn tiền (phiếu PHT-)');
+    expect(html).toContain('Xe nâng hạ lại bãi');
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*data-testid="cancel-paid-confirm"/);
+  });
+});
