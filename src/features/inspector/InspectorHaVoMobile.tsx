@@ -557,18 +557,18 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
       )}
 
       {errorMsg && !activeKey && (
-        <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800">{errorMsg}</div>
+        <div className="rounded-lg border border-danger-fg/30 bg-danger-bg p-3 text-xs text-danger-fg">{errorMsg}</div>
       )}
       {successMsg && (
-        <div className="flex items-start justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">
+        <div className="flex items-start justify-between gap-2 rounded-lg border border-success-fg/30 bg-success-bg p-3 text-xs text-success-fg">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-success-fg" />
             <span className="font-medium">{successMsg}</span>
           </div>
           <button
             type="button"
             onClick={() => setSuccessMsg(null)}
-            className="text-emerald-700 hover:text-emerald-900"
+            className="text-success-fg hover:opacity-80"
           >
             <X className="h-4 w-4" />
           </button>
@@ -651,7 +651,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
           {selectedOrder.status === 'FIELD_RECORDED' && !selectedOrder.officeVerifiedAt && !selectedOrder.voucherId && (
             <div className="mt-3 border-t border-line pt-3">
               {confirmDeleteId === selectedOrder.id ? (
-                <div className="flex flex-col gap-2 rounded-md border border-red-300 bg-red-50 p-3 text-xs text-red-800 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-2 rounded-md border border-danger-fg/30 bg-danger-bg p-3 text-xs text-danger-fg sm:flex-row sm:items-center sm:justify-between">
                   <span>Xóa hẳn hồ sơ <strong className="font-mono">{selectedOrder.masterDossierCode}</strong>? Không lưu lịch sử, không khôi phục được.</span>
                   <span className="flex gap-2">
                     <button type="button" onClick={() => setConfirmDeleteId(null)} className="rounded border border-line-strong bg-white px-3 py-2 font-semibold text-ink">Hủy</button>
@@ -667,7 +667,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                         }
                         setConfirmDeleteId(null);
                       }}
-                      className="rounded bg-red-600 px-3 py-2 font-bold text-white hover:bg-red-700"
+                      className="rounded bg-danger-fg px-3 py-2 font-bold text-white hover:opacity-90"
                     >
                       Xác nhận xóa
                     </button>
@@ -677,7 +677,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() => setConfirmDeleteId(selectedOrder.id)}
-                  className="w-full rounded-md border border-red-300 bg-white py-2.5 text-xs font-bold text-red-700 hover:bg-red-50"
+                  className="w-full rounded-md border border-danger-fg/30 bg-white py-2.5 text-xs font-bold text-danger-fg hover:bg-danger-bg"
                 >
                   Xóa hồ sơ (Văn phòng chưa thao tác)
                 </button>
@@ -724,8 +724,8 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
           <div className="mx-auto w-full max-w-lg space-y-3 p-3 pb-28">
 
             {errorMsg && (
-              <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-2.5 text-xs text-red-800">
-                <ShieldAlert className="h-4 w-4 shrink-0 text-red-600 mt-0.5" />
+              <div className="flex items-start gap-2 rounded-lg border border-danger-fg/30 bg-danger-bg p-2.5 text-xs text-danger-fg">
+                <ShieldAlert className="h-4 w-4 shrink-0 text-danger-fg mt-0.5" />
                 <span>{errorMsg}</span>
               </div>
             )}

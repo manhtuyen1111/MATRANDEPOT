@@ -144,7 +144,7 @@ export const InspectionFields: React.FC<{
               onClick={() => set(cls === 'W-SURVEY' ? { condition: cls, damage: [], damageNote: '', stuffing: '', year: '' } : { condition: cls })}
               className={`${cls === 'W-SURVEY' ? 'col-span-2 ' : ''}${choiceCls(
                 v.condition === cls,
-                cls === 'DAMAGE' ? 'border-rose-600 bg-rose-600 text-white' : cls === 'AV' ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-amber-500 bg-amber-500 text-ink'
+                cls === 'DAMAGE' ? 'border-danger-fg bg-danger-fg text-white' : cls === 'AV' ? 'border-success-fg bg-success-fg text-white' : 'border-amber-500 bg-amber-500 text-ink'
               )}`}
             >
               {cls === 'W-SURVEY' ? 'W-SURVEY (LÊN KỆ)' : cls}
@@ -155,8 +155,8 @@ export const InspectionFields: React.FC<{
           <p className="mt-1 text-xs text-ink-muted">Chưa giám định được ngay — chỉ chọn Vệ sinh rồi gửi. Xe nâng hạ cont lên kệ; Giám định bổ sung trạng thái, đóng hàng, AGE sau.</p>
         )}
         {v.condition === 'DAMAGE' && (
-          <div className="mt-2 space-y-2 rounded-lg border border-rose-200 bg-rose-50/40 p-2.5">
-            <p className="text-xs font-semibold text-rose-900">Chọn lỗi hư hỏng hoặc nhập ghi chú *:</p>
+          <div className="mt-2 space-y-2 rounded-lg border border-danger-fg/30 bg-danger-bg p-2.5">
+            <p className="text-xs font-semibold text-danger-fg">Chọn lỗi hư hỏng hoặc nhập ghi chú *:</p>
             <div className="flex flex-wrap gap-1.5">
               {DAMAGE_QUICK_SUGGESTIONS.map((d) => {
                 const on = v.damage.includes(d);
@@ -165,7 +165,7 @@ export const InspectionFields: React.FC<{
                     key={d}
                     type="button"
                     onClick={() => set({ damage: on ? v.damage.filter((x) => x !== d) : [...v.damage, d] })}
-                    className={`rounded border px-2 py-1 text-xs font-medium ${on ? 'border-rose-600 bg-rose-600 text-white' : 'border-line-strong bg-white text-ink'}`}
+                    className={`rounded border px-2 py-1 text-xs font-medium ${on ? 'border-danger-fg bg-danger-fg text-white' : 'border-line-strong bg-white text-ink'}`}
                   >
                     {d}
                   </button>
@@ -249,7 +249,7 @@ export const InspectionFields: React.FC<{
                 type="button"
                 onClick={() => set({ year: String(yr) })}
                 className={`rounded border py-1.5 font-mono text-xs font-semibold ${
-                  Number(v.year) === yr ? 'border-slate-900 bg-navy-900 text-white' : 'border-line bg-canvas text-ink'
+                  Number(v.year) === yr ? 'border-navy-900 bg-navy-900 text-white' : 'border-line bg-canvas text-ink'
                 }`}
               >
                 {yr}
