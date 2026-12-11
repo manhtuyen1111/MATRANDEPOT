@@ -5,6 +5,7 @@ Ghi lại những thay đổi quan trọng của tài liệu, thiết kế, data
 ## [0.5.0-dev] — 2026-10-27 (nhánh `agent/claude/p4-database`)
 
 ### Added
+- 2026-12-11: Test DEC-145 mở rộng — **chặn mọi sắc độ màu Tailwind cũ** (`slate / gray / red / rose / emerald / green / blue`) trong toàn bộ `src/**/*.tsx`; sửa 2 chỗ cuối ở menu (`App.tsx`).
 - 2026-12-11: Tối ưu **Phiếu thu & hóa đơn**, trang **Hóa đơn của khách**, **phiếu in K80 / Phiếu thu** và các thành phần còn lại (Tồn vỏ, Báo giá, báo cáo, SlotPicker, nút Excel, camera, số đếm) — hết toàn bộ màu cũ `slate / red / rose / emerald / blue` trong `src/features` + `src/components`, đổi sang token chuẩn (`ink`, `ink-muted`, `success-*`, `danger-*`, `navy-*` — DEC-145). Bản in dùng viền `ink` (đen). Không đổi chức năng.
 - 2026-12-11: Tối ưu **Xe nâng → Nâng hạ** + **Nhập / Xuất tàu** (Văn phòng, hiện trường, báo cáo tàu) — ~40 chỗ màu cũ đổi sang token chuẩn (DEC-145); khung quét nền đậm dùng `white/70`, `success-bg` / `danger-bg` làm chữ sáng trên nền tối.
 - 2026-12-11: Tối ưu nhóm **Danh mục chung** — 19 chỗ màu cũ (nút Xóa đỏ, nhãn Được phép TTS, ô báo lỗi / thành công, tab đang chọn xanh dương, Đang dùng, thanh sức khỏe Database) đổi sang token chuẩn (DEC-145); Import tồn đầu kỳ hiển thị trạng thái qua `conditionLabel`.

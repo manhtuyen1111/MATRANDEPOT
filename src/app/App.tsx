@@ -501,7 +501,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
                             <span
                               title="Tác nghiệp mobile"
                               aria-label="Tác nghiệp mobile"
-                              className={`inline-flex items-center rounded px-1 py-0.5 ${active ? 'bg-white/20 text-white' : 'bg-emerald-50 text-emerald-700'}`}
+                              className={`inline-flex items-center rounded px-1 py-0.5 ${active ? 'bg-white/20 text-white' : 'bg-success-bg text-success-fg'}`}
                             >
                               <Smartphone className="h-3 w-3" />
                             </span>
@@ -586,7 +586,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
               <span className="font-bold text-ink">{mobileHomeGroup && homeGroup === mobileHomeGroup.key ? mobileHomeGroup.label : activeItem?.label}</span>
             </p>
             {activeItem?.mobile && (
-              <span className="hidden shrink-0 items-center gap-1 rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 lg:inline-flex">
+              <span className="hidden shrink-0 items-center gap-1 rounded bg-success-bg px-1.5 py-0.5 text-[10px] font-bold text-success-fg lg:inline-flex">
                 <Smartphone className="h-3 w-3" />
                 <span className="hidden sm:inline">Mobile</span>
               </span>

@@ -950,7 +950,8 @@ describe('DEC-145: code giao diện chỉ dùng token design system (docs/DESIGN
   it('không còn class màu cũ bị cấm trong src/', () => {
     const files = import.meta.glob('../src/**/*.tsx', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
     expect(Object.keys(files).length).toBeGreaterThan(10);
-    const banned = /(^|[\s"'`:])(bg-blue-600|text-blue-700|bg-slate-900|text-slate-(900|700|500)|border-slate-(200|300)|bg-slate-50)(?=$|[\s"'`])/m;
+    // 2026-12-11: chặn MỌI sắc độ màu Tailwind cũ (slate / gray / red / rose / emerald / green / blue) — chỉ dùng token (ink, line, navy, success-*, danger-*, warn-*…)
+    const banned = /(^|[\s"'`:])(bg|text|border|ring|from|to|fill|stroke)-(slate|gray|red|rose|emerald|green|blue)-[0-9]+/m;
     const offenders = Object.entries(files).filter(([, src]) => banned.test(src)).map(([f]) => f);
     expect(offenders).toEqual([]);
   });
