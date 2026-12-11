@@ -2,7 +2,6 @@ import React from 'react';
 import { CheckCircle2, Clock, Eye, EyeOff, FileDown, FileText, Printer, ReceiptText, X } from 'lucide-react';
 import { ContainerStatus, K80InternalTicket, VesselList, VesselListItem } from '../types/depot';
 import { DepotState } from '../services/depotStore';
-import { formatLocation } from '../services/core';
 import { containerIsoCode } from '../services/depotOperations';
 import { documentPackOf } from "../services/driverRoute";
 import { recordReceiptPrint } from "../services/api";
@@ -11,7 +10,7 @@ import { DossierHistory, dossierHistory, DossierHistoryRow, SWAP_TASK, HistoryAc
 import { CompanyHeader, PrintPreviewModal } from "./ReceiptPrint";
 import { exportPdf, printNow } from "./printNow";
 import { CustomerSlipK80, EeirK80Sheet, slipPrintCount, VesselEeirPrintSheet } from './K80TicketModal';
-import { CELL_MAX, CellText, ConditionBadge, linkCls, formatViTime, LocText, PhotoGallery } from './shared';
+import { CELL_MAX, CellText, ConditionBadge, linkCls, formatViTime, LocText, LocationText, PhotoGallery } from './shared';
 import { InspectionPhotoSet } from './InspectionPhotoSet';
 
 interface Props {
@@ -50,9 +49,9 @@ const ReceiptLink: React.FC<{ receipt: HistoryReceipt; onOpenReceipt?: (key: str
 
 // NỘI DUNG: TẠO MỚI / SỬA / XÓA (DEC-181)
 const ACTION_TONE: Record<HistoryAction, string> = {
-  'TẠO MỚI': 'border-emerald-300 bg-emerald-50 text-emerald-800',
+  'TẠO MỚI': 'border-success-fg/30 bg-success-bg text-success-fg',
   SỬA: 'border-amber-300 bg-amber-50 text-amber-800',
-  XÓA: 'border-rose-300 bg-rose-50 text-rose-800',
+  XÓA: 'border-danger-fg/30 bg-danger-bg text-danger-fg',
 };
 
 const HistoryDetail: React.FC<{ row: DossierHistoryRow; onOpenReceipt?: (key: string) => void }> = ({ row, onOpenReceipt }) => (
@@ -79,7 +78,7 @@ const HistoryDetail: React.FC<{ row: DossierHistoryRow; onOpenReceipt?: (key: st
 );
 
 // Cột TRẠNG THÁI (DEC-188): chỉ icon — tích xanh = hoàn thành, đồng hồ = đang chờ (DEC-192: bỏ đồng hồ cát)
-const DoneIcon: React.FC = () => <CheckCircle2 className="inline h-5 w-5 text-emerald-600" aria-label="Hoàn thành" data-testid="status-done" />;
+const DoneIcon: React.FC = () => <CheckCircle2 className="inline h-5 w-5 text-success-fg" aria-label="Hoàn thành" data-testid="status-done" />;
 const WaitIcon: React.FC = () => <Clock className="inline h-5 w-5 animate-pulse text-amber-500" aria-label="Đang chờ" data-testid="status-wait" />;
 
 // Tác nghiệp ĐỔI CONT nổi bật (DEC-187)
@@ -236,27 +235,27 @@ export const MasterDossierModal: React.FC<Props> = ({ masterDossierCode, state, 
         <header className="bg-navy-900 px-5 py-4 text-white">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-300">Hồ sơ container</p>
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-white/70">Hồ sơ container</p>
               <p className="font-mono text-3xl font-black tracking-wider">{containerNo || 'CHƯA CÓ SỐ CONT'}</p>
               <p className="mt-1 flex flex-wrap gap-1.5 font-mono text-[11px]">
                 <span className="rounded bg-white/15 px-1.5 py-0.5">{importHit ? 'NHẬP TÀU' : 'HẠ VỎ'} {visitCode}</span>
                 {activeOut && <span className="rounded bg-white/15 px-1.5 py-0.5">CẤP VỎ {activeOut.gateOutCode}</span>}
                 {exportHits.map(({ item }) => <span key={item.id} className="rounded bg-white/15 px-1.5 py-0.5">XUẤT TÀU {item.dossierCode}</span>)}
                 {container && <span className="rounded bg-amber-400 px-1.5 py-0.5 font-sans font-bold text-ink">{CONTAINER_STATUS[container.status]}</span>}
-                {container?.isOnHold && <span className="rounded bg-rose-500 px-1.5 py-0.5 font-sans font-bold">ĐANG KHÓA: {container.holdReason}</span>}
-                {container?.releaseDamage && <span className="rounded bg-rose-500 px-1.5 py-0.5 font-sans font-bold">PHÁT SINH CẤP VỎ</span>}
+                {container?.isOnHold && <span className="rounded bg-danger-fg px-1.5 py-0.5 font-sans font-bold">ĐANG KHÓA: {container.holdReason}</span>}
+                {container?.releaseDamage && <span className="rounded bg-danger-fg px-1.5 py-0.5 font-sans font-bold">PHÁT SINH CẤP VỎ</span>}
               </p>
             </div>
             <button type="button" onClick={onClose} aria-label="Đóng hồ sơ" className="no-print rounded-md border border-white/30 p-1.5 text-white hover:bg-white/10">
               <X className="h-4 w-4" />
             </button>
           </div>
-          <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-white/20 pt-3 text-xs sm:grid-cols-4 [&_dd]:text-white [&_dt]:text-slate-300">
+          <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-white/20 pt-3 text-xs sm:grid-cols-4 [&_dd]:text-white [&_dt]:text-white/70">
             <Field label="Size / Type (ISO)" value={`${container?.size || gateIn?.size || '-'} / ${container?.type || gateIn?.type || '-'}${isoCode ? ` (${isoCode})` : ''}`} />
             <Field label="Hãng tàu" value={container?.shippingLineCode || gateIn?.shippingLineCode} />
             <Field label="Trạng thái • Đóng hàng" value={<span className="inline-flex items-center gap-1.5"><ConditionBadge condition={container?.conditionClass || gateIn?.conditionClass} /> {container?.stuffingClass || gateIn?.stuffingClass || '-'}</span>} />
             <Field label="AGE" value={container?.manufactureYear || gateIn?.manufactureYear} />
-            <Field label="Vị trí hiện tại" value={container ? formatLocation(container) : '-'} mono />
+            <Field label="Vị trí hiện tại" value={container?.currentBlock ? <LocationText loc={container} /> : '-'} mono />
             <Field label={importHit ? "Tàu" : "Khách hàng"} value={importHit ? importHit.list.vesselName : gateIn?.customerRep || container?.customerRep} />
             <Field label="Vệ sinh" value={cleaningItems.join(' + ')} />
             <Field label="Gate in" value={formatViTime(container?.gateInAt || gateIn?.gateInOkAt)} mono />
@@ -437,7 +436,7 @@ const DossierPrintBar: React.FC<{
               {op} — <span className="font-mono">{v.item.dossierCode}</span> • tàu {v.list.vesselName}
             </span>
             {notExported && (
-              <span className="-rotate-6 rounded border-2 border-rose-600 px-2 py-0.5 text-xs font-extrabold tracking-wider text-rose-600">KHÔNG XUẤT TÀU</span>
+              <span className="-rotate-6 rounded border-2 border-danger-fg px-2 py-0.5 text-xs font-extrabold tracking-wider text-danger-fg">KHÔNG XUẤT TÀU</span>
             )}
             <button
               type="button"
@@ -474,14 +473,14 @@ const DossierPrintBar: React.FC<{
           onClose={close}
           actions={
             confirmReprint ? (
-              <span className="inline-flex flex-wrap items-center gap-2 rounded-md border border-rose-300 bg-rose-50 px-2 py-1 text-[11px] text-rose-800">
+              <span className="inline-flex flex-wrap items-center gap-2 rounded-md border border-danger-fg/30 bg-danger-bg px-2 py-1 text-[11px] text-danger-fg">
                 {printedBefore.map((r) => `${r.receiptNo} đã in ${r.printLog!.length} lần (gần nhất ${formatDateTime(r.printLog![r.printLog!.length - 1].at)})`).join('; ')}. In lại?
-                <button type="button" onClick={printSlip} className="rounded bg-rose-600 px-2 py-1 font-bold text-white">In lại lần {printed + 1}</button>
+                <button type="button" onClick={printSlip} className="rounded bg-danger-fg px-2 py-1 font-bold text-white">In lại lần {printed + 1}</button>
                 <button type="button" onClick={() => setConfirmReprint(false)} className="rounded border border-line-strong bg-white px-2 py-1">Hủy</button>
               </span>
             ) : (
               <>
-                {pack.receipts.length > 0 && <span className={`text-[11px] font-semibold ${printed > 0 ? 'text-rose-700' : 'text-ink-muted'}`}>Đã in: {printed} lần</span>}
+                {pack.receipts.length > 0 && <span className={`text-[11px] font-semibold ${printed > 0 ? 'text-danger-fg' : 'text-ink-muted'}`}>Đã in: {printed} lần</span>}
                 <button type="button" onClick={() => (printed > 0 ? setConfirmReprint(true) : printSlip())} className={`${btn} bg-navy-900 text-white hover:bg-navy-700`}>
                   <Printer className="h-4 w-4" />
                   {printed > 0 ? 'IN LẠI PHIẾU TRẢ KHÁCH HÀNG' : 'IN PHIẾU TRẢ KHÁCH HÀNG'}
@@ -491,7 +490,7 @@ const DossierPrintBar: React.FC<{
           }
           print={<CustomerSlipK80 state={state} ticket={pack.ticket} receipts={pack.receipts} printNo={printed || undefined} />}
         >
-          {error && <p className="w-full rounded-md bg-rose-50 px-3 py-2 text-rose-800">{error}</p>}
+          {error && <p className="w-full rounded-md bg-danger-bg px-3 py-2 text-danger-fg">{error}</p>}
           <CustomerSlipK80 state={state} ticket={pack.ticket} receipts={pack.receipts} printNo={pack.receipts.length ? printed + 1 : undefined} />
         </PrintPreviewModal>
       )}
