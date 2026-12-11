@@ -63,7 +63,7 @@ export const OpTile: React.FC<{ task: DeptTask; onOpen: (id: string) => void }> 
       <span className={`relative flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl ring-1 ring-black/5 ${tone}`}>
         <Icon className="h-8 w-8" />
         {(t.badge || 0) > 0 && (
-          <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-red-600 px-1 text-[10.5px] font-black text-white shadow-sm">
+          <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-danger-fg px-1 text-[10.5px] font-black text-white shadow-sm">
             {t.badge}
           </span>
         )}

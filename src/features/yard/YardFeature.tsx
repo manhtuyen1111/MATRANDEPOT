@@ -235,7 +235,7 @@ export const YardFeature: React.FC<Props> = ({ state, onUpdateState, onOpenDossi
           </div>
         )}
         {bulkList.length > 0 && notFound.length > 0 && (
-          <p className="rounded-md bg-rose-50 px-3 py-2 text-[11px] text-rose-800">
+          <p className="rounded-md bg-danger-bg px-3 py-2 text-[11px] text-danger-fg">
             Không có trong tồn vỏ ({notFound.length}): <span className="font-mono">{notFound.join(', ')}</span>
           </p>
         )}
@@ -275,7 +275,7 @@ export const YardFeature: React.FC<Props> = ({ state, onUpdateState, onOpenDossi
               <button type="button" onClick={() => onOpenDossier?.(c.masterDossierCode)} className={`w-full space-y-1 rounded-xl border px-3 py-2.5 text-left text-xs active:bg-canvas ${c.officeNote?.trim() ? 'border-amber-200 bg-amber-50' : 'border-line bg-white'}`}>
                 <span className="flex items-center gap-2">
                   <span className="font-mono text-sm font-bold text-ink">{c.containerNo}</span>
-                  {c.isOnHold && <Lock className="h-3.5 w-3.5 text-rose-600" aria-label="Container đang bị khóa" />}
+                  {c.isOnHold && <Lock className="h-3.5 w-3.5 text-danger-fg" aria-label="Container đang bị khóa" />}
                   <span className="ml-auto">{cond ? <YardStatusBadge status={cond} /> : null}</span>
                 </span>
                 <span className="flex items-center gap-2 text-ink-muted">
@@ -355,7 +355,7 @@ export const YardFeature: React.FC<Props> = ({ state, onUpdateState, onOpenDossi
                             disabled={!canLock}
                             onClick={(e) => { e.stopPropagation(); openPanel(c, panelOpen && panel!.kind === 'LOCK' ? '' : 'LOCK'); }}
                             title={c.isOnHold ? `Đang khóa: ${c.holdReason || ''}${canLock ? ' — bấm để mở khóa' : ''}` : canLock ? 'Bấm để khóa container' : 'Không khóa'}
-                            className={`inline-flex disabled:cursor-default ${c.isOnHold ? 'text-rose-600' : 'text-slate-300 hover:text-ink-muted'}`}
+                            className={`inline-flex disabled:cursor-default ${c.isOnHold ? 'text-danger-fg' : 'text-ink-muted/40 hover:text-ink-muted'}`}
                           >
                             {c.isOnHold ? (
                               <Lock className="h-3.5 w-3.5" aria-label="Container đang bị khóa" />

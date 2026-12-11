@@ -512,13 +512,13 @@ export const PhotoCamera: React.FC<{
 
       {blurry && (
         <div className="absolute inset-x-0 z-20 flex justify-center px-4" style={{ bottom: 'calc(max(24px, env(safe-area-inset-bottom)) + 96px)' }} role="status">
-          <button type="button" onClick={() => setBlurry(false)} className="rounded-full bg-red-600/90 px-4 py-2 text-sm font-semibold text-white shadow-lg">
+          <button type="button" onClick={() => setBlurry(false)} className="rounded-full bg-danger-fg/90 px-4 py-2 text-sm font-semibold text-white shadow-lg">
             Ảnh vừa chụp bị mờ — giữ yên máy, chụp lại? (bấm ảnh nhỏ để xem / xóa)
           </button>
         </div>
       )}
       <div className="absolute inset-x-0 bottom-0 z-10 grid grid-cols-3 items-center bg-gradient-to-t from-black/75 to-transparent px-6 pb-[max(24px,env(safe-area-inset-bottom))] pt-10">
-        <button type="button" onClick={close} aria-label="Xem ảnh đã chụp" className={`relative h-12 w-12 justify-self-start overflow-hidden rounded-lg bg-white/10 ${blurry ? 'border-[3px] border-red-500' : 'border border-white/40'}`}>
+        <button type="button" onClick={close} aria-label="Xem ảnh đã chụp" className={`relative h-12 w-12 justify-self-start overflow-hidden rounded-lg bg-white/10 ${blurry ? 'border-[3px] border-danger-fg' : 'border border-white/40'}`}>
           {(last || lastPhoto) && <Thumb src={last || lastPhoto || ''} alt="Ảnh vừa chụp" className="h-full w-full object-cover" />}
           {total > 0 && <span className="absolute right-0 top-0 rounded-bl-md bg-amber-300 px-1 font-mono text-xs font-bold text-black">{total}</span>}
         </button>

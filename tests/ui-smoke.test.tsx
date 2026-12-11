@@ -1330,7 +1330,7 @@ describe('Xe nâng theo MNR-V3: màn Nâng hạ ô vuông', () => {
     expect(html).toContain('NÂNG HẠ');
     expect(html).toContain('aria-label="ĐẢO CHUYỂN TRONG BÃI"');
     expect(html).toContain('aria-label="Đảo chuyển trong bãi"');
-    expect(html).toMatch(/bg-red-600[^>]*>3</);
+    expect(html).toMatch(/bg-danger-fg[^>]*>3</);
     const only = renderToString(<ForkliftHome tasks={['XN_DAO_CHUYEN']} badges={{}} active={null} onOpen={noop} renderTask={() => null} />);
     expect(only).not.toContain('HẠ VỎ');
     const sub = renderToString(<ForkliftHome tasks={[...all]} badges={{}} active="XN_DAO_CHUYEN" onOpen={noop} renderTask={() => <p>màn đảo chuyển</p>} />);

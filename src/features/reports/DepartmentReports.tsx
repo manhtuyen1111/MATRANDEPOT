@@ -81,7 +81,7 @@ const ReportFrame: React.FC<{
       {!applied ? (
         <p className="p-8 text-center text-xs text-ink-muted">Nhập số container hoặc chọn khoảng thời gian, sau đó bấm Tra cứu.</p>
       ) : error ? (
-        <p className="p-6 text-center text-xs text-red-700">{error}</p>
+        <p className="p-6 text-center text-xs text-danger-fg">{error}</p>
       ) : loading ? (
         <p className="p-8 text-center text-xs text-ink-muted">Đang tải…</p>
       ) : total === 0 ? (

@@ -184,7 +184,7 @@ export const QuotationWorkspace: React.FC<{
           </div>
         )}
         {bulkList.length > 0 && notFound.length > 0 && (
-          <p className="w-full rounded-md bg-rose-50 px-3 py-2 text-[11px] text-rose-800">
+          <p className="w-full rounded-md bg-danger-bg px-3 py-2 text-[11px] text-danger-fg">
             Không có trong Chờ báo giá ({notFound.length}): <span className="font-mono">{notFound.join(', ')}</span>
           </p>
         )}
@@ -281,7 +281,7 @@ export const QuotationWorkspace: React.FC<{
               <dt className="text-ink-muted">AGE</dt><dd className="font-semibold">{selected.manufactureYear}</dd>
               <dt className="text-ink-muted">Vị trí</dt><dd className="font-mono"><LocationText loc={selected} /></dd>
               <dt className="text-ink-muted">Lưu bãi</dt><dd className="font-mono">{storageDays(selected.gateInAt, now)} ngày</dd>
-              <dt className="text-ink-muted">Hư hỏng giám định</dt><dd className="font-semibold text-rose-800 sm:col-span-3">{selected.damageRemarks.join(', ') || '-'}</dd>
+              <dt className="text-ink-muted">Hư hỏng giám định</dt><dd className="font-semibold text-danger-fg sm:col-span-3">{selected.damageRemarks.join(', ') || '-'}</dd>
             </dl>
             {usesAemsQuotation(selected.shippingLineCode) ? (
               <>

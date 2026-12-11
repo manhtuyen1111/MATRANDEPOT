@@ -19,7 +19,7 @@ const OTHER_GROUP = 'Khác';
 export const FEEDBACK_STATUS_STYLE: Record<FeedbackStatus, string> = {
   MOI: 'bg-navy-50 text-navy-900',
   DANG_XU_LY: 'bg-amber-100 text-amber-800',
-  DA_XU_LY: 'bg-emerald-100 text-emerald-800',
+  DA_XU_LY: 'bg-success-bg text-success-fg',
   KHONG_AP_DUNG: 'bg-line text-ink',
 };
 

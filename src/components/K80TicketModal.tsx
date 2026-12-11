@@ -30,7 +30,7 @@ const Row: React.FC<{ label: string; value?: React.ReactNode; big?: boolean }> =
 const SheetHeader: React.FC<{ state?: DepotState; title?: string; number: string; operation: string; qrCode: string }> = ({ state, title, number, operation, qrCode }) => {
   const company = state?.companyProfile;
   return (
-    <div className="border-b-2 border-slate-800 pb-2">
+    <div className="border-b-2 border-ink pb-2">
       {/* Thông tin depot — cùng mẫu đầu Phiếu thu (K80) */}
       {company && (
         <div className="text-center">
@@ -48,7 +48,7 @@ const SheetHeader: React.FC<{ state?: DepotState; title?: string; number: string
           <p className="inline-block bg-navy-900 px-2 py-0.5 text-xs font-black text-white">TÁC NGHIỆP: {operation}</p>
         </div>
         {qrCode && (
-          <div className="shrink-0 border-2 border-slate-900 bg-white p-0.5 text-center">
+          <div className="shrink-0 border-2 border-ink bg-white p-0.5 text-center">
             <QrImage value={qrCode} size={60} />
             <span className="block text-[8px] font-black tracking-tighter">{qrCode}</span>
           </div>
@@ -73,12 +73,12 @@ type RouteItem = { key: string; dept: string; action: string; done: boolean; don
 const RouteBox: React.FC<{ steps: RouteItem[]; live: boolean }> = ({ steps, live }) => {
   const nextStep = steps.find((s) => !s.done);
   return (
-    <div className="border-y-2 border-slate-800 py-2">
+    <div className="border-y-2 border-ink py-2">
       <p className="mb-1.5 text-center text-xs font-black tracking-wider">LỘ TRÌNH — QUÉT MÃ TẠI TỪNG BỘ PHẬN</p>
       <ol className="space-y-1.5">
         {steps.map((s, i) => (
           <li key={s.key} className={`flex items-start gap-2 ${live && nextStep?.key === s.key ? 'rounded bg-amber-100 px-1' : ''}`}>
-            <span className="mt-px flex h-5 w-5 shrink-0 items-center justify-center border-2 border-slate-900 text-xs font-black">{live && s.done ? '✓' : ''}</span>
+            <span className="mt-px flex h-5 w-5 shrink-0 items-center justify-center border-2 border-ink text-xs font-black">{live && s.done ? '✓' : ''}</span>
             <span className="flex-1">
               <span className="font-black">{i + 1}. {s.dept}</span>
               <span className="block text-[10px]">{s.action}</span>
@@ -120,15 +120,15 @@ const TicketInfoRows: React.FC<{ ticket: K80InternalTicket }> = ({ ticket }) => 
 // BẢN IN LẠI — LẦN n ghi ngay dưới khối PHIẾU THU.
 // Số lần in = bộ đếm của phiếu thu kèm theo (recordReceiptPrint); không có phiếu thu (TTS / trừ trả trước) → không đếm.
 export const CustomerSlipK80: React.FC<{ ticket: K80InternalTicket; state: DepotState; receipts: PaymentReceipt[]; printNo?: number }> = ({ ticket, state, receipts, printNo }) => (
-  <div className="k80-sheet mx-auto border-2 border-dashed border-slate-800 bg-white px-2 py-2 font-mono text-[11px] leading-snug text-ink">
+  <div className="k80-sheet mx-auto border-2 border-dashed border-ink bg-white px-2 py-2 font-mono text-[11px] leading-snug text-ink">
     <TicketHeader ticket={ticket} state={state} />
     <TicketInfoRows ticket={ticket} />
     {/* 2026-12-05: bỏ khối PHIẾU THU — chỉ còn YÊU CẦU XUẤT HÓA ĐƠN (QR + link + mã bảo mật) cho phiếu gọn */}
-    <div className="space-y-1.5 border-t-2 border-slate-800 pt-2">
+    <div className="space-y-1.5 border-t-2 border-ink pt-2">
       {receipts.map((r) => <ReceiptSummaryCompact key={r.id} state={state} receipt={r} />)}
       {receipts.filter((r) => r.invoiceSecret).map((r) => <InvoiceRequestBox key={r.id} secret={r.invoiceSecret!} />)}
       {!receipts.some((r) => r.invoiceSecret) && <p className="text-center text-[10px]">{ticket.paymentLabel}</p>}
-      {printNo && printNo > 1 && <p className="border-2 border-rose-600 py-0.5 text-center text-[11px] font-black text-rose-600">BẢN IN LẠI — LẦN {printNo}</p>}
+      {printNo && printNo > 1 && <p className="border-2 border-danger-fg py-0.5 text-center text-[11px] font-black text-danger-fg">BẢN IN LẠI — LẦN {printNo}</p>}
     </div>
     <Signatures
       left="Lái xe / Khách hàng"
@@ -159,7 +159,7 @@ export const EeirK80Sheet: React.FC<{ ticket: K80InternalTicket; state?: DepotSt
       ];
   return (
     // KHỔ GIẤY IN NHIỆT K80 (80mm)
-    <div className="k80-sheet mx-auto border-2 border-dashed border-slate-800 bg-white px-2 py-2 font-mono text-[11px] leading-snug text-ink">
+    <div className="k80-sheet mx-auto border-2 border-dashed border-ink bg-white px-2 py-2 font-mono text-[11px] leading-snug text-ink">
       <TicketHeader ticket={ticket} state={state} title="PHIẾU EEIR TÁC NGHIỆP" />
       <TicketInfoRows ticket={ticket} />
       <RouteBox steps={steps} live={Boolean(state)} />
@@ -193,7 +193,7 @@ export const VesselEeirPrintSheet: React.FC<{ state: DepotState; list: VesselLis
         at: origin?.fieldRecordedAt || originVessel?.inspectedAt,
       };
   return (
-    <div className="k80-sheet mx-auto border-2 border-dashed border-slate-800 bg-white px-2 py-2 font-mono text-[11px] leading-snug text-ink">
+    <div className="k80-sheet mx-auto border-2 border-dashed border-ink bg-white px-2 py-2 font-mono text-[11px] leading-snug text-ink">
       <SheetHeader state={state} title="PHIẾU EEIR TÁC NGHIỆP" number={item.dossierCode || '-'} operation={isImport ? 'NHẬP TÀU' : 'XUẤT TÀU'} qrCode={vesselQrCode(item)} />
       <div className="py-2">
         <Row label="SỐ CONT" value={item.containerNo} big />
@@ -262,7 +262,7 @@ export const K80TicketModal: React.FC<Props> = ({ ticket, state, onClose, onSimu
               In phiếu EEIR (K80)
             </button>
             <button type="button" onClick={handleCopy} className="flex items-center justify-center gap-1.5 rounded-xl border border-line-strong bg-canvas px-3 py-2.5 text-xs font-bold text-ink hover:bg-navy-50">
-              {copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
+              {copied ? <Check className="h-4 w-4 text-success-fg" /> : <Copy className="h-4 w-4" />}
               {copied ? 'Đã chép QR' : 'Copy mã QR'}
             </button>
           </div>

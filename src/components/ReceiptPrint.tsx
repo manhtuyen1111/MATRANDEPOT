@@ -21,7 +21,7 @@ import { printNow } from './printNow';
 
 // Khối thông tin CÔNG TY dùng chung cho mọi giấy tờ in (DEC-062)
 export const CompanyHeader: React.FC<{ company: CompanyProfile; title: string; subtitle?: React.ReactNode }> = ({ company, title, subtitle }) => (
-  <div className="border-b-2 border-slate-800 pb-2 text-center">
+  <div className="border-b-2 border-ink pb-2 text-center">
     <p className="text-sm font-black uppercase">{company.name}</p>
     {company.address && <p className="text-[11px]">Địa chỉ: {company.address}</p>}
     {(company.phone || company.email) && (
@@ -48,8 +48,8 @@ const K80Frame: React.FC<{ state: DepotState; title: string; number: string; ope
 }) => {
   const c = state.companyProfile;
   return (
-    <section className="k80-sheet mx-auto border-2 border-dashed border-slate-800 bg-white px-2 py-2 font-mono text-[11px] leading-snug text-ink">
-      <div className="border-b-2 border-slate-800 pb-2 text-center">
+    <section className="k80-sheet mx-auto border-2 border-dashed border-ink bg-white px-2 py-2 font-mono text-[11px] leading-snug text-ink">
+      <div className="border-b-2 border-ink pb-2 text-center">
         <p className="text-xs font-black uppercase">{c.name}</p>
         {c.address && <p className="text-[10px]">{c.address}</p>}
         {(c.phone || c.email) && <p className="text-[10px]">{[c.phone && `ĐT: ${c.phone}`, c.email].filter(Boolean).join(' • ')}</p>}
@@ -57,7 +57,7 @@ const K80Frame: React.FC<{ state: DepotState; title: string; number: string; ope
         <p className="mt-1.5 text-sm font-black tracking-wide">{title}</p>
         <p className="text-xs font-bold">Số: {number}</p>
         <p className="mt-1 inline-block bg-navy-900 px-2 py-0.5 text-xs font-black text-white">TÁC NGHIỆP: {operation}</p>
-        {reprintNo && reprintNo > 1 && <p className="mt-1 border-2 border-rose-600 py-0.5 text-[11px] font-black text-rose-600">BẢN IN LẠI — LẦN {reprintNo}</p>}
+        {reprintNo && reprintNo > 1 && <p className="mt-1 border-2 border-danger-fg py-0.5 text-[11px] font-black text-danger-fg">BẢN IN LẠI — LẦN {reprintNo}</p>}
       </div>
       {children}
     </section>
@@ -98,7 +98,7 @@ export const ReceiptPrintSheet: React.FC<{ state: DepotState; receipt: PaymentRe
   return (
     <K80Frame state={state} title={isPrepaid ? "PHIẾU THU TRẢ TRƯỚC (TTR)" : "PHIẾU THU"} number={r.receiptNo} operation={op} reprintNo={printNo}>
       {isPrepaid && master && (
-        <div className="mt-2 border-4 border-double border-slate-900 px-3 py-2 text-center">
+        <div className="mt-2 border-4 border-double border-ink px-3 py-2 text-center">
           <p className="text-[10px] font-bold uppercase tracking-wider">Phiếu thu trả trước — dùng trừ dần cho Hạ vỏ / Cấp vỏ</p>
           <p className="text-sm font-black">{master.receiptCode}</p>
           {/* Mã QR thật — Văn phòng quét bằng camera / súng quét khi khách thanh toán TTT */}
@@ -160,14 +160,14 @@ export const ReceiptPaymentBody: React.FC<{ state: DepotState; receipt: PaymentR
       <p className="mt-2 text-right text-sm font-black">{isPrepaid ? "TỔNG THU TRƯỚC: " : "TỔNG THU: "}<span className="font-mono">{formatVnd(r.amount)}</span></p>
       {/* DEC-111: mã bảo mật để khách yêu cầu xuất hóa đơn */}
       {r.invoiceSecret && (
-        <div className="mt-3 border border-dashed border-slate-500 px-2 py-2 text-[11px]" data-testid="invoice-secret">
+        <div className="mt-3 border border-dashed border-ink-muted px-2 py-2 text-[11px]" data-testid="invoice-secret">
           {/* QR nhỏ góc phải = link trang yêu cầu xuất hóa đơn → khách quét mở nhanh, không phải gõ địa chỉ */}
           <div className="flex items-start gap-2">
             <div className="min-w-0 flex-1">
               <p className="font-bold uppercase">Yêu cầu xuất hóa đơn</p>
               <p>Truy cập: <span className="font-mono font-bold break-all">{invoicePortalUrl()}</span></p>
             </div>
-            <div className="shrink-0 border-2 border-slate-900 bg-white p-0.5 text-center">
+            <div className="shrink-0 border-2 border-ink bg-white p-0.5 text-center">
               <QrImage value={invoicePortalUrl()} size={60} />
               <p className="text-[8px] leading-tight">Quét để mở</p>
             </div>
@@ -191,7 +191,7 @@ export const ReceiptSummaryCompact: React.FC<{ state: DepotState; receipt: Payme
     <div className="text-[10.5px]" data-testid="receipt-summary">
       <p className="flex justify-between gap-2"><span>Số phiếu thu:</span><span className="font-black">{r.receiptNo}</span></p>
       {lines.length > 0 && (
-        <ul className="mt-1 border-y border-dotted border-slate-500 py-0.5">
+        <ul className="mt-1 border-y border-dotted border-ink-muted py-0.5">
           {lines.map((l) => (
             <li key={l.id} className="flex justify-between gap-2">
               <span className="min-w-0">{l.name}{(l.quantity || 1) > 1 ? ` ×${l.quantity}` : ''}</span>
@@ -210,7 +210,7 @@ export const ReceiptSummaryCompact: React.FC<{ state: DepotState; receipt: Payme
 export const InvoiceRequestBox: React.FC<{ secret: string }> = ({ secret }) => {
   const url = invoicePortalUrl();
   return (
-    <div className="flex items-center gap-2 border border-slate-800 px-1.5 py-1.5" data-testid="invoice-request">
+    <div className="flex items-center gap-2 border border-ink px-1.5 py-1.5" data-testid="invoice-request">
       <div className="shrink-0 bg-white"><QrImage value={url} size={64} /></div>
       <div className="min-w-0 flex-1 leading-tight">
         <p className="text-[11px] font-black uppercase tracking-wide">Yêu cầu xuất hóa đơn</p>
@@ -250,9 +250,9 @@ export const PrintReceiptButton: React.FC<{
   if (confirmReprint) {
     const last = receipt.printLog![receipt.printLog!.length - 1];
     return (
-      <span className="inline-flex flex-wrap items-center gap-2 rounded-md border border-rose-300 bg-rose-50 px-2 py-1 text-[11px] text-rose-800">
+      <span className="inline-flex flex-wrap items-center gap-2 rounded-md border border-danger-fg/30 bg-danger-bg px-2 py-1 text-[11px] text-danger-fg">
         Đã in {printed} lần (gần nhất {formatDateTime(last.at)} • {last.by}). In lại?
-        <button type="button" onClick={doPrint} className="rounded bg-rose-600 px-2 py-1 font-bold text-white">In lại lần {printed + 1}</button>
+        <button type="button" onClick={doPrint} className="rounded bg-danger-fg px-2 py-1 font-bold text-white">In lại lần {printed + 1}</button>
         <button type="button" onClick={() => setConfirmReprint(false)} className="rounded border border-line-strong bg-white px-2 py-1">Hủy</button>
       </span>
     );
@@ -263,7 +263,7 @@ export const PrintReceiptButton: React.FC<{
         <Printer className="h-3.5 w-3.5" />
         {printed > 0 ? 'In lại' : 'In phiếu thu'}
       </button>
-      <span className={`text-[11px] font-semibold ${printed > 0 ? 'text-rose-700' : 'text-ink-muted'}`}>Đã in: {printed} lần</span>
+      <span className={`text-[11px] font-semibold ${printed > 0 ? 'text-danger-fg' : 'text-ink-muted'}`}>Đã in: {printed} lần</span>
     </span>
   );
 };

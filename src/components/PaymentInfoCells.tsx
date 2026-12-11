@@ -4,7 +4,7 @@ import { ExternalLink } from 'lucide-react';
 import { linkCls } from './shared';
 
 // DEC-099, DEC-126: 2 ô THANH TOÁN | MÃ PHIẾU THU dùng chung — Tồn vỏ, Báo cáo Hạ vỏ, Báo cáo Cấp vỏ
-export const PAYMENT_TONE: Record<string, string> = { TTTT: 'text-emerald-700', TTT: 'text-navy-700', TTS: 'text-violet-700' };
+export const PAYMENT_TONE: Record<string, string> = { TTTT: 'text-success-fg', TTT: 'text-navy-700', TTS: 'text-violet-700' };
 
 export const PaymentInfoCells: React.FC<{
   info: ContainerPaymentInfo;

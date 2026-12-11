@@ -265,8 +265,8 @@ export const OfficeHaVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateStat
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 xl:grid-cols-4">
                   <label>
                     <span className={labelCls}>Số container *</span>
-                    <input value={form.contNo} onChange={(e) => set({ contNo: e.target.value.toUpperCase() })} placeholder="MSKU6829104" aria-invalid={Boolean(contConflict)} className={`${inputCls} font-mono font-bold uppercase ${contConflict ? "border-red-500 bg-red-50" : ""}`} />
-                    {contConflict && <span role="alert" className="mt-1 block text-[11px] font-semibold text-red-700">{contConflict}</span>}
+                    <input value={form.contNo} onChange={(e) => set({ contNo: e.target.value.toUpperCase() })} placeholder="MSKU6829104" aria-invalid={Boolean(contConflict)} className={`${inputCls} font-mono font-bold uppercase ${contConflict ? "border-danger-fg bg-danger-bg" : ""}`} />
+                    {contConflict && <span role="alert" className="mt-1 block text-[11px] font-semibold text-danger-fg">{contConflict}</span>}
                   </label>
                   <label>
                     <span className={labelCls}>Size *{order?.survey?.size ? ' (Giám định chọn)' : ''}</span>
@@ -613,7 +613,7 @@ export const OfficeCapVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateSta
                         if (c.isOnHold) { setError(`Container ${c.containerNo} đang KHÓA (${c.officeNote || c.holdReason || ""}) — mở khóa ở Tồn vỏ trước khi cấp.`); return; }
                         setError(null); setSelectedContainerId(c.id); setFeeIds([]);
                       }}
-                      className={`${c.isOnHold ? "cursor-not-allowed bg-rose-50/60 text-ink-muted" : "cursor-pointer"} ${selectedContainerId === c.id ? "bg-navy-50" : c.isOnHold ? "" : "hover:bg-canvas"}`}
+                      className={`${c.isOnHold ? "cursor-not-allowed bg-danger-bg/60 text-ink-muted" : "cursor-pointer"} ${selectedContainerId === c.id ? "bg-navy-50" : c.isOnHold ? "" : "hover:bg-canvas"}`}
                     >
                       <td className="py-2 pr-2"><ContainerNo no={c.containerNo} locked={c.isOnHold} lockReason={c.officeNote || c.holdReason} /></td>
                       <td className="py-2 pr-2">{c.size}/{c.type}</td>

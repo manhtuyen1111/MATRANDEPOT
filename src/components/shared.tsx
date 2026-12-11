@@ -133,7 +133,7 @@ export const clipText = (text: string | undefined | null, max: number): string =
 // DEC-136: hiển thị vị trí — bỏ chữ "BLOCK-" (tốn chỗ), thay bằng icon định vị. Mã lưu / Danh mục / Excel / in vẫn là BLOCK-…
 export const blockLabel = (code: string | null | undefined): string => (code || '').replace(/^BLOCK-/i, '');
 export const BlockIcon: React.FC<{ className?: string }> = ({ className = 'h-3 w-3' }) => (
-  <MapPin className={`inline-block shrink-0 text-rose-600 ${className}`} aria-label="Block" data-testid="block-icon" />
+  <MapPin className={`inline-block shrink-0 text-danger-fg ${className}`} aria-label="Block" data-testid="block-icon" />
 );
 export const LocationText: React.FC<{
   loc: { currentBlock: string | null; currentBay: string | null; currentRow: string | null; currentTier: string | null };
@@ -295,7 +295,7 @@ export const FeeLinesEditor: React.FC<{
                         onChange(selectedIds.filter((_, i) => i !== index));
                         if (withQty) onQuantitiesChange!(selectedIds.map((_, i) => qtyAt(i)).filter((_, i) => i !== index));
                       }}
-                      className="rounded p-1 text-ink-muted hover:bg-rose-50 hover:text-rose-600"
+                      className="rounded p-1 text-ink-muted hover:bg-danger-bg hover:text-danger-fg"
                       aria-label={`Xóa ${item.name}`}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -561,7 +561,7 @@ export const SlotPicker: React.FC<{
     onChange(next);
   };
   const btn = (active: boolean) =>
-    `min-h-[2.75rem] rounded-md border px-2 py-2 text-center font-mono text-sm font-bold ${active ? 'border-navy-900 bg-navy-900 text-white' : 'border-line-strong bg-white text-ink hover:border-blue-400 active:bg-navy-50'}`;
+    `min-h-[2.75rem] rounded-md border px-2 py-2 text-center font-mono text-sm font-bold ${active ? 'border-navy-900 bg-navy-900 text-white' : 'border-line-strong bg-white text-ink hover:border-navy-700 active:bg-navy-50'}`;
   const seg = (filled: boolean, active: boolean) =>
     `rounded px-1.5 py-0.5 font-mono font-black ${filled ? 'bg-navy-900 text-white' : active ? 'border border-dashed border-navy-900 text-navy-700' : 'text-ink-muted'}`;
   return (
@@ -580,7 +580,7 @@ export const SlotPicker: React.FC<{
             </button>
           </React.Fragment>
         ))}
-        {block && !step && <span className="ml-auto font-bold text-emerald-700">✓ Đủ vị trí</span>}
+        {block && !step && <span className="ml-auto font-bold text-success-fg">✓ Đủ vị trí</span>}
       </div>
 
       {/* Bước đang chọn */}
@@ -708,7 +708,7 @@ export const DateTimeField: React.FC<{
         placeholder={DATETIME_PLACEHOLDER}
         onChange={(e) => onChange(maskDateTimeInput(e.target.value))}
         aria-invalid={invalid}
-        className={`${inputCls} font-mono ${invalid ? 'border-red-500 focus:border-red-600 focus:ring-red-600' : ''}`}
+        className={`${inputCls} font-mono ${invalid ? 'border-danger-fg focus:border-danger-fg focus:ring-danger-fg' : ''}`}
       />
     </label>
   );
@@ -780,11 +780,11 @@ export const ExportExcelButton: React.FC<{
   return (
     <span className="inline-flex items-center gap-2">
       <button type="button" onClick={run} disabled={disabled || busy} aria-label="Xuất Excel" title="Xuất Excel theo bộ lọc"
-        className={iconOnly ? 'inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line-strong bg-white text-emerald-700 active:bg-canvas disabled:opacity-40' : secondaryBtn}>
-        <FileSpreadsheet className={iconOnly ? 'h-5 w-5' : 'h-4 w-4 text-emerald-700'} />
+        className={iconOnly ? 'inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line-strong bg-white text-success-fg active:bg-canvas disabled:opacity-40' : secondaryBtn}>
+        <FileSpreadsheet className={iconOnly ? 'h-5 w-5' : 'h-4 w-4 text-success-fg'} />
         {iconOnly ? null : busy ? 'Đang tạo file...' : 'Xuất Excel'}
       </button>
-      {err && <span className="text-[11px] text-red-700">{err}</span>}
+      {err && <span className="text-[11px] text-danger-fg">{err}</span>}
     </span>
   );
 };

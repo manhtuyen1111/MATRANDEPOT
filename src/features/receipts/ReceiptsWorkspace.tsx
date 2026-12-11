@@ -40,8 +40,8 @@ import { linkCls,
 
 const STATUS_STYLE: Record<PaymentTransactionStatus, string> = {
   PENDING: 'bg-amber-100 text-amber-800',
-  SUCCEEDED: 'bg-emerald-100 text-emerald-800',
-  FAILED: 'bg-rose-100 text-rose-800',
+  SUCCEEDED: 'bg-success-bg text-success-fg',
+  FAILED: 'bg-danger-bg text-danger-fg',
   CANCELLED: 'bg-navy-50 text-ink-muted',
 };
 
@@ -268,7 +268,7 @@ export const ReceiptsWorkspace: React.FC<{
             {!applied ? (
               <p className="p-8 text-center text-xs text-ink-muted">Chọn điều kiện và bấm Tra cứu để xem phiếu thu.</p>
             ) : queryError ? (
-              <p className="p-6 text-center text-xs text-red-700">{queryError}</p>
+              <p className="p-6 text-center text-xs text-danger-fg">{queryError}</p>
             ) : result && result.total === 0 ? (
               <p className="p-8 text-center text-xs text-ink-muted">Không có phiếu thu phù hợp.</p>
             ) : (
@@ -349,7 +349,7 @@ export const ReceiptsWorkspace: React.FC<{
                           <td className="px-2 py-2 text-[11px]">{t.createdBy}</td>
                           <td className="px-2 py-2"><span className={`whitespace-nowrap rounded px-1.5 py-0.5 text-[11px] font-semibold ${STATUS_STYLE[t.status]}`}>{PAYMENT_TX_STATUS_LABELS[t.status]}</span></td>
                           <td className="px-2 py-2">{r ? <InvoiceBadge status={receiptInvoiceStatus(state, r)} label={receiptInvoiceLabel(state, r)} /> : '—'}</td>
-                          <td className={`px-2 py-2 text-center font-bold ${(r?.printLog?.length || 0) > 1 ? "text-rose-700" : "text-ink-muted"}`}>{r ? r.printLog?.length || 0 : "—"}</td>
+                          <td className={`px-2 py-2 text-center font-bold ${(r?.printLog?.length || 0) > 1 ? "text-danger-fg" : "text-ink-muted"}`}>{r ? r.printLog?.length || 0 : "—"}</td>
                         </tr>
                         );
                       })}
@@ -380,7 +380,7 @@ export const ReceiptsWorkspace: React.FC<{
                   <span className="font-bold text-ink">Lịch sử in ({selected.receipt.printLog!.length} lần)</span>
                   <ul className="mt-1 space-y-0.5">
                     {selected.receipt.printLog!.map((p, i) => (
-                      <li key={i} className={i > 0 ? 'text-rose-700' : 'text-ink-muted'}>
+                      <li key={i} className={i > 0 ? 'text-danger-fg' : 'text-ink-muted'}>
                         Lần {i + 1}{i > 0 ? ' (in lại)' : ''}: {formatViTime(p.at)} • {p.by}
                       </li>
                     ))}
@@ -538,7 +538,7 @@ export const MasterUsagePanel: React.FC<{
         {tile('Tổng nạp', formatVnd(usage.master.totalAmount), 'border-line text-ink')}
         {tile('Số lượt đã dùng', `${usage.usedCount} lượt`, 'border-line-strong bg-navy-50 text-navy-900')}
         {tile('Đã trừ', formatVnd(usage.usedAmount), 'border-amber-200 bg-amber-50 text-amber-800')}
-        {tile('Còn lại', formatVnd(usage.remainingAmount), 'border-emerald-200 bg-emerald-50 text-emerald-800')}
+        {tile('Còn lại', formatVnd(usage.remainingAmount), 'border-success-fg/30 bg-success-bg text-success-fg')}
       </div>
       {usage.rows.length === 0 ? (
         <p className="text-ink-muted">{usage.master.status === 'PENDING_PAYMENT' ? 'Chưa thu tiền nạp — chưa dùng được để trừ.' : 'Chưa có lượt tác nghiệp nào trừ vào phiếu thu trả trước này.'}</p>
@@ -607,7 +607,7 @@ export const MasterUsagePanel: React.FC<{
 const INVOICE_STYLE: Record<InvoiceStatus, string> = {
   CHUA_XHD: 'bg-navy-50 text-ink-muted',
   YEU_CAU_XHD: 'bg-amber-100 text-amber-800',
-  DA_XHD: 'bg-emerald-100 text-emerald-800',
+  DA_XHD: 'bg-success-bg text-success-fg',
 };
 
 export const InvoiceBadge: React.FC<{ status: InvoiceStatus; label?: string }> = ({ status, label }) => (

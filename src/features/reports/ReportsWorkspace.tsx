@@ -233,7 +233,7 @@ const OperationReport: React.FC<Props> = ({ state: live, section, onOpenDossier,
         {!applied ? (
           <p className="p-8 text-center text-xs text-ink-muted">Nhập số container hoặc chọn khoảng thời gian, sau đó bấm Tra cứu.</p>
         ) : queryError ? (
-          <p className="p-6 text-center text-xs text-red-700">{queryError}</p>
+          <p className="p-6 text-center text-xs text-danger-fg">{queryError}</p>
         ) : paged.loading ? (
           <p className="p-8 text-center text-xs text-ink-muted">Đang tải…</p>
         ) : !result || result.total === 0 ? (
@@ -475,7 +475,7 @@ const RepairReport: React.FC<{ state: DepotState; onOpenDossier: (code: string) 
         {!applied ? (
           <p className="p-8 text-center text-xs text-ink-muted">Nhập số container hoặc chọn khoảng thời gian, sau đó bấm Tra cứu.</p>
         ) : queryError ? (
-          <p className="p-6 text-center text-xs text-red-700">{queryError}</p>
+          <p className="p-6 text-center text-xs text-danger-fg">{queryError}</p>
         ) : paged.loading ? (
           <p className="p-8 text-center text-xs text-ink-muted">Đang tải…</p>
         ) : !result || result.total === 0 ? (

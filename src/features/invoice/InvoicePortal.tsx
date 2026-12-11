@@ -106,7 +106,7 @@ export const InvoicePortal: React.FC<{ backend: PortalBackend }> = ({ backend })
           <div className="space-y-3 rounded-lg border border-navy-900 bg-white p-4 text-xs">
             <div className="flex items-center justify-between">
               <span className="font-mono text-sm font-black">{view.receiptNo}</span>
-              <span className={`rounded px-2 py-0.5 text-[11px] font-bold ${view.status === 'DA_XHD' ? 'bg-emerald-100 text-emerald-800' : view.status === 'YEU_CAU_XHD' ? 'bg-amber-100 text-amber-800' : 'bg-navy-50 text-ink'}`}>
+              <span className={`rounded px-2 py-0.5 text-[11px] font-bold ${view.status === 'DA_XHD' ? 'bg-success-bg text-success-fg' : view.status === 'YEU_CAU_XHD' ? 'bg-amber-100 text-amber-800' : 'bg-navy-50 text-ink'}`}>
                 {INVOICE_STATUS_LABELS[view.status]}
               </span>
             </div>
@@ -134,7 +134,7 @@ export const InvoicePortal: React.FC<{ backend: PortalBackend }> = ({ backend })
               <label className="block"><span className={labelCls}>Địa chỉ *</span><input value={form.address} onChange={set('address')} disabled={locked} className={inputCls} /></label>
               <label className="block"><span className={labelCls}>Ghi chú</span><textarea value={form.note} onChange={set('note')} disabled={locked} rows={2} className={inputCls} /></label>
               {locked ? (
-                <p className="rounded bg-emerald-50 p-2 text-center font-semibold text-emerald-800">Phiếu thu đã xuất hóa đơn — không sửa được thông tin.</p>
+                <p className="rounded bg-success-bg p-2 text-center font-semibold text-success-fg">Phiếu thu đã xuất hóa đơn — không sửa được thông tin.</p>
               ) : (
                 <button type="submit" disabled={busy} className={`${primaryBtn} w-full py-3`}>
                   <Send className="h-4 w-4" />
@@ -226,7 +226,7 @@ const PrepaidPortal: React.FC<{
           <div key={g.id} className={`space-y-1 rounded-md border p-2 ${editingId === g.id ? 'border-navy-900' : 'border-line'}`}>
             <div className="flex items-center justify-between">
               <span className="font-bold">Yêu cầu {i + 1}: {lots.length} lượt • {formatVnd(g.amount)}</span>
-              <span className={`rounded px-1.5 py-0.5 text-[11px] font-bold ${g.status === 'DA_XHD' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>{INVOICE_STATUS_LABELS[g.status]}</span>
+              <span className={`rounded px-1.5 py-0.5 text-[11px] font-bold ${g.status === 'DA_XHD' ? 'bg-success-bg text-success-fg' : 'bg-amber-100 text-amber-800'}`}>{INVOICE_STATUS_LABELS[g.status]}</span>
             </div>
             <p className="font-mono text-[11px] text-ink-muted">{lots.map((l) => l.dossierCode).join(', ')}</p>
             <p>{g.companyName} • MST {g.taxCode}{g.invoiceNo ? ` • HĐ ${g.invoiceNo}` : ''}</p>
@@ -237,7 +237,7 @@ const PrepaidPortal: React.FC<{
                   type="button"
                   disabled={busy}
                   onClick={() => void act(() => backend.cancelGroup(secret, g.id), 'Đã hủy yêu cầu — các lượt được chọn lại.', 'Không hủy được.')}
-                  className="font-semibold text-rose-700 underline"
+                  className="font-semibold text-danger-fg underline"
                 >
                   Hủy yêu cầu
                 </button>
@@ -249,7 +249,7 @@ const PrepaidPortal: React.FC<{
 
       {/* Chọn lượt + nhập thông tin */}
       {selectable.length === 0 ? (
-        <p className="rounded bg-emerald-50 p-2 text-center font-semibold text-emerald-800">Mọi lượt đã dùng đều đã có yêu cầu hóa đơn.</p>
+        <p className="rounded bg-success-bg p-2 text-center font-semibold text-success-fg">Mọi lượt đã dùng đều đã có yêu cầu hóa đơn.</p>
       ) : (
         <form onSubmit={submit} className="space-y-2">
           <p className="font-bold text-ink">{editingId ? 'Sửa yêu cầu' : 'Yêu cầu mới'} — chọn lượt *</p>

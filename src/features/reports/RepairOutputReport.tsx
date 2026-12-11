@@ -71,7 +71,7 @@ export const RepairOutputReport: React.FC<{ state: DepotState; onOpenDossier: (c
         {!applied ? (
           <p className="p-8 text-center text-xs text-ink-muted">Chọn khoảng thời gian, sau đó bấm Tra cứu.</p>
         ) : queryError ? (
-          <p className="p-6 text-center text-xs text-red-700">{queryError}</p>
+          <p className="p-6 text-center text-xs text-danger-fg">{queryError}</p>
         ) : !rows || rows.length === 0 ? (
           <p className="p-8 text-center text-xs text-ink-muted">Không có dữ liệu phù hợp.</p>
         ) : (

@@ -74,7 +74,7 @@ export const FeedbackReport: React.FC<{ state: DepotState; onUpdateState: (next:
         {!applied ? (
           <p className="p-8 text-center text-xs text-ink-muted">Chọn điều kiện và bấm Tra cứu để xem góp ý.</p>
         ) : queryError ? (
-          <p className="p-6 text-center text-xs text-red-700">{queryError}</p>
+          <p className="p-6 text-center text-xs text-danger-fg">{queryError}</p>
         ) : !result || result.total === 0 ? (
           <p className="p-8 text-center text-xs text-ink-muted">Không có góp ý phù hợp.</p>
         ) : (
