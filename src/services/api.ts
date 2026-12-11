@@ -18,6 +18,7 @@ import * as rp from './releasePhoto';
 import * as cdx from './cedexCatalog';
 import * as aems from './aemsQuotation';
 import * as opening from './openingStock';
+import * as cancel from './cancellation';
 import type { DepotState } from './depotStore';
 import { enqueue, isRemoteMode, mapId, realId, requestId, rpc, uploadDoorPhoto, uploadReleasePhotos, uploadRepairPhotos, uploadSurveyPhotos, type RemoteOp } from './remote/sync';
 import { callEdgeFunction } from './remote/edge';
@@ -486,4 +487,12 @@ export const importOpeningStock = wrap(opening.importOpeningStock, ([, rows]) =>
 });
 export const updateOpeningStockAge = wrap(opening.updateOpeningStockAge, ([, i]) => async (c) => {
   await rpc(c, 'update_opening_stock_age', { p_container_id: i.containerId, p_year: i.manufactureYear });
+});
+
+// DEC-229: HỦY lệnh Cấp vỏ / hồ sơ Hạ vỏ đã thanh toán + phiếu hoàn PHT- (migration 20261211000001)
+export const cancelReleaseOrder = wrap(cancel.cancelReleaseOrder, ([, i]) => async (c) => {
+  await rpc(c, 'cancel_release_order', { p_gate_out_id: realId(i.gateOutOrderId), p_reason: i.reason });
+});
+export const cancelGateIn = wrap(cancel.cancelGateIn, ([, i]) => async (c) => {
+  await rpc(c, 'cancel_gate_in', { p_gate_in_id: realId(i.gateInId), p_reason: i.reason });
 });

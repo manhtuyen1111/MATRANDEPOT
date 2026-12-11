@@ -9,7 +9,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type {
   ContainerRecord, FeeLineItem, FeedbackItem, GateInOrder, GateOutOrder, InvoiceGroup, K80InternalTicket, LocationHistoryItem,
-  MasterPrepaidReceipt, MasterReceiptDeduction, PaymentReceipt, PaymentTransaction, PaymentVoucher, ReleaseBooking,
+  MasterPrepaidReceipt, MasterReceiptDeduction, PaymentReceipt, PaymentTransaction, PaymentVoucher, RefundSlip, ReleaseBooking,
   ServiceWorkOrder, StaffUser, SwapReason, VesselList, VesselListItem,
 } from '../../types/depot';
 import { SWAP_REASON_LABELS } from '../../types/depot';
@@ -110,6 +110,7 @@ export interface RawData {
   containers: Row[]; gateIns: Row[]; gateOuts: Row[]; bookings: Row[]; prepaids: Row[]; vouchers: Row[]; txs: Row[]; receipts: Row[];
   deductions: Row[]; prints: Row[]; groups: Row[]; groupItems: Row[]; fees: Row[]; tickets: Row[]; works: Row[]; members: Row[];
   history: Row[]; lists: Row[]; items: Row[]; feedbacks: Row[];
+  refunds?: Row[]; // DEC-229: phiếu hoàn tiền PHT- (tải riêng — chưa db push thì rỗng)
 }
 
 // Ai làm phần thu tiền (Văn phòng / Quản lý / Kế toán / Admin). Vai trò khác không tải phiếu thu, giao dịch, phiếu trả trước;
@@ -136,7 +137,13 @@ async function fetchSnapshot(client: SupabaseClient, since: string, payments: bo
   return Object.fromEntries(RAW_KEYS.map((k) => [k, Array.isArray(d[k]) ? d[k] : []])) as unknown as RawData;
 }
 
+// DEC-229: + phiếu hoàn PHT- từ mốc 'since' (bảng refunds — migration 20261211000001; lỗi / chưa có bảng → rỗng)
 async function fetchRaw(client: SupabaseClient, since: string, until: string, payments = true, activeOnly = false): Promise<RawData> {
+  const raw = await fetchRawCore(client, since, until, payments, activeOnly);
+  if (payments) raw.refunds = await all((a, b) => client.from('refunds').select('*').gte('issued_at', since).range(a, b)).catch(() => []);
+  return raw;
+}
+async function fetchRawCore(client: SupabaseClient, since: string, until: string, payments = true, activeOnly = false): Promise<RawData> {
   if (activeOnly) {
     const snap = await fetchSnapshot(client, since, payments);
     if (snap) return snap;
@@ -436,6 +443,7 @@ function buildState(base: DepotState, raw: RawData): DepotState {
     method: r.method, paymentCategory: r.payment_category, voucherId: opt(r.voucher_id), voucherNo: opt(r.voucher_no),
     masterReceiptId: opt(r.prepaid_id), masterReceiptCode: opt(r.prepaid_code), dossierCode: opt(r.dossier_code), containerNo: opt(r.container_no),
     payerName: r.payer_name, providerTxRef: opt(r.provider_tx_ref), issuedAt: r.issued_at, issuedBy: r.issued_by_name,
+    refundNo: opt(r.refund_no), refundedAt: opt(r.refunded_at), // DEC-229
     printLog: (printsByReceipt.get(r.id) || []).sort((a, b) => a.printed_at.localeCompare(b.printed_at)).map((p) => ({ at: p.printed_at, by: p.printed_by_name })),
     invoiceSecret: r.invoice_secret, invoiceStatus: r.invoice_status,
     invoiceRequest: r.invoice_tax_code
@@ -516,7 +524,16 @@ function buildState(base: DepotState, raw: RawData): DepotState {
     paymentTransactions: txs.sort(desc('created_at')).map(mapTx),
     paymentReceipts: receipts.sort(desc('issued_at')).map(mapReceipt),
     masterReceipts: prepaids.sort(desc('created_at')).map(mapPrepaid),
-    receiptDeductions: deductions.sort(desc('performed_at')).map(mapDeduction),
+    // DEC-229: dòng trừ đã hoàn → thêm 1 dòng CỘNG LẠI (số âm) như Demo
+    receiptDeductions: [
+      ...deductions.filter((d) => d.reversed_at).map((d) => ({ ...mapDeduction(d), id: `${d.id}-rv`, deductedAmount: -num(d.amount), balanceBefore: num(d.reversed_balance_after) - num(d.amount), balanceAfter: num(d.reversed_balance_after), performedBy: d.reversed_by_name, performedAt: d.reversed_at })),
+      ...deductions.map(mapDeduction),
+    ].sort((a, b) => b.performedAt.localeCompare(a.performedAt)),
+    refunds: (raw.refunds || []).sort(desc('issued_at')).map((x): RefundSlip => ({
+      id: x.id, refundNo: x.refund_no, receiptId: opt(x.receipt_id), receiptNo: opt(x.receipt_no), voucherId: x.voucher_id, voucherNo: x.voucher_no,
+      dossierCode: x.dossier_code, containerNo: x.container_no, payerName: x.payer_name, amount: num(x.amount), method: opt(x.method), reason: x.reason,
+      issuedBy: x.issued_by_name, issuedAt: x.issued_at,
+    })),
     k80Tickets: tickets.sort(desc('issued_at')).map(mapTicket),
     workOrders: works.sort(desc('created_at')).map(mapWork),
     locationHistory: history.sort(desc('performed_at')).map(mapHistory),
@@ -623,13 +640,14 @@ export function createWorkingSync(client: SupabaseClient, me: StaffSession): Wor
     const gone = groupBy(deleted, 'table_name');
     SYNC_TABLES.forEach((t, i) => {
       const drop = new Set((gone.get(t.table) || []).map((d) => d.row_id));
-      r[t.key] = merge(drop.size ? r[t.key].filter((x) => !drop.has(x.id)) : r[t.key], changed[i]);
+      const cur = r[t.key] || [];
+      r[t.key] = merge(drop.size ? cur.filter((x) => !drop.has(x.id)) : cur, changed[i]);
     });
     for (const [i, c] of SYNC_CHILDREN.entries()) {
       const parents = new Set<string>([...childChanged[i].map((x) => x[c.parent]), ...(gone.get(c.table) || []).map((d) => d.row_id)]);
       if (!parents.size) continue;
       const fresh = await byIds(client, c.table, c.parent, Array.from(parents), c.select);
-      r[c.key] = [...r[c.key].filter((x) => !parents.has(x[c.parent])), ...fresh];
+      r[c.key] = [...(r[c.key] || []).filter((x) => !parents.has(x[c.parent])), ...fresh];
     }
     const refs = missingReleaseRefs(r);
     const [bk, ct] = await Promise.all([byIds(client, 'release_bookings', 'id', refs.bookings), byIds(client, 'containers', 'id', refs.containers)]);
