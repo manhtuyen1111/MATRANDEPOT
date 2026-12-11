@@ -1527,6 +1527,33 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-231 — Ngoại lệ: sửa sai hồ sơ đã GATE IN OK / đã lập lệnh; hủy không khôi phục (giải quyết OPEN-006)
+
+- Trạng thái: CONFIRMED (2026-12-11, người dùng).
+- **Sửa sai:** Văn phòng / Quản lý sửa được **Khách hàng, Số xe, SĐT lái xe, Số lệnh / chứng từ, Ghi chú** của hồ sơ Hạ vỏ đã GATE IN OK và lệnh Cấp vỏ đã lập; **bắt buộc lý do**, ghi nhật ký giá trị cũ → mới (hiện ở Hồ sơ container). **Không** sửa Số cont / Size / Type / Hãng tàu / số tiền — sai những ô này thì **hủy (DEC-229) rồi làm lại**.
+- **Hủy là cuối cùng:** hồ sơ / lệnh đã hủy **không khôi phục**, giữ nguyên lịch sử; cần lại thì tạo hồ sơ / lệnh mới (mã mới).
+- Xử lý trùng giữ quy tắc đã có (DEC-220 cont đang tồn bãi gộp hồ sơ; một cont chỉ 1 lượt đang trong bãi).
+
+### DEC-230 — Tài chính: báo cáo công nợ TTS + đối soát tiền theo ngày / nhân viên (giải quyết OPEN-005)
+
+- Trạng thái: CONFIRMED (2026-12-11, người dùng).
+- **Công nợ TTS:** app **chỉ báo cáo** — danh sách lượt TTS theo khách hàng / hãng tàu, lọc thời gian, có Excel (DEC-055). **Thu nợ xử lý ngoài app** (MISA); app không lập phiếu thu cho công nợ. Lượt TTS bị hủy (DEC-229) tự ra khỏi báo cáo.
+- **Đối soát cuối ngày / ca:** báo cáo theo **ngày + nhân viên thu**: tổng tiền mặt / chuyển khoản / trả trước đã dùng, trừ phiếu hoàn **PHT-**; có Excel. Dùng để nộp tiền, khớp sổ quỹ.
+- Biểu phí, thời điểm thu phí giữ các quyết định đã có (DEC-098 → DEC-130); hoàn tiền theo DEC-229.
+
+### DEC-229 — Hủy lệnh Cấp vỏ / hồ sơ Hạ vỏ đã thanh toán + phiếu hoàn tiền PHT- (giải quyết OPEN-008)
+
+- Trạng thái: CONFIRMED (2026-12-11, người dùng). Thay chặn cũ "hủy lệnh đã thanh toán cần quy trình hoàn tiền (OPEN-006)".
+- **Ai:** **Văn phòng / Quản lý tự hủy**, bắt buộc lý do (không cần duyệt).
+- **Khi nào:**
+  - **Lệnh Cấp vỏ:** từ khi lập lệnh đến **khi đã OUT nhưng chưa Trả chứng từ**. Cont đã lên xe → cont mang cờ chờ **Xe nâng hạ lại** (như `swapReturn` DEC-185, nhãn HỦY LỆNH); đã Trả chứng từ thì không hủy.
+  - **Hồ sơ Hạ vỏ:** chỉ khi đã GATE IN OK nhưng **Xe nâng chưa hạ** (cont còn ngoài cổng) → hồ sơ HỦY, cont ra khỏi hàng chờ. Đã hạ bãi thì không hủy.
+- **Tiền theo hình thức:**
+  - **TT (tiền mặt / chuyển khoản):** hoàn **toàn bộ** số đã thu; app lập **PHIẾU HOÀN TIỀN `PHT-YYMMDD-NNNN`** (cấp qua `codes.ts`, đánh số theo ngày) gắn với phiếu thu gốc; phiếu thu gốc ghi **ĐÃ HOÀN**. Văn phòng trả tiền cho khách ngoài app.
+  - **TTR (trả trước):** tự **cộng lại** lượt / số dư vào phiếu thu trả trước gốc, ghi nhật ký.
+  - **TTS (công nợ):** tự **hủy công nợ** của lệnh.
+- Phiếu đã hủy / đã hoàn không in lại, QR K80 đóng (`isTicketClosed`). Hồ sơ container ghi dòng HỦY + PHT-.
+
 ### DEC-228 — Giám định sau: nhãn CHỜ GIÁM ĐỊNH, tiếp tục giám định ngay màn chụp ảnh, đổi Size, không cần chờ hạ kệ
 
 - Trạng thái: CONFIRMED (2026-12-09, người dùng).
@@ -2258,17 +2285,17 @@ Quy ước trạng thái:
 - Mục tiêu: tự gửi CODECO gate-in / gate-out (Hạ vỏ, Cấp vỏ — kể cả Release for sale, Xuất tàu…) cho Maersk mỗi giờ, qua SFTP hoặc Gmail; màn theo dõi + cảnh báo.
 - Phân tích file mẫu + thiết kế đề xuất: `docs/EDI_MAERSK.md`. Cần trả lời Q-046 → Q-055 trước khi chốt DEC và viết code.
 
-### OPEN-008 — Hủy lệnh cấp đã thanh toán / hoàn tiền
+### OPEN-008 — Hủy lệnh cấp đã thanh toán / hoàn tiền (ĐÃ GIẢI QUYẾT — DEC-229)
 
 - Trạng thái: OPEN
 - Cần xác nhận: Quy trình hoàn tiền (TTTT), hoàn lại số dư Phiếu thu mẹ (TTT) hoặc hủy công nợ (TTS) khi hủy lệnh cấp hoặc hủy Hạ vỏ đã thanh toán.
 
-### OPEN-005 — Chính sách tài chính
+### OPEN-005 — Chính sách tài chính (ĐÃ GIẢI QUYẾT — DEC-230)
 
 - Trạng thái: OPEN
 - Cần xác nhận: Biểu phí, công nợ, thời điểm thu phí, hoàn tiền và đối soát cho từng dịch vụ.
 
-### OPEN-006 — Ngoại lệ nghiệp vụ
+### OPEN-006 — Ngoại lệ nghiệp vụ (ĐÃ GIẢI QUYẾT — DEC-231)
 
 - Trạng thái: OPEN
 - Cần xác nhận: Quy tắc hủy, sửa sai, từ chối, xử lý trùng và khôi phục sau lỗi.
