@@ -3605,3 +3605,36 @@ describe('DEC-231: Sửa sai hồ sơ Hạ vỏ đã GATE IN OK / lệnh Cấp v
     expect(() => correctReleaseOrderInfo(cx, { gateOutOrderId: o.id, truckNo: '1', reason: 'x' })).toThrow(/đã hủy/);
   });
 });
+
+describe('DEC-230: Báo cáo công nợ TTS + đối soát tiền', () => {
+  it('Công nợ: chỉ lượt TTS trong khoảng ngày, gộp theo khách; lượt TTS bị hủy (DEC-229) ra khỏi báo cáo', async () => {
+    const { debtReport, debtSheets, DEBT_COLUMNS } = await import('../src/services/finance');
+    const { cancelReleaseOrder } = await import('../src/services/cancellation');
+    const d = as(createDemoState(), 'usr-office');
+    const all = { dateFrom: '01/01/2000 00:00:00', dateTo: '31/12/2099 23:59:59' };
+    const r = debtReport(d, all);
+    const deferred = d.vouchers.filter((v) => v.status === 'DEFERRED');
+    expect(r.rows).toHaveLength(deferred.length);
+    expect(r.total).toBe(deferred.reduce((s, v) => s + v.amount, 0));
+    expect(r.byPayer.reduce((s, g) => s + g.count, 0)).toBe(r.rows.length);
+    expect(debtSheets(r)[0].columns).toEqual(DEBT_COLUMNS);
+    expect(debtReport(d, { dateFrom: '01/01/2000 00:00:00', dateTo: '02/01/2000 00:00:00' }).rows).toHaveLength(0);
+    const o = d.gateOutOrders.find((x) => x.status === 'PENDING_FORKLIFT' && d.vouchers.find((v) => v.id === x.voucherId)?.status === 'DEFERRED')!;
+    expect(debtReport(cancelReleaseOrder(d, { gateOutOrderId: o.id, reason: 'hủy' }), all).rows).toHaveLength(r.rows.length - 1);
+  });
+  it('Đối soát: tiền mặt / chuyển khoản theo phiếu thu, trừ phiếu hoàn PHT- → thực thu', async () => {
+    const { reconciliationReport, reconSheets } = await import('../src/services/finance');
+    const { cancelReleaseOrder } = await import('../src/services/cancellation');
+    const d = as(createDemoState(), 'usr-office');
+    const all = { dateFrom: '01/01/2000 00:00:00', dateTo: '31/12/2099 23:59:59' };
+    const before = reconciliationReport(d, all);
+    const sum = d.paymentReceipts.reduce((s, p) => s + p.amount, 0);
+    expect(before.total.cash + before.total.transfer).toBe(sum);
+    const o = d.gateOutOrders.find((x) => x.status === 'GATE_OUT_OK' && !x.documentsReturnedAt && d.vouchers.find((v) => v.id === x.voucherId)?.paymentCategory === 'TTTT')!;
+    const amount = d.vouchers.find((v) => v.id === o.voucherId)!.amount;
+    const after = reconciliationReport(cancelReleaseOrder(d, { gateOutOrderId: o.id, reason: 'hủy' }), all);
+    expect(after.total.refund).toBe(amount);
+    expect(after.total.net).toBe(before.total.net - amount);
+    expect(reconSheets(after)[0].rows.at(-1)?.[0]).toBe('TỔNG');
+  });
+});

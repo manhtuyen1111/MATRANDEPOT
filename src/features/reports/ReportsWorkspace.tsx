@@ -21,6 +21,7 @@ import { quickRange, fileStamp } from '../../services/datetime';
 import { VesselReport } from './VesselReport';
 import { RepairOutputReport } from './RepairOutputReport';
 import { CleaningReport, ForkliftReport, InspectionReport } from './DepartmentReports';
+import { DebtReportView, ReconReportView } from './FinanceReports';
 import { useReportState } from '../../components/useReportState';
 import { usePagedReport } from '../../components/usePagedReport';
 import { linkCls, DateRangeFilter, ExportExcelButton, Feedback, formatViTime, inputCls, labelCls, Pager, primaryBtn, SectionCard, usePageSize, CellText, CELL_MAX , ConditionBadge } from '../../components/shared';
@@ -31,7 +32,7 @@ import { CONTAINER_SEARCH_HINT } from '../../services/containerSearch';
 // DEC-179: báo cáo theo bộ phận (Giám định / Văn phòng / Vệ sinh / Xe nâng / Sửa chữa) + Tổng hợp
 export type ReportSection =
   | 'BC_GD_CHI_TIET' | 'BC_HA_VO' | 'BC_CAP_VO' | 'BC_NHAP_TAU' | 'BC_XUAT_TAU' | 'BC_VS_CHI_TIET' | 'BC_XN_CHI_TIET'
-  | 'BC_SUA_CHUA' | 'BC_SC_SAN_LUONG' | 'BC_TONG_HOP';
+  | 'BC_SUA_CHUA' | 'BC_SC_SAN_LUONG' | 'BC_TONG_HOP' | 'BC_CONG_NO' | 'BC_DOI_SOAT';
 
 interface Props {
   state: DepotState;
@@ -51,6 +52,8 @@ const TITLES: Record<ReportSection, string> = {
   BC_XUAT_TAU: 'Báo cáo Xuất tàu',
   BC_SUA_CHUA: 'Báo cáo Sửa chữa',
   BC_TONG_HOP: 'Báo cáo Tổng hợp',
+  BC_CONG_NO: 'Báo cáo Công nợ TTS',
+  BC_DOI_SOAT: 'Báo cáo Đối soát tiền',
 };
 
 const SECTION_FILE: Record<ReportSection, string> = {
@@ -64,6 +67,8 @@ const SECTION_FILE: Record<ReportSection, string> = {
   BC_XUAT_TAU: 'XUAT_TAU',
   BC_SUA_CHUA: 'SUA_CHUA',
   BC_TONG_HOP: 'TONG_HOP',
+  BC_CONG_NO: 'CONG_NO_TTS',
+  BC_DOI_SOAT: 'DOI_SOAT',
 };
 
 // Toàn bộ kết quả theo bộ lọc của báo cáo tác nghiệp → 1 sheet Excel (DEC-055), cùng cột với báo cáo Tổng hợp
@@ -108,6 +113,8 @@ export const DEPT_REPORTS: Record<ReportDept, { title: string; tabs: { section: 
       { section: 'BC_XUAT_TAU', label: 'XUẤT VỎ' }, // DEC-040: XUẤT VỎ = XUẤT TÀU
       { section: 'BC_NHAP_TAU', label: 'NHẬP VỎ' },
       { section: 'BC_TONG_HOP', label: 'TỔNG HỢP' },
+      { section: 'BC_CONG_NO', label: 'CÔNG NỢ TTS' }, // DEC-230
+      { section: 'BC_DOI_SOAT', label: 'ĐỐI SOÁT TIỀN' }, // DEC-230
     ],
   },
   BC_BP_VE_SINH: { title: 'Báo cáo Vệ sinh', tabs: [{ section: 'BC_VS_CHI_TIET', label: 'CHI TIẾT' }] },
@@ -157,6 +164,8 @@ export const ReportsWorkspace: React.FC<Props> = ({ state, section, onOpenDossie
   // DEC-179: Sửa chữa tách CHI TIẾT / SẢN LƯỢNG thành 2 mục menu; báo cáo bộ phận Giám định / Vệ sinh / Xe nâng
   if (section === 'BC_SUA_CHUA') return <RepairReport key={section} state={state} onOpenDossier={onOpenDossier} />;
   if (section === 'BC_SC_SAN_LUONG') return <RepairOutputReport key={section} state={state} onOpenDossier={onOpenDossier} />;
+  if (section === 'BC_CONG_NO') return <DebtReportView key={section} state={state} onOpenDossier={onOpenDossier} />; // DEC-230
+  if (section === 'BC_DOI_SOAT') return <ReconReportView key={section} state={state} />;
   if (section === 'BC_GD_CHI_TIET') return <InspectionReport key={section} state={state} onOpenDossier={onOpenDossier} />;
   if (section === 'BC_VS_CHI_TIET') return <CleaningReport key={section} state={state} onOpenDossier={onOpenDossier} />;
   if (section === 'BC_XN_CHI_TIET') return <ForkliftReport key={section} state={state} onOpenDossier={onOpenDossier} />;

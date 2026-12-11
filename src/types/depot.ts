@@ -72,6 +72,8 @@ export type WorkspaceMenuId =
   | 'BC_NHAP_TAU'
   | 'BC_XUAT_TAU'
   | 'BC_TONG_HOP'
+  | 'BC_CONG_NO' // DEC-230: tab Công nợ TTS (Báo cáo Văn phòng)
+  | 'BC_DOI_SOAT' // DEC-230: tab Đối soát tiền
   | 'DM_KHACH_HANG'
   | 'DM_HANG_TAU'
   | 'DM_VI_TRI'

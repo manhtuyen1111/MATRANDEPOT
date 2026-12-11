@@ -1717,3 +1717,15 @@ describe('DEC-231: hộp thoại Sửa sai hồ sơ', () => {
     expect(a).toMatch(/<button[^>]*disabled=""[^>]*data-testid="correct-info-save"/);
   });
 });
+
+describe('DEC-230: Báo cáo Văn phòng → Công nợ TTS / Đối soát tiền', () => {
+  it('2 tab có bộ lọc thời gian + nút Tra cứu; Văn phòng thấy, Giám định không', async () => {
+    const { DebtReportView, ReconReportView } = await import('../src/features/reports/FinanceReports');
+    const { canOpenMenu } = await import('../src/services/permissions');
+    const d = as(createInitialState(), 'usr-office');
+    expect(renderToString(<DebtReportView state={d} onOpenDossier={() => {}} />)).toContain('data-testid="debt-report"');
+    expect(renderToString(<ReconReportView state={d} />)).toContain('data-testid="recon-report"');
+    expect(canOpenMenu(d.currentUser, 'BC_CONG_NO')).toBe(true);
+    expect(canOpenMenu(as(d, 'usr-inspector').currentUser, 'BC_DOI_SOAT')).toBe(false);
+  });
+});

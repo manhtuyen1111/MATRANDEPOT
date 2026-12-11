@@ -84,6 +84,8 @@ export const MENU_ACCESS: Record<WorkspaceMenuId, AppRole[]> = {
   BC_SUA_CHUA: ['REPAIR_STAFF', ...OFFICE_BLOCK],
   BC_SC_SAN_LUONG: ['REPAIR_STAFF', ...OFFICE_BLOCK],
   BC_TONG_HOP: PERMISSIONS.REPORT_FINANCE, // DEC-180: tab trong Văn phòng
+  BC_CONG_NO: PERMISSIONS.REPORT_FINANCE, // DEC-230
+  BC_DOI_SOAT: PERMISSIONS.REPORT_FINANCE, // DEC-230
   // DEC-180: mục bộ phận trong menu Báo cáo — mở được khi xem được ít nhất 1 báo cáo con của bộ phận
   BC_BP_GIAM_DINH: ['INSPECTOR', ...OFFICE_BLOCK],
   BC_BP_VAN_PHONG: OFFICE_BLOCK,
