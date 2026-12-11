@@ -2,7 +2,21 @@
 
 > Agent cập nhật file này sau mỗi việc (skill `matran-docs-sync`). Bạn chỉ cần đọc mục A, B và F.
 
-**▶ ĐIỂM DỪNG 2026-12-11** (Claude Code): chốt **DEC-229 → DEC-232** (OPEN-005/006/008 đã giải quyết; EDI Q-048 → Q-055). **DEC-229 Hủy đã thanh toán + PHT- đã làm xong** (service + migration `20261211000001_cancel_refund` + pgTAP `0045` + giao diện Trả chứng từ). **Chờ người dùng:** `npx supabase migration up --db-url …56322…` + `test db` rồi `db push --remote`. Việc kế: DEC-231 sửa sai hồ sơ, DEC-230 báo cáo công nợ TTS + đối soát, DEC-232 EDI (chờ tài liệu Q-046 / Q-047 / RFF sale / SFTP). Tối ưu giao diện 5 tab + test chặn màu cũ xong.
+**▶ ĐIỂM DỪNG 2026-12-11 — BÀN GIAO PHIÊN SAU** (Claude Code)
+
+- **Trạng thái:** `develop` = GitHub (`657746f`), Vercel đã deploy. **Staging đủ migration đến `20261211000003`** (đã kiểm `migration list --linked`). pgTAP local 555 test đạt (người dùng chạy). `npm test` 388 đạt, build đạt.
+- **Đã xong hôm nay:**
+  - **DEC-229** Hủy lệnh Cấp vỏ / hồ sơ Hạ vỏ đã thanh toán + phiếu hoàn **PHT-** (`cancellation.ts`, `CancelPaidModal` ở Trả chứng từ, bảng `refunds`, migration 20261211000001 + 000002).
+  - **DEC-231** Sửa sai hồ sơ (`correction.ts`, nút ở Hồ sơ container, `CorrectInfoModal`, migration 20261211000003).
+  - **DEC-230** Báo cáo Văn phòng → tab **CÔNG NỢ TTS** + **ĐỐI SOÁT TIỀN** (`finance.ts`, `FinanceReports.tsx`, không migration).
+  - **DEC-232** EDI CODECO chạy thử: gate-in Nhập tàu, gate-in lại (`TRA_LAI`) khi hủy lệnh / đổi cont, bỏ tồn đầu kỳ + hồ sơ hủy, không tạo file rỗng, Văn phòng mở được. DAM / GRADE giữ theo file app cũ.
+  - Tối ưu giao diện 5 tab (màu token DEC-145), test chặn mọi màu Tailwind cũ, `noUnusedLocals`, `.gitattributes`.
+- **Việc tiếp theo (theo thứ tự):**
+  1. Người dùng thử trên staging: hủy lệnh đã thu TT → PHT- + nhãn ĐÃ HOÀN; sửa sai hồ sơ; 2 tab báo cáo mới.
+  2. **EDI gửi thật** — CHỜ người dùng gửi: Q-046 đặc tả ITG14, **Q-047 bảng mã ISO Maersk**, Q-050 chỗ ghi Sale code (file mẫu cấp sale), Q-053 thông số SFTP (người dùng tự nhập vào `supabase secrets`, không đưa agent). Khi có: Edge Function gửi mỗi giờ + lưu trạng thái đã gửi + đưa lượt nhập muộn vào file giờ kế tiếp (Q-055).
+  3. **Import tồn đầu kỳ thật** (DEC-227): người dùng nhập Danh mục thật → xuất Excel phần mềm cũ theo file mẫu 10 cột → import thử staging → đối chiếu.
+  4. Nhỏ, chưa làm: dòng riêng "HOÀN TIỀN PHT-" trong bảng LỊCH SỬ HỒ SƠ; số PHT- ở chế độ database hiện số tạm của app tới khi tải lại.
+- **Lưu ý môi trường:** Supabase local chạy ở cổng **56322** (Windows giữ 54322) → lệnh có `--db-url "postgresql://postgres:postgres@127.0.0.1:56322/postgres"`. Agent **bị chặn** chạy lệnh Supabase / psql — người dùng tự chạy `migration up` / `test db` / `db push --remote`. File `supabase/test-data/05_ma_cedex_tu_app_giam_dinh_msk.sql` là của người dùng (đang sửa dở) — không commit. Refactor: tách `depotOperations.ts` dần theo mảng khi sửa mảng đó (chưa tách lớn trước go-live).
 
 **▶ ĐIỂM DỪNG 2026-12-09 (2)** (Claude Code): staging **đã có đủ migration** đến `20261209000002` (db push "up to date"); pgTAP local 541 test — sửa 0016 (báo động nhầm tên bảng `staff_password_baseline`) + 0027 (theo DEC-228 đổi size). Giao diện: Báo giá khung mở rộng sang trái che cột Trạng thái (`DetailDrawer coverFrom`); Văn phòng Hạ vỏ hàng chờ rộng vừa nội dung, Hồ sơ chiếm phần còn lại; bảng AEMS tên Repair Code xuống dòng phụ. Đảo chuyển hiện cont tồn đầu kỳ chưa có vị trí; Báo cáo nhãn TỒN ĐẦU KỲ. Dọn code (noUnusedLocals), `.gitattributes`. Test 376 pass, build pass. Hướng refactor: tách `depotOperations.ts` dần theo mảng khi sửa mảng đó (không tách lớn trước khi chạy thật).
 
