@@ -279,7 +279,7 @@ const StaffListTab: React.FC<{ state: DepotState; onUpdateState: (next: DepotSta
                     <td className="px-3 py-2 font-mono">{usernameOf(u)}</td>
                     <td className="px-3 py-2">
                       {missing.length === 0 ? (
-                        <span className="inline-flex items-center gap-1 text-emerald-700"><CheckCircle2 className="h-3.5 w-3.5" />Đủ</span>
+                        <span className="inline-flex items-center gap-1 text-success-fg"><CheckCircle2 className="h-3.5 w-3.5" />Đủ</span>
                       ) : (
                         <span className="text-amber-700" title={`Chưa cập nhật: ${missing.join(', ')}`}>Thiếu {missing.length} mục</span>
                       )}

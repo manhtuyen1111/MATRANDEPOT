@@ -114,7 +114,7 @@ export function StandardCatalogTable<R extends StandardCatalogRow>({
                         {renderActions?.(r)}
                         <button type="button" onClick={() => start(r)} className="inline-flex items-center gap-1 rounded border border-line-strong bg-white px-2 py-0.5 text-[11px] font-bold text-ink hover:bg-canvas" aria-label={`Sửa ${r.symbol}`}><Pencil className="h-3 w-3" />Sửa</button>
                         {onDelete && (
-                          <button type="button" onClick={() => onDelete(r)} className="inline-flex items-center gap-1 rounded border border-rose-200 bg-rose-50 px-2 py-0.5 text-[11px] font-bold text-rose-700 hover:bg-rose-100" aria-label={`Xóa ${r.symbol}`}>
+                          <button type="button" onClick={() => onDelete(r)} className="inline-flex items-center gap-1 rounded border border-danger-fg/30 bg-danger-bg px-2 py-0.5 text-[11px] font-bold text-danger-fg hover:opacity-80" aria-label={`Xóa ${r.symbol}`}>
                             <Trash2 className="h-3 w-3" />{typeof deleteLabel === 'function' ? deleteLabel(r) : deleteLabel}
                           </button>
                         )}

@@ -11,11 +11,11 @@ import { CELL_MAX, CellText, Feedback, inputCls, labelCls, primaryBtn, secondary
 const TABLE_TOP = 15; // bảng dữ liệu lớn nhất
 
 const LEVEL_TEXT: Record<HealthLevel, string> = { ok: 'Tốt', warn: 'Cần chú ý', danger: 'Nguy hiểm', info: 'Thông tin' };
-const LEVEL_BAR: Record<HealthLevel, string> = { ok: 'bg-emerald-500', warn: 'bg-amber-500', danger: 'bg-danger-fg', info: 'bg-line-strong' };
+const LEVEL_BAR: Record<HealthLevel, string> = { ok: 'bg-success-bg0', warn: 'bg-amber-500', danger: 'bg-danger-fg', info: 'bg-line-strong' };
 
 const LevelIcon: React.FC<{ level: HealthLevel; className?: string }> = ({ level, className = 'h-4 w-4' }) =>
   level === 'ok' ? (
-    <CheckCircle2 className={`${className} text-emerald-600`} aria-label="Tốt" />
+    <CheckCircle2 className={`${className} text-success-fg`} aria-label="Tốt" />
   ) : level === 'warn' ? (
     <AlertTriangle className={`${className} text-amber-500`} aria-label="Cần chú ý" />
   ) : level === 'danger' ? (

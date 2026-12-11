@@ -274,7 +274,7 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
 
         <div className="flex items-center gap-2 text-xs">
           {isAdmin ? (
-            <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-100 px-3 py-1.5 font-bold text-emerald-800">
+            <span className="inline-flex items-center gap-1.5 rounded-lg bg-success-bg px-3 py-1.5 font-bold text-success-fg">
               <UserCheck className="h-4 w-4" />
               Quyền Admin: Đang mở khóa cấu hình
             </span>
@@ -297,15 +297,15 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
       </div>
 
       {errorMsg && (
-        <div className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs text-red-800">
-          <ShieldAlert className="h-4 w-4 shrink-0 text-red-600 mt-0.5" />
+        <div className="flex items-start gap-2.5 rounded-xl border border-danger-fg/30 bg-danger-bg p-3.5 text-xs text-danger-fg">
+          <ShieldAlert className="h-4 w-4 shrink-0 text-danger-fg mt-0.5" />
           <span className="font-semibold">{errorMsg}</span>
         </div>
       )}
 
       {successMsg && (
-        <div className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-900">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 mt-0.5" />
+        <div className="flex items-start gap-2.5 rounded-xl border border-success-fg/30 bg-success-bg p-3.5 text-xs text-success-fg">
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-success-fg mt-0.5" />
           <span className="font-semibold">{successMsg}</span>
         </div>
       )}
@@ -368,7 +368,7 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
               <span
                 className={`rounded px-1.5 py-0.5 text-[10px] font-black ${
                   active
-                    ? 'bg-blue-800 text-white'
+                    ? 'bg-navy-900 text-white'
                     : 'bg-navy-50 text-ink-muted'
                 }`}
               >
@@ -449,7 +449,7 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
               extraHeads={[{ label: 'Chính sách TTS' }]}
               renderExtra={(r) => (
                 <td className="px-3 py-2">
-                  <span className={`rounded px-2 py-0.5 text-[11px] font-bold ${r.allowTts ? 'bg-emerald-100 text-emerald-800' : 'bg-navy-50 text-ink-muted'}`}>{r.allowTts ? 'Được phép TTS' : 'Không TTS'}</span>
+                  <span className={`rounded px-2 py-0.5 text-[11px] font-bold ${r.allowTts ? 'bg-success-bg text-success-fg' : 'bg-navy-50 text-ink-muted'}`}>{r.allowTts ? 'Được phép TTS' : 'Không TTS'}</span>
                 </td>
               )}
               onDelete={(r) => { clearFeedback(); onUpdateState(deletePartnerCatalogItem(state, r.id)); }}
@@ -633,7 +633,7 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
                             setErrorMsg(err instanceof Error ? err.message : 'Lỗi xóa Vị trí');
                           }
                         }}
-                        className="inline-flex items-center gap-1 rounded border border-rose-200 bg-rose-50 px-2 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-40"
+                        className="inline-flex items-center gap-1 rounded border border-danger-fg/30 bg-danger-bg px-2 py-1 text-[11px] font-bold text-danger-fg hover:opacity-80 disabled:opacity-40"
                       >
                         <Trash2 className="h-3 w-3" />
                         Xóa
@@ -721,7 +721,7 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
               renderExtra={(r) => (
                 <>
                   <td className="px-3 py-2">
-                    <span className={`rounded px-2 py-0.5 text-[11px] font-bold ${r.allowTts ? 'bg-emerald-100 text-emerald-800' : 'bg-navy-50 text-ink-muted'}`}>{r.allowTts ? 'Được phép TTS' : 'Không TTS'}</span>
+                    <span className={`rounded px-2 py-0.5 text-[11px] font-bold ${r.allowTts ? 'bg-success-bg text-success-fg' : 'bg-navy-50 text-ink-muted'}`}>{r.allowTts ? 'Được phép TTS' : 'Không TTS'}</span>
                   </td>
                   <td className="px-3 py-2 text-center">
                     {/* DEC-166: hãng ưu tiên — Giám định Hạ vỏ chọn sẵn; chỉ 1 hãng */}
@@ -929,7 +929,7 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
               )}
 
               {tariffCategory === 'THU_GOM_RAC' && (
-                <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 p-2.5">
+                <div className="rounded-lg border border-success-fg/30 bg-success-bg p-2.5">
                   <label className="mb-1 block font-bold text-ink">
                     Áp dụng theo SIZE (Tùy chọn)
                   </label>
@@ -979,7 +979,7 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
                   value={tariffAmount}
                   onChange={(e) => setTariffAmount(Number(e.target.value))}
                   disabled={!isAdmin}
-                  className="w-full rounded-lg border border-line-strong px-3 py-2 font-mono text-sm font-black text-emerald-700 disabled:bg-navy-50"
+                  className="w-full rounded-lg border border-line-strong px-3 py-2 font-mono text-sm font-black text-success-fg disabled:bg-navy-50"
                   required
                 />
               </div>
@@ -1053,7 +1053,7 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
                               cat === 'NANG_HA'
                                 ? 'bg-navy-50 text-navy-900'
                                 : cat === 'THU_GOM_RAC'
-                                ? 'bg-emerald-100 text-emerald-800'
+                                ? 'bg-success-bg text-success-fg'
                                 : 'bg-navy-50 text-ink'
                             }`}
                           >
@@ -1081,7 +1081,7 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
                         <td className="px-3.5 py-2.5 font-semibold text-ink">
                           {item.name}
                         </td>
-                        <td className="px-3.5 py-2.5 text-right font-mono font-bold text-emerald-700">
+                        <td className="px-3.5 py-2.5 text-right font-mono font-bold text-success-fg">
                           {formatVnd(item.defaultAmountInclVat)}
                         </td>
                         <td className="px-3.5 py-2.5 text-right">
@@ -1094,7 +1094,7 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
                                 deleteDepotFeeCatalogItem(state, item.id)
                               );
                             }}
-                            className="inline-flex items-center gap-1 rounded border border-rose-200 bg-rose-50 px-2 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-40"
+                            className="inline-flex items-center gap-1 rounded border border-danger-fg/30 bg-danger-bg px-2 py-1 text-[11px] font-bold text-danger-fg hover:opacity-80 disabled:opacity-40"
                           >
                             <Trash2 className="h-3 w-3" />
                           </button>

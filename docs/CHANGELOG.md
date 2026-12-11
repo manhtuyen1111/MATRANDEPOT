@@ -5,6 +5,7 @@ Ghi lại những thay đổi quan trọng của tài liệu, thiết kế, data
 ## [0.5.0-dev] — 2026-10-27 (nhánh `agent/claude/p4-database`)
 
 ### Added
+- 2026-12-11: Tối ưu nhóm **Danh mục chung** — 19 chỗ màu cũ (nút Xóa đỏ, nhãn Được phép TTS, ô báo lỗi / thành công, tab đang chọn xanh dương, Đang dùng, thanh sức khỏe Database) đổi sang token chuẩn (DEC-145); Import tồn đầu kỳ hiển thị trạng thái qua `conditionLabel`.
 - 2026-12-11: Tối ưu tab **Giám định → Hạ vỏ** — 9 chỗ màu cũ ở ô báo lỗi / thành công / xóa hồ sơ / cảnh báo + 6 chỗ ở form `InspectionFields` (nút AV / DAMAGE, ô chọn lỗi hư hỏng, AGE — dùng chung với Nhập tàu) đổi sang token chuẩn (DEC-145). Không đổi chức năng.
 - 2026-12-11: Tối ưu tab **Hồ sơ container** — ô Vị trí hiện tại hiển thị icon định vị (`LocationText`, DEC-136) thay chữ BLOCK-; 13 chỗ màu cũ (emerald / rose / slate) đổi sang token chuẩn (`success-*`, `danger-*`, `white/70`) theo DEC-145.
 - 2026-12-09 (10): Báo giá AEMS — ô **Damage Code** chỉ hiện mã (BR, CU…), định nghĩa tiếng Anh ở dòng phụ **ngay dưới ô Damage**; tên **Repair Code** hiện đủ ở dòng phụ **ngay dưới ô Repair** (các ô khác không có dòng phụ); ô **Mode** gọn như các ô thông tin (chọn mã, tên Mode chữ nhỏ bên dưới).

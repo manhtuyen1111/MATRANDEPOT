@@ -3,6 +3,7 @@ import { FileUp, Upload } from 'lucide-react';
 import { importOpeningStock } from '../../services/api';
 import type { DepotState } from '../../services/depotStore';
 import { formatDateTime } from '../../services/datetime';
+import { conditionLabel } from '../../types/depot';
 import { OPENING_STOCK_COLUMNS, readOpeningStockExcel, type OpeningStockPreview } from '../../services/openingStock';
 import { CellText, CELL_MAX, ExportExcelButton, primaryBtn, secondaryBtn } from '../../components/shared';
 
@@ -89,7 +90,7 @@ export const OpeningStockImport: React.FC<{ state: DepotState; onUpdateState: (n
                   {preview.rows.slice(0, 100).map((r) => (
                     <tr key={r.line} className="border-t border-line">
                       <td className="px-3">{r.line}</td><td className="px-3 font-bold">{r.containerNo}</td><td className="px-3">{r.size}</td><td className="px-3">{r.type}</td>
-                      <td className="px-3">{r.shippingLineCode}</td><td className="px-3">{formatDateTime(r.gateInAt)}</td><td className="px-3">{r.conditionClass}</td>
+                      <td className="px-3">{r.shippingLineCode}</td><td className="px-3">{formatDateTime(r.gateInAt)}</td><td className="px-3">{conditionLabel(r.conditionClass)}</td>
                       <td className="px-3">{r.manufactureYear ?? ''}</td><td className="px-3">{r.stuffingClass ?? ''}</td>
                       <td className="px-3"><CellText text={r.bookingNo || ''} max={CELL_MAX.SHORT} /></td><td className="px-3"><CellText text={r.inspectionNote || ''} max={CELL_MAX.MEDIUM} /></td>
                     </tr>

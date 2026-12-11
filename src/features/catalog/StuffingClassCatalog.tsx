@@ -87,7 +87,7 @@ export const StuffingClassCatalog: React.FC<{ state: DepotState; onUpdateState: 
           renderExtra={(r) => (
             <>
               <td className="px-3 py-2 font-bold">{r.shippingLineCode}</td>
-              <td className="px-3 py-2">{r.inactive ? <span>Ngừng dùng</span> : <span className="font-bold text-emerald-700">Đang dùng</span>}</td>
+              <td className="px-3 py-2">{r.inactive ? <span>Ngừng dùng</span> : <span className="font-bold text-success-fg">Đang dùng</span>}</td>
             </>
           )}
           renderActions={(r) => (
