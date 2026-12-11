@@ -192,6 +192,7 @@ Gom sự kiện PENDING của giờ trước (theo giờ thực tế, gate-in tr
 | Q-053 | Kênh gửi: SFTP (máy chủ, cổng, thư mục, đăng nhập mật khẩu hay khóa) hay Gmail (gửi tới đâu, tiêu đề, đính kèm); Maersk có trả xác nhận / báo lỗi không |
 | Q-054 | Ai xem / gửi lại EDI: Admin hay cả Văn phòng |
 | Q-055 | Lượt nhập muộn (VD hạ 03:50, 04:10 mới nhập): đưa vào file giờ nào; Maersk có chấp nhận gửi trễ / trùng không |
+**Trả lời 2026-12-11 (DEC-232):** Q-048 GRADE = mã Phân loại, DAM+1+2 = AV / DAM+1+6 = DAMAGE ✅ · Q-049 không gửi file rỗng ✅ · Q-050 Nhập tàu gate-in, Xuất tàu + Cấp sale gate-out ✅ (còn chờ: RFF cho Sale code) · Q-051 DTM gate-in = giờ GATE IN OK ✅ · Q-052 đã gửi out rồi đổi cont / hủy lệnh → gửi gate-in lại ✅ · Q-053 SFTP ✅ (chờ thông số, người dùng tự nhập vào secrets) · Q-054 Admin + Văn phòng xem / gửi lại ✅ · Q-055 nhập muộn → file kế tiếp, giữ giờ thật ✅. **Còn chờ tài liệu:** Q-046 đặc tả ITG14, Q-047 bảng mã ISO của Maersk.
 
 ## 10. API Maersk (người dùng gửi 2026-10-30) — có thay được EDI không?
 

@@ -1527,6 +1527,19 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-232 — EDI CODECO Maersk: trả lời Q-048 → Q-055 (OPEN-009 — một phần)
+
+- Trạng thái: CONFIRMED (2026-12-11, người dùng). Chi tiết `docs/EDI_MAERSK.md` mục 9.
+- **Loại tin (Q-050):** Hạ vỏ + **Nhập tàu → gate-in**; Cấp vỏ + **Xuất tàu** + **Cấp sale → gate-out**.
+- **Giờ DTM gate-in (Q-051):** giờ **Văn phòng GATE IN OK**. Gate-out giữ giờ Xe nâng cấp / xuất từng cont (DEC-197).
+- **GRADE (Q-048):** = **mã Phân loại** Giám định chọn (theo Danh mục Phân loại của hãng). **DAM (Q-048):** `DAM+1+2` = **AV**, `DAM+1+6` = **DAMAGE**.
+- **File rỗng (Q-049):** giờ không có cont thì **không tạo / không gửi** file.
+- **Nhập muộn (Q-055):** đưa vào **file giờ kế tiếp** chưa gửi, DTM giữ **giờ thật**; mỗi lượt chỉ gửi 1 lần.
+- **Đổi container / hủy lệnh sau khi đã gửi gate-out (Q-052):** gửi **gate-in lại** cho cont đó (cont quay về bãi) — không dùng tin hủy.
+- **Quyền (Q-054):** **Admin + Văn phòng** đều xem và gửi lại.
+- **Kênh (Q-053):** **SFTP**. Máy chủ / cổng / thư mục / tài khoản do người dùng nhập vào cấu hình máy chủ (Edge Function + `supabase secrets`) — **không** vào code / database / agent.
+- **Còn chờ tài liệu:** Q-046 (đặc tả ITG14 CODECO của Maersk), **Q-047 (bảng mã ISO size/type của Maersk — người dùng gửi)**, Q-050 phần `RFF` cho Cấp sale (Sale code ghi ở đoạn nào), thông số SFTP (Q-053). Chưa có các mục này thì EDI vẫn **chạy thử, chưa gửi**.
+
 ### DEC-231 — Ngoại lệ: sửa sai hồ sơ đã GATE IN OK / đã lập lệnh; hủy không khôi phục (giải quyết OPEN-006)
 
 - Trạng thái: CONFIRMED (2026-12-11, người dùng).
