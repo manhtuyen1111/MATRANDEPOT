@@ -25,6 +25,7 @@ import {
   STAFF_GENDER_LABELS,
   StaffGender,
   SWAP_REASON_LABELS,
+  RETURN_REASON_LABELS,
   SwapReason,
   CONDITION_DEFERRED,
 } from '../types/depot';
@@ -729,10 +730,10 @@ function placeSwapReturn(
         id: newId('loc'),
         masterDossierCode: container.masterDossierCode,
         containerNo: container.containerNo,
-        fromLocation: `Đổi container (${swap.gateOutCode})`,
+        fromLocation: `${swap.reason === 'CANCEL' ? 'Hủy lệnh' : 'Đổi container'} (${swap.gateOutCode})`, // DEC-229
         toLocation: toLabel,
         actionType: 'SWAP_RETURN',
-        reason: reason.trim() || SWAP_REASON_LABELS[swap.reason],
+        reason: reason.trim() || RETURN_REASON_LABELS[swap.reason],
         performedBy: state.currentUser.fullName,
         performedAt: now,
       },
@@ -1388,7 +1389,7 @@ export function releaseAllocatedContainer(
   const voucher = state.vouchers.find((v) => v.id === order.voucherId);
   if (isVoucherSettled(voucher)) {
     throw new Error(
-      `Hồ sơ ${order.gateOutCode} đã ghi nhận thanh toán (${paymentLabelOf(voucher!)}). Hủy lệnh cần quy trình hoàn tiền / điều chỉnh công nợ chưa được xác nhận (OPEN-006).`
+      `Hồ sơ ${order.gateOutCode} đã ghi nhận thanh toán (${paymentLabelOf(voucher!)}). Dùng HỦY LỆNH ĐÃ THANH TOÁN (hoàn tiền PHT- / cộng lại trả trước / hủy công nợ — DEC-229).`
     );
   }
   let next = state;

@@ -493,7 +493,7 @@ export interface ContainerRecord {
   yardEvents?: ContainerYardEvent[]; // DEC-221: mọi cập nhật khi cont trong bãi — Hồ sơ container theo dòng thời gian
   vesselExportItemId?: string; // Đang nằm trong danh sách XUẤT TÀU (DEC-069)
   // DEC-185: ĐỔI CONTAINER khi chờ trả chứng từ cấp vỏ — chờ Xe nâng hạ lại (xóa khi hạ xong)
-  swapReturn?: { gateOutCode: string; reason: SwapReason; note?: string; toContainerNo: string; requestedBy: string; requestedAt: string };
+  swapReturn?: { gateOutCode: string; reason: ReturnReason; note?: string; toContainerNo: string; requestedBy: string; requestedAt: string };
   isoCode?: string; // DEC-195: mã ISO 6346 riêng của cont (VD lấy từ Maersk eEIR); trống = theo Danh mục Size + Type
   releaseDamage?: boolean; // DEC-185: nhãn PHÁT SINH CẤP VỎ — hư hỏng phát hiện khi cấp vỏ (giữ cho cả lượt lưu bãi)
   openingStock?: boolean; // DEC-227: cont TỒN ĐẦU KỲ (import) — AGE được trống, sửa ở Tồn vỏ
@@ -626,6 +626,24 @@ export const RECEIPT_OPERATION_LABELS: Record<ReceiptOperation, string> = {
   KHAC: 'KHÁC',
 };
 
+// DEC-229: PHIẾU HOÀN TIỀN khi hủy lệnh / hồ sơ đã thu TT (tiền mặt / chuyển khoản) — hoàn toàn bộ, Văn phòng trả tiền ngoài app
+export interface RefundSlip {
+  id: string;
+  refundNo: string; // PHT-YYMMDD-NNNN (codes.ts)
+  receiptId?: string;
+  receiptNo?: string;
+  voucherId: string;
+  voucherNo: string;
+  dossierCode: string; // HV- / CV-
+  containerNo: string;
+  payerName: string;
+  amount: number;
+  method?: DirectPaymentMethod;
+  reason: string;
+  issuedBy: string;
+  issuedAt: string;
+}
+
 export interface PaymentReceipt {
   id: string;
   receiptNo: string; // PT-TT-YYMMDD-NNNN / PT-TTR-YYMMDD-NNNN (DEC-098); dữ liệu cũ PT-YYYY-NNNNNN
@@ -646,6 +664,8 @@ export interface PaymentReceipt {
   issuedAt: string;
   issuedBy: string;
   printLog?: { at: string; by: string }[]; // DEC-063: mỗi lần in phiếu thu
+  refundNo?: string; // DEC-229: ĐÃ HOÀN — mã phiếu hoàn PHT-
+  refundedAt?: string;
   // DEC-111: xuất hóa đơn — mã bảo mật 12 ký tự in trên phiếu; khách dùng để gửi yêu cầu
   invoiceSecret?: string;
   invoiceStatus?: InvoiceStatus;
@@ -780,10 +800,13 @@ export const RELEASE_PURPOSE_LABELS: Record<ReleasePurpose, string> = { CUSTOMER
 
 // DEC-185: ĐỔI CONTAINER (Văn phòng, khi cont đã cấp ra, chưa trả chứng từ) — giữ mã CV-, chứng từ, phiếu thu
 export type SwapReason = 'KEN_VO' | 'DAMAGE';
+// DEC-229: HỦY LỆNH cấp vỏ khi cont đã lên xe → Xe nâng hạ lại (dùng chung cờ swapReturn)
+export type ReturnReason = SwapReason | 'CANCEL';
 export const SWAP_REASON_LABELS: Record<SwapReason, string> = {
   KEN_VO: 'Khách kén vỏ, yêu cầu đổi cont khác',
   DAMAGE: 'Container phát sinh hư hỏng, không đủ điều kiện cấp khách',
 };
+export const RETURN_REASON_LABELS: Record<ReturnReason, string> = { ...SWAP_REASON_LABELS, CANCEL: 'Hủy lệnh cấp vỏ' }; // DEC-229
 export interface GateOutSwap {
   fromContainerId: string;
   fromContainerNo: string;

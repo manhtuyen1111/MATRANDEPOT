@@ -3,6 +3,7 @@ import { ensureInvoiceFields } from './invoice';
 import {
   AppRole,
   AuditLogEntry,
+  RefundSlip,
   FeedbackItem,
   ContainerRecord,
   ContainerSize,
@@ -62,6 +63,7 @@ export interface DepotState {
   vouchers: PaymentVoucher[];
   paymentTransactions: PaymentTransaction[];
   paymentReceipts: PaymentReceipt[];
+  refunds?: RefundSlip[]; // DEC-229: phiếu hoàn tiền PHT-
   gateInOrders: GateInOrder[];
   workOrders: ServiceWorkOrder[];
   bookings: ReleaseBooking[];
@@ -871,6 +873,7 @@ export function normalizeDepotState(input: Partial<DepotState>): DepotState {
     vouchers,
     paymentTransactions: raw.paymentTransactions || [],
     paymentReceipts: ensureInvoiceFields(raw.paymentReceipts || []), // DEC-111
+    refunds: raw.refunds || [],
     repairTeams: raw.repairTeams || base.repairTeams,
     repairGrades: raw.repairGrades || base.repairGrades,
     cedexCodes: raw.cedexCodes || [],

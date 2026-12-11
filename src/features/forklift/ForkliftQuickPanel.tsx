@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine, CheckCircle2, Search, Ship, Wrench, X } from 'lucide-react';
 import type { DepotState } from '../../services/depotStore';
 import type { ContainerRecord } from '../../types/depot';
-import { conditionLabel, SWAP_REASON_LABELS } from '../../types/depot';
+import { conditionLabel, RETURN_REASON_LABELS } from '../../types/depot';
 import { executeGateOut, shiftContainer, updateContainerLocation } from '../../services/api';
 import { swapPlacementBlocker } from '../../services/depotOperations';
 import { pendingRepairPlacement, REPAIR_PLACE_NOTE } from '../../services/repairPlacement';
@@ -121,7 +121,7 @@ export const ForkliftQuickPanel: React.FC<{
             <div className="text-right"><span className="block text-[10px] uppercase text-white/70">Vị trí</span><b className="font-mono text-amber-300">{c.currentBlock ? <LocationText loc={c} /> : 'Ngoài cổng'}</b></div>
           </div>
           {c.forkliftShiftTask === 'HA_KE_GIAM_DINH' && sel.action === 'HA' && <p className="mt-2 rounded bg-amber-400 px-2 py-1 text-center text-sm font-black text-ink">HẠ KỆ GIÁM ĐỊNH — không hạ về bay</p>}
-          {c.swapReturn && sel.action === 'HA' && <p className="mt-2 rounded bg-amber-400 px-2 py-1 text-center text-xs font-black text-ink">ĐỔI CONTAINER — {SWAP_REASON_LABELS[c.swapReturn.reason]}</p>}
+          {c.swapReturn && sel.action === 'HA' && <p className="mt-2 rounded bg-amber-400 px-2 py-1 text-center text-xs font-black text-ink">ĐỔI CONTAINER — {RETURN_REASON_LABELS[c.swapReturn.reason]}</p>}
           {swapWait && <p className="mt-2 rounded bg-danger-fg px-2 py-1 text-center text-xs font-black">ĐỔI CONT — {swapWait}</p>}
           {c.officeNote?.trim() && <p className="mt-2 rounded bg-amber-50 px-2 py-1 text-xs uppercase text-danger-fg">Ghi chú: {c.officeNote}</p>}
           {sel.action === 'CAP' && <p className="mt-2 text-xs text-white/70">Xe <b className="text-white">{c.allocatedTruckNo || '-'}</b>{c.allocatedDriverPhone ? ` · ${c.allocatedDriverPhone}` : ''}</p>}

@@ -3514,3 +3514,63 @@ describe('DEC-227: Báo cáo Hạ vỏ gắn nhãn TỒN ĐẦU KỲ', () => {
     expect(sheet.rows[0][sheet.columns.indexOf('TRẠNG THÁI HỒ SƠ')]).toBe('TỒN ĐẦU KỲ');
   });
 });
+
+describe('DEC-229: Hủy lệnh Cấp vỏ / hồ sơ Hạ vỏ đã thanh toán + phiếu hoàn PHT-', () => {
+  const load = async () => ({ ...(await import('../src/services/cancellation')), d: as(createDemoState(), 'usr-office') });
+  const voucherOf = (s: DepotState, id?: string) => s.vouchers.find((v) => v.id === id)!;
+
+  it('Cấp vỏ TT đã OUT chưa trả chứng từ → PHT- hoàn toàn bộ, phiếu thu ĐÃ HOÀN, cont chờ Xe nâng hạ lại', async () => {
+    const { cancelReleaseOrder, d } = await load();
+    const o = d.gateOutOrders.find((x) => x.status === 'GATE_OUT_OK' && !x.documentsReturnedAt && voucherOf(d, x.voucherId).paymentCategory === 'TTTT')!;
+    const v = voucherOf(d, o.voucherId);
+    const s = cancelReleaseOrder(d, { gateOutOrderId: o.id, reason: 'Khách hủy chuyến' });
+    expect(s.gateOutOrders.find((x) => x.id === o.id)).toMatchObject({ status: 'CANCELLED', cancelReason: 'Khách hủy chuyến' });
+    expect(voucherOf(s, o.voucherId).status).toBe('REFUNDED');
+    const slip = s.refunds![0];
+    expect(slip.refundNo).toMatch(/^PHT-\d{6}-\d{4}$/);
+    expect(slip).toMatchObject({ amount: v.amount, dossierCode: o.gateOutCode, containerNo: o.containerNo });
+    expect(s.paymentReceipts.find((r) => r.voucherId === v.id)?.refundNo).toBe(slip.refundNo);
+    const c = s.containers.find((x) => x.containerNo === o.containerNo && x.masterDossierCode === o.masterDossierCode)!;
+    expect(c).toMatchObject({ status: 'WAITING_PLACEMENT', outDossierCode: undefined });
+    expect(c.swapReturn?.reason).toBe('CANCEL');
+    expect(() => cancelReleaseOrder(s, { gateOutOrderId: o.id, reason: 'x' })).toThrow(/đã hủy/);
+  });
+
+  it('Cấp vỏ TTS chưa nâng → hủy công nợ, cont về TRONG BÃI; TTR → cộng lại phiếu trả trước', async () => {
+    const { cancelReleaseOrder, d } = await load();
+    const o = d.gateOutOrders.find((x) => x.status === 'PENDING_FORKLIFT' && voucherOf(d, x.voucherId).status === 'DEFERRED')!;
+    const s = cancelReleaseOrder(d, { gateOutOrderId: o.id, reason: 'Hãng đổi booking' });
+    expect(voucherOf(s, o.voucherId).status).toBe('CANCELLED');
+    expect(s.containers.find((x) => x.containerNo === o.containerNo && x.status !== 'GATED_OUT')?.status).toBe('IN_YARD');
+    expect(s.refunds || []).toHaveLength(0);
+    // TTR: gắn chứng từ vào phiếu trả trước đang có số dư (dựng dữ liệu thử)
+    const m = d.masterReceipts.find((x) => x.status === 'ACTIVE')!;
+    const ttr = { ...d, vouchers: d.vouchers.map((x) => (x.id === o.voucherId ? { ...x, status: 'CONFIRMED' as const, paymentCategory: 'TTT' as const, masterReceiptCode: m.receiptCode } : x)) };
+    const t = cancelReleaseOrder(ttr, { gateOutOrderId: o.id, reason: 'Hãng đổi booking' });
+    const v = voucherOf(t, o.voucherId);
+    expect(v.status).toBe('REFUNDED');
+    expect(t.masterReceipts.find((x) => x.id === m.id)!.remainingAmount).toBe(m.remainingAmount + v.amount);
+    expect(t.receiptDeductions[0]).toMatchObject({ voucherNo: v.voucherNo, deductedAmount: -v.amount });
+  });
+
+  it('Từ chối: thiếu lý do, sai quyền, đã trả chứng từ', async () => {
+    const { cancelReleaseOrder, d } = await load();
+    const o = d.gateOutOrders.find((x) => x.status === 'GATE_OUT_OK' && !x.documentsReturnedAt)!;
+    expect(() => cancelReleaseOrder(d, { gateOutOrderId: o.id, reason: ' ' })).toThrow(/lý do/);
+    expect(() => cancelReleaseOrder(as(d, 'usr-forklift'), { gateOutOrderId: o.id, reason: 'x' })).toThrow();
+    const done = { ...d, gateOutOrders: d.gateOutOrders.map((x) => (x.id === o.id ? { ...x, documentsReturnedAt: new Date().toISOString() } : x)) };
+    expect(() => cancelReleaseOrder(done, { gateOutOrderId: o.id, reason: 'x' })).toThrow(/trả chứng từ/);
+  });
+
+  it('Hạ vỏ đã GATE IN OK chưa hạ bãi → hủy + PHT-, cont ra khỏi hàng chờ; đã hạ bãi → chặn', async () => {
+    const { cancelGateIn, canCancelGateIn, d } = await load();
+    const waiting = d.gateInOrders.find((o) => canCancelGateIn(d, o) && voucherOf(d, o.voucherId)?.paymentCategory === 'TTTT')!;
+    const s = cancelGateIn(d, { gateInId: waiting.id, reason: 'Khách hạ nhầm depot' });
+    expect(s.gateInOrders.find((o) => o.id === waiting.id)).toMatchObject({ status: 'CANCELLED', cancelReason: 'Khách hạ nhầm depot' });
+    expect(s.refunds![0]).toMatchObject({ dossierCode: waiting.masterDossierCode, containerNo: waiting.containerNo });
+    expect(s.containers.some((c) => c.masterDossierCode === waiting.masterDossierCode && c.status !== 'GATED_OUT')).toBe(false);
+    const placed = d.gateInOrders.find((o) => o.status === 'GATE_IN_OK' && d.containers.some((c) => c.masterDossierCode === o.masterDossierCode && c.status === 'IN_YARD'))!;
+    expect(() => cancelGateIn(d, { gateInId: placed.id, reason: 'x' })).toThrow(/đã được Xe nâng hạ bãi/);
+    expect(() => cancelGateIn(as(d, 'usr-inspector'), { gateInId: waiting.id, reason: 'x' })).toThrow();
+  });
+});

@@ -9,6 +9,7 @@ import type { DepotState } from './depotStore';
 //                    (dữ liệu cũ PT-YYYY-NNNNNN giữ nguyên)
 //   Phiếu thu trước: KHÔNG còn PTT- — dùng PT-TTR-YYMMDD-NNNN cấp ngay khi tạo (DEC-124); PTT- chỉ còn ở dữ liệu cũ
 //   Góp ý          : GY-YYMMDD-NNN (DEC-120)
+//   Phiếu hoàn tiền: PHT-YYMMDD-NNNN (DEC-229)
 //   Chứng từ       : KHÔNG cấp mã riêng — số chứng từ = mã hồ sơ tác nghiệp (HV- / CV-) (DEC-119)
 // Mã cũ (IN-/HS-, OUT-/GO-, PTM-) được đổi khi nạp dữ liệu: renameLegacyCodes
 // Chế độ Demo: bộ đếm nằm trong state và chỉ an toàn trong một phiên trình duyệt.
@@ -17,7 +18,7 @@ import type { DepotState } from './depotStore';
 
 // DEC-098: phiếu thu theo hình thức + ngày — PT-TT-YYMMDD-NNNN (TT trực tiếp), PT-TTR-YYMMDD-NNNN (nạp quỹ thu trước).
 // Dãy PT (PT-YYYY-NNNNNN) giữ cho dữ liệu cũ, không cấp mới.
-export type CodeSeries = 'HV' | 'CV' | 'NT' | 'XT' | 'PT' | 'PT-TT' | 'PT-TTR' | 'PTT' | 'GY';
+export type CodeSeries = 'HV' | 'CV' | 'NT' | 'XT' | 'PT' | 'PT-TT' | 'PT-TTR' | 'PTT' | 'GY' | 'PHT';
 
 const SERIES_FORMAT: Record<CodeSeries, { period: 'day' | 'year'; digits: number }> = {
   HV: { period: 'day', digits: 3 },
@@ -29,6 +30,7 @@ const SERIES_FORMAT: Record<CodeSeries, { period: 'day' | 'year'; digits: number
   'PT-TTR': { period: 'day', digits: 4 },
   PTT: { period: 'year', digits: 3 },
   GY: { period: 'day', digits: 3 }, // DEC-120: góp ý
+  PHT: { period: 'day', digits: 4 }, // DEC-229: phiếu hoàn tiền
 };
 
 function periodKey(series: CodeSeries, at: Date): string {
@@ -56,6 +58,8 @@ function existingCodes(state: DepotState, series: CodeSeries): string[] {
       return [...(state.paymentReceipts || []).map((r) => r.receiptNo), ...state.masterReceipts.map((m) => m.receiptCode)];
     case 'PTT':
       return state.masterReceipts.map((r) => r.receiptCode);
+    case 'PHT':
+      return (state.refunds || []).map((r) => r.refundNo);
     case 'GY':
       return (state.feedbacks || []).map((f) => f.code);
   }

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ScanField } from '../../components/Qr';
 import { completeCleaningTask, completeRepairTask, executeGateOut, updateContainerLocation } from '../../services/api';
 import { Camera, CheckCircle2, ChevronDown, ChevronUp, MapPin, QrCode, Search, X } from 'lucide-react';
-import { ContainerRecord, SWAP_REASON_LABELS } from '../../types/depot';
+import { ContainerRecord, RETURN_REASON_LABELS } from '../../types/depot';
 import { conditionLabel } from '../../types/depot';
 import { DepotState } from '../../services/depotStore';
 import { REPAIR_PHOTO_MAX, REPAIR_PHOTO_MIN, swapPlacementBlocker } from '../../services/depotOperations';
@@ -321,7 +321,7 @@ export const FieldQueueWorkspaces: React.FC<Props> = ({ mode, state, onUpdateSta
               {mode === 'XN_CHO_HA_VO' && scanned.swapReturn && (
                 <div className={`rounded px-2 py-1.5 text-center text-base font-black ${scanned.swapReturn.reason === 'DAMAGE' ? 'bg-danger-fg text-white' : 'bg-amber-400 text-ink'}`} data-testid="swap-return">
                   ĐỔI CONTAINER — {scanned.swapReturn.reason === 'DAMAGE' ? 'HẠ KHU SỬA CHỮA' : 'HẠ LẠI, CHỌN VỊ TRÍ MỚI'}
-                  <span className="block text-xs font-semibold">{SWAP_REASON_LABELS[scanned.swapReturn.reason]}{scanned.swapReturn.note ? ` — ${scanned.swapReturn.note}` : ''}</span>
+                  <span className="block text-xs font-semibold">{RETURN_REASON_LABELS[scanned.swapReturn.reason]}{scanned.swapReturn.note ? ` — ${scanned.swapReturn.note}` : ''}</span>
                 </div>
               )}
             </div>
