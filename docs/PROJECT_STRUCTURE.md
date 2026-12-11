@@ -150,6 +150,7 @@ src/
     ├── cedexCatalog.ts        Danh mục CODE CEDEX + mã sửa chữa, đọc / xuất Excel (DEC-206)
     ├── openingStock.ts        Import tồn vỏ đầu kỳ — đọc Excel, kiểm tra, ghi tất cả hoặc không, sửa AGE (DEC-227)
     ├── cancellation.ts        Hủy lệnh Cấp vỏ / hồ sơ Hạ vỏ đã thanh toán + phiếu hoàn PHT- (DEC-229)
+    ├── correction.ts          Sửa sai hồ sơ Hạ vỏ / lệnh Cấp vỏ (DEC-231)
     ├── aemsQuotation.ts       Báo giá AEMS: dòng tạo sẵn từ Giám định, lưu, trạng thái duyệt hãng, chặn chưa Approved (DEC-207)
     ├── stuffing.ts · yardStatus.ts · containerSearch.ts · photo.ts · datetime.ts · driverRoute.ts · dossierHistory.ts
     ├── permissions.ts         Ma trận quyền + MENU_ACCESS (nguồn duy nhất)

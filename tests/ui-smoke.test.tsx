@@ -1702,3 +1702,18 @@ describe('DEC-229: hộp thoại Hủy đã thanh toán', () => {
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*data-testid="cancel-paid-confirm"/);
   });
 });
+
+describe('DEC-231: hộp thoại Sửa sai hồ sơ', () => {
+  it('Hạ vỏ có ô Số lệnh; Cấp vỏ không; nút LƯU khóa khi chưa có lý do', async () => {
+    const { CorrectInfoModal } = await import('../src/components/CorrectInfoModal');
+    const { createDemoState } = await import('../src/services/demoData');
+    const d = as(createDemoState(), 'usr-office');
+    const gi = d.gateInOrders.find((o) => o.status === 'GATE_IN_OK')!;
+    const go = d.gateOutOrders.find((o) => o.status !== 'CANCELLED')!;
+    const a = renderToString(<CorrectInfoModal state={d} target={{ kind: 'GATE_IN', id: gi.id }} onClose={() => {}} onDone={() => {}} />).replace(/<!-- -->/g, '');
+    const b = renderToString(<CorrectInfoModal state={d} target={{ kind: 'GATE_OUT', id: go.id }} onClose={() => {}} onDone={() => {}} />).replace(/<!-- -->/g, '');
+    expect(a).toContain('Số lệnh / chứng từ');
+    expect(b).not.toContain('Số lệnh / chứng từ');
+    expect(a).toMatch(/<button[^>]*disabled=""[^>]*data-testid="correct-info-save"/);
+  });
+});

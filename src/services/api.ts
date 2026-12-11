@@ -19,6 +19,7 @@ import * as cdx from './cedexCatalog';
 import * as aems from './aemsQuotation';
 import * as opening from './openingStock';
 import * as cancel from './cancellation';
+import * as fix from './correction';
 import type { DepotState } from './depotStore';
 import { enqueue, isRemoteMode, mapId, realId, requestId, rpc, uploadDoorPhoto, uploadReleasePhotos, uploadRepairPhotos, uploadSurveyPhotos, type RemoteOp } from './remote/sync';
 import { callEdgeFunction } from './remote/edge';
@@ -495,4 +496,14 @@ export const cancelReleaseOrder = wrap(cancel.cancelReleaseOrder, ([, i]) => asy
 });
 export const cancelGateIn = wrap(cancel.cancelGateIn, ([, i]) => async (c) => {
   await rpc(c, 'cancel_gate_in', { p_gate_in_id: realId(i.gateInId), p_reason: i.reason });
+});
+
+// DEC-231: SỬA SAI hồ sơ Hạ vỏ / lệnh Cấp vỏ (migration 20261211000003) — undefined = giữ nguyên
+export const correctGateInInfo = wrap(fix.correctGateInInfo, ([, i]) => async (c) => {
+  await rpc(c, 'correct_gate_in_info', {
+    p_gate_in_id: realId(i.gateInId), p_customer: i.customerRep ?? null, p_truck_no: i.truckNo ?? null, p_driver_phone: i.driverPhone ?? null, p_order_doc_no: i.orderDocNo ?? null, p_reason: i.reason,
+  });
+});
+export const correctReleaseOrderInfo = wrap(fix.correctReleaseOrderInfo, ([, i]) => async (c) => {
+  await rpc(c, 'correct_release_order_info', { p_gate_out_id: realId(i.gateOutOrderId), p_receiver: i.receiverRep ?? null, p_truck_no: i.truckNo ?? null, p_driver_phone: i.driverPhone ?? null, p_reason: i.reason });
 });

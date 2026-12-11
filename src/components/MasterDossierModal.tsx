@@ -1,4 +1,6 @@
 import React from 'react';
+import { CorrectInfoModal } from './CorrectInfoModal';
+import { can } from '../services/permissions';
 import { CheckCircle2, Clock, Eye, EyeOff, FileDown, FileText, Printer, ReceiptText, X } from 'lucide-react';
 import { ContainerStatus, K80InternalTicket, VesselList, VesselListItem } from '../types/depot';
 import { DepotState } from '../services/depotStore';
@@ -190,6 +192,7 @@ export const HistoryTable: React.FC<{ history: DossierHistory; onOpenReceipt?: (
 export const MasterDossierModal: React.FC<Props> = ({ masterDossierCode, state, onClose, onOpenK80Ticket, onOpenReceipt, onUpdateState }) => {
   // HỒ SƠ CONTAINER khổ A4 (DEC-161): toàn bộ hồ sơ tới thời điểm in — mở cửa sổ xem, trong đó IN / XUẤT PDF
   const [viewDossier, setViewDossier] = React.useState(false);
+  const [correct, setCorrect] = React.useState<{ kind: 'GATE_IN' | 'GATE_OUT'; id: string } | null>(null); // DEC-231
   const closeDossierView = React.useCallback(() => setViewDossier(false), []);
   // Esc để đóng hồ sơ (DEC-080)
   React.useEffect(() => {
@@ -305,6 +308,13 @@ export const MasterDossierModal: React.FC<Props> = ({ masterDossierCode, state, 
         {renderContent(false)}
 
         <footer className="sticky bottom-0 flex flex-wrap items-center justify-end gap-2 border-t border-line bg-white px-5 py-3">
+          {/* DEC-231: sửa sai thông tin (Văn phòng / Quản lý) */}
+          {onUpdateState && gateIn?.status === 'GATE_IN_OK' && can(state.currentUser, 'GATE_IN_OFFICE') && (
+            <button type="button" onClick={() => setCorrect({ kind: 'GATE_IN', id: gateIn.id })} className="inline-flex items-center gap-1.5 rounded-md border border-line-strong px-3 py-2 text-xs font-semibold text-ink hover:bg-canvas" data-testid="dossier-correct-gate-in">SỬA HỒ SƠ HẠ VỎ</button>
+          )}
+          {onUpdateState && activeOut && can(state.currentUser, 'RELEASE_ORDER') && (
+            <button type="button" onClick={() => setCorrect({ kind: 'GATE_OUT', id: activeOut.id })} className="inline-flex items-center gap-1.5 rounded-md border border-line-strong px-3 py-2 text-xs font-semibold text-ink hover:bg-canvas" data-testid="dossier-correct-gate-out">SỬA LỆNH CẤP VỎ</button>
+          )}
           <button
             type="button"
             onClick={() => setViewDossier(true)}
@@ -314,6 +324,9 @@ export const MasterDossierModal: React.FC<Props> = ({ masterDossierCode, state, 
             HỒ SƠ CONTAINER
           </button>
         </footer>
+        {correct && onUpdateState && (
+          <CorrectInfoModal state={state} target={correct as { kind: 'GATE_IN'; id: string } | { kind: 'GATE_OUT'; id: string }} onClose={() => setCorrect(null)} onDone={(next) => { onUpdateState(next); setCorrect(null); }} />
+        )}
         {/* HỒ SƠ CONTAINER A4: mở ra xem → trong cửa sổ chọn IN hoặc XUẤT PDF */}
         {viewDossier && (
           <PrintPreviewModal

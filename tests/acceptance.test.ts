@@ -3574,3 +3574,34 @@ describe('DEC-229: Hủy lệnh Cấp vỏ / hồ sơ Hạ vỏ đã thanh toán
     expect(() => cancelGateIn(as(d, 'usr-inspector'), { gateInId: waiting.id, reason: 'x' })).toThrow();
   });
 });
+
+describe('DEC-231: Sửa sai hồ sơ Hạ vỏ đã GATE IN OK / lệnh Cấp vỏ', () => {
+  it('Hạ vỏ: sửa khách / số xe / SĐT / số lệnh → hồ sơ + cont + K80 đổi theo, nhật ký cũ → mới; từ chối thiếu lý do / không đổi / sai quyền', async () => {
+    const { correctGateInInfo } = await import('../src/services/correction');
+    const d = as(createDemoState(), 'usr-office');
+    const o = d.gateInOrders.find((x) => x.status === 'GATE_IN_OK' && d.containers.some((c) => c.masterDossierCode === x.masterDossierCode && c.status === 'IN_YARD'))!;
+    const s = correctGateInInfo(d, { gateInId: o.id, customerRep: 'KHÁCH SỬA', truckNo: '51c-99999', driverPhone: '0901 234 567', orderDocNo: 'LENH-2', reason: 'Gõ nhầm' });
+    expect(s.gateInOrders.find((x) => x.id === o.id)).toMatchObject({ customerRep: 'KHÁCH SỬA', truckNo: '51C-99999', driverPhone: '0901234567', orderDocNo: 'LENH-2' });
+    const c = s.containers.find((x) => x.masterDossierCode === o.masterDossierCode && x.status !== 'GATED_OUT')!;
+    expect(c).toMatchObject({ customerRep: 'KHÁCH SỬA', truckNo: '51C-99999' });
+    expect(c.yardEvents?.at(-1)?.detail).toMatch(/Khách hàng: .* → KHÁCH SỬA.*Lý do: Gõ nhầm/);
+    expect(s.auditLogs[0].actionCode).toBe('GATE_IN_CORRECTED');
+    expect(() => correctGateInInfo(d, { gateInId: o.id, truckNo: 'X', reason: ' ' })).toThrow(/lý do/);
+    expect(() => correctGateInInfo(s, { gateInId: o.id, customerRep: 'KHÁCH SỬA', reason: 'x' })).toThrow(/Không có thông tin/);
+    expect(() => correctGateInInfo(d, { gateInId: o.id, driverPhone: '12', reason: 'x' })).toThrow();
+    expect(() => correctGateInInfo(as(d, 'usr-forklift'), { gateInId: o.id, truckNo: 'X', reason: 'x' })).toThrow();
+  });
+  it('Cấp vỏ: sửa khách nhận / số xe / SĐT → lệnh + K80 + cont phân bổ đổi theo; lệnh đã hủy bị chặn', async () => {
+    const { correctReleaseOrderInfo } = await import('../src/services/correction');
+    const { cancelReleaseOrder } = await import('../src/services/cancellation');
+    const d = as(createDemoState(), 'usr-office');
+    const o = d.gateOutOrders.find((x) => x.status === 'PENDING_FORKLIFT')!;
+    const s = correctReleaseOrderInfo(d, { gateOutOrderId: o.id, receiverRep: 'KH NHẬN MỚI', truckNo: '29h-12345', reason: 'Đổi xe' });
+    expect(s.gateOutOrders.find((x) => x.id === o.id)).toMatchObject({ receiverRep: 'KH NHẬN MỚI', truckNo: '29H-12345' });
+    expect(s.containers.find((c) => c.outDossierCode === o.gateOutCode)?.allocatedTruckNo).toBe('29H-12345');
+    expect(s.k80Tickets.filter((t) => t.outDossierCode === o.gateOutCode).every((t) => t.truckNo === '29H-12345')).toBe(true);
+    expect(() => correctReleaseOrderInfo(d, { gateOutOrderId: o.id, truckNo: ' ', reason: 'x' })).toThrow(/Số xe/);
+    const cx = cancelReleaseOrder(d, { gateOutOrderId: o.id, reason: 'hủy' });
+    expect(() => correctReleaseOrderInfo(cx, { gateOutOrderId: o.id, truckNo: '1', reason: 'x' })).toThrow(/đã hủy/);
+  });
+});
