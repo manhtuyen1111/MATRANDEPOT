@@ -281,27 +281,27 @@ export const FieldQueueWorkspaces: React.FC<Props> = ({ mode, state, onUpdateSta
           {(mode === 'XN_CHO_HA_VO' || mode === 'XN_CHO_CAP_VO') && (
             <div className="space-y-2 rounded-lg bg-navy-900 p-3 text-white" data-testid="forklift-focus">
               <div>
-                <span className="block text-[10px] font-semibold uppercase text-slate-300">Số container</span>
+                <span className="block text-[10px] font-semibold uppercase text-white/70">Số container</span>
                 <span className="block break-all font-mono text-2xl font-black leading-tight tracking-wide">
                   {scanned.containerNo}
-                  {scanned.isOnHold && <span className="ml-2 align-middle text-xs font-bold text-rose-300">ĐANG KHÓA</span>}
+                  {scanned.isOnHold && <span className="ml-2 align-middle text-xs font-bold text-danger-bg">ĐANG KHÓA</span>}
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-2 border-t border-white/20 pt-2">
                 <div>
-                  <span className="block text-[10px] font-semibold uppercase text-slate-300">Size / Type</span>
+                  <span className="block text-[10px] font-semibold uppercase text-white/70">Size / Type</span>
                   <span className="font-mono text-lg font-black">{scanned.size} / {scanned.type}</span>
                 </div>
                 {mode === 'XN_CHO_HA_VO' ? (
                   <div className="text-right">
-                    <span className="block text-[10px] font-semibold uppercase text-slate-300">Trạng thái / Đóng hàng</span>
-                    <span className={`font-mono text-lg font-black ${scanned.conditionClass === 'DAMAGE' ? 'text-rose-300' : 'text-emerald-300'}`}>
+                    <span className="block text-[10px] font-semibold uppercase text-white/70">Trạng thái / Đóng hàng</span>
+                    <span className={`font-mono text-lg font-black ${scanned.conditionClass === 'DAMAGE' ? 'text-danger-bg' : 'text-success-bg'}`}>
                       {conditionLabel(scanned.conditionClass)} / {scanned.stuffingClass}
                     </span>
                   </div>
                 ) : (
                   <div className="text-right">
-                    <span className="block text-[10px] font-semibold uppercase text-slate-300">Vị trí hiện tại</span>
+                    <span className="block text-[10px] font-semibold uppercase text-white/70">Vị trí hiện tại</span>
                     <LocationText loc={scanned} className="font-mono text-lg font-black text-amber-300" iconClassName="h-5 w-5" />
                   </div>
                 )}

@@ -28,14 +28,14 @@ const ITEM_STATUS: Record<VesselMode, Record<string, { label: string; cls: strin
   NHAP_TAU: {
     PENDING: { label: 'Chờ xe về', cls: 'bg-navy-50 text-ink' },
     INSPECTED: { label: 'Đã giám định — chờ hạ', cls: 'bg-amber-100 text-amber-800' },
-    DONE: { label: 'Đã hạ bãi', cls: 'bg-emerald-100 text-emerald-800' },
-    SKIPPED: { label: 'Không kịp', cls: 'bg-rose-100 text-rose-700' }, // DEC-131
+    DONE: { label: 'Đã hạ bãi', cls: 'bg-success-bg text-success-fg' },
+    SKIPPED: { label: 'Không kịp', cls: 'bg-danger-bg text-danger-fg' }, // DEC-131
   },
   XUAT_TAU: {
     PENDING: { label: 'Chờ xuất', cls: 'bg-navy-50 text-ink' },
     INSPECTED: { label: '-', cls: '' },
-    DONE: { label: 'Đã xuất tàu', cls: 'bg-emerald-100 text-emerald-800' },
-    SKIPPED: { label: 'Không kịp', cls: 'bg-rose-100 text-rose-700' }, // DEC-131
+    DONE: { label: 'Đã xuất tàu', cls: 'bg-success-bg text-success-fg' },
+    SKIPPED: { label: 'Không kịp', cls: 'bg-danger-bg text-danger-fg' }, // DEC-131
   },
 };
 
@@ -305,7 +305,7 @@ const ImportPaste: React.FC<{ state: DepotState; text: string; onChange: (t: str
       <div className="rounded-md border border-line p-2">
         <p className="mb-1 text-[11px] font-bold uppercase text-ink-muted">Xem trước: {parsed.rows.length} container</p>
         {parsed.errors.length > 0 && (
-          <ul className="mb-2 space-y-0.5 rounded bg-rose-50 p-2 text-[11px] text-rose-800">
+          <ul className="mb-2 space-y-0.5 rounded bg-danger-bg p-2 text-[11px] text-danger-fg">
             {parsed.errors.map((er) => <li key={er}>{er}</li>)}
           </ul>
         )}
@@ -416,7 +416,7 @@ export const ExportPicker: React.FC<{ state: DepotState; picked: Set<string>; on
         </p>
       )}
       {bulkList.length > 0 && notFound.length > 0 && (
-        <p className="rounded-md bg-rose-50 px-3 py-2 text-[11px] text-rose-800">
+        <p className="rounded-md bg-danger-bg px-3 py-2 text-[11px] text-danger-fg">
           Không có trong tồn vỏ ({notFound.length}): <span className="font-mono">{notFound.join(', ')}</span>
         </p>
       )}
@@ -467,7 +467,7 @@ export const ExportPicker: React.FC<{ state: DepotState; picked: Set<string>; on
                     <td className="px-2 py-1.5">{c.stuffingClass || '-'}</td>
                     <td className="px-2 py-1.5 text-right font-mono">{storageDays(c.gateInAt)}</td>
                     <td className="px-2 py-1.5 font-mono"><LocationText loc={c} /></td>
-                    <td className="px-2 py-1.5 text-[11px]">{blocker ? <span className="font-semibold text-rose-700">{blocker}</span> : <span className="uppercase text-danger-fg"><CellText text={c.officeNote || ''} max={CELL_MAX.MEDIUM} /></span>}</td>
+                    <td className="px-2 py-1.5 text-[11px]">{blocker ? <span className="font-semibold text-danger-fg">{blocker}</span> : <span className="uppercase text-danger-fg"><CellText text={c.officeNote || ''} max={CELL_MAX.MEDIUM} /></span>}</td>
                   </tr>
                 );
               })
@@ -572,7 +572,7 @@ export const ListDetail: React.FC<{
             {canManage && <>
             <button type="button" onClick={() => openPanel('EDIT')} className={secondaryBtn}><Pencil className="h-3.5 w-3.5" />Sửa thông tin</button>
             <button type="button" onClick={() => openPanel('ADD')} className={secondaryBtn}><Plus className="h-3.5 w-3.5" />Thêm cont</button>
-            <button type="button" onClick={() => openPanel('DELETE')} className={`${secondaryBtn} text-rose-700`}><Trash2 className="h-3.5 w-3.5" />Xóa danh sách</button>
+            <button type="button" onClick={() => openPanel('DELETE')} className={`${secondaryBtn} text-danger-fg`}><Trash2 className="h-3.5 w-3.5" />Xóa danh sách</button>
             {/* DEC-131: duyệt được cả khi chưa đủ — bắt buộc lý do, cont không kịp bị gạch */}
             <button type="button" onClick={() => (complete ? run(() => approveVesselList(state, { listId: list.id, mode }), `Đã duyệt ${VESSEL_MODE_LABELS[mode]} thành công tàu ${list.vesselName}.`) : openPanel('APPROVE'))} disabled={list.status === 'APPROVED' || p.total === 0} className={primaryBtn}>
               <CheckCircle2 className="h-4 w-4" />
@@ -586,7 +586,7 @@ export const ListDetail: React.FC<{
       <div className="space-y-3 text-xs">
         <p className="text-[11px] text-ink-muted">
           Xe: <span className="font-semibold">{list.truckNos.join(', ')}</span> • lập bởi {list.createdBy}, {formatDateTime(list.createdAt)}
-          {list.status === 'APPROVED' && <> • <span className="font-bold text-emerald-700">duyệt bởi {list.approvedBy}, {formatDateTime(list.approvedAt)}</span></>}
+          {list.status === 'APPROVED' && <> • <span className="font-bold text-success-fg">duyệt bởi {list.approvedBy}, {formatDateTime(list.approvedAt)}</span></>}
           {list.approveNote && <> • <span className="font-bold text-amber-800">Duyệt chưa đủ — lý do: {list.approveNote}</span></>}
         </p>
         <VesselProgressBar list={list} />
@@ -639,9 +639,9 @@ export const ListDetail: React.FC<{
           </div>
         )}
         {panel === 'DELETE' && (
-          <div className="flex flex-wrap items-center gap-2 rounded-md border border-rose-300 bg-rose-50 p-3 text-rose-900">
+          <div className="flex flex-wrap items-center gap-2 rounded-md border border-danger-fg/30 bg-danger-bg p-3 text-danger-fg">
             <span className="mr-auto font-semibold">Xóa cả danh sách tàu {list.vesselName} ({list.items.length} container)? Chỉ xóa được khi chưa có cont nào được tác nghiệp.</span>
-            <button type="button" onClick={() => run(() => deleteVesselList(state, { listId: list.id, mode }), `Đã xóa danh sách tàu ${list.vesselName}.`) && onDeleted()} className="rounded-md bg-rose-600 px-3 py-2 font-bold text-white">Xác nhận xóa</button>
+            <button type="button" onClick={() => run(() => deleteVesselList(state, { listId: list.id, mode }), `Đã xóa danh sách tàu ${list.vesselName}.`) && onDeleted()} className="rounded-md bg-danger-fg px-3 py-2 font-bold text-white">Xác nhận xóa</button>
             <button type="button" onClick={() => setPanel('')} className={secondaryBtn}>Hủy</button>
           </div>
         )}

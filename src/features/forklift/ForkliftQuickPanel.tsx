@@ -112,19 +112,19 @@ export const ForkliftQuickPanel: React.FC<{
         <div className="rounded-2xl bg-navy-900 p-3 text-white">
           <div className="flex items-start gap-2">
             <span className={`rounded-md px-2 py-0.5 text-[11px] font-black ${A.tone} bg-white`}>{A.label}</span>
-            <button type="button" onClick={() => setSel(null)} aria-label="Bỏ chọn" className="ml-auto rounded-lg p-1 text-slate-300"><X className="h-5 w-5" /></button>
+            <button type="button" onClick={() => setSel(null)} aria-label="Bỏ chọn" className="ml-auto rounded-lg p-1 text-white/70"><X className="h-5 w-5" /></button>
           </div>
           <p className="mt-1 font-mono text-3xl font-black tracking-wider">{c.containerNo}</p>
           <div className="mt-2 grid grid-cols-3 gap-2 border-t border-white/20 pt-2 text-sm">
-            <div><span className="block text-[10px] uppercase text-slate-300">Size/Type</span><b className="font-mono">{c.size}{c.type}</b></div>
-            <div><span className="block text-[10px] uppercase text-slate-300">Trạng thái</span><b className={c.conditionClass === 'DAMAGE' ? 'text-rose-300' : 'text-emerald-300'}>{conditionLabel(c.conditionClass)}</b></div>
-            <div className="text-right"><span className="block text-[10px] uppercase text-slate-300">Vị trí</span><b className="font-mono text-amber-300">{c.currentBlock ? <LocationText loc={c} /> : 'Ngoài cổng'}</b></div>
+            <div><span className="block text-[10px] uppercase text-white/70">Size/Type</span><b className="font-mono">{c.size}{c.type}</b></div>
+            <div><span className="block text-[10px] uppercase text-white/70">Trạng thái</span><b className={c.conditionClass === 'DAMAGE' ? 'text-danger-bg' : 'text-success-bg'}>{conditionLabel(c.conditionClass)}</b></div>
+            <div className="text-right"><span className="block text-[10px] uppercase text-white/70">Vị trí</span><b className="font-mono text-amber-300">{c.currentBlock ? <LocationText loc={c} /> : 'Ngoài cổng'}</b></div>
           </div>
           {c.forkliftShiftTask === 'HA_KE_GIAM_DINH' && sel.action === 'HA' && <p className="mt-2 rounded bg-amber-400 px-2 py-1 text-center text-sm font-black text-ink">HẠ KỆ GIÁM ĐỊNH — không hạ về bay</p>}
           {c.swapReturn && sel.action === 'HA' && <p className="mt-2 rounded bg-amber-400 px-2 py-1 text-center text-xs font-black text-ink">ĐỔI CONTAINER — {SWAP_REASON_LABELS[c.swapReturn.reason]}</p>}
           {swapWait && <p className="mt-2 rounded bg-danger-fg px-2 py-1 text-center text-xs font-black">ĐỔI CONT — {swapWait}</p>}
           {c.officeNote?.trim() && <p className="mt-2 rounded bg-amber-50 px-2 py-1 text-xs uppercase text-danger-fg">Ghi chú: {c.officeNote}</p>}
-          {sel.action === 'CAP' && <p className="mt-2 text-xs text-slate-300">Xe <b className="text-white">{c.allocatedTruckNo || '-'}</b>{c.allocatedDriverPhone ? ` · ${c.allocatedDriverPhone}` : ''}</p>}
+          {sel.action === 'CAP' && <p className="mt-2 text-xs text-white/70">Xe <b className="text-white">{c.allocatedTruckNo || '-'}</b>{c.allocatedDriverPhone ? ` · ${c.allocatedDriverPhone}` : ''}</p>}
         </div>
         {needsSlot && (
           <div className="space-y-2 rounded-xl border border-line bg-white p-3">

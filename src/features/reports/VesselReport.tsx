@@ -86,7 +86,7 @@ export const VesselReport: React.FC<{ state: DepotState; mode: VesselMode; onOpe
         {!applied ? (
           <p className="p-8 text-center text-xs text-ink-muted">Nhập số container / tên tàu hoặc chọn khoảng thời gian, sau đó bấm Tra cứu.</p>
         ) : queryError ? (
-          <p className="p-6 text-center text-xs text-red-700">{queryError}</p>
+          <p className="p-6 text-center text-xs text-danger-fg">{queryError}</p>
         ) : view === 'VESSEL' && summary && summary.total > 0 ? (
           <>
             <table className="data-table w-full min-w-[960px] whitespace-nowrap text-left text-xs">
@@ -117,7 +117,7 @@ export const VesselReport: React.FC<{ state: DepotState; mode: VesselMode; onOpe
                     <td className="px-3 py-2 text-right font-mono font-bold">{r.total}</td>
                     <td className="px-3 py-2 text-right font-mono">{r.size20}</td>
                     <td className="px-3 py-2 text-right font-mono">{r.size40}</td>
-                    <td className="px-3 py-2 text-right font-mono font-bold text-emerald-700">{r.done}</td>
+                    <td className="px-3 py-2 text-right font-mono font-bold text-success-fg">{r.done}</td>
                     {isImport && <td className="px-3 py-2 text-right font-mono">{r.inspected}</td>}
                     <td className="px-3 py-2 text-right font-mono">{r.pending}</td>
                     <td className="px-3 py-2 text-right font-mono">{r.skipped || '-'}</td>
@@ -174,7 +174,7 @@ export const VesselReport: React.FC<{ state: DepotState; mode: VesselMode; onOpe
                     <td className="px-3 py-2">{i.truckNo || '-'}</td>
                     <td className="px-3 py-2">{STATUS[mode][i.status]}</td>
                     <td className="px-3 py-2 font-mono">{formatDateTime(i.doneAt)}</td>
-                    <td className="px-3 py-2">{l.status === 'APPROVED' ? <span className="font-bold text-emerald-700">Đã duyệt</span> : <span className="text-ink-muted">Chưa</span>}</td>
+                    <td className="px-3 py-2">{l.status === 'APPROVED' ? <span className="font-bold text-success-fg">Đã duyệt</span> : <span className="text-ink-muted">Chưa</span>}</td>
                   </tr>
                 ))}
               </tbody>

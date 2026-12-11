@@ -11,16 +11,16 @@ export const VesselProgressInline: React.FC<{ list: VesselList }> = ({ list }) =
   const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
   return (
     <span className="inline-flex items-center gap-2" title={`Xong ${p.done} • ${list.mode === 'NHAP_TAU' ? 'chờ hạ ' + p.inspected + ' • chờ xe về' : 'chờ xuất'} ${p.pending}${p.skipped ? ' • không kịp ' + p.skipped : ''}`}>
-      <span className="h-2 w-24 overflow-hidden rounded-full bg-line"><span className="block h-full bg-emerald-500" style={{ width: `${pct}%` }} /></span>
-      <span className="font-mono text-[11px] font-bold text-emerald-700">{p.done}/{p.total}</span>
+      <span className="h-2 w-24 overflow-hidden rounded-full bg-line"><span className="block h-full bg-success-bg0" style={{ width: `${pct}%` }} /></span>
+      <span className="font-mono text-[11px] font-bold text-success-fg">{p.done}/{p.total}</span>
     </span>
   );
 };
 
 const STATUS_CLS: Record<string, string> = {
   'ĐANG THỰC HIỆN': 'bg-amber-100 text-amber-800',
-  'ĐÃ DUYỆT': 'bg-emerald-100 text-emerald-800',
-  'DUYỆT THIẾU': 'bg-rose-100 text-rose-700',
+  'ĐÃ DUYỆT': 'bg-success-bg text-success-fg',
+  'DUYỆT THIẾU': 'bg-danger-bg text-danger-fg',
 };
 export const VesselListStatus: React.FC<{ list: VesselList }> = ({ list }) => {
   const label = vesselListStatusLabel(list);
@@ -34,10 +34,10 @@ export const VesselProgressBar: React.FC<{ list: VesselList }> = ({ list }) => {
   return (
     <div className="space-y-1">
       <div className="h-2 overflow-hidden rounded-full bg-line">
-        <div className="h-full bg-emerald-500" style={{ width: `${pct}%` }} />
+        <div className="h-full bg-success-bg0" style={{ width: `${pct}%` }} />
       </div>
       <p className="flex flex-wrap gap-x-3 text-[11px] text-ink-muted">
-        <span className="font-bold text-emerald-700">Xong {p.done}/{p.total}</span>
+        <span className="font-bold text-success-fg">Xong {p.done}/{p.total}</span>
         {list.mode === 'NHAP_TAU' && <span>Đã giám định, chờ hạ: {p.inspected}</span>}
         <span>{list.mode === 'NHAP_TAU' ? 'Chờ xe về' : 'Chờ xuất'}: {p.pending}</span>
       </p>
@@ -51,7 +51,7 @@ export const VesselListTitle: React.FC<{ list: VesselList }> = ({ list }) => (
     <span className="font-black text-ink">{list.vesselName}</span>
     <span className="font-mono text-[11px] text-ink-muted">{formatDateTime(list.plannedAt)}</span>
     {list.shippingLineCode && <span className="rounded bg-navy-50 px-1.5 py-0.5 text-[10px] font-bold text-ink">{list.shippingLineCode}</span>}
-    {list.status === 'APPROVED' && <span className="rounded bg-emerald-600 px-1.5 py-0.5 text-[10px] font-bold text-white">ĐÃ DUYỆT</span>}
+    {list.status === 'APPROVED' && <span className="rounded bg-success-fg px-1.5 py-0.5 text-[10px] font-bold text-white">ĐÃ DUYỆT</span>}
   </span>
 );
 

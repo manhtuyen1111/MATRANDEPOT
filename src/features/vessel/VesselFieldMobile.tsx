@@ -190,9 +190,9 @@ export const VesselFieldMobile: React.FC<{
                 <span className="flex items-center gap-2">
                   <span className="truncate text-sm font-black text-ink">{list.vesselName}</span>
                   {lists.length > 1 && <span className="shrink-0 rounded bg-canvas px-1.5 text-[10px] font-bold text-ink-muted">{lists.length} tàu</span>}
-                  <span className="ml-auto shrink-0 font-mono text-sm font-black"><span className="text-emerald-700">{sum.done}</span><span className="text-ink-muted">/{sum.total}</span></span>
+                  <span className="ml-auto shrink-0 font-mono text-sm font-black"><span className="text-success-fg">{sum.done}</span><span className="text-ink-muted">/{sum.total}</span></span>
                 </span>
-                <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-line"><span className="block h-full bg-emerald-500" style={{ width: `${pct}%` }} /></span>
+                <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-line"><span className="block h-full bg-success-bg0" style={{ width: `${pct}%` }} /></span>
               </span>
               <ChevronDown className={`h-4 w-4 shrink-0 text-ink-muted transition-transform ${showInfo ? 'rotate-180' : ''}`} />
             </button>
@@ -215,17 +215,17 @@ export const VesselFieldMobile: React.FC<{
                 {!isPlace && sum.byTruck.length > 0 && (
                   <div className="flex flex-wrap gap-1.5">
                     {sum.byTruck.map((b) => (
-                      <span key={b.truckNo} className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[11px] font-semibold ${b.count ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-line text-ink-muted'}`}>
+                      <span key={b.truckNo} className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[11px] font-semibold ${b.count ? 'border-success-fg/30 bg-success-bg text-success-fg' : 'border-line text-ink-muted'}`}>
                         <Truck className="h-3 w-3" />{b.truckNo}: {b.count}
                       </span>
                     ))}
                   </div>
                 )}
                 {recent.length > 0 && (
-                  <ul className="space-y-0.5 rounded-lg bg-emerald-50 px-2 py-1.5 text-[11px] text-emerald-900">
+                  <ul className="space-y-0.5 rounded-lg bg-success-bg px-2 py-1.5 text-[11px] text-success-fg">
                     {recent.map((r, i) => (
                       <li key={`${r.no}-${i}`} className="flex items-center gap-2">
-                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /><span className="font-mono font-black">{r.no}</span>
+                        <CheckCircle2 className="h-3.5 w-3.5 text-success-fg" /><span className="font-mono font-black">{r.no}</span>
                         <span className="ml-auto">{r.truck ? `xe ${r.truck} · ` : ''}{formatDateTime(r.at).slice(11)}</span>
                         {r.code && <button type="button" onClick={() => onOpenDossier?.(r.code!)} className={linkCls}>{r.code}</button>}
                       </li>
@@ -248,7 +248,7 @@ export const VesselFieldMobile: React.FC<{
           {item && (
             <div className="space-y-3 rounded-lg border-2 border-navy-900 bg-white p-3 text-xs">
               <div className="relative rounded-lg bg-navy-900 px-4 py-3 text-white">
-                <button type="button" onClick={resetForm} aria-label="Bỏ chọn" className="absolute right-2 top-2 text-slate-300 hover:text-white"><X className="h-4 w-4" /></button>
+                <button type="button" onClick={resetForm} aria-label="Bỏ chọn" className="absolute right-2 top-2 text-white/70 hover:text-white"><X className="h-4 w-4" /></button>
                 <p className="text-[11px] font-black uppercase text-amber-300">Đang tác nghiệp: {t.name} • Tàu {list.vesselName}</p>
                 <p className="font-mono text-3xl font-black tracking-wider">{item.containerNo}</p>
                 <p className="mt-1 text-sm font-bold">
