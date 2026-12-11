@@ -10,7 +10,7 @@ import { DateTimeField, Feedback, inputCls, labelCls, linkCls, primaryBtn, secon
 const HOUR = 3600 * 1000;
 const hourStart = (d: Date) => new Date(Math.floor(d.getTime() / HOUR) * HOUR);
 
-// DANH MỤC CHUNG → EDI (DEC-197, chỉ Admin): CHẠY THỬ EDI CODECO Maersk — tạo file của 1 giờ để so với app cũ. CHƯA GỬI hãng tàu.
+// DANH MỤC CHUNG → EDI (DEC-197; DEC-232: Admin + Văn phòng xem / gửi lại): CHẠY THỬ EDI CODECO Maersk — tạo file của 1 giờ để so với app cũ. CHƯA GỬI hãng tàu.
 // File giờ HH:00 gồm các lượt từ (HH-1):00 đến trước HH:00 (như app cũ). Nghiệp vụ ở services/edi/codeco.ts.
 export const EdiWorkspace: React.FC<{ state: DepotState; onOpenDossier?: (code: string) => void }> = ({ state, onOpenDossier }) => {
   const [stampText, setStampText] = useState(() => formatDateTime(hourStart(new Date())));
@@ -72,7 +72,9 @@ export const EdiWorkspace: React.FC<{ state: DepotState; onOpenDossier?: (code: 
           </select>
         </label>
         <button type="button" onClick={() => run()} disabled={loading} className={primaryBtn}><Search className="h-3.5 w-3.5" />{loading ? 'Đang tải…' : 'Tạo file'}</button>
-        {file && <button type="button" onClick={download} className={`${secondaryBtn} ml-auto`}><Download className="h-3.5 w-3.5" />Tải {file.fileName}</button>}
+        {file && (file.empty
+          ? <span className="ml-auto text-xs text-ink-muted" data-testid="edi-empty">Giờ này không có tin hợp lệ — không tạo file (DEC-232)</span>
+          : <button type="button" onClick={download} className={`${secondaryBtn} ml-auto`}><Download className="h-3.5 w-3.5" />Tải {file.fileName}</button>)}
       </div>
 
       {result && file && (

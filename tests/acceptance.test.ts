@@ -3638,3 +3638,30 @@ describe('DEC-230: Báo cáo công nợ TTS + đối soát tiền', () => {
     expect(reconSheets(after)[0].rows.at(-1)?.[0]).toBe('TỔNG');
   });
 });
+
+describe('DEC-232: EDI CODECO — tồn đầu kỳ không gửi, gate-in lại khi hủy lệnh đã OUT, không tạo file rỗng', () => {
+  it('cont tồn đầu kỳ không có tin; hủy lệnh đã OUT + Xe nâng hạ lại → tin gate-in TRA_LAI; giờ không có tin → empty', async () => {
+    const { codecoEvents, buildCodecoFile } = await import('../src/services/carriers/standards/codeco');
+    const { MAERSK_CODECO } = await import('../src/services/carriers/maersk/config');
+    const { cancelReleaseOrder } = await import('../src/services/cancellation');
+    const { parseOpeningStockGrid, importOpeningStock } = await import('../src/services/openingStock');
+    const { checkDigit } = await import('../src/services/containerOcr');
+    const { updateContainerLocation } = await import('../src/services/depotOperations');
+    const all = { from: new Date(2000, 0, 1), to: new Date(2100, 0, 1) };
+    const d = as(createDemoState(), 'usr-admin');
+    const no = `MSKU300001${checkDigit('MSKU300001')}`;
+    const s = importOpeningStock(d, parseOpeningStockGrid(d, [['Số container', 'Size', 'Type', 'Hãng tàu', 'Ngày vào bãi', 'Trạng thái'], [no, '40', 'HC', 'MSK', '15/11/2026 08:30:00', 'AV']]).rows);
+    expect(codecoEvents(s, all, MAERSK_CODECO).some((e) => e.containerNo === no)).toBe(false);
+    // Hủy lệnh đã OUT → Xe nâng hạ lại → gate-in TRA_LAI
+    const office = as(createDemoState(), 'usr-office');
+    const o = office.gateOutOrders.find((x) => x.status === 'GATE_OUT_OK' && !x.documentsReturnedAt && office.containers.some((c) => c.containerNo === x.containerNo && c.shippingLineCode === 'MSK'))!;
+    let t = cancelReleaseOrder(office, { gateOutOrderId: o.id, reason: 'hủy' });
+    const c = t.containers.find((x) => x.containerNo === o.containerNo && x.status === 'WAITING_PLACEMENT')!;
+    const used = new Set(t.containers.filter((x) => x.status !== 'GATED_OUT' && x.currentBlock === 'BLOCK-SC').map((x) => `${x.currentBay}-${x.currentRow}-${x.currentTier}`));
+    const slot = ['01', '01', '01'].join('-');
+    expect(used.has(slot)).toBe(false);
+    t = updateContainerLocation(as(t, 'usr-forklift'), { containerNo: c.containerNo, blockCode: 'BLOCK-SC', bay: '01', row: '01', tier: '01', reason: '' });
+    expect(codecoEvents(t, all, MAERSK_CODECO).some((e) => e.source === 'TRA_LAI' && e.containerNo === o.containerNo && e.gateIn)).toBe(true);
+    expect(buildCodecoFile([], new Date(), MAERSK_CODECO).empty).toBe(true);
+  });
+});

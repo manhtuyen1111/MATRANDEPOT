@@ -49,6 +49,7 @@ Nguồn duy nhất trong code: `src/services/permissions.ts` (`PERMISSIONS`, `ME
 | Gửi / sửa yêu cầu xuất hóa đơn (trang `#/hoa-don`) | Khách hàng — không đăng nhập, cần mã bảo mật 12 ký tự trên phiếu thu | DEC-111 |
 | Tạo phiếu thu TTT, xác nhận tiền mặt TTT | OFFICE | DEC-047 |
 | Báo cáo Tổng hợp, cột chi phí trong báo cáo | OFFICE, MANAGER | Mục 5 (dữ liệu tài chính) |
+| Danh mục chung → **EDI hãng tàu** (`DM_EDI`) — xem / tạo / gửi lại | OFFICE, MANAGER (+ Admin) | DEC-232 (Q-054) |
 | Báo cáo Văn phòng → tab **Công nợ TTS** (`BC_CONG_NO`) + **Đối soát tiền** (`BC_DOI_SOAT`) — `REPORT_FINANCE` | OFFICE, MANAGER (+ Admin) | DEC-230 |
 | Báo cáo **Giám định → Chi tiết** | INSPECTOR, OFFICE, MANAGER | DEC-179 |
 | Báo cáo **Văn phòng → Hạ vỏ / Cấp vỏ / Xuất vỏ / Nhập vỏ** | OFFICE, MANAGER | DEC-179 |

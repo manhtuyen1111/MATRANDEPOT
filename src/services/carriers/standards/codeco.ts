@@ -6,7 +6,9 @@
 //   Gate-out (BGM 36) : Cấp vỏ theo booking (EQD ++2+4, RFF+BN:<booking>)
 //                       Cấp sale (EQD ++8+4, RFF+BN:<Sale code> — DEC-194)
 //                       Xuất tàu (EQD ++8+4, RFF+BN:<mã cảng đến> — DEC-196), giờ thực tế từng cont
-// Chưa gửi: Nhập tàu (chưa rõ có gửi — Q-050), tin hủy / sửa khi đổi container sau khi đã lên xe (Q-052).
+//   DEC-232: Nhập tàu → gate-in (Q-050); đã gate-out rồi hủy lệnh / đổi cont → gate-in lại khi Xe nâng hạ cont về (Q-052);
+//   giờ gate-in = GATE IN OK (Q-051); DAMAGE → GRADED + DAM 2, AV → GRADE<Phân loại> + DAM 6 (giữ theo file app cũ); không tạo file rỗng (Q-049).
+//   Cont TỒN ĐẦU KỲ (DEC-227) không gửi.
 // ============================================================================
 import type { DepotState } from '../../depotStore';
 import { containerIsoCode } from '../../depotOperations';
@@ -26,9 +28,11 @@ export interface CodecoConfig {
 }
 
 
-export type CodecoSource = 'HA_VO' | 'CAP_VO' | 'CAP_SALE' | 'XUAT_TAU';
+export type CodecoSource = 'HA_VO' | 'NHAP_TAU' | 'TRA_LAI' | 'CAP_VO' | 'CAP_SALE' | 'XUAT_TAU';
 export const CODECO_SOURCE_LABELS: Record<CodecoSource, string> = {
   HA_VO: 'Hạ vỏ (gate-in)',
+  NHAP_TAU: 'Nhập tàu (gate-in)', // DEC-232 (Q-050)
+  TRA_LAI: 'Cont quay lại bãi (gate-in)', // DEC-232 (Q-052): hủy lệnh / đổi cont sau khi đã gate-out
   CAP_VO: 'Cấp vỏ (gate-out)',
   CAP_SALE: 'Cấp sale (gate-out)',
   XUAT_TAU: 'Xuất tàu (gate-out)',
@@ -73,16 +77,29 @@ export function codecoEvents(state: DepotState, range: { from: Date; to: Date },
   const iso = (c: { size: string; type: string; isoCode?: string }) => containerIsoCode(state, c);
   const mine = (line?: string) => line === cfg.partnerCode;
 
-  // Gate-in: Hạ vỏ (GATE IN OK — giờ vào bãi)
-  for (const c of state.containers) {
-    if (!c.masterDossierCode.startsWith('HV-') || !mine(c.shippingLineCode) || !inRange(c.gateInAt, from, to)) continue;
+  // Gate-in: Hạ vỏ (GATE IN OK — giờ vào bãi) + Nhập tàu (DEC-232); bỏ cont TỒN ĐẦU KỲ (DEC-227)
+  const gateInEvent = (c: (typeof state.containers)[number], key: string, source: CodecoSource, at: string, dossierCode: string): CodecoEvent => {
     const damaged = c.conditionClass === 'DAMAGE';
     const grade = damaged ? 'D' : c.stuffingClass || '';
-    out.push({
-      key: `IN-${c.id}`, source: 'HA_VO', gateIn: true, containerNo: c.containerNo, size: c.size, type: c.type, isoCode: iso(c),
-      at: c.gateInAt, ref: `GRADE${grade}`, eqdStatus: '', damage: damaged ? '2' : '6', dossierCode: c.masterDossierCode,
+    return {
+      key, source, gateIn: true, containerNo: c.containerNo, size: c.size, type: c.type, isoCode: iso(c),
+      at, ref: `GRADE${grade}`, eqdStatus: '', damage: damaged ? '2' : '6', dossierCode,
       problem: c.conditionClass === 'W-SURVEY' ? 'Chưa giám định (GIÁM ĐỊNH SAU) — chưa có hạng vỏ' : !grade ? 'Thiếu phân loại (hạng vỏ)' : undefined,
-    });
+    };
+  };
+  for (const c of state.containers) {
+    if (c.openingStock || !mine(c.shippingLineCode) || !inRange(c.gateInAt, from, to)) continue;
+    if (state.gateInOrders.some((g) => g.masterDossierCode === c.masterDossierCode && g.status === 'CANCELLED')) continue; // hồ sơ Hạ vỏ đã hủy (DEC-229)
+    const hv = c.masterDossierCode.startsWith('HV-');
+    if (!hv && !c.masterDossierCode.startsWith('NT-')) continue;
+    out.push(gateInEvent(c, `IN-${c.id}`, hv ? 'HA_VO' : 'NHAP_TAU', c.gateInAt, c.masterDossierCode));
+  }
+  // Gate-in lại: cont đã gate-out rồi quay về bãi do HỦY LỆNH (DEC-229) / ĐỔI CONT (DEC-185) — giờ Xe nâng hạ lại
+  for (const h of state.locationHistory) {
+    if (h.actionType !== 'SWAP_RETURN' || !inRange(h.performedAt, from, to)) continue;
+    const c = state.containers.find((x) => x.masterDossierCode === h.masterDossierCode && x.containerNo === h.containerNo);
+    if (!c || !mine(c.shippingLineCode)) continue;
+    out.push(gateInEvent(c, `RET-${h.id}`, 'TRA_LAI', h.performedAt, c.masterDossierCode));
   }
 
   // Gate-out: Cấp vỏ / Cấp sale (Xe nâng cấp — giờ ra bãi)
@@ -148,5 +165,6 @@ export function buildCodecoFile(events: CodecoEvent[], stamp: Date, cfg: CodecoC
     lines.push(...msg, `UNT+${msg.length + 1}+${n}'`);
   }
   lines.push(`UNZ+${n}+${ref}'`);
-  return { fileName: `${ref}.txt`, content: lines.join(cfg.lineBreak) + cfg.lineBreak, count: n, skipped };
+  // DEC-232 (Q-049): giờ không có tin hợp lệ → không tạo / không gửi file (empty)
+  return { fileName: `${ref}.txt`, content: lines.join(cfg.lineBreak) + cfg.lineBreak, count: n, skipped, empty: n === 0 };
 }
