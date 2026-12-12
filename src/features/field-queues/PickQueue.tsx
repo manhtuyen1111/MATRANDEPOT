@@ -10,14 +10,11 @@ import { Check, ChevronDown, ChevronRight, Clock, X } from 'lucide-react';
 export const PickHeader: React.FC<{ title: React.ReactNode; total: number; selected: number; onAll: () => void; onNone: () => void }> = ({ title, total, selected, onAll, onNone }) => (
   <div className="flex items-center gap-2 border-b border-line px-3 py-2 text-xs font-bold uppercase text-ink">
     {title}
-    <span className="ml-auto flex items-center gap-1.5 normal-case">
-      <button type="button" onClick={onAll} disabled={!total || selected === total} className="rounded-md border border-line-strong px-2 py-1 text-[11px] font-bold text-ink disabled:opacity-40" data-testid="pick-all">
-        Chọn tất cả
-      </button>
-      <button type="button" onClick={onNone} disabled={!selected} className="rounded-md border border-line-strong px-2 py-1 text-[11px] font-bold text-ink disabled:opacity-40" data-testid="pick-none">
-        Hủy chọn tất cả
-      </button>
-    </span>
+    {/* 1 nút bật / tắt: chưa chọn hết → Chọn tất cả; đã chọn hết → Hủy chọn tất cả */}
+    <button type="button" onClick={total > 0 && selected === total ? onNone : onAll} disabled={!total}
+      className="ml-auto rounded-md border border-line-strong px-2 py-1 text-[11px] font-bold normal-case text-ink disabled:opacity-40" data-testid="pick-toggle-all">
+      {total > 0 && selected === total ? 'Hủy chọn tất cả' : 'Chọn tất cả'}
+    </button>
   </div>
 );
 

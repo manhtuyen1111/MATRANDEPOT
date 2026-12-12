@@ -1739,9 +1739,8 @@ describe('2026-12-12: danh sách chọn nhiều Vệ sinh / MNR LIST', async () 
     expect(on).toContain('CHI-TIET');
     const off = renderToString(<ul><PickRow code="VS" codeCls="" selected={false} expanded={false} onToggle={noop} onExpand={noop} line1="A" line2="B" detail={<span>CHI-TIET</span>} /></ul>);
     expect(off).not.toContain('CHI-TIET');
-    const head = renderToString(<PickHeader title="X" total={5} selected={2} onAll={noop} onNone={noop} />);
-    expect(head).toContain('Chọn tất cả');
-    expect(head).toContain('Hủy chọn tất cả');
+    expect(renderToString(<PickHeader title="X" total={5} selected={2} onAll={noop} onNone={noop} />)).not.toContain('Hủy chọn tất cả'); // 1 nút bật / tắt
+    expect(renderToString(<PickHeader title="X" total={5} selected={5} onAll={noop} onNone={noop} />)).toContain('Hủy chọn tất cả');
     expect(renderToString(<PickBar count={3} total={9} onClear={noop} label="Hoàn tất" onAction={noop} />).replace(/<[^>]+>/g, '')).toContain('Đã chọn 3/9');
   });
   it('màn Vệ sinh dùng danh sách chọn nhiều', () => {
