@@ -1588,10 +1588,12 @@ describe('M&R Sửa chữa (theo tab MNR app MNR-V3): Danh sách M&R + nút + ng
     const { RepairMobile } = await import('../src/features/field-queues/RepairMobile');
     const demo = createDemoState();
     const html = renderToString(<RepairMobile state={as(demo, 'usr-repair')} onUpdateState={noop} />).replace(/<!-- -->/g, '');
-    expect(html).toContain('data-testid="repair-mobile"');
-    expect(html).toContain('Danh sách M&amp;R');
-    expect(html).toContain('aria-label="Chụp ảnh nghiệm thu MNR"');
+    // 2026-12-12: màn ngoài M&R như Xe nâng — 2 ô MNR LIST | BÁO CÁO (bộ lọc chỉ ở Báo cáo)
+    expect(html).toContain('data-testid="repair-home"');
+    expect(html).toContain('MNR LIST');
+    expect(html).toContain('BÁO CÁO');
     expect(html).toContain('CHỜ SC');
+    expect(html).not.toContain('Lọc trạng thái');
   });
 });
 

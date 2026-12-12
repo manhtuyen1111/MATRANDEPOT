@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, Camera, Check, Clock, Plus, Send, Users, Wrench, X } from 'lucide-react';
+import { ArrowLeft, Camera, ChartColumn, Check, Clock, Plus, Send, Users, Wrench, X } from 'lucide-react';
 import type { DepotState } from '../../services/depotStore';
 import type { ContainerRecord } from '../../types/depot';
 import { completeRepairTask } from '../../services/api';
@@ -10,6 +10,7 @@ import { PhotoCamera } from '../../components/PhotoCamera';
 import { PhotoThumbs } from '../../components/EeirSurveyFields';
 import { CompactSelect, fabCls, Feedback, LocationText, Pager, QUEUE_PAGE_SIZE, ContSearch } from '../../components/shared';
 import { getFieldQueue } from './FieldQueueWorkspaces';
+import { OpTile } from '../../components/DeptHome';
 
 // ============================================================================
 // M&R — SỬA CHỮA (người dùng 2026-12-05: theo tab MNR của app MNR-V3)
@@ -41,8 +42,8 @@ export const RepairMobile: React.FC<{ state: DepotState; onUpdateState: (s: Depo
   const [success, setSuccess] = useState<string | null>(null);
 
   // ---- danh sách M&R
-  // 2026-12-06: lọc TRẠNG THÁI (Tất cả / Chờ sửa chữa / Hoàn thành) + THỜI GIAN (mặc định Hôm nay — áp cho cont đã hoàn thành; cont chờ luôn hiện)
-  const [statusF, setStatusF] = useState<'ALL' | 'TODO' | 'DONE'>('ALL');
+  // 2026-12-12 (người dùng): màn ngoài M&R như Xe nâng — ô MNR LIST (chỉ cont CHỜ SỬA CHỮA, không bộ lọc) | BÁO CÁO (đã nghiệm thu, lọc thời gian)
+  const [view, setView] = useState<'HOME' | 'LIST' | 'REPORT'>('HOME');
   const [range, setRange] = useState<string>('TODAY');
   const rows: Row[] = useMemo(() => {
     const r0 = range === 'ALL' ? null : quickRange(range as Exclude<QuickRangeKey, 'CUSTOM'>);
@@ -53,10 +54,10 @@ export const RepairMobile: React.FC<{ state: DepotState; onUpdateState: (s: Depo
       .filter((w) => w.category === 'REPAIR' && w.workStatus === 'COMPLETED' && w.completedAt && from && to && new Date(w.completedAt) >= from && new Date(w.completedAt) <= to)
       .map((w) => ({ key: w.id, containerNo: w.containerNo, sizeType: '', dossier: w.masterDossierCode, at: w.completedAt!, done: true, hours: w.laborHours, team: w.repairTeamName }))
       .sort((a, b) => b.at.localeCompare(a.at));
-    return statusF === 'TODO' ? pending : statusF === 'DONE' ? done : [...pending, ...done];
+    return view === 'REPORT' ? done : pending;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state, statusF, range]);
-  const doneCount = rows.filter((r) => r.done).length;
+  }, [state, view, range]);
+  const doneToday = state.workOrders.filter((w) => w.category === 'REPAIR' && w.workStatus === 'COMPLETED' && w.completedAt && formatDateTime(w.completedAt).slice(0, 10) === formatDateTime(new Date()).slice(0, 10)).length;
   const term = normalizeContainerQuery(q);
   const shown = term ? rows.filter((r) => matchContainerNo(r.containerNo, term)) : rows;
   const [page, setPage] = useState(1);
@@ -103,6 +104,7 @@ export const RepairMobile: React.FC<{ state: DepotState; onUpdateState: (s: Depo
       onUpdateState(completeRepairTask(state, { containerNo: picked.containerNo, teamId, memberIds, photos }));
       setSuccess(`Đã nghiệm thu sửa chữa ${picked.containerNo} → AV (${team?.name}).`);
       setFormOpen(false);
+      setView('LIST');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Không lưu được nghiệm thu');
     }
@@ -206,24 +208,37 @@ export const RepairMobile: React.FC<{ state: DepotState; onUpdateState: (s: Depo
     );
   }
 
+  if (view === 'HOME') {
+    return (
+      <div className="mx-auto w-full max-w-sm space-y-3 pb-24" data-testid="repair-home">
+        <Feedback error={error} success={success} onClose={() => { setError(null); setSuccess(null); }} />
+        <div className="flex items-center gap-2 rounded-xl border border-line bg-white p-2.5">
+          <span className="rounded-lg bg-navy-900 p-1.5 text-white"><Wrench className="h-4 w-4" /></span>
+          <span className="text-sm font-bold tracking-tight text-ink">M&R</span>
+          <span className="ml-auto font-mono text-xs text-ink-muted">{queue.length} việc chờ</span>
+        </div>
+        <div className="grid grid-cols-3 gap-x-2 gap-y-4 px-1 py-1">
+          <OpTile task={{ id: 'LIST', top: 'MNR LIST', bottom: 'CHỜ SC', icon: Wrench, tone: 'KHAC', badge: queue.length }} onOpen={() => { setView('LIST'); setPage(1); }} />
+          <OpTile task={{ id: 'REPORT', top: 'BÁO CÁO', bottom: `${doneToday} HÔM NAY`, icon: ChartColumn, tone: 'KHAC' }} onOpen={() => { setView('REPORT'); setPage(1); }} />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto w-full max-w-lg space-y-2.5 pb-24" data-testid="repair-mobile">
       <Feedback error={error} success={success} onClose={() => { setError(null); setSuccess(null); }} />
-      <div className="flex items-center gap-2 rounded-xl border border-line bg-white px-3 py-2.5">
-        <span className="rounded-lg bg-navy-900 p-1.5 text-white"><Wrench className="h-4 w-4" /></span>
-        <span className="text-sm font-bold uppercase tracking-tight text-ink">Danh sách M&R</span>
-        <span className="ml-auto flex items-center gap-1.5 text-[11px] font-bold">
-          <span className={`rounded-full px-2 py-0.5 ${queue.length ? 'bg-amber-50 text-amber-800' : 'bg-canvas text-ink-muted'}`}>{queue.length} chờ SC</span>
-          <span className="rounded-full bg-success-bg px-2 py-0.5 text-success-fg">{doneCount} hoàn thành</span>
+      <div className="-mx-3 -mt-3 flex items-center gap-2 border-b border-line bg-white px-2 py-1.5 text-ink sm:-mx-4 sm:-mt-4 lg:mx-0 lg:mt-0 lg:rounded-xl lg:border">
+        <button type="button" onClick={() => { setView('HOME'); setQ(''); setPage(1); }} aria-label="Về màn M&R" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg hover:bg-canvas"><ArrowLeft className="h-[18px] w-[18px]" /></button>
+        <span className="text-sm font-bold tracking-tight">M&R · {view === 'REPORT' ? 'Báo cáo' : 'MNR LIST'}</span>
+        <span className={`ml-auto rounded-full px-2 py-0.5 text-[11px] font-bold ${view === 'REPORT' ? 'bg-success-bg text-success-fg' : queue.length ? 'bg-amber-50 text-amber-800' : 'bg-canvas text-ink-muted'}`}>
+          {view === 'REPORT' ? `${rows.length} đã nghiệm thu` : `${queue.length} chờ SC`}
         </span>
       </div>
       <div className="flex items-center gap-2">
         <ContSearch value={q} onChange={(v) => { setQ(v); setPage(1); }} ariaLabel="Tìm số container M&R" className="min-w-0 flex-1" />
-        <CompactSelect value={statusF} onChange={(v) => { setStatusF(v as 'ALL' | 'TODO' | 'DONE'); setPage(1); }} ariaLabel="Lọc trạng thái"
-          options={[{ value: 'ALL', label: 'Tất cả' }, { value: 'TODO', label: 'Chờ SC' }, { value: 'DONE', label: 'Hoàn thành' }]} />
-        <CompactSelect value={range} onChange={(v) => { setRange(v); setPage(1); }} ariaLabel="Thời gian"
-          options={[...QUICK_RANGE_OPTIONS.filter((o) => o.key !== 'CUSTOM').map((o) => ({ value: o.key, label: o.label })), { value: 'ALL', label: 'Tất cả' }]} />
-
+        {view === 'REPORT' && <CompactSelect value={range} onChange={(v) => { setRange(v); setPage(1); }} ariaLabel="Thời gian"
+          options={[...QUICK_RANGE_OPTIONS.filter((o) => o.key !== 'CUSTOM').map((o) => ({ value: o.key, label: o.label })), { value: 'ALL', label: 'Tất cả' }]} />}
       </div>
       <ul className="divide-y divide-line rounded-xl border border-line bg-white">
         {pageRows.map((r) => (
@@ -253,10 +268,10 @@ export const RepairMobile: React.FC<{ state: DepotState; onUpdateState: (s: Depo
         {!shown.length && <li className="px-3 py-8 text-center text-xs text-ink-muted">Không có cont. Bấm + để nghiệm thu.</li>}
       </ul>
       {shown.length > 0 && <Pager page={cur} pageCount={pages} total={shown.length} onPage={setPage} pageSize={pageSize} />}
-      <button type="button" onClick={() => openForm()} aria-label="Chụp ảnh nghiệm thu MNR"
+      {view === 'LIST' && <button type="button" onClick={() => openForm()} aria-label="Chụp ảnh nghiệm thu MNR"
         className={fabCls}>
         <Plus className="h-8 w-8" strokeWidth={3} />
-      </button>
+      </button>}
     </div>
   );
 };
