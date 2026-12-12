@@ -1143,3 +1143,13 @@ export const ContSearch: React.FC<{
   </form>
 );
 
+
+// ============================================================================
+// THẺ DANH SÁCH MOBILE — 1 KIỂU CHO TOÀN APP (người dùng 2026-12-12: "đồng bộ hình dáng thẻ của tất cả các popup mobile").
+//   Khung: thẻ liền nhau, nét mờ phân cách (divide-line). Dòng: ô tác nghiệp trái | dòng 1 chữ thường | dòng 2 chữ mờ xám.
+// ============================================================================
+export const cardListCls = 'divide-y divide-line overflow-hidden rounded-xl border border-line bg-white';
+export const cardRowCls = 'flex w-full items-center gap-3 px-3 py-3 text-left active:bg-canvas';
+export const cardLine1Cls = 'flex items-center gap-2 whitespace-nowrap text-ink';
+export const cardLine2Cls = 'flex items-center gap-3 whitespace-nowrap text-xs text-ink-muted';
+export const cardLeadCls = 'relative flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-[11px] font-extrabold';

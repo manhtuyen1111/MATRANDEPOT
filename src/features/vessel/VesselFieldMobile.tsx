@@ -13,7 +13,7 @@ import { DepotState } from '../../services/depotStore';
 import { openVesselLists, sortVesselItems, VesselFieldStep, vesselStepInfo, vesselStepSummary } from '../../services/vessel';
 import { formatDateTime } from '../../services/datetime';
 import { stuffingDescriptions, stuffingOptions } from '../../services/stuffing';
-import { ConditionBadge, linkCls, EMPTY_SLOT, Feedback, inputCls, isSlotComplete, Pager, primaryBtn, SlotPicker, SlotValue, QUEUE_PAGE_SIZE , BlockIcon, blockLabel, ContSearch } from '../../components/shared';
+import { ConditionBadge, linkCls, EMPTY_SLOT, Feedback, inputCls, isSlotComplete, Pager, primaryBtn, SlotPicker, SlotValue, QUEUE_PAGE_SIZE , BlockIcon, blockLabel, ContSearch, cardLine1Cls, cardLine2Cls } from '../../components/shared';
 import { ChoiceButtons } from './VesselShared';
 import { EMPTY_INSPECTION, InspectionFields, InspectionValue, inspectionRemarks, isInspectionComplete } from '../../components/InspectionFields';
 import { containerSerial as containerSerialOf, matchContainerNo } from '../../services/containerSearch';
@@ -319,12 +319,12 @@ export const VesselFieldMobile: React.FC<{
                         {/* 2026-12-06: như danh sách HẠ VỎ / CẤP VỎ — ô IN (nhập tàu) / OUT (xuất tàu), ✓ xong · đồng hồ chờ; 2 dòng */}
                         <MoveBox move={t.mode === 'XUAT_TAU' ? 'XT' : 'NT'} done={info.status === 'DONE'} />
                         <span className="min-w-0 flex-1 space-y-0.5">
-                          <span className="flex items-center gap-2 whitespace-nowrap">
+                          <span className={cardLine1Cls}>
                             <span className="font-mono text-sm font-bold text-ink">{i.containerNo}</span>
                             <span className="rounded bg-canvas px-1.5 text-[10px] font-bold text-ink-muted">{i.size}{i.type}</span>
                             {i.conditionClass ? <ConditionBadge condition={i.conditionClass} className="ml-auto" /> : <span className={`ml-auto rounded px-1.5 py-0.5 text-[11px] font-bold ${info.status === 'WAIT' ? 'bg-canvas text-ink-muted' : 'bg-amber-50 text-amber-800'}`}>{info.status === 'WAIT' ? 'CHƯA TỚI' : t.mode === 'NHAP_TAU' ? 'CHỜ NHẬP TÀU' : 'CHỜ'}</span>}
                           </span>
-                          <span className="flex items-center gap-2 whitespace-nowrap text-[11px] text-ink-muted">
+                          <span className={cardLine2Cls}>
                             <span className="min-w-0 truncate">{info.status === 'DONE' ? `${info.truckNo ? `Xe ${info.truckNo} · ` : ''}${mine ? 'Bạn' : info.by}` : t.mode === 'XUAT_TAU' ? (i.locationAtList ? <ListLoc loc={i.locationAtList} /> : null) : info.note}</span>
                             <span className="ml-auto shrink-0 font-mono">{info.status === 'DONE' ? formatDateTime(info.at) : i.dossierCode || ''}</span>
                           </span>

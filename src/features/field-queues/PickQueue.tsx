@@ -1,5 +1,6 @@
 import React from 'react';
 import { Check, ChevronDown, ChevronRight, Clock, X } from 'lucide-react';
+import { cardLeadCls, cardLine1Cls, cardLine2Cls } from '../../components/shared';
 
 // ============================================================================
 // DANH SÁCH CHỜ CHỌN NHIỀU (người dùng 2026-12-12) — dùng chung Xe nâng / MNR LIST và Vệ sinh.
@@ -33,15 +34,15 @@ export const PickRow: React.FC<{
   <li className={`border-l-4 ${selected ? 'border-l-accent bg-accent-soft' : 'border-l-transparent bg-white'}`}>
     <div className="flex items-stretch">
       <button type="button" onClick={onToggle} aria-pressed={selected} className="flex min-w-0 flex-1 items-center gap-3 py-3 pl-2 pr-1 text-left active:bg-canvas" data-testid={testId}>
-        <span className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[11px] font-extrabold ${codeCls}`}>
+        <span className={`${cardLeadCls} ${codeCls}`}>
           {code}
           <span className={`absolute -left-1 -top-1 grid h-4 w-4 place-items-center rounded-full text-white ring-2 ring-white ${selected ? 'bg-accent' : 'bg-amber-500'}`}>
             {selected ? <Check className="h-3 w-3" strokeWidth={3.5} /> : <Clock className="h-2.5 w-2.5" strokeWidth={3.5} />}
           </span>
         </span>
         <span className="min-w-0 flex-1 space-y-1">
-          <span className="flex items-center gap-2 whitespace-nowrap text-ink">{line1}</span>
-          <span className="flex items-center gap-3 whitespace-nowrap text-xs text-ink-muted">{line2}</span>
+          <span className={cardLine1Cls}>{line1}</span>
+          <span className={cardLine2Cls}>{line2}</span>
         </span>
       </button>
       <button type="button" onClick={onExpand} aria-expanded={expanded} aria-label="Xem thông tin" className="flex w-10 shrink-0 items-center justify-center text-ink-muted active:bg-canvas" data-testid="pick-expand">

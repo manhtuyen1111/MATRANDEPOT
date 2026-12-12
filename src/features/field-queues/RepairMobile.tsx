@@ -8,7 +8,7 @@ import { matchContainerNo, normalizeContainerQuery } from '../../services/contai
 import { formatDateTime, parseDateTime, QUICK_RANGE_OPTIONS, quickRange, type QuickRangeKey } from '../../services/datetime';
 import { PhotoCamera } from '../../components/PhotoCamera';
 import { PhotoThumbs } from '../../components/EeirSurveyFields';
-import { CompactSelect, fabCls, Feedback, LocationText, Pager, QUEUE_PAGE_SIZE, ContSearch } from '../../components/shared';
+import { CompactSelect, fabCls, Feedback, LocationText, Pager, QUEUE_PAGE_SIZE, ContSearch, cardListCls, cardRowCls, cardLine1Cls, cardLine2Cls } from '../../components/shared';
 import { getFieldQueue } from './FieldQueueWorkspaces';
 import { OpTile } from '../../components/DeptHome';
 
@@ -240,23 +240,23 @@ export const RepairMobile: React.FC<{ state: DepotState; onUpdateState: (s: Depo
         {view === 'REPORT' && <CompactSelect value={range} onChange={(v) => { setRange(v); setPage(1); }} ariaLabel="Thời gian"
           options={[...QUICK_RANGE_OPTIONS.filter((o) => o.key !== 'CUSTOM').map((o) => ({ value: o.key, label: o.label })), { value: 'ALL', label: 'Tất cả' }]} />}
       </div>
-      <ul className="divide-y divide-line rounded-xl border border-line bg-white">
+      <ul className={cardListCls}>
         {pageRows.map((r) => (
           <li key={r.key}>
-            <button type="button" onClick={() => (r.done ? onOpenDossier?.(r.dossier) : openForm(r.container))} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left active:bg-canvas">
-              <span className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[11px] font-extrabold ${r.done ? 'bg-success-bg text-success-fg' : 'bg-amber-50 text-ink'}`}>
+            <button type="button" onClick={() => (r.done ? onOpenDossier?.(r.dossier) : openForm(r.container))} className={cardRowCls}>
+              <span className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-[11px] font-extrabold ${r.done ? 'bg-success-bg text-success-fg' : 'bg-amber-50 text-ink'}`}>
                 SC
-                <span className={`absolute -left-1 -top-1 grid h-3.5 w-3.5 place-items-center rounded-full text-white ring-2 ring-white ${r.done ? 'bg-success-fg' : 'animate-pulse bg-amber-500'}`}>
+                <span className={`absolute -left-1 -top-1 grid h-4 w-4 place-items-center rounded-full text-white ring-2 ring-white ${r.done ? 'bg-success-fg' : 'animate-pulse bg-amber-500'}`}>
                   {r.done ? <Check className="h-2.5 w-2.5" strokeWidth={3.5} /> : <Clock className="h-2.5 w-2.5" strokeWidth={3.5} />}
                 </span>
               </span>
               <span className="min-w-0 flex-1 space-y-0.5">
-                <span className="flex items-center gap-2 whitespace-nowrap">
+                <span className={cardLine1Cls}>
                   <span className="font-mono text-sm font-bold text-ink">{r.containerNo}</span>
                   {r.sizeType && <span className="rounded bg-canvas px-1.5 text-[10px] font-bold text-ink-muted">{r.sizeType}</span>}
                   <span className={`ml-auto rounded-md px-1.5 py-0.5 text-[11px] font-bold ${r.done ? 'bg-success-bg text-success-fg' : 'bg-amber-50 text-amber-800'}`}>{r.done ? 'ĐÃ NGHIỆM THU' : 'CHỜ SC'}</span>
                 </span>
-                <span className="flex items-center gap-2 whitespace-nowrap text-[11px] text-ink-muted">
+                <span className={cardLine2Cls}>
                   <span className="font-mono font-semibold">{r.dossier}</span>
                   <span>· {r.hours ?? '-'}H</span>
                   <span className="ml-auto font-mono">{formatDateTime(r.at)}</span>

@@ -4,7 +4,7 @@ import type { DepotState } from '../../services/depotStore';
 import { pendingReleasePhotos, releaseContainerOf } from '../../services/releasePhoto';
 import { matchContainerNo, normalizeContainerQuery } from '../../services/containerSearch';
 import { formatDateTime } from '../../services/datetime';
-import { LocationText, Pager, ConditionBadge, QUEUE_PAGE_SIZE, ContSearch } from '../../components/shared';
+import { LocationText, Pager, ConditionBadge, QUEUE_PAGE_SIZE, ContSearch, cardRowCls, cardLine1Cls, cardLine2Cls } from '../../components/shared';
 
 // ============================================================================
 // GIÁM ĐỊNH — CẤP VỎ (người dùng 2026-12-05: giao diện như màn Đảo chuyển của Xe nâng)
@@ -44,23 +44,23 @@ export const ReleasePhotoQueue: React.FC<{ state: DepotState; onPick: (container
             const c = releaseContainerOf(state, o);
             return (
               <li key={o.id}>
-                <button type="button" onClick={() => onPick(o.containerNo)} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left active:bg-canvas" data-testid="release-queue-row">
-                  <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-op-cap-vo/10 text-[11px] font-extrabold text-op-cap-vo">
+                <button type="button" onClick={() => onPick(o.containerNo)} className={cardRowCls} data-testid="release-queue-row">
+                  <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-op-cap-vo/10 text-[11px] font-extrabold text-op-cap-vo">
                     OUT
-                    <span className="absolute -left-1 -top-1 grid h-3.5 w-3.5 place-items-center rounded-full bg-amber-500 text-white ring-2 ring-white"><Clock className="h-2.5 w-2.5" strokeWidth={3.5} /></span>
+                    <span className="absolute -left-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-amber-500 text-white ring-2 ring-white"><Clock className="h-2.5 w-2.5" strokeWidth={3.5} /></span>
                   </span>
                   <span className="min-w-0 flex-1 space-y-0.5">
-                    <span className="flex items-center gap-2 whitespace-nowrap">
+                    <span className={cardLine1Cls}>
                       <span className="font-mono text-sm font-bold text-ink">{o.containerNo}</span>
                       {c && <span className="rounded bg-canvas px-1.5 text-[10px] font-bold text-ink-muted">{c.size}{c.type}</span>}
                       {c?.shippingLineCode && <span className="text-[10px] font-bold text-ink-muted">{c.shippingLineCode}</span>}
                       {c ? <ConditionBadge condition={c.conditionClass} className="ml-auto" /> : <span className="ml-auto text-[11px] font-bold text-ink-muted">CHỜ CHỤP</span>}
                     </span>
-                    <span className="flex items-center gap-2 whitespace-nowrap text-[11px] text-ink-muted">
+                    <span className={cardLine2Cls}>
                       <span className="font-mono font-semibold text-navy-700">{o.gateOutCode}</span>
                       <span className="ml-auto shrink-0 font-mono">{formatDateTime(o.confirmedAt || o.createdAt)}</span>
                     </span>
-                    <span className="flex items-center gap-2 whitespace-nowrap text-[11px] text-ink-muted">
+                    <span className={cardLine2Cls}>
                       <span>Xe <b className="font-semibold">{o.truckNo || '-'}</b></span>
                       {o.bookingNo && <span className="min-w-0 truncate">· BK {o.bookingNo}</span>}
                       {c?.currentBlock && <span className="ml-auto shrink-0 font-mono"><LocationText loc={c} /></span>}

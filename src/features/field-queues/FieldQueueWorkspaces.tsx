@@ -29,8 +29,7 @@ import { ContSearch, linkCls,
   SlotValue,
   LocationText,
 ConditionBadge,
-  useQueuePage,
-} from '../../components/shared';
+  useQueuePage, cardRowCls, cardLine1Cls, cardLine2Cls } from '../../components/shared';
 import { matchContainerNo } from '../../services/containerSearch';
 
 export type FieldQueueMode = 'VS_CHO_VE_SINH' | 'XN_CHO_HA_VO' | 'XN_CHO_CAP_VO' | 'BG_CHO_BAO_GIA' | 'SC_CHO_SUA_CHUA';
@@ -562,15 +561,15 @@ export const QueueListRow: React.FC<{ state: DepotState; container: ContainerRec
   const op = containerOperation(state, c);
   const move: MoveKind = op.code === 'XUAT_TAU' ? 'XT' : op.code === 'NHAP_TAU' ? 'NT' : op.code === 'CAP_VO' ? 'OUT' : 'IN';
   return (
-    <button type="button" onClick={onClick} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-xs active:bg-canvas" data-testid="queue-row">
+    <button type="button" onClick={onClick} className={cardRowCls} data-testid="queue-row">
       <MoveBox move={move} done={false} />
       <span className="min-w-0 flex-1 space-y-0.5">
-        <span className="flex items-center gap-2 whitespace-nowrap">
+        <span className={cardLine1Cls}>
           <ContainerNo no={c.containerNo} locked={c.isOnHold} lockReason={c.holdReason} className="text-sm" />
           <span className="rounded bg-canvas px-1.5 text-[10px] font-bold text-ink-muted">{c.size}{c.type}</span>
           <ConditionBadge condition={c.conditionClass} className="ml-auto" />
         </span>
-        <span className="flex items-center gap-2 whitespace-nowrap text-[11px] text-ink-muted">
+        <span className={cardLine2Cls}>
           <span className="min-w-0 truncate">
             <b className="font-semibold">{label || op.label}</b>
             {[op.vesselName && ` · Tàu ${op.vesselName}`, op.truckNo && ` · Xe ${op.truckNo}`, extra && ` · ${extra}`].filter(Boolean).join('')}

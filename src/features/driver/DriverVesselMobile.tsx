@@ -6,7 +6,7 @@ import { driverOpenItems, driverRegisteredItems } from '../../services/driver';
 import { vesselStepInfo } from '../../services/vessel';
 import { matchContainerNo, normalizeContainerQuery } from '../../services/containerSearch';
 import { formatDateTime } from '../../services/datetime';
-import { Feedback, ContSearch } from '../../components/shared';
+import { Feedback, ContSearch, cardListCls, cardRowCls, cardLine1Cls, cardLine2Cls } from '../../components/shared';
 
 // ============================================================================
 // DEC-236: LÁI XE — NHẬP TÀU. Chọn xe (đầu kéo / rơ moóc) → chạm cont trong danh sách tàu để đăng ký nhận.
@@ -69,21 +69,21 @@ export const DriverVesselMobile: React.FC<{ state: DepotState; onUpdateState: (s
       {tab === 'OPEN' && (
         <>
           <ContSearch value={q} onChange={setQ} ariaLabel="Tìm cont nhập tàu" />
-          <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white" data-testid="driver-open-list">
+          <ul className={cardListCls} data-testid="driver-open-list">
             {open.map(({ list, item }) => (
               <li key={item.id}>
                 <button type="button" data-testid="driver-open-row"
                   onClick={() => window.confirm(`Đăng ký xe ${truckNo} nhận cont ${item.containerNo} (tàu ${list.vesselName})?`) &&
                     run(() => registerVesselImportTruck(state, { listId: list.id, itemId: item.id, truckNo }), `Đã đăng ký xe ${truckNo} nhận cont ${item.containerNo}.`)}
-                  className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left active:bg-canvas">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-success-bg text-[11px] font-extrabold text-op-nhap-tau">NT</span>
+                  className={cardRowCls}>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-success-bg text-[11px] font-extrabold text-op-nhap-tau">NT</span>
                   <span className="min-w-0 flex-1 space-y-0.5">
-                    <span className="flex items-center gap-2 whitespace-nowrap">
+                    <span className={cardLine1Cls}>
                       <span className="font-mono text-sm font-bold text-ink">{item.containerNo}</span>
                       <span className="rounded bg-canvas px-1.5 text-[10px] font-bold text-ink-muted">{item.size}{item.type}</span>
                       <span className="ml-auto rounded bg-amber-50 px-1.5 py-0.5 text-[11px] font-bold text-amber-800">CHỜ NHẬP TÀU</span>
                     </span>
-                    <span className="block truncate text-[11px] text-ink-muted">Tàu {list.vesselName} · {formatDateTime(list.plannedAt)}</span>
+                    <span className={cardLine2Cls}><span className="min-w-0 truncate">Tàu {list.vesselName} · {formatDateTime(list.plannedAt)}</span></span>
                   </span>
                 </button>
               </li>
@@ -94,22 +94,22 @@ export const DriverVesselMobile: React.FC<{ state: DepotState; onUpdateState: (s
       )}
 
       {tab === 'MINE' && (
-        <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white" data-testid="driver-mine-list">
+        <ul className={cardListCls} data-testid="driver-mine-list">
           {mine.map(({ list, item }) => {
             const info = vesselStepInfo(state, 'NT_INSPECT', item);
             const pending = item.status === 'PENDING';
             return (
               <li key={item.id} className="flex items-center gap-2.5 px-3 py-2.5">
-                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[11px] font-extrabold ${pending ? 'bg-amber-50 text-ink' : 'bg-success-bg text-success-fg'}`}>
+                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-[11px] font-extrabold ${pending ? 'bg-amber-50 text-ink' : 'bg-success-bg text-success-fg'}`}>
                   {pending ? 'NT' : <Check className="h-4 w-4" strokeWidth={3} />}
                 </span>
                 <span className="min-w-0 flex-1 space-y-0.5">
-                  <span className="flex items-center gap-2 whitespace-nowrap">
+                  <span className={cardLine1Cls}>
                     <span className="font-mono text-sm font-bold text-ink">{item.containerNo}</span>
                     <span className="rounded bg-canvas px-1.5 text-[10px] font-bold text-ink-muted">{item.size}{item.type}</span>
                     <span className="ml-auto font-mono text-[11px] font-bold text-ink">{item.registeredTruckNo}</span>
                   </span>
-                  <span className="block truncate text-[11px] text-ink-muted">Tàu {list.vesselName} · {pending ? 'Chờ giám định' : info.note}</span>
+                  <span className={cardLine2Cls}><span className="min-w-0 truncate">Tàu {list.vesselName} · {pending ? 'Chờ giám định' : info.note}</span></span>
                 </span>
                 {pending && (
                   <button type="button" aria-label={`Hủy đăng ký ${item.containerNo}`} data-testid="driver-cancel"

@@ -27,7 +27,7 @@ import {
   blockLabel,
   yardStatusTone,
   QUEUE_PAGE_SIZE,
-  useQueuePage, ContSearch } from '../../components/shared';
+  useQueuePage, ContSearch, cardRowCls, cardLine1Cls, cardLine2Cls } from '../../components/shared';
 import { matchContainerNo } from '../../services/containerSearch';
 import { formatDateTime } from '../../services/datetime';
 import { LOCATION_ACTION_LABELS } from '../../services/reports';
@@ -231,18 +231,18 @@ export const YardShiftWorkspace: React.FC<{
               const c = state.containers.find((x) => x.masterDossierCode === h.masterDossierCode && x.status !== 'GATED_OUT');
               return (
                 <li key={h.id}>
-                  <button type="button" onClick={() => setHistCode(h.masterDossierCode)} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left active:bg-canvas" data-testid="shift-history-row">
-                    <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-navy-50 text-[11px] font-extrabold text-navy-700">
+                  <button type="button" onClick={() => setHistCode(h.masterDossierCode)} className={cardRowCls} data-testid="shift-history-row">
+                    <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-navy-50 text-[11px] font-extrabold text-navy-700">
                       ĐC
-                      <span className="absolute -left-1 -top-1 grid h-3.5 w-3.5 place-items-center rounded-full bg-success-fg text-white ring-2 ring-white"><Check className="h-2.5 w-2.5" strokeWidth={3.5} /></span>
+                      <span className="absolute -left-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-success-fg text-white ring-2 ring-white"><Check className="h-2.5 w-2.5" strokeWidth={3.5} /></span>
                     </span>
                     <span className="min-w-0 flex-1 space-y-0.5">
-                      <span className="flex items-center gap-2 whitespace-nowrap">
+                      <span className={cardLine1Cls}>
                         <span className="font-mono text-sm font-bold text-ink">{h.containerNo}</span>
                         {c && <span className="rounded bg-canvas px-1.5 text-[10px] font-bold text-ink-muted">{c.size}{c.type}</span>}
                         {c && yardCondition(c) && <span className={`ml-auto rounded-md px-1.5 py-0.5 text-[11px] font-bold ${yardStatusTone(yardCondition(c)!)}`}>{yardCondition(c)}</span>}
                       </span>
-                      <span className="flex items-center gap-2 whitespace-nowrap text-[11px] text-ink-muted">
+                      <span className={cardLine2Cls}>
                         <span className="min-w-0 truncate font-mono">{blockLabel(h.fromLocation)} → {blockLabel(h.toLocation)}</span>
                         <span className="ml-auto shrink-0 font-mono">{formatDateTime(h.performedAt)}</span>
                       </span>

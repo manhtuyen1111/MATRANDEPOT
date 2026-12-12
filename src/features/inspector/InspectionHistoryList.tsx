@@ -5,7 +5,7 @@ import type { GateInOrder, GateOutOrder } from '../../types/depot';
 import { conditionLabel } from '../../types/depot';
 import { formatDateTime, parseDateTime, QUICK_RANGE_OPTIONS, quickRange, type QuickRangeKey } from '../../services/datetime';
 import { pendingReleasePhotos, releaseContainerOf } from '../../services/releasePhoto';
-import { ExportExcelButton, Pager, ConditionBadge, QUEUE_PAGE_SIZE, ContSearch } from '../../components/shared';
+import { ExportExcelButton, Pager, ConditionBadge, QUEUE_PAGE_SIZE, ContSearch, cardListCls, cardLine1Cls, cardLine2Cls } from '../../components/shared';
 import { createPortal } from 'react-dom';
 
 // ============================================================================
@@ -29,10 +29,10 @@ const selectCls = 'h-9 w-full appearance-none rounded-lg border border-line-stro
 // Ô VUÔNG IN (Hạ vỏ) / OUT (Cấp vỏ) / NT (Nhập tàu) / XT (Xuất tàu) + dấu nhỏ góc trên trái (như app giám định)
 export type MoveKind = 'IN' | 'OUT' | 'NT' | 'XT';
 export const MoveBox: React.FC<{ move: MoveKind; done: boolean }> = ({ move, done }) => (
-  <span className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[11px] font-extrabold ${move === 'OUT' || move === 'XT' ?'bg-ink-muted/15 text-ink' : done ? 'bg-success-bg text-success-fg' : 'bg-amber-50 text-ink'}`}
+  <span className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-[11px] font-extrabold ${move === 'OUT' || move === 'XT' ?'bg-ink-muted/15 text-ink' : done ? 'bg-success-bg text-success-fg' : 'bg-amber-50 text-ink'}`}
     aria-label={`${move} · ${done ? 'Hoàn thành' : 'Đang chờ'}`} data-testid={`move-box-${move}`}>
     {move}
-    <span className={`absolute -left-1 -top-1 grid h-3.5 w-3.5 place-items-center rounded-full text-white ring-2 ring-white ${done ? 'bg-success-fg' : 'animate-pulse bg-amber-500'}`} aria-hidden>
+    <span className={`absolute -left-1 -top-1 grid h-4 w-4 place-items-center rounded-full text-white ring-2 ring-white ${done ? 'bg-success-fg' : 'animate-pulse bg-amber-500'}`} aria-hidden>
       {done ? <Check className="h-2.5 w-2.5" strokeWidth={3.5} /> : <Clock className="h-2.5 w-2.5" strokeWidth={3.5} />}
     </span>
   </span>
@@ -138,7 +138,7 @@ export const InspectionHistoryList: React.FC<{
       </div>
       {only === 'IN' && <ExportToBackBar rows={rows} state={state} waiting={waiting} />}
 
-      <ul className="divide-y divide-line rounded-xl border border-line bg-white">
+      <ul className={cardListCls}>
         {pageRows.map((r) => (
           // 2026-12-05: thẻ 2 dòng — số cont + hãng | trạng thái ; mã hồ sơ | thời gian đầy đủ (dd/MM/yyyy HH:mm:ss — DEC-054).
           //   Không hiện người làm / nút hồ sơ: bấm thẻ để xem chi tiết.
@@ -146,12 +146,12 @@ export const InspectionHistoryList: React.FC<{
             <button type="button" onClick={() => onOpen(r)} className="flex w-full min-w-0 items-center gap-2.5 px-3 py-2.5 text-left active:bg-canvas" aria-label={`${r.kind} ${r.containerNo}`}>
               <MoveBox move={r.kind} done={r.done} />
               <div className="min-w-0 flex-1 space-y-0.5">
-                <div className="flex items-center gap-2 whitespace-nowrap">
+                <div className={cardLine1Cls}>
                   <span className="font-mono text-sm font-bold tracking-wide text-ink">{r.containerNo}</span>
                   {r.line && <span className="rounded bg-canvas px-1.5 py-px text-[10px] font-bold text-ink-muted">{r.line}</span>}
                   {r.condition === 'CHỜ CHỤP' ? <span className={`ml-auto ${condPill(r.condition)} justify-center`}>{r.condition}</span> : <ConditionBadge condition={r.condition} className="ml-auto" />}
                 </div>
-                <div className="flex items-center gap-2 whitespace-nowrap text-[11px] text-ink-muted">
+                <div className={cardLine2Cls}>
                   <span className="min-w-0 truncate font-mono font-semibold">{r.dossier || '—'}</span>
                   <span className="ml-auto shrink-0 font-mono tabular-nums">{formatDateTime(r.at) || '—'}</span>
                 </div>

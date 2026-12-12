@@ -1783,3 +1783,15 @@ describe('2026-12-12: ô tìm số cont mobile thống nhất (ContSearch)', asy
     }
   });
 });
+
+describe('2026-12-12: thẻ danh sách mobile 1 kiểu (cardRowCls / cardLine1Cls / cardLine2Cls)', async () => {
+  const fs = await import('node:fs');
+  it('các màn mobile dùng class thẻ chung, không tự viết lại', () => {
+    for (const f of ['field-queues/FieldQueueWorkspaces.tsx', 'field-queues/RepairMobile.tsx', 'field-queues/PickQueue.tsx', 'forklift/YardShiftWorkspace.tsx', 'inspector/InspectionHistoryList.tsx',
+      'inspector/InspectorHaVoMobile.tsx', 'inspector/ReleasePhotoQueue.tsx', 'vessel/VesselFieldMobile.tsx', 'driver/DriverVesselMobile.tsx']) {
+      const src = fs.readFileSync(`src/features/${f}`, 'utf8');
+      expect(src, f).toMatch(/cardLine2Cls/);
+      expect(src, f).not.toContain('whitespace-nowrap text-[11px] text-ink-muted"');
+    }
+  });
+});

@@ -8,7 +8,7 @@ import { swapPlacementBlocker } from '../../services/depotOperations';
 import { pendingRepairPlacement, REPAIR_PLACE_NOTE } from '../../services/repairPlacement';
 import { matchContainerNo, normalizeContainerQuery } from '../../services/containerSearch';
 import { openVesselLists } from '../../services/vessel';
-import { EMPTY_SLOT, Feedback, isSlotComplete, LocationText, SlotPicker, SlotValue , ConditionBadge, ContSearch } from '../../components/shared';
+import { EMPTY_SLOT, Feedback, isSlotComplete, LocationText, SlotPicker, SlotValue , ConditionBadge, ContSearch, cardListCls, cardRowCls } from '../../components/shared';
 import { getFieldQueue } from '../field-queues/FieldQueueWorkspaces';
 import type { ForkliftTaskId } from '../../components/ForkliftHome';
 
@@ -146,13 +146,13 @@ export const ForkliftQuickPanel: React.FC<{
       <Feedback error={error} success={success} onClose={() => { setError(null); setSuccess(null); }} />
       <ContSearch sticky value={q} onChange={setQ} ariaLabel="Tìm container xe nâng" />
       {term.length >= 3 && (
-        <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white" data-testid="forklift-quick-results">
+        <ul className={cardListCls} data-testid="forklift-quick-results">
           {hits.map((h) => {
             const A = ACTION[h.action];
             const Icon = A.icon;
             return (
               <li key={h.c.id}>
-                <button type="button" onClick={() => pick(h)} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left active:bg-canvas">
+                <button type="button" onClick={() => pick(h)} className={cardRowCls}>
                   <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${A.tone}`}><Icon className="h-5 w-5" /></span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">

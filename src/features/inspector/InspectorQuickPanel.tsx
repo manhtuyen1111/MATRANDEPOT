@@ -1,4 +1,4 @@
-import { ContSearch } from '../../components/shared';
+import { ContSearch, cardListCls, cardRowCls } from '../../components/shared';
 import React, { useMemo, useState } from 'react';
 import { ArrowUpFromLine, Boxes, Camera, ClipboardCheck, Ship } from 'lucide-react';
 import type { DepotState } from '../../services/depotStore';
@@ -74,13 +74,13 @@ export const InspectorQuickPanel: React.FC<{
     <div className="space-y-2" data-testid="inspector-quick">
       <ContSearch value={q} onChange={setQ} ariaLabel="Tìm container giám định" numeric={false} />
       {term.length >= 3 && (
-        <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white" data-testid="inspector-quick-results">
+        <ul className={cardListCls} data-testid="inspector-quick-results">
           {hits.map((h) => {
             const L = LOOK[h.kind];
             const Icon = L.icon;
             return (
               <li key={h.key}>
-                <button type="button" onClick={() => open(h)} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left active:bg-canvas">
+                <button type="button" onClick={() => open(h)} className={cardRowCls}>
                   <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${L.tone}`}><Icon className="h-5 w-5" /></span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">

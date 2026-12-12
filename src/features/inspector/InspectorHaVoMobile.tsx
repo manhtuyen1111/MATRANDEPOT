@@ -5,7 +5,7 @@ import { stockContainerFor } from '../../services/stockReinspection';
 import { pendingVesselImportFor } from '../../services/vessel';
 import { ChoiceButtons } from '../vessel/VesselShared';
 import { CleaningPicker, InspectionFields } from '../../components/InspectionFields';
-import { LocationText, linkCls, QUEUE_PAGE_SIZE, ContSearch } from '../../components/shared';
+import { LocationText, linkCls, QUEUE_PAGE_SIZE, ContSearch, cardListCls, cardRowCls, cardLine1Cls, cardLine2Cls } from '../../components/shared';
 import { InspectionPhotoSet } from '../../components/InspectionPhotoSet';
 import { EeirMoveLine } from '../../components/EeirMoveLine';
 import { eeirCurrentMove } from '../../services/carriers/maersk/eeir';
@@ -516,20 +516,20 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                       TIẾP TỤC GIÁM ĐỊNH
                     </button>
                   </div>
-                ))(rackDetail) : rackPageRows.length > 0 && <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white" data-testid="rack-card-list">
+                ))(rackDetail) : rackPageRows.length > 0 && <ul className={cardListCls} data-testid="rack-card-list">
           {rackPageRows.map((c) => {
             return (
               <li key={c.id}>
                 <button type="button" onClick={() => { setRackId(c.id); setErrorMsg(null); }}
-                  className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left active:bg-canvas" aria-label={`IN ${c.containerNo}`}>
+                  className={cardRowCls} aria-label={`IN ${c.containerNo}`}>
                   <MoveBox move="IN" done={false} />
                   <span className="min-w-0 flex-1 space-y-0.5">
-                    <span className="flex items-center gap-2 whitespace-nowrap">
+                    <span className={cardLine1Cls}>
                       <span className="font-mono text-sm font-bold tracking-wide text-ink">{c.containerNo}</span>
                       {c.shippingLineCode && <span className="rounded bg-canvas px-1.5 py-px text-[10px] font-bold text-ink-muted">{c.shippingLineCode}</span>}
                       <span className={`ml-auto rounded px-2 py-0.5 text-[11px] font-bold ${c.currentBlock ? "bg-success-bg text-success-fg" : "bg-amber-50 text-amber-800"}`}>CHỜ GIÁM ĐỊNH</span>
                     </span>
-                    <span className="flex items-center gap-2 whitespace-nowrap text-[11px] text-ink-muted">
+                    <span className={cardLine2Cls}>
                       <span className="min-w-0 truncate font-mono font-semibold">{c.currentBlock ? <LocationText loc={c} /> : <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" />Chưa có</span>}</span>
                       <span className="ml-auto shrink-0 font-mono tabular-nums">{formatDateTime(c.gateInAt)}</span>
                     </span>
