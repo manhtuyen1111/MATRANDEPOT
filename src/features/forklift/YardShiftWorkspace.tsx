@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { shiftContainer } from '../../services/api';
 import { ArrowLeftRight, Check, History, Search, X } from 'lucide-react';
 import { DepotState } from '../../services/depotStore';
+import { ConfirmSheet } from '../../components/MobileSelect';
 
 import { formatLocation } from '../../services/core';
 import {
@@ -79,6 +80,7 @@ export const YardShiftWorkspace: React.FC<{
   const searching = search.trim().length > 0;
   const resetPage = () => undefined; // trang tự về hợp lệ khi lọc (useQueuePage)
 
+  const [askSave, setAskSave] = React.useState(false);
   const handleShift = () => {
     if (!selected) return;
     setError(null);
@@ -135,7 +137,8 @@ export const YardShiftWorkspace: React.FC<{
             {/* DEC-116: không nhập ghi chú tác nghiệp khi đảo chuyển */}
             <SlotPicker state={state} value={slot} onChange={setSlot} />
           </div>
-          <button type="button" disabled={!isSlotComplete(slot, state)} onClick={handleShift} className={`${primaryBtn} w-full py-3`}>
+          <ConfirmSheet open={askSave} title="Xác nhận đảo chuyển?" message={<>Chuyển đến <b className="font-mono">{slot.blockCode}{slot.bay ? ` / ${slot.bay}-${slot.row}-${slot.tier}` : ""}</b></>} items={selected ? [selected.containerNo] : []} confirmLabel="Đảo chuyển" onConfirm={() => { setAskSave(false); handleShift(); }} onCancel={() => setAskSave(false)} />
+          <button type="button" disabled={!isSlotComplete(slot, state)} onClick={() => setAskSave(true)} className={`${primaryBtn} w-full py-3`}>
             <ArrowLeftRight className="h-4 w-4" />
             Xác nhận đảo chuyển
           </button>

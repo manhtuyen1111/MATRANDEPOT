@@ -2769,3 +2769,23 @@ export function bulkConfirmQuotationToRepair(state: DepotState, input: { contain
   }
   return { state: next, done, skipped };
 }
+
+// 2026-12-12 (người dùng): VỆ SINH — HOÀN TẤT HÀNG LOẠT trên mobile (chọn tích nhiều cont → hỏi lại → xác nhận).
+//   Gọi lại completeCleaningTask cho từng cont (cùng quyền, kiểm tra, nhật ký); cont không còn chờ vệ sinh được bỏ qua.
+export function bulkCompleteCleaning(state: DepotState, input: { containerIds: string[] }): BulkResult {
+  assertPermission(state, 'CLEANING_COMPLETE', 'chỉ Bộ phận Vệ sinh / Văn phòng được xác nhận hoàn tất vệ sinh.');
+  if (input.containerIds.length === 0) throw new Error('Chưa chọn container nào.');
+  let next = state;
+  const done: string[] = [];
+  const skipped: BulkResult['skipped'] = [];
+  for (const id of input.containerIds) {
+    const c = next.containers.find((x) => x.id === id);
+    if (!c || c.status === 'GATED_OUT' || !c.needsCleaning) {
+      skipped.push({ containerNo: c?.containerNo || id, reason: 'Không còn chờ vệ sinh' });
+      continue;
+    }
+    next = completeCleaningTask(next, { containerNo: c.containerNo });
+    done.push(c.containerNo);
+  }
+  return { state: next, done, skipped };
+}

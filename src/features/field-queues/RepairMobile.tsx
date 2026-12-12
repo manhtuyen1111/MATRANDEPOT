@@ -10,6 +10,7 @@ import { PhotoCamera } from '../../components/PhotoCamera';
 import { PhotoThumbs } from '../../components/EeirSurveyFields';
 import { CompactSelect, fabCls, Feedback, LocationText, Pager, QUEUE_PAGE_SIZE } from '../../components/shared';
 import { getFieldQueue } from './FieldQueueWorkspaces';
+import { BigContNo, CardList, ConfirmSheet, SelectCircle, SelectionBar, selectRowCls } from '../../components/MobileSelect';
 
 // ============================================================================
 // M&R — SỬA CHỮA (người dùng 2026-12-05: theo tab MNR của app MNR-V3)
@@ -36,6 +37,8 @@ export const RepairMobile: React.FC<{ state: DepotState; onUpdateState: (s: Depo
   const woOf = (c: ContainerRecord) => state.workOrders.find((w) => w.masterDossierCode === c.masterDossierCode && w.category === 'REPAIR' && w.workStatus === 'OPEN');
   const hoursOf = (c: ContainerRecord) => woOf(c)?.laborHours ?? c.quotationLaborHours;
   const [formOpen, setFormOpen] = useState(false);
+  const [sel, setSel] = useState<ContainerRecord | null>(null); // 2026-12-12: chạm dòng = chọn, nghiệm thu ở thanh đáy
+  const [ask, setAsk] = useState(false);
   const [q, setQ] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -97,12 +100,14 @@ export const RepairMobile: React.FC<{ state: DepotState; onUpdateState: (s: Depo
   const teamOk = Boolean(team && memberIds.length);
   const ready = Boolean(picked && teamOk && photos.length >= REPAIR_PHOTO_MIN);
   const save = () => {
+    setAsk(false);
     if (!picked || !ready) return;
     setError(null);
     try {
       onUpdateState(completeRepairTask(state, { containerNo: picked.containerNo, teamId, memberIds, photos }));
       setSuccess(`Đã nghiệm thu sửa chữa ${picked.containerNo} → AV (${team?.name}).`);
       setFormOpen(false);
+      setSel(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Không lưu được nghiệm thu');
     }
@@ -201,17 +206,26 @@ export const RepairMobile: React.FC<{ state: DepotState; onUpdateState: (s: Depo
         </Step>
 
         <div className="sticky bottom-7 z-10 lg:bottom-2">
-          <button type="button" onClick={save} disabled={!ready} data-testid="repair-save"
+          <button type="button" onClick={() => setAsk(true)} disabled={!ready} data-testid="repair-save"
             className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-success-fg text-sm font-black uppercase tracking-wide text-white shadow-lg disabled:bg-ink-muted/40">
             HOÀN TẤT LƯU <Send className="h-4 w-4" />
           </button>
         </div>
+        <ConfirmSheet
+          open={ask}
+          title="Xác nhận nghiệm thu sửa chữa?"
+          message={<>Cont chuyển <b>AV</b> — tổ <b>{team?.name}</b> ({memberIds.length} người), {photos.length} ảnh.</>}
+          items={picked ? [picked.containerNo] : []}
+          confirmLabel="Hoàn tất lưu"
+          onConfirm={save}
+          onCancel={() => setAsk(false)}
+        />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto w-full max-w-lg space-y-2.5 pb-24" data-testid="repair-mobile">
+    <div className={`mx-auto w-full max-w-lg space-y-2.5 ${sel ? 'pb-28' : 'pb-24'}`} data-testid="repair-mobile">
       <Feedback error={error} success={success} onClose={() => { setError(null); setSuccess(null); }} />
       <div className="flex items-center gap-2 rounded-xl border border-line bg-white px-3 py-2.5">
         <span className="rounded-lg bg-navy-900 p-1.5 text-white"><Wrench className="h-4 w-4" /></span>
@@ -233,10 +247,13 @@ export const RepairMobile: React.FC<{ state: DepotState; onUpdateState: (s: Depo
           options={[...QUICK_RANGE_OPTIONS.filter((o) => o.key !== 'CUSTOM').map((o) => ({ value: o.key, label: o.label })), { value: 'ALL', label: 'Tất cả' }]} />
 
       </div>
-      <ul className="divide-y divide-line rounded-xl border border-line bg-white">
+      <CardList>
         {pageRows.map((r) => (
           <li key={r.key}>
-            <button type="button" onClick={() => (r.done ? onOpenDossier?.(r.dossier) : openForm(r.container))} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left active:bg-canvas">
+            <button type="button" aria-pressed={!r.done && sel?.id === r.container?.id}
+              onClick={() => (r.done ? onOpenDossier?.(r.dossier) : setSel((p) => (p?.id === r.container?.id ? null : r.container || null)))}
+              className={selectRowCls(!r.done && sel?.id === r.container?.id)}>
+              {!r.done && <SelectCircle checked={sel?.id === r.container?.id} />}
               <span className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[11px] font-extrabold ${r.done ? 'bg-success-bg text-success-fg' : 'bg-amber-50 text-ink'}`}>
                 SC
                 <span className={`absolute -left-1 -top-1 grid h-3.5 w-3.5 place-items-center rounded-full text-white ring-2 ring-white ${r.done ? 'bg-success-fg' : 'animate-pulse bg-amber-500'}`}>
@@ -245,7 +262,7 @@ export const RepairMobile: React.FC<{ state: DepotState; onUpdateState: (s: Depo
               </span>
               <span className="min-w-0 flex-1 space-y-0.5">
                 <span className="flex items-center gap-2 whitespace-nowrap">
-                  <span className="font-mono text-sm font-bold text-ink">{r.containerNo}</span>
+                  <BigContNo no={r.containerNo} />
                   {r.sizeType && <span className="rounded bg-canvas px-1.5 text-[10px] font-bold text-ink-muted">{r.sizeType}</span>}
                   <span className={`ml-auto rounded-md px-1.5 py-0.5 text-[11px] font-bold ${r.done ? 'bg-success-bg text-success-fg' : 'bg-amber-50 text-amber-800'}`}>{r.done ? 'ĐÃ NGHIỆM THU' : 'CHỜ SC'}</span>
                 </span>
@@ -259,12 +276,13 @@ export const RepairMobile: React.FC<{ state: DepotState; onUpdateState: (s: Depo
           </li>
         ))}
         {!shown.length && <li className="px-3 py-8 text-center text-xs text-ink-muted">Không có cont. Bấm + để nghiệm thu.</li>}
-      </ul>
+      </CardList>
       {shown.length > 0 && <Pager page={cur} pageCount={pages} total={shown.length} onPage={setPage} pageSize={pageSize} />}
-      <button type="button" onClick={() => openForm()} aria-label="Chụp ảnh nghiệm thu MNR"
+      <SelectionBar count={sel ? 1 : 0} total={queue.length} onClear={() => setSel(null)} actionLabel="Nghiệm thu" actionIcon={<Camera className="h-5 w-5" />} onAction={() => sel && openForm(sel)} />
+      {!sel && <button type="button" onClick={() => openForm()} aria-label="Chụp ảnh nghiệm thu MNR"
         className={fabCls}>
         <Plus className="h-8 w-8" strokeWidth={3} />
-      </button>
+      </button>}
     </div>
   );
 };

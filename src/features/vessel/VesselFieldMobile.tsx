@@ -1,3 +1,4 @@
+import { ConfirmSheet } from '../../components/MobileSelect';
 import React, { useState } from 'react';
 import { conditionLabel } from '../../types/depot';
 import { surveyCatalogOf } from '../../services/damageSteps';
@@ -138,6 +139,7 @@ export const VesselFieldMobile: React.FC<{
         : truckNo && (!isInspect || isInspectionComplete(insp, stuffingOptions(state, list?.shippingLineCode))))
   );
 
+  const [askSave, setAskSave] = React.useState(false);
   const confirm = () => {
     if (!item || !list) return;
     setError(null);
@@ -280,7 +282,8 @@ export const VesselFieldMobile: React.FC<{
                 />
               )}
 
-              <button type="button" onClick={confirm} disabled={!ready} className={`${primaryBtn} w-full py-3 text-sm`}>
+              <ConfirmSheet open={askSave} title="Xác nhận tác nghiệp tàu?" message={<>{t.action}{list ? <> — tàu <b>{list.vesselName}</b></> : null}{isPlace && slot.blockCode ? <> → <b className="font-mono">{slot.blockCode}{slot.bay ? ` / ${slot.bay}-${slot.row}-${slot.tier}` : ""}</b></> : null}</>} items={item ? [item.containerNo] : []} confirmLabel="Xác nhận" onConfirm={() => { setAskSave(false); confirm(); }} onCancel={() => setAskSave(false)} />
+              <button type="button" onClick={() => setAskSave(true)} disabled={!ready} className={`${primaryBtn} w-full py-3 text-sm`}>
                 <CheckCircle2 className="h-4 w-4" />
                 {t.action}
               </button>

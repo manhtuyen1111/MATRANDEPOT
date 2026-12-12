@@ -11,6 +11,7 @@ import { openVesselLists } from '../../services/vessel';
 import { EMPTY_SLOT, Feedback, isSlotComplete, LocationText, SlotPicker, SlotValue , ConditionBadge } from '../../components/shared';
 import { getFieldQueue } from '../field-queues/FieldQueueWorkspaces';
 import type { ForkliftTaskId } from '../../components/ForkliftHome';
+import { ConfirmSheet } from '../../components/MobileSelect';
 
 // ============================================================================
 // XE NÂNG — TÌM CONT RỒI LÀM (người dùng 2026-12-06: việc chính của xe nâng trên điện thoại là CẬP NHẬT VỊ TRÍ;
@@ -91,6 +92,7 @@ export const ForkliftQuickPanel: React.FC<{
     }
   };
   const where = `${slot.blockCode}${slot.bay ? ` / ${slot.bay}-${slot.row}-${slot.tier}` : ''}`;
+  const [askSave, setAskSave] = React.useState(false);
   const confirm = () => {
     if (!sel) return;
     const c = sel.c;
@@ -133,7 +135,8 @@ export const ForkliftQuickPanel: React.FC<{
               onlyBlocks={sel.action === 'HA' && c.forkliftShiftTask === 'HA_KE_GIAM_DINH' ? state.yardBlocks.filter((b) => b.isInspectionRack).map((b) => b.blockCode) : undefined} />
           </div>
         )}
-        <button type="button" onClick={confirm} disabled={!ready} data-testid="forklift-quick-confirm"
+        <ConfirmSheet open={askSave} title="Xác nhận nâng hạ?" message={<>Vị trí: <b className="font-mono">{where || "—"}</b></>} items={sel ? [sel.c.containerNo] : []} confirmLabel="Xác nhận" onConfirm={() => { setAskSave(false); confirm(); }} onCancel={() => setAskSave(false)} />
+        <button type="button" onClick={() => setAskSave(true)} disabled={!ready} data-testid="forklift-quick-confirm"
           className="sticky bottom-7 flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-success-fg text-base font-black text-white shadow-lg disabled:bg-ink-muted/40 lg:static">
           <CheckCircle2 className="h-5 w-5" /> {A.verb}
         </button>

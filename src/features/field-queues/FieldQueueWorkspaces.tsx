@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { ScanField } from '../../components/Qr';
-import { completeCleaningTask, completeRepairTask, executeGateOut, updateContainerLocation } from '../../services/api';
-import { Camera, CheckCircle2, ChevronDown, ChevronUp, MapPin, QrCode, Search, X } from 'lucide-react';
+import { bulkCompleteCleaning, completeCleaningTask, completeRepairTask, executeGateOut, updateContainerLocation } from '../../services/api';
+import { ArrowRight, Camera, CheckCircle2, MapPin, QrCode, Search, X } from 'lucide-react';
+import { CardList, ConfirmSheet, SelectAllBar, SelectCircle, SelectionBar, selectRowCls } from '../../components/MobileSelect';
 import { ContainerRecord, RETURN_REASON_LABELS } from '../../types/depot';
 import { conditionLabel } from '../../types/depot';
 import { DepotState } from '../../services/depotStore';
@@ -80,7 +81,9 @@ export const FieldQueueWorkspaces: React.FC<Props> = ({ mode, state, onUpdateSta
   const [scannedQr, setScannedQr] = useState(initialScannedQr);
   const [scanned, setScanned] = useState<ContainerRecord | null>(null);
   const [slot, setSlot] = useState<SlotValue>(EMPTY_SLOT);
-  const [showList, setShowList] = useState(true); // mobile 2026-12-05: danh sách chờ mở sẵn — thấy ngay việc cần làm
+  // 2026-12-12 (người dùng): chạm dòng = CHỌN (tích xanh + tô dòng), tác nghiệp ở thanh đáy; mọi xác nhận đều hỏi lại
+  const [selected, setSelected] = useState<string[]>([]);
+  const [ask, setAsk] = useState<null | 'ONE' | 'BULK'>(null);
   const [teamId, setTeamId] = useState('');
   const [memberIds, setMemberIds] = useState<string[]>([]);
   // DEC-176: ảnh HOÀN THÀNH SỬA CHỮA (đã nén < 200 KB khi chụp)
@@ -109,7 +112,7 @@ export const FieldQueueWorkspaces: React.FC<Props> = ({ mode, state, onUpdateSta
 
   useEffect(() => {
     setScanned(null);
-    setShowList(true);
+    setSelected([]);
     setError(null);
     setSuccess(null);
     setSlot(EMPTY_SLOT);
@@ -142,6 +145,7 @@ export const FieldQueueWorkspaces: React.FC<Props> = ({ mode, state, onUpdateSta
     setScannedQr(found.activeQrCode);
     if (found.id !== scanned?.id) setPhotos([]);
     setScanned(found);
+    setSelected([]);
     setSearch('');
     setSlot(EMPTY_SLOT);
   };
@@ -169,6 +173,7 @@ export const FieldQueueWorkspaces: React.FC<Props> = ({ mode, state, onUpdateSta
   };
 
   const confirm = () => {
+    setAsk(null);
     if (!scanned) return;
     const no = scanned.containerNo;
     if (mode === 'VS_CHO_VE_SINH') {
@@ -196,6 +201,25 @@ export const FieldQueueWorkspaces: React.FC<Props> = ({ mode, state, onUpdateSta
     }
   };
 
+  // Vệ sinh: hoàn tất nhiều cont một lần (bulkCompleteCleaning — gọi lại hàm đơn lẻ)
+  const multi = mode === 'VS_CHO_VE_SINH';
+  const toggle = (c: ContainerRecord) =>
+    setSelected((prev) => (prev.includes(c.id) ? prev.filter((x) => x !== c.id) : multi ? [...prev, c.id] : [c.id]));
+  const selectedConts = queue.filter((c) => selected.includes(c.id));
+  const runBulk = () => {
+    setAsk(null);
+    setError(null);
+    setSuccess(null);
+    try {
+      const res = bulkCompleteCleaning(state, { containerIds: selected });
+      onUpdateState(res.state);
+      setSelected([]);
+      setSuccess(`Đã hoàn tất VỆ SINH ${res.done.length} cont.${res.skipped.length ? ` Bỏ qua: ${res.skipped.map((x) => `${x.containerNo} (${x.reason})`).join(', ')}` : ''}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Lỗi xác nhận hoàn tất');
+    }
+  };
+
   // DEC-084: Chờ báo giá hiển thị như Tồn vỏ (bảng + cửa sổ trượt nhập báo giá)
   if (mode === 'BG_CHO_BAO_GIA') {
     return <QuotationWorkspace state={state} queue={queue} onUpdateState={onUpdateState} onOpenDossier={onOpenDossier} />;
@@ -212,7 +236,7 @@ export const FieldQueueWorkspaces: React.FC<Props> = ({ mode, state, onUpdateSta
   const scannedRepair = scanned && isRepair ? repairWoOf(scanned) : undefined;
 
   return (
-    <div className="mx-auto w-full max-w-lg space-y-2.5 pb-4">
+    <div className={`mx-auto w-full max-w-lg space-y-2.5 ${selected.length ? 'pb-24' : 'pb-4'}`}>
       <QueueHeader dept={title.dept} name={title.name} count={queue.length} />
       <Feedback error={error} success={success} onClose={() => (setError(null), setSuccess(null))} />
 
@@ -442,7 +466,7 @@ export const FieldQueueWorkspaces: React.FC<Props> = ({ mode, state, onUpdateSta
           )}
           {/* Nút xác nhận dính đáy (trên thanh tab điện thoại) — không phải kéo xuống tìm */}
           <div className="sticky bottom-7 z-10 -mx-3 -mb-3 rounded-b-xl border-t border-line bg-white/95 p-3 backdrop-blur lg:bottom-0">
-            <button type="button" onClick={confirm} disabled={!canConfirm} className={`${primaryBtn} w-full py-3 text-sm`}>
+            <button type="button" onClick={() => setAsk('ONE')} disabled={!canConfirm} className={`${primaryBtn} w-full py-3 text-sm`} data-testid="field-confirm">
               <CheckCircle2 className="h-4 w-4" />
               Xác nhận hoàn tất
             </button>
@@ -450,42 +474,85 @@ export const FieldQueueWorkspaces: React.FC<Props> = ({ mode, state, onUpdateSta
         </div>
       )}
 
-      {!scanned && <div className="overflow-hidden rounded-xl border border-line bg-white">
-        <button type="button" onClick={() => setShowList((v) => !v)} className="flex w-full items-center justify-between px-4 py-3 text-left text-xs font-bold text-ink hover:bg-canvas">
-          <span>Danh sách chờ ({queue.length})</span>
-          {showList ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-        </button>
-        {showList && (
-          <ul className="divide-y divide-line border-t border-line">
-            {queue.length === 0 ? (
-              <li className="p-6 text-center text-xs text-ink-muted">Không có container nào trong danh sách chờ.</li>
+      {!scanned && (
+        <div>
+          <div className="overflow-hidden rounded-xl border border-line bg-white">
+            {multi ? (
+              <SelectAllBar total={queue.length} selected={selected.length} onToggle={() => setSelected(selected.length === queue.length ? [] : queue.map((c) => c.id))}>
+                <span className="text-xs font-bold text-ink-muted">Danh sách chờ ({queue.length})</span>
+              </SelectAllBar>
             ) : (
-              queuePage.rows.map((c) => (
-                <li key={c.id}>
-                  <QueueListRow
-                    state={state}
-                    container={c}
-                    label={isRepair ? 'CHỜ SỬA CHỮA' : undefined} // nhãn đầu dòng Chờ sửa chữa (không hiện HẠ VỎ)
-                    extra={
-                      mode === 'XN_CHO_CAP_VO'
-                        ? swapWait(c) ? 'CHỜ HẠ CONT CŨ TRƯỚC' : `${c.allocatedTruckNo || '-'} • ${c.allocatedDriverPhone || '-'}`
-                        : isRepair
-                        ? `${c.releaseDamage ? 'PHÁT SINH CẤP VỎ • ' : ''}${repairWoOf(c)?.laborHours ?? c.quotationLaborHours ?? '-'} giờ công` // DEC-185
-                        : mode === 'XN_CHO_HA_VO' && c.forkliftShiftTask === 'HA_KE_GIAM_DINH'
-                        ? 'HẠ KỆ GIÁM ĐỊNH'
-                        : mode === 'XN_CHO_HA_VO' && c.swapReturn
-                        ? c.swapReturn.reason === 'DAMAGE' ? 'HẠ KHU SỬA CHỮA (cont hư)' : 'HẠ LẠI (khách kén vỏ)'
-                        : undefined
-                    }
-                    onClick={() => lookup(c.activeQrCode)}
-                  />
-                </li>
-              ))
+              <div className="border-b border-line px-3 py-2 text-xs font-bold text-ink">Danh sách chờ ({queue.length}) <span className="font-semibold text-ink-muted">— chạm để chọn cont</span></div>
             )}
-          </ul>
-        )}
-        {showList && queuePage.pager}
-      </div>}
+            <CardList className="rounded-none border-0">
+              {queue.length === 0 ? (
+                <li className="p-6 text-center text-xs text-ink-muted">Không có container nào trong danh sách chờ.</li>
+              ) : (
+                queuePage.rows.map((c) => (
+                  <li key={c.id}>
+                    <QueueListRow
+                      state={state}
+                      container={c}
+                      selected={selected.includes(c.id)}
+                      label={isRepair ? 'CHỜ SỬA CHỮA' : undefined} // nhãn đầu dòng Chờ sửa chữa (không hiện HẠ VỎ)
+                      extra={
+                        mode === 'XN_CHO_CAP_VO'
+                          ? swapWait(c) ? 'CHỜ HẠ CONT CŨ TRƯỚC' : `${c.allocatedTruckNo || '-'} • ${c.allocatedDriverPhone || '-'}`
+                          : isRepair
+                          ? `${c.releaseDamage ? 'PHÁT SINH CẤP VỎ • ' : ''}${repairWoOf(c)?.laborHours ?? c.quotationLaborHours ?? '-'} giờ công` // DEC-185
+                          : mode === 'XN_CHO_HA_VO' && c.forkliftShiftTask === 'HA_KE_GIAM_DINH'
+                          ? 'HẠ KỆ GIÁM ĐỊNH'
+                          : mode === 'XN_CHO_HA_VO' && c.swapReturn
+                          ? c.swapReturn.reason === 'DAMAGE' ? 'HẠ KHU SỬA CHỮA (cont hư)' : 'HẠ LẠI (khách kén vỏ)'
+                          : undefined
+                      }
+                      onClick={() => toggle(c)}
+                    />
+                  </li>
+                ))
+              )}
+            </CardList>
+          </div>
+          {queuePage.pager}
+        </div>
+      )}
+
+      <SelectionBar
+        count={scanned ? 0 : selected.length}
+        total={queue.length}
+        onClear={() => setSelected([])}
+        actionLabel={multi ? 'Hoàn tất vệ sinh' : 'Tác nghiệp'}
+        actionIcon={multi ? <CheckCircle2 className="h-5 w-5" /> : <ArrowRight className="h-5 w-5" />}
+        onAction={() => (multi ? setAsk('BULK') : selectedConts[0] && lookup(selectedConts[0].activeQrCode))}
+      />
+      <ConfirmSheet
+        open={ask === 'BULK'}
+        title="Xác nhận hoàn tất vệ sinh?"
+        message="Các cont dưới đây sẽ được ghi HOÀN TẤT VỆ SINH và chuyển sang Xe nâng."
+        items={selectedConts.map((c) => c.containerNo)}
+        confirmLabel={`Hoàn tất ${selectedConts.length} cont`}
+        onConfirm={runBulk}
+        onCancel={() => setAsk(null)}
+      />
+      <ConfirmSheet
+        open={ask === 'ONE' && Boolean(scanned)}
+        title={`Xác nhận ${title.name.replace('Chờ ', '').toUpperCase()}?`}
+        message={
+          scanned && (
+            <span>
+              {mode === 'XN_CHO_HA_VO'
+                ? <>Hạ cont vào vị trí <b className="font-mono">{slot.blockCode}{slot.bay ? ` / ${slot.bay}-${slot.row}-${slot.tier}` : ''}</b>.</>
+                : mode === 'XN_CHO_CAP_VO'
+                ? <>Cont sẽ <b>OUT khỏi bãi</b>{scanned.allocatedTruckNo ? <> lên xe <b>{scanned.allocatedTruckNo}</b></> : null}.</>
+                : 'Ghi nhận hoàn tất cho cont dưới đây.'}
+            </span>
+          )
+        }
+        items={scanned ? [scanned.containerNo] : []}
+        confirmLabel="Xác nhận"
+        onConfirm={confirm}
+        onCancel={() => setAsk(null)}
+      />
     </div>
   );
 };
@@ -505,11 +572,12 @@ export const QueueHeader: React.FC<{ dept: string; name: string; count: number }
 //   ô IN (hạ vỏ / nhập tàu) | OUT (cấp vỏ / xuất tàu) có đồng hồ chờ; 2 dòng:
 //   dòng 1 SỐ CONT · size/type · trạng thái (badge) ; dòng 2 tác nghiệp · tàu / xe · thông tin phụ | vị trí
 //   (thay bố cục DEC-089 — ô tác nghiệp cột 5rem)
-export const QueueListRow: React.FC<{ state: DepotState; container: ContainerRecord; extra?: string; label?: string; onClick: () => void }> = ({ state, container: c, extra, label, onClick }) => {
+export const QueueListRow: React.FC<{ state: DepotState; container: ContainerRecord; extra?: string; label?: string; selected?: boolean; onClick: () => void }> = ({ state, container: c, extra, label, selected, onClick }) => {
   const op = containerOperation(state, c);
   const move: MoveKind = op.code === 'XUAT_TAU' ? 'XT' : op.code === 'NHAP_TAU' ? 'NT' : op.code === 'CAP_VO' ? 'OUT' : 'IN';
   return (
-    <button type="button" onClick={onClick} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-xs active:bg-canvas" data-testid="queue-row">
+    <button type="button" onClick={onClick} aria-pressed={selected} className={`${selected === undefined ? 'flex w-full items-center gap-2.5 px-3 py-2.5 text-left active:bg-canvas' : selectRowCls(selected)} text-xs`} data-testid="queue-row">
+      {selected !== undefined && <SelectCircle checked={selected} />}
       <MoveBox move={move} done={false} />
       <span className="min-w-0 flex-1 space-y-0.5">
         <span className="flex items-center gap-2 whitespace-nowrap">

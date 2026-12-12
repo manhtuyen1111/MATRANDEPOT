@@ -6,6 +6,7 @@ import { openRepairOrderOf, pendingRepairPlacement, REPAIR_PLACE_NOTE } from '..
 import { matchContainerNo, normalizeContainerQuery } from '../../services/containerSearch';
 import { formatDateTime } from '../../services/datetime';
 import { EMPTY_SLOT, Feedback, isSlotComplete, LocationText, Pager, primaryBtn, SlotPicker, SlotValue, QUEUE_PAGE_SIZE } from '../../components/shared';
+import { ConfirmSheet } from '../../components/MobileSelect';
 
 // XE NÂNG — MNR LIST / CHỜ HẠ SC (DEC-215): ô tìm 7 số → danh sách thẻ (chia trang) → chọn cont → vị trí khu sửa chữa → HẠ SỬA CHỮA
 export const RepairPlacementList: React.FC<{ state: DepotState; onUpdateState: (s: DepotState) => void; onOpenDossier?: (code: string) => void }> = ({ state, onUpdateState }) => {
@@ -24,6 +25,7 @@ export const RepairPlacementList: React.FC<{ state: DepotState; onUpdateState: (
   const pageRows = rows.slice((cur - 1) * pageSize, cur * pageSize);
   const sel = queue.find((c) => c.id === selId);
 
+  const [askSave, setAskSave] = React.useState(false);
   const place = () => {
     if (!sel) return;
     setError(null);
@@ -55,7 +57,8 @@ export const RepairPlacementList: React.FC<{ state: DepotState; onUpdateState: (
             <span className="block font-bold text-ink">Vị trí khu sửa chữa *</span>
             <SlotPicker state={state} value={slot} onChange={setSlot} />
           </div>
-          <button type="button" onClick={place} disabled={!isSlotComplete(slot, state)} className={`${primaryBtn} sticky bottom-7 w-full py-3 text-sm shadow-lg lg:static lg:shadow-none`}>
+          <ConfirmSheet open={askSave} title="Xác nhận hạ sửa chữa?" message={<>Hạ vào <b className="font-mono">{slot.blockCode}{slot.bay ? ` / ${slot.bay}-${slot.row}-${slot.tier}` : ""}</b></>} items={sel ? [sel.containerNo] : []} confirmLabel="Hạ sửa chữa" onConfirm={() => { setAskSave(false); place(); }} onCancel={() => setAskSave(false)} />
+          <button type="button" onClick={() => setAskSave(true)} disabled={!isSlotComplete(slot, state)} className={`${primaryBtn} sticky bottom-7 w-full py-3 text-sm shadow-lg lg:static lg:shadow-none`}>
             <Wrench className="h-4 w-4" /> HẠ SỬA CHỮA
           </button>
         </div>
