@@ -1527,15 +1527,6 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
-### DEC-234 — Mobile: chạm dòng = CHỌN (tích xanh), tác nghiệp ở thanh đáy, luôn hỏi lại trước khi ghi
-
-- Trạng thái: CONFIRMED (2026-12-12, người dùng gửi ảnh mẫu "Sửa chữa chờ hạ": "cần có bước chặn… thao tác số lượng lớn cần hỏi lại và xác nhận; chọn tích xanh, focus dòng; danh sách dạng thẻ, không khoảng cách").
-- Áp cho các màn hiện trường mobile Giám định / Xe nâng / Vệ sinh / Sửa chữa (M&R). Thành phần chung **chỉ** ở `src/components/MobileSelect.tsx`: `SelectCircle`, `selectRowCls` (dòng chọn nền `accent-soft` + vạch trái `accent`), `CardList` (thẻ liền nhau), `SelectAllBar`, `SelectionBar` (thanh đáy "Đã chọn n/N" + nút tác nghiệp), `ConfirmSheet`.
-- **Chạm dòng không tác nghiệp ngay** — chỉ chọn; bấm nút ở thanh đáy mới mở / thực hiện. Màn cần vị trí / ảnh (Xe nâng, Sửa chữa) chọn 1 cont; **Vệ sinh chọn nhiều** (Chọn tất cả) → `bulkCompleteCleaning` (service, gọi lại `completeCleaningTask`, bỏ qua cont không còn chờ).
-- **Mọi nút ghi dữ liệu** (Lưu ảnh cấp vỏ / GATE OUT, Xác nhận hạ / cấp vỏ, Nâng hạ nhanh, Đảo chuyển, Hạ sửa chữa, tàu, Nghiệm thu M&R, Hoàn tất vệ sinh) mở `ConfirmSheet` liệt kê số cont. Từ **`BULK_WARN_AT` = 5** cont: cảnh báo đỏ + phải tích "Tôi đã kiểm tra đúng danh sách" mới bấm được.
-- **Đầu thẻ (2026-12-12):** bỏ icon ô tác nghiệp; cột đầu = **nửa nút tròn** treo ở mép trên thẻ (`SelectLead`, tích khi chọn) + nhãn **IN / OUT / NT / XT / SC** bên dưới; Trạng thái (AV / DAMAGE) ở dòng trên của thẻ.
-- **Ngoại lệ:** **LƯU PHIẾU giám định Hạ vỏ lưu luôn**, không hỏi lại (người dùng chốt 2026-12-12). Ngưỡng 5 giữ nguyên.
-
 ### DEC-233 — Nhãn thời gian ghi rõ mốc (thay "Thời gian" / "Date in" / "GATE IN OK" chung chung)
 
 - Trạng thái: CONFIRMED (2026-12-12, người dùng: "cần phân biệt các mốc: Thời gian hạ vỏ, cấp vỏ, nhập tàu, xuất tàu, thanh toán").

@@ -122,7 +122,6 @@ src/
 │   ├── ReceiptPrint.tsx       Phiếu thu K80, xem trước → in · printNow.ts: lệnh in duy nhất
 │   ├── MasterDossierModal.tsx Hồ sơ container (lịch sử từ dossierHistory)
 │   ├── PhotoCamera.tsx · Qr.tsx  Chụp ảnh tác nghiệp · mã QR + quét
-│   ├── MobileSelect.tsx       Mobile: chọn tích xanh, thanh "Đã chọn n/N", ConfirmSheet hỏi lại (DEC-234)
 │   ├── AccountMenu.tsx · FeedbackButton.tsx · LoadingScreens.tsx · PaymentInfoCells.tsx
 │   └── usePagedReport.ts · useReportState.ts   Báo cáo phân trang ở database / chạy theo bộ lọc
 ├── features/<bộ phận>/        Màn hình theo bộ phận — chỉ gọi services, hiển thị lỗi

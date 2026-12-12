@@ -11,7 +11,6 @@ import { ContainerScanner } from '../../components/ContainerScanner';
 import { EeirMoveLine } from '../../components/EeirMoveLine';
 import { ContainerNo, Feedback, labelCls, linkCls, primaryBtn } from '../../components/shared';
 import { QueueHeader, QueueListRow } from '../field-queues/FieldQueueWorkspaces';
-import { ConfirmSheet } from '../../components/MobileSelect';
 
 // GIÁM ĐỊNH → CẤP VỎ (DEC-198): cont MSK Xe nâng đã cấp lên xe → chụp 1–30 ảnh cấp vỏ → Văn phòng mới trả chứng từ.
 export const InspectorCapVoMobile: React.FC<{
@@ -52,7 +51,6 @@ export const InspectorCapVoMobile: React.FC<{
     }
   };
 
-  const [askSave, setAskSave] = React.useState(false);
   const confirm = () => {
     if (!order) return;
     try {
@@ -124,8 +122,7 @@ export const InspectorCapVoMobile: React.FC<{
               onClose={() => setCameraOpen(false)}
             />
           )}
-          <ConfirmSheet open={askSave} title="Lưu ảnh cấp vỏ?" message={<>Lưu <b>{photos.length}</b> ảnh cấp vỏ — sau đó lái xe về Văn phòng trả chứng từ.</>} items={order ? [order.containerNo] : []} confirmLabel="Lưu ảnh" onConfirm={() => { setAskSave(false); confirm(); }} onCancel={() => setAskSave(false)} />
-          <button type="button" onClick={() => setAskSave(true)} disabled={photos.length < RELEASE_PHOTO_MIN} className={`${primaryBtn} w-full py-3`}>
+          <button type="button" onClick={confirm} disabled={photos.length < RELEASE_PHOTO_MIN} className={`${primaryBtn} w-full py-3`}>
             <CheckCircle2 className="h-4 w-4" />
             Xác nhận đã chụp
           </button>

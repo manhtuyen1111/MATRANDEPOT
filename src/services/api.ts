@@ -177,9 +177,6 @@ export const bulkUpdateOfficeNote = wrap(ops.bulkUpdateOfficeNote, ([s, i], res)
 export const bulkConfirmQuotationToRepair = wrap(ops.bulkConfirmQuotationToRepair, (_a, res) => async (c) => {
   for (const no of res.done) await rpc(c, 'confirm_quotation_to_repair', { p_container_no: no });
 });
-export const bulkCompleteCleaning = wrap(ops.bulkCompleteCleaning, (_a, res) => async (c) => {
-  for (const no of res.done) await rpc(c, 'complete_cleaning_task', { p_request_id: requestId(), p_container_no: no, p_scanned_code: null, p_notes: null });
-});
 
 // ---------------------------------------------------------------------------
 // CẤP VỎ

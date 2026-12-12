@@ -1,4 +1,3 @@
-import { ConfirmSheet } from '../../components/MobileSelect';
 import React, { useState } from 'react';
 import { surveyCatalogOf } from '../../services/damageSteps';
 import { deleteGateInFieldRecord, inspectVesselImportItem, recordGateInFieldStep, recordReleasePhotos, reinspectStockContainer } from '../../services/api';
@@ -161,7 +160,6 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
   const [outCamera, setOutCamera] = useState(false);
   const outOrder = move === 'OUT' ? releaseQueue.find((o) => o.containerNo === containerNo) : undefined;
   const outContainer = outOrder ? releaseContainerOf(state, outOrder) : undefined;
-  const [askOut, setAskOut] = React.useState(false);
   const saveOut = () => {
     if (!outOrder) return;
     setErrorMsg(null);
@@ -288,7 +286,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
         setErrorMsg('Vui lòng chọn TÌNH TRẠNG VỆ SINH.');
         return;
       }
-      handleConfirmOperation(); // DEC-234: Lưu phiếu giám định lưu luôn (người dùng chốt)
+      handleConfirmOperation(); // lưu thẳng như app giám định (không còn màn xác nhận riêng)
       return;
     }
     if (!isDamageValid) {
@@ -309,7 +307,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
       setErrorMsg('Vui lòng chọn hoặc nhập năm sản xuất AGE hợp lệ (4 chữ số, VD: 2018).');
       return;
     }
-    handleConfirmOperation(); // DEC-234: Lưu phiếu giám định lưu luôn (người dùng chốt)
+    handleConfirmOperation(); // lưu thẳng như app giám định
   };
 
   const handleConfirmOperation = () => {
@@ -982,8 +980,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                     <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-canvas/95 px-3 pt-2 backdrop-blur" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom, 0px))' }}>
                       <div className="mx-auto w-full max-w-lg space-y-1">
                         {outPhotos.length < RELEASE_PHOTO_MIN && <p className="text-center text-xs text-ink-muted">Chụp ít nhất {RELEASE_PHOTO_MIN} ảnh.</p>}
-                        <ConfirmSheet open={askOut} title="Lưu ảnh GATE OUT?" message={<>Lưu <b>{outPhotos.length}</b> ảnh cấp vỏ.</>} items={outOrder ? [outOrder.containerNo] : []} confirmLabel="Lưu ảnh" onConfirm={() => { setAskOut(false); saveOut(); }} onCancel={() => setAskOut(false)} />
-                        <button type="button" data-testid="inspector-save-out" onClick={() => setAskOut(true)} disabled={outPhotos.length < RELEASE_PHOTO_MIN || !outOrder}
+                        <button type="button" data-testid="inspector-save-out" onClick={saveOut} disabled={outPhotos.length < RELEASE_PHOTO_MIN || !outOrder}
                           className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-navy-900 px-4 text-sm font-bold text-white hover:bg-navy-700 disabled:opacity-45">
                           <Send className="h-4 w-4" /> LƯU PHIẾU · {outPhotos.length} ảnh
                         </button>
@@ -1035,7 +1032,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                   }}
                 />}
 
-                {/* Nút LƯU PHIẾU · n ảnh dính đáy màn — bấm là lưu (DEC-234: ngoại lệ, không hỏi lại) */}
+                {/* Như app giám định: nút LƯU PHIẾU · n ảnh dính đáy màn — bấm là lưu (không còn bước xác nhận riêng) */}
                 <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-canvas/95 px-3 pt-2 backdrop-blur" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom, 0px))' }}>
                   <div className="mx-auto w-full max-w-lg space-y-1">
                     {!isAllFieldsValid && <p className="text-center text-xs text-ink-muted" data-testid="inspector-save-hint">{saveHint}</p>}

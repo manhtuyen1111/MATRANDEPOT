@@ -1730,26 +1730,3 @@ describe('DEC-231 (2026-12-12): Hồ sơ container — sửa trực tiếp, nút
     expect(fork).not.toContain('data-testid="dossier-edit"');
   });
 });
-
-describe('2026-12-12: mobile chọn tích xanh + bước chặn xác nhận', async () => {
-  const { ConfirmSheet, SelectionBar, BULK_WARN_AT } = await import('../src/components/MobileSelect');
-  it('Dòng được chọn: vòng tích + tô nền accent; thanh đáy Đã chọn n/N', () => {
-    const s = createInitialState();
-    const c = s.containers[0];
-    const on = renderToString(<QueueListRow state={s} container={c} selected onClick={noop} />);
-    expect(on).toContain('bg-accent-soft');
-    expect(on).toContain('aria-pressed="true"');
-    const bar = renderToString(<SelectionBar count={3} total={139} onClear={noop} actionLabel="Hoàn tất vệ sinh" onAction={noop} />).replace(/<[^>]+>/g, '');
-    expect(bar).toContain('Đã chọn 3/139');
-    expect(renderToString(<SelectionBar count={0} total={9} onClear={noop} actionLabel="x" onAction={noop} />)).toBe('');
-  });
-  it('Hộp xác nhận liệt kê cont; số lượng lớn phải tích "đã kiểm tra" mới bấm được', () => {
-    const few = renderToString(<ConfirmSheet open title="T" items={['MSKU1234567']} confirmLabel="OK" onConfirm={noop} onCancel={noop} />);
-    expect(few).not.toContain('confirm-ack');
-    const many = Array.from({ length: BULK_WARN_AT }, (_, i) => `MSKU000000${i}`);
-    const big = renderToString(<ConfirmSheet open title="T" items={many} confirmLabel="OK" onConfirm={noop} onCancel={noop} />);
-    expect(big).toContain('confirm-ack');
-    expect(big).toMatch(/data-testid="confirm-ok"[^>]*disabled|disabled[^>]*data-testid="confirm-ok"/);
-    expect(renderToString(<ConfirmSheet open={false} title="T" confirmLabel="OK" onConfirm={noop} onCancel={noop} />)).toBe('');
-  });
-});
