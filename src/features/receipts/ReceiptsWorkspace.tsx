@@ -310,7 +310,8 @@ export const ReceiptsWorkspace: React.FC<{
                         <th className="whitespace-nowrap px-2 py-2.5">Mã phiếu thu</th>
                         <th className="whitespace-nowrap px-2 py-2.5">Tác nghiệp</th>
                         <th className="whitespace-nowrap px-2 py-2.5">Số container</th>
-                        <th className="whitespace-nowrap px-2 py-2.5 text-center">Size/Type</th>
+                        <th className="px-2 py-2.5 text-center">Size</th>
+                        <th className="px-2 py-2.5 text-center">Type</th>
                         <th ref={lineThRef} className="whitespace-nowrap px-2 py-2.5">Hãng tàu</th>{/* 2026-12-12: chi tiết phiếu thu / Hồ sơ container phủ ngay sau cột này */}
                         <th className="whitespace-nowrap px-2 py-2.5 text-right">Số tiền</th>
                         <th className="whitespace-nowrap px-2 py-2.5">Phương thức TT</th>
@@ -334,7 +335,8 @@ export const ReceiptsWorkspace: React.FC<{
                           <td className="whitespace-nowrap px-2 py-2.5 font-bold">{RECEIPT_OPERATION_LABELS[operationOf(row)]}</td>
                           <td className="whitespace-nowrap px-2 py-2.5"><span className="font-mono text-sm font-bold text-ink">{t.containerNo || '-'}</span></td>
                           {(() => { const ci = receiptContainerInfo(state, t); return (<>
-                            <td className="px-2 py-2.5 text-center">{ci.sizeType || '-'}</td>
+                            <td className="px-2 py-2.5 text-center">{ci.size || '-'}</td>
+                            <td className="px-2 py-2.5 text-center">{ci.type || '-'}</td>
                             <td className="whitespace-nowrap px-2 py-2.5">{ci.line || '-'}</td>
                           </>); })()}
                           <td className="whitespace-nowrap px-2 py-2.5 text-right font-mono font-bold">{formatVnd(t.amount)}</td>

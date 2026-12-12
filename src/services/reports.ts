@@ -566,13 +566,13 @@ function invoiceCells(state: DepotState, r: PaymentReceipt | undefined): string[
 }
 
 // 2026-12-12: Size / Type / Hãng tàu của phiếu thu — theo lượt lưu bãi của hồ sơ (HV- / CV-); thiếu cont thì lấy hãng ở chứng từ
-export function receiptContainerInfo(state: DepotState, t: PaymentTransaction): { sizeType: string; line: string } {
+export function receiptContainerInfo(state: DepotState, t: PaymentTransaction): { size: string; type: string; line: string } {
   const code = t.dossierCode;
   const out = code ? state.gateOutOrders.find((o) => o.gateOutCode === code) : undefined;
   const visit = out ? out.masterDossierCode : code;
   const c = visit ? state.containers.find((x) => x.masterDossierCode === visit && (!t.containerNo || x.containerNo === t.containerNo)) : undefined;
   const v = t.voucherId ? state.vouchers.find((x) => x.id === t.voucherId) : undefined;
-  return { sizeType: c ? `${c.size}${c.type}` : '', line: c?.shippingLineCode || v?.shippingLineCode || '' };
+  return { size: c?.size || '', type: c?.type || '', line: c?.shippingLineCode || v?.shippingLineCode || '' };
 }
 
 export function receiptsSheet(state: DepotState, rows: ReceiptRow[]): SheetData {
@@ -581,7 +581,7 @@ export function receiptsSheet(state: DepotState, rows: ReceiptRow[]): SheetData 
   return {
     name: 'PHIẾU THU',
     columns: [
-      'MÃ PHIẾU THU', 'TÁC NGHIỆP', 'SỐ CONTAINER', 'SIZE/TYPE', 'HÃNG TÀU', 'TRẠNG THÁI THANH TOÁN', 'SỐ TIỀN', 'HÌNH THỨC TT', 'PHƯƠNG THỨC TT', 'KHÁCH HÀNG', 'MÃ HỒ SƠ',
+      'MÃ PHIẾU THU', 'TÁC NGHIỆP', 'SỐ CONTAINER', 'SIZE', 'TYPE', 'HÃNG TÀU', 'TRẠNG THÁI THANH TOÁN', 'SỐ TIỀN', 'HÌNH THỨC TT', 'PHƯƠNG THỨC TT', 'KHÁCH HÀNG', 'MÃ HỒ SƠ',
       'PHIẾU THU TRẢ TRƯỚC', 'MÃ THAM CHIẾU', 'MÃ GD NGÂN HÀNG', 'TẠO LÚC', 'NGƯỜI TẠO',
       'XÁC NHẬN THU LÚC', 'NGƯỜI XÁC NHẬN', 'LÝ DO HỦY', 'SỐ LẦN IN', 'IN GẦN NHẤT',
       // DEC-111: xuất hóa đơn
@@ -590,7 +590,7 @@ export function receiptsSheet(state: DepotState, rows: ReceiptRow[]): SheetData 
     ],
     rows: rows.map(({ transaction: t, receipt: r }) => [
       r?.receiptNo || '', OP[receiptOperationOf(state, { ...t, operation: r?.operation })], t.containerNo || '',
-      ...(() => { const i = receiptContainerInfo(state, t); return [i.sizeType, i.line]; })(), STATUS[t.status] || t.status, t.amount,
+      ...(() => { const i = receiptContainerInfo(state, t); return [i.size, i.type, i.line]; })(), STATUS[t.status] || t.status, t.amount,
       PAYMENT_CATEGORY_FULL_LABELS[t.paymentCategory] || t.paymentCategory, t.method === 'CASH' ? 'Tiền mặt' : 'Chuyển khoản', t.payerName,
       // DEC-121: phiếu thu trả trước → mã hồ sơ các tác nghiệp đã dùng phiếu
       t.purpose === 'PREPAID_TOPUP' ? masterReceiptUsage(state, r?.masterReceiptCode || t.paymentRef)?.rows.map((u) => u.dossierCode).join(', ') || '' : t.dossierCode || '',

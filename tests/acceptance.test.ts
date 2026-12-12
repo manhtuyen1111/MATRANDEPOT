@@ -3680,7 +3680,7 @@ describe('DEC-231 (2026-12-12): sửa hồ sơ Nhập tàu — Số xe', () => {
   });
 });
 
-describe('2026-12-12: Phiếu thu — cột Size/Type + Hãng tàu, Khách hàng (màn + Excel)', () => {
+describe('2026-12-12: Phiếu thu — cột Size | Type | Hãng tàu, Khách hàng (màn + Excel)', () => {
   it('receiptContainerInfo lấy size/type + hãng theo hồ sơ HV- / CV-; Excel có SIZE/TYPE, HÃNG TÀU, KHÁCH HÀNG', async () => {
     const { receiptContainerInfo, receiptsSheet } = await import('../src/services/reports');
     const d = as(createDemoState(), 'usr-office');
@@ -3688,12 +3688,13 @@ describe('2026-12-12: Phiếu thu — cột Size/Type + Hãng tàu, Khách hàng
     expect(rows.length).toBeGreaterThan(0);
     const t = rows[0].transaction;
     const info = receiptContainerInfo(d, t);
-    expect(info.sizeType).toMatch(/^\d{2}[A-Z]{2}$/);
+    expect(info.size).toMatch(/^\d{2}$/);
+    expect(info.type).toMatch(/^[A-Z]{2}$/);
     expect(info.line).toBe('MSK');
     const sheet = receiptsSheet(d, rows);
-    expect(sheet.columns.slice(2, 5)).toEqual(['SỐ CONTAINER', 'SIZE/TYPE', 'HÃNG TÀU']);
+    expect(sheet.columns.slice(2, 6)).toEqual(['SỐ CONTAINER', 'SIZE', 'TYPE', 'HÃNG TÀU']);
     expect(sheet.columns).toContain('KHÁCH HÀNG');
     expect(sheet.columns).not.toContain('BÊN THANH TOÁN');
-    expect(sheet.rows[0][3]).toBe(info.sizeType);
+    expect(sheet.rows[0].slice(3, 5)).toEqual([info.size, info.type]);
   });
 });
