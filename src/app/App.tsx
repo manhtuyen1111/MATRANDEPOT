@@ -16,11 +16,14 @@ import {
   LayoutDashboard,
   FileCheck2,
   ReceiptText,
+  Truck,
 } from 'lucide-react';
 import { DeptBackBar, DeptHome } from '../components/DeptHome';
 import { CapVoIcon, HaVoIcon, NhapTauIcon, XuatTauIcon, type OpTone } from '../components/OpIcons';
 import { OperationsBoard } from '../features/dashboard/OperationsBoard';
 import { RepairMobile } from '../features/field-queues/RepairMobile';
+import { DriverVesselMobile } from '../features/driver/DriverVesselMobile';
+import { driverOpenItems } from '../services/driver';
 import { RepairPlacementList } from '../features/forklift/RepairPlacementList';
 import { ForkliftQuickPanel } from '../features/forklift/ForkliftQuickPanel';
 import { InspectorQuickPanel, type InspectorIntent } from '../features/inspector/InspectorQuickPanel';
@@ -148,6 +151,8 @@ const MENU: MenuGroup[] = [
     { id: 'BG_CHO_BAO_GIA', label: 'Báo giá' },
     { id: 'SC_CHO_SUA_CHUA', label: 'Sửa chữa', mobile: true },
   ] },
+  // DEC-236: LÁI XE — đăng ký nhận cont Nhập tàu bằng xe của mình
+  { key: 'LX', label: 'Lái xe', icon: Truck, items: [{ id: 'LX_NHAP_TAU', label: 'Nhập tàu', mobile: true }] },
   { key: 'TC', label: 'Tài chính', icon: ReceiptText, items: [{ id: 'VP_PHIEU_THU', label: 'Phiếu thu & hóa đơn' }] },
 
   {
@@ -370,6 +375,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
   badges.XN_NHAP_TAU = vesselTodo("NHAP_TAU", "NT_PLACE");
   badges.GD_XUAT_TAU = badges.XN_XUAT_TAU = vesselTodo("XUAT_TAU", "XT_EXPORT");
   badges.VP_NHAP_TAU = openVesselLists(state, "NHAP_TAU").length;
+  badges.LX_NHAP_TAU = driverOpenItems(state).length; // DEC-236
   badges.VP_XUAT_TAU = openVesselLists(state, "XUAT_TAU").length;
   if (dbAlerts !== undefined) badges.DM_DATABASE = dbAlerts; // DEC-189
   // Màn Nâng hạ cần số chờ TỪNG việc; menu / nút nổi hiện TỔNG các việc xe nâng ở mục Nâng hạ
@@ -688,6 +694,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
             <VesselFieldMobile key={activeMenu} kind={activeMenu as VesselFieldMode} focusNo={vesselFocus} onInspect={activeMenu === 'GD_NHAP_TAU' ? (no) => { setGdIntent({ kind: 'NEW', no, nonce: Date.now() }); selectMenu('GD_HA_VO'); } : undefined} state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />
           )}
           {/* M&R Sửa chữa (2026-12-05, theo tab MNR app MNR-V3): Danh sách M&R + nút + nghiệm thu */}
+          {activeMenu === 'LX_NHAP_TAU' && <DriverVesselMobile state={state} onUpdateState={handleUpdateState} />}
           {activeMenu === 'SC_CHO_SUA_CHUA' && <RepairMobile state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />}
           {FIELD_QUEUE_MENUS.includes(activeMenu as FieldQueueMode) && !isForkliftMenu(activeMenu) && activeMenu !== 'SC_CHO_SUA_CHUA' && (
             <FieldQueueWorkspaces

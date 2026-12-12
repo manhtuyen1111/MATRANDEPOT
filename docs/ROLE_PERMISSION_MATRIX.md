@@ -65,6 +65,8 @@ Nguồn duy nhất trong code: `src/services/permissions.ts` (`PERMISSIONS`, `ME
 | Lập / sửa thông tin / thêm cont / bỏ cont chờ / xóa (chưa tác nghiệp) / duyệt danh sách NHẬP TÀU, XUẤT TÀU — chỉ khi chưa duyệt | OFFICE, MANAGER (`VESSEL_LIST_MANAGE`) | DEC-069, DEC-070 |
 | Giám định NHẬP TÀU (xác nhận cont về) | INSPECTOR, MANAGER (`VESSEL_IMPORT_INSPECT`) | DEC-069 |
 | Tác nghiệp XUẤT TÀU (gán xe, OUT) | INSPECTOR, FORKLIFT, MANAGER (`VESSEL_EXPORT_EXECUTE`) | DEC-069 |
+| Lái xe đăng ký / hủy đăng ký xe nhận cont NHẬP TÀU (chỉ xe Admin gán) — menu Lái xe → Nhập tàu | DRIVER (`VESSEL_TRUCK_REGISTER`) | DEC-236 |
+| Gán xe (đầu kéo / rơ moóc) cho Lái xe — User - Role | ADMIN | DEC-236 |
 | Vệ sinh / Xe nâng hạ cont NHẬP TÀU | như Chờ vệ sinh / Chờ hạ vỏ (`CLEANING_COMPLETE`, `FORKLIFT_OPS`) | DEC-069 |
 | Menu: Giám định → Nhập tàu, Xuất tàu; Xe nâng → Nhập tàu, Xuất tàu (mobile). Vệ sinh không có menu Nhập tàu (dùng Chờ vệ sinh) | theo `MENU_ACCESS` | DEC-069, DEC-070 |
 | Quản lý User - Role | ADMIN | DEC-045, DEC-144 |

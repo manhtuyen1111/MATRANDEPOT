@@ -50,11 +50,11 @@ describe('UI smoke — render các màn hình với dữ liệu mẫu', () => {
     expect(html).toContain('MATRAN DEPOT');
     expect(html).toContain('Nâng hạ'); // 2026-12-05: Xe nâng 5 mục gộp 1 màn Nâng hạ (MNR-V3)
     expect(html).not.toContain('HẠ SỬA CHỮA');
-    expect(html.match(/aria-label="Tác nghiệp mobile"/g)?.length).toBe(7); // 2026-12-05: Giám định Hạ vỏ + Cấp vỏ gộp 1 mục; Xe nâng 5 mục gộp Nâng hạ
+    expect(html.match(/aria-label="Tác nghiệp mobile"/g)?.length).toBe(8); // DEC-236: + Lái xe Nhập tàu. 2026-12-05: Giám định Hạ vỏ + Cấp vỏ gộp 1 mục; Xe nâng 5 mục gộp Nâng hạ
     // DEC-075: việc hiện trường đang chờ được tô cam + chấm nhấp nháy
     expect(html).toContain('Có việc đang chờ');
     // DEC-078: biểu tượng mobile nằm trong cột cố định → thẳng hàng
-    expect(html.match(/flex w-6 shrink-0 justify-center"><span title="Tác nghiệp mobile"/g)?.length).toBe(7);
+    expect(html.match(/flex w-6 shrink-0 justify-center"><span title="Tác nghiệp mobile"/g)?.length).toBe(8);
     // DEC-190: chỉ mở 1 bộ phận một lúc — các nhóm khác thu gọn (danh sách ẩn)
     expect(html.match(/aria-expanded="true"/g)).toHaveLength(1);
     expect(html.match(/<ul hidden=""/g)!.length).toBeGreaterThanOrEqual(5); // các bộ phận còn lại đều thu gọn
@@ -1747,5 +1747,18 @@ describe('2026-12-12: danh sách chọn nhiều Vệ sinh / MNR LIST', async () 
   it('màn Vệ sinh dùng danh sách chọn nhiều', () => {
     const html = renderToString(<FieldQueueWorkspaces mode="VS_CHO_VE_SINH" state={as(base, 'usr-cleaning')} onUpdateState={noop} />);
     expect(html).toContain('cleaning-pick-list');
+  });
+});
+
+describe('DEC-236: màn Lái xe — Nhập tàu', async () => {
+  const { DriverVesselMobile } = await import('../src/features/driver/DriverVesselMobile');
+  it('chưa gán xe → báo liên hệ Admin; có xe → khung max-w-lg, 2 tab', () => {
+    const driver = { ...base.staffUsers[0], id: 'usr-lx', roles: ['DRIVER' as const] };
+    const noCar = renderToString(<DriverVesselMobile state={{ ...base, currentUser: driver }} onUpdateState={noop} />);
+    expect(noCar).toContain('driver-no-vehicle');
+    const html = renderToString(<DriverVesselMobile state={{ ...base, currentUser: { ...driver, vehicles: [{ truckNo: '15C-111.11', trailerNo: '15R-1' }] } }} onUpdateState={noop} />);
+    expect(html).toContain('max-w-lg');
+    expect(html).toContain('Chọn cont');
+    expect(html).toContain('Đã đăng ký');
   });
 });

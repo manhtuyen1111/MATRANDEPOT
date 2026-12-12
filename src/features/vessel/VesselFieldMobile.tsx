@@ -135,7 +135,7 @@ export const VesselFieldMobile: React.FC<{
     item &&
       (isPlace
         ? isSlotComplete(slot, state)
-        : truckNo && (!isInspect || isInspectionComplete(insp, stuffingOptions(state, list?.shippingLineCode))))
+        : (truckNo || (isInspect && item.registeredTruckNo)) && (!isInspect || isInspectionComplete(insp, stuffingOptions(state, list?.shippingLineCode))))
   );
 
   const confirm = () => {
@@ -266,7 +266,9 @@ export const VesselFieldMobile: React.FC<{
               ) : (
                 <div className="space-y-1.5">
                   <span className="block text-xs font-bold text-ink">SỐ XE *</span>
-                  <ChoiceButtons options={list.truckNos} value={truckNo} onChange={setTruckNo} />
+                  {isInspect && item.registeredTruckNo
+                    ? <p className="rounded-lg bg-canvas px-3 py-2 font-mono text-base font-black text-ink">{item.registeredTruckNo} <span className="font-sans text-[11px] font-semibold text-ink-muted">— Lái xe đã đăng ký</span></p>
+                    : <ChoiceButtons options={list.truckNos} value={truckNo} onChange={setTruckNo} />}
                 </div>
               )}
 

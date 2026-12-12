@@ -3755,3 +3755,49 @@ describe('2026-12-12: Vệ sinh hoàn tất hàng loạt (chọn nhiều cont)',
     expect(res.state.containers.filter((c) => waiting.some((w) => w.id === c.id)).every((c) => !c.needsCleaning)).toBe(true);
   });
 });
+
+// DEC-236: LÁI XE — Admin gán xe (đầu kéo + rơ moóc); lái xe đăng ký cont Nhập tàu; Giám định lấy số xe đăng ký
+describe('DEC-236: Lái xe đăng ký cont Nhập tàu', () => {
+  const setup = async () => {
+    const { addStaffUser } = await import('../src/services/depotOperations');
+    const { updateDriverVehicles } = await import('../src/services/driver');
+    let s = addStaffUser(as(createInitialState(), 'usr-admin'), { fullName: 'Lái Xe A', email: 'lxa@test.vn', roles: ['DRIVER'] });
+    const lx = s.staffUsers.find((u) => u.email === 'lxa@test.vn')!;
+    expect(() => updateDriverVehicles(as(s, 'usr-office'), { userId: lx.id, vehicles: [{ truckNo: '15C-111.11' }] })).toThrow(/Admin|quyền/);
+    expect(() => updateDriverVehicles(s, { userId: lx.id, vehicles: [{ truckNo: '', trailerNo: '15R-1' }] })).toThrow(/ĐẦU KÉO/);
+    s = updateDriverVehicles(s, { userId: lx.id, vehicles: [{ truckNo: '15c-111.11', trailerNo: '15R-01234' }] });
+    s = createVesselList223(as(s, 'usr-office'), {
+      mode: 'NHAP_TAU', vesselName: 'Ever Gentle', plannedAt: new Date().toISOString(), truckNos: ['15C-111.11', '15C-222.22'], shippingLineCode: 'MAERSK',
+      importItems: [{ containerNo: 'TCLU1234567', size: '40', type: 'HC' }, { containerNo: 'TCLU7654321', size: '20', type: 'DC' }],
+    }).state;
+    return { s, lxId: lx.id };
+  };
+  it('đăng ký / hủy: đúng quyền, đúng xe của mình, 1 cont 1 xe', async () => {
+    const { registerVesselImportTruck, cancelVesselImportTruck, driverOpenItems, driverRegisteredItems } = await import('../src/services/driver');
+    const { s, lxId } = await setup();
+    const lx = as(s, lxId);
+    const l = s.vesselLists[0];
+    const [a, b] = l.items;
+    expect(driverOpenItems(lx)).toHaveLength(2);
+    expect(() => registerVesselImportTruck(as(s, 'usr-inspector'), { listId: l.id, itemId: a.id, truckNo: '15C-111.11' })).toThrow(/Không đủ quyền/);
+    expect(() => registerVesselImportTruck(lx, { listId: l.id, itemId: a.id, truckNo: '15C-222.22' })).toThrow(/không được gán/);
+    const s1 = registerVesselImportTruck(lx, { listId: l.id, itemId: a.id, truckNo: '15C-111.11' });
+    expect(s1.vesselLists[0].items[0].registeredTruckNo).toBe('15C-111.11');
+    expect(() => registerVesselImportTruck(s1, { listId: l.id, itemId: a.id, truckNo: '15C-111.11' })).toThrow(/đã có xe/);
+    expect(driverOpenItems(s1).map((x) => x.item.id)).toEqual([b.id]);
+    expect(driverRegisteredItems(s1).map((x) => x.item.id)).toEqual([a.id]);
+    const s2 = cancelVesselImportTruck(s1, { listId: l.id, itemId: a.id });
+    expect(s2.vesselLists[0].items[0].registeredTruckNo).toBeUndefined();
+  });
+  it('Giám định lấy số xe đăng ký, không cần nhập; sau giám định không hủy được', async () => {
+    const { registerVesselImportTruck, cancelVesselImportTruck } = await import('../src/services/driver');
+    const { vesselStepInfo } = await import('../src/services/vessel');
+    const { s, lxId } = await setup();
+    const l = s.vesselLists[0];
+    const s1 = registerVesselImportTruck(as(s, lxId), { listId: l.id, itemId: l.items[0].id, truckNo: '15C-111.11' });
+    expect(vesselStepInfo(s1, 'NT_INSPECT', s1.vesselLists[0].items[0]).note).toBe('Xe 15C-111.11');
+    const s2 = inspectNT224(as(s1, 'usr-inspector'), { listId: l.id, itemId: l.items[0].id, actualContainerNo: 'TCLU1234567', cleaningItems: ['KHÔNG VỆ SINH'], conditionClass: 'W-SURVEY' });
+    expect(s2.vesselLists[0].items[0].truckNo).toBe('15C-111.11');
+    expect(() => cancelVesselImportTruck(as(s2, lxId), { listId: l.id, itemId: l.items[0].id })).toThrow(/đã giám định/);
+  });
+});

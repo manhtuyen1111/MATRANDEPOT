@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { addStaffUser, resetStaffPassword, updateStaffProfile, updateStaffUser } from '../../services/api';
+import { addStaffUser, resetStaffPassword, updateDriverVehicles, updateStaffProfile, updateStaffUser } from '../../services/api';
 import { isSupabaseConfigured } from '../../lib/env';
 import { DEFAULT_PASSWORD, LOGIN_EMAIL_DOMAIN, normalizeUsername, suggestUsername, usernameToEmail, USERNAME_PATTERN } from '../../services/authPassword';
 import { CheckCircle2, Search, ShieldCheck, UserPlus, X } from 'lucide-react';
@@ -335,6 +335,13 @@ const StaffDetail: React.FC<{
     hometown: user.hometown || '',
   });
   const [roles, setRoles] = useState<AppRole[]>(user.roles);
+  // DEC-236: Lái xe — danh sách xe (đầu kéo + rơ moóc)
+  const [vehicles, setVehicles] = useState<{ truckNo: string; trailerNo: string }[]>(
+    user.vehicles?.length ? user.vehicles.map((v) => ({ truckNo: v.truckNo, trailerNo: v.trailerNo || '' })) : [{ truckNo: '', trailerNo: '' }]
+  );
+  const isDriver = roles.includes('DRIVER');
+  const vehiclesChanged = JSON.stringify(vehicles.filter((v) => v.truckNo || v.trailerNo).map((v) => [v.truckNo.toUpperCase(), v.trailerNo.toUpperCase()])) !==
+    JSON.stringify((user.vehicles || []).map((v) => [v.truckNo, v.trailerNo || '']));
 
   const save = () => {
     const rolesChanged = roles.length !== user.roles.length || roles.some((r) => !user.roles.includes(r));
@@ -348,6 +355,7 @@ const StaffDetail: React.FC<{
         hometown: p.hometown || null,
       });
       if (rolesChanged) next = updateStaffUser(next, { userId: user.id, roles });
+      if (isDriver && vehiclesChanged) next = updateDriverVehicles(next, { userId: user.id, vehicles });
       return next;
     }, `Đã lưu thông tin nhân viên ${user.fullName}.`);
   };
@@ -390,6 +398,20 @@ const StaffDetail: React.FC<{
         <span className={labelCls}>Vai trò (phân quyền màn hình)</span>
         <RoleChecks value={roles} onChange={setRoles} />
       </div>
+
+      {isDriver && (
+        <div className="space-y-1.5 rounded-md border border-line p-3" data-testid="driver-vehicles">
+          <span className={labelCls}>Xe của Lái xe — số đầu kéo (khớp danh sách xe Nhập tàu) / số rơ moóc</span>
+          {vehicles.map((v, i) => (
+            <div key={i} className="flex items-center gap-2">
+              <input value={v.truckNo} placeholder="Đầu kéo *" aria-label="Số đầu kéo" onChange={(e) => setVehicles(vehicles.map((x, k) => (k === i ? { ...x, truckNo: e.target.value.toUpperCase() } : x)))} className={`${inputCls} font-mono`} />
+              <input value={v.trailerNo} placeholder="Rơ moóc" aria-label="Số rơ moóc" onChange={(e) => setVehicles(vehicles.map((x, k) => (k === i ? { ...x, trailerNo: e.target.value.toUpperCase() } : x)))} className={`${inputCls} font-mono`} />
+              <button type="button" aria-label="Xóa xe" onClick={() => setVehicles(vehicles.length > 1 ? vehicles.filter((_, k) => k !== i) : [{ truckNo: '', trailerNo: '' }])} className="shrink-0 rounded p-1.5 text-ink-muted hover:bg-canvas"><X className="h-4 w-4" /></button>
+            </div>
+          ))}
+          <button type="button" className={secondaryBtn} onClick={() => setVehicles([...vehicles, { truckNo: '', trailerNo: '' }])}>+ Thêm xe</button>
+        </div>
+      )}
 
       <div className="flex flex-wrap gap-2 border-t border-line pt-3">
         <button type="button" onClick={save} disabled={roles.length === 0} className={primaryBtn}>Lưu</button>

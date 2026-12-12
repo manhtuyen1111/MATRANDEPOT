@@ -151,7 +151,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
   const vesselKey = vesselHit?.item.id;
   React.useEffect(() => {
     if (!vesselHit) return;
-    setVesselTruck('');
+    setVesselTruck(vesselHit.item.registeredTruckNo || ''); // DEC-236: lấy số xe Lái xe đã đăng ký
     if (vesselHit.list.shippingLineCode) setLineCode(vesselHit.list.shippingLineCode); // mặc định hãng của danh sách, đổi được
     setSurvey((s) => ({ ...s, size: vesselHit.item.size })); // size theo danh sách tàu
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -599,8 +599,8 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
       {/* PANEL XEM CHI TIẾT KHI KÍCH VÀO 1 TÁC NGHIỆP TRONG DANH SÁCH */}
       {/* 2026-12-05: chi tiết mở dạng tấm trượt từ đáy (điện thoại) / cửa sổ giữa (máy tính) — không phải kéo xuống tìm */}
       {selectedOrder && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center" role="dialog" aria-modal="true" aria-label="Chi tiết giám định" onClick={() => setSelectedOrder(null)}>
-        <div className="max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-4 shadow-xl sm:max-w-2xl sm:rounded-2xl" onClick={(e) => e.stopPropagation()} data-testid="inspection-detail">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3" role="dialog" aria-modal="true" aria-label="Chi tiết giám định" onClick={() => setSelectedOrder(null)}>
+        <div className="max-h-[85dvh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-4 shadow-xl sm:max-w-2xl" onClick={(e) => e.stopPropagation()} data-testid="inspection-detail">
           {/* 2026-12-08: chi tiết Đã giám định — gọn, ô có nhãn chỉ đọc (DEC-137); ảnh cửa thay bằng Hồ sơ ảnh giám định */}
           <div className="mb-3 flex items-start justify-between gap-2 border-b border-line pb-2.5">
             <div className="min-w-0">
@@ -777,7 +777,9 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                     <p className="text-[11px] text-ink-muted">Cont có trong danh sách NHẬP TÀU — giám định như Hạ vỏ, kết quả lưu vào Nhập tàu (mã NT-, không thu phí).</p>
                     <div className="space-y-1.5">
                       <span className="block text-xs font-bold text-ink">SỐ XE *</span>
-                      <ChoiceButtons options={vesselHit.list.truckNos} value={vesselTruck} onChange={setVesselTruck} />
+                      {vesselHit.item.registeredTruckNo
+                        ? <p className="rounded-lg bg-canvas px-3 py-2 font-mono text-base font-black text-ink" data-testid="registered-truck">{vesselHit.item.registeredTruckNo} <span className="font-sans text-[11px] font-semibold text-ink-muted">— Lái xe {vesselHit.item.registeredBy} đã đăng ký</span></p>
+                        : <ChoiceButtons options={vesselHit.list.truckNos} value={vesselTruck} onChange={setVesselTruck} />}
                     </div>
                   </div>
                 )}

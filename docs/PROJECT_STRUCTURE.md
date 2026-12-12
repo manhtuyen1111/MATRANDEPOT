@@ -130,6 +130,7 @@ src/
 │   ├── field-queues/          Hàng chờ Vệ sinh, Xe nâng, Sửa chữa (mobile); PickQueue.tsx = danh sách chọn nhiều (Vệ sinh, MNR LIST)
 │   ├── forklift/              Xe nâng — Đảo chuyển
 │   ├── vessel/                Nhập / Xuất tàu (văn phòng + hiện trường)
+│   ├── driver/                Lái xe — đăng ký cont Nhập tàu (DEC-236)
 │   ├── quotation/             Báo giá (QuotationWorkspace; AemsQuoteForm — form AEMS cho hãng bật aemsQuotation)
 │   ├── receipts/              Phiếu thu
 │   ├── invoice/               Trang khách yêu cầu xuất hóa đơn
@@ -145,6 +146,7 @@ src/
     ├── depotOperations.ts     Hạ vỏ, vị trí, vệ sinh, báo giá, sửa chữa, cấp vỏ, đổi cont, danh mục
     ├── payments.ts · invoice.ts · codes.ts      Chứng từ → giao dịch → phiếu thu · xuất hóa đơn · cấp mã hồ sơ / phiếu
     ├── vessel.ts              Nhập / Xuất tàu
+    ├── driver.ts              Lái xe: gán xe (đầu kéo / rơ moóc), đăng ký / hủy cont Nhập tàu (DEC-236)
     ├── inspectionSurvey.ts    Quy tắc Tình trạng eEIR (CEDEX, ảnh, AV/DAMAGE tự suy)
     ├── releasePhoto.ts        Ảnh cấp vỏ (hãng bật releasePhoto)
     ├── cedexCatalog.ts        Danh mục CODE CEDEX + mã sửa chữa, đọc / xuất Excel (DEC-206)

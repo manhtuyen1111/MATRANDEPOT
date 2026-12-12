@@ -20,6 +20,7 @@ import * as aems from './aemsQuotation';
 import * as opening from './openingStock';
 import * as cancel from './cancellation';
 import * as fix from './correction';
+import * as drv from './driver';
 import * as rplace from './repairPlacement';
 import type { DepotState } from './depotStore';
 import { enqueue, isRemoteMode, mapId, realId, requestId, rpc, uploadDoorPhoto, uploadReleasePhotos, uploadRepairPhotos, uploadSurveyPhotos, type RemoteOp } from './remote/sync';
@@ -279,7 +280,7 @@ export const inspectVesselImportItem = wrap(ves.inspectVesselImportItem, ([, i],
   return async (c) => {
     const door = i.doorPhotoUrl ? await uploadDoorPhoto(c, i.doorPhotoUrl, item?.dossierCode || 'NT') : null; // DEC-224
     await rpc(c, 'inspect_vessel_import_item', {
-      p_request_id: requestId(), p_list_id: i.listId, p_item_id: i.itemId, p_actual_container_no: i.actualContainerNo, p_truck_no: i.truckNo,
+      p_request_id: requestId(), p_list_id: i.listId, p_item_id: i.itemId, p_actual_container_no: i.actualContainerNo, p_truck_no: nul(i.truckNo),
       p_condition: i.conditionClass, p_stuffing: nul(i.stuffingClass), p_cleaning_items: i.cleaningItems, p_manufacture_year: i.manufactureYear ?? null,
       p_damage_remarks: item?.damageRemarks || i.damageRemarks || [], p_door_photo_path: door,
       p_shipping_line: nul(i.shippingLineCode), p_size: nul(i.size), // DEC-225
@@ -519,4 +520,16 @@ export const correctReleaseOrderInfo = wrap(fix.correctReleaseOrderInfo, ([, i])
 });
 export const correctVesselImportInfo = wrap(fix.correctVesselImportInfo, ([, i]) => async (c) => {
   await rpc(c, 'correct_vessel_import_info', { p_item_id: realId(i.itemId), p_truck_no: i.truckNo ?? null, p_reason: i.reason });
+});
+
+// DEC-236: LÁI XE — gán xe (Admin), đăng ký / hủy đăng ký cont Nhập tàu
+export const updateDriverVehicles = wrap(drv.updateDriverVehicles, ([, i], next) => async (c) => {
+  const u = next.staffUsers.find((x) => x.id === i.userId);
+  await rpc(c, 'admin_set_driver_vehicles', { p_staff_id: realId(i.userId), p_vehicles: u?.vehicles || [] });
+});
+export const registerVesselImportTruck = wrap(drv.registerVesselImportTruck, ([, i]) => async (c) => {
+  await rpc(c, 'register_vessel_import_truck', { p_list_id: realId(i.listId), p_item_id: realId(i.itemId), p_truck_no: i.truckNo });
+});
+export const cancelVesselImportTruck = wrap(drv.cancelVesselImportTruck, ([, i]) => async (c) => {
+  await rpc(c, 'cancel_vessel_import_truck', { p_list_id: realId(i.listId), p_item_id: realId(i.itemId) });
 });

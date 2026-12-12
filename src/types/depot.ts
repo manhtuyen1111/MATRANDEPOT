@@ -12,7 +12,8 @@ export type AppRole =
   | 'INSPECTOR'
   | 'QUOTATION'
   | 'REPAIR_STAFF'
-  | 'ACCOUNTANT'; // DEC-111: thêm lại Kế toán — chỉ cập nhật trạng thái hóa đơn từ phiếu thu
+  | 'ACCOUNTANT' // DEC-111: thêm lại Kế toán — chỉ cập nhật trạng thái hóa đơn từ phiếu thu
+  | 'DRIVER'; // DEC-236: Lái xe — gán số xe (rơ moóc), tự đăng ký cont Nhập tàu
 
 export const ROLE_LABELS: Record<AppRole, string> = {
   ADMIN: 'Admin',
@@ -24,6 +25,7 @@ export const ROLE_LABELS: Record<AppRole, string> = {
   QUOTATION: 'Báo giá',
   REPAIR_STAFF: 'Sửa chữa',
   ACCOUNTANT: 'Kế toán',
+  DRIVER: 'Lái xe',
 };
 
 // DEC-111: trạng thái xuất hóa đơn của phiếu thu
@@ -49,6 +51,7 @@ export interface FeedbackItem {
 // Cấu trúc Menu tác nghiệp (CR-06, CR-09)
 export type WorkspaceMenuId =
   | 'DIEU_HANH'
+  | 'LX_NHAP_TAU' // DEC-236: Lái xe — đăng ký cont Nhập tàu
   | 'TON_VO'
   | 'GD_HA_VO'
   | 'VP_HA_VO'
@@ -373,6 +376,13 @@ export interface StaffUser {
   idNumber?: string;    // CCCD 12 số
   birthYear?: number;
   hometown?: string;
+  vehicles?: DriverVehicle[]; // DEC-236: Lái xe — các xe Admin gán (đầu kéo + rơ moóc); đăng ký cont chọn 1 xe
+}
+
+// DEC-236: XE của Lái xe — số ĐẦU KÉO dùng để khớp danh sách xe Nhập tàu; RƠ MOÓC ghi kèm. Sau này mở rộng thêm mục quản lý / vận hành xe.
+export interface DriverVehicle {
+  truckNo: string;   // biển số đầu kéo
+  trailerNo?: string; // biển số rơ moóc
 }
 
 export type StaffGender = 'NAM' | 'NU';
@@ -944,6 +954,10 @@ export interface VesselListItem {
   dossierCode?: string;          // NT-YYMMDD-NNN (cấp khi Giám định xác nhận) / XT-YYMMDD-NNN (cấp khi lập danh sách)
   containerId?: string;          // Lượt lưu bãi tương ứng (NT: lượt mới tạo; XT: lượt đang tồn bãi)
   truckNo?: string;
+  // DEC-236: Lái xe đăng ký nhận cont NHẬP TÀU (trước Giám định) — Giám định lấy số xe từ đây
+  registeredTruckNo?: string;
+  registeredBy?: string;
+  registeredAt?: string;
   // XT: ảnh chụp thông tin lúc lập danh sách
   conditionClass?: FieldConditionClass;
   stuffingClass?: FieldStuffingClass;

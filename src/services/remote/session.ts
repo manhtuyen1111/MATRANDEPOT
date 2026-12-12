@@ -7,20 +7,22 @@ import type { AppRole, StaffUser } from '../../types/depot';
 import { toAuthPassword, usernameToEmail, validateLoginInput, validateNewPassword } from '../authPassword';
 
 // DEC-191: thông tin chi tiết nhân viên (cột bảng staff — RLS chỉ Admin + chính nhân viên)
-export const STAFF_PROFILE_COLUMNS = 'department, gender, id_number, birth_year, hometown';
+export const STAFF_PROFILE_COLUMNS = 'department, gender, id_number, birth_year, hometown, vehicles'; // vehicles: DEC-236 Lái xe
 export interface StaffProfileRow {
   department: AppRole | null;
   gender: 'NAM' | 'NU' | null;
   id_number: string | null;
   birth_year: number | null;
   hometown: string | null;
+  vehicles?: { truckNo: string; trailerNo?: string }[] | null; // DEC-236
 }
-export const mapStaffProfile = (s: StaffProfileRow): Pick<StaffUser, 'department' | 'gender' | 'idNumber' | 'birthYear' | 'hometown'> => ({
+export const mapStaffProfile = (s: StaffProfileRow): Pick<StaffUser, 'department' | 'gender' | 'idNumber' | 'birthYear' | 'hometown' | 'vehicles'> => ({
   department: s.department || undefined,
   gender: s.gender || undefined,
   idNumber: s.id_number || undefined,
   birthYear: s.birth_year || undefined,
   hometown: s.hometown || undefined,
+  vehicles: s.vehicles?.length ? s.vehicles : undefined,
 });
 
 export interface StaffSession extends StaffUser {

@@ -1527,6 +1527,15 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-236 — Vai trò LÁI XE: gán xe, tự đăng ký cont Nhập tàu
+
+- Trạng thái: CONFIRMED (2026-12-12, người dùng: "tạo thêm user Lái xe, gán với số xe (rơ moóc)… lái xe chọn số container đăng ký của mình; số xe hiển thị dưới các cont chờ Nhập tàu; Giám định không cần nhập số xe nữa").
+- Vai trò mới **DRIVER (Lái xe)** — vai trò thứ 10. Hồ sơ lúc đầu **chỉ tài khoản + danh sách xe** (`StaffUser.vehicles`: **số đầu kéo** + số rơ moóc); sau này mở rộng mục quản lý / vận hành xe. Admin gán xe ở User - Role (`updateDriverVehicles`); 1 lái xe nhiều xe, 1 đầu kéo chỉ thuộc 1 lái xe.
+- **Số đầu kéo** dùng để khớp danh sách xe Nhập tàu (Văn phòng lập).
+- Màn mobile **Lái xe → Nhập tàu** (`LX_NHAP_TAU`, quyền `VESSEL_TRUCK_REGISTER`): chọn xe → chạm cont trong danh sách tàu (cont chưa giám định, chưa có xe) để đăng ký; mỗi cont 1 xe; hủy được khi chưa giám định. Lái xe **chỉ xem cont mình đã đăng ký**.
+- Giám định Nhập tàu: cont đã đăng ký → **lấy số xe đăng ký, không nhập lại**; cont chưa đăng ký → vẫn chọn tay như cũ. Danh sách Giám định / Nhập tàu hiện "Xe <số>" thay "Chờ giám định" khi đã đăng ký.
+- Database: migration `20261212000003_driver_role.sql` (enum) + `20261212000004_driver_vessel_register.sql`, pgTAP 0049. Nghiệp vụ: `src/services/driver.ts`.
+
 ### DEC-235 — GIÁM ĐỊNH SAU không chụp ảnh cửa, lưu hồ sơ ngay
 
 - Trạng thái: CONFIRMED (2026-12-12, người dùng: "khi chọn Giám định sau hiển thị luôn TÌNH TRẠNG VỆ SINH… xóa bỏ yêu cầu phải chụp ẢNH MẶT CỬA, LƯU HỒ SƠ luôn").

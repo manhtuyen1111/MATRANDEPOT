@@ -308,7 +308,7 @@ export function inspectVesselImportItem(
     listId: string;
     itemId: string;
     actualContainerNo: string;
-    truckNo: string;
+    truckNo?: string; // DEC-236: bỏ trống khi cont đã có Lái xe đăng ký
     conditionClass: FieldConditionClass;
     damageRemarks?: string[];
     stuffingClass?: FieldStuffingClass;
@@ -328,7 +328,8 @@ export function inspectVesselImportItem(
   if (actual !== item.containerNo) {
     throw new Error(`Số cont thực tế ${actual} không khớp danh sách (${item.containerNo}). Kiểm tra lại hoặc báo Văn phòng sửa danh sách.`);
   }
-  const truckNo = input.truckNo.trim().toUpperCase();
+  // DEC-236: cont đã có Lái xe đăng ký → lấy số xe đăng ký (Giám định không nhập lại); chưa đăng ký → nhập tay như cũ
+  const truckNo = (item.registeredTruckNo || input.truckNo || '').trim().toUpperCase();
   if (!list.truckNos.includes(truckNo)) throw new Error('Bắt buộc chọn SỐ XE trong danh sách xe nhập tàu.');
   if (input.conditionClass !== 'AV' && input.conditionClass !== 'DAMAGE' && input.conditionClass !== CONDITION_DEFERRED) {
     throw new Error('Bắt buộc chọn TRẠNG THÁI: DAMAGE / AV, hoặc GIÁM ĐỊNH SAU.');
@@ -643,7 +644,7 @@ export interface VesselStepInfo {
 export function vesselStepInfo(state: DepotState, step: VesselFieldStep, item: VesselListItem): VesselStepInfo {
   if (step === 'NT_INSPECT') {
     return item.status === 'PENDING'
-      ? { status: 'TODO', note: 'Chờ giám định' }
+      ? item.registeredTruckNo ? { status: 'TODO', note: `Xe ${item.registeredTruckNo}`, truckNo: item.registeredTruckNo } : { status: 'TODO', note: 'Chờ giám định' } // DEC-236
       : { status: 'DONE', note: item.status === 'DONE' ? 'Đã giám định • đã hạ bãi' : 'Đã giám định', by: item.inspectedBy, at: item.inspectedAt, truckNo: item.truckNo };
   }
   if (step === 'NT_PLACE') {

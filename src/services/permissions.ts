@@ -31,6 +31,8 @@ export const PERMISSIONS = {
   VESSEL_LIST_MANAGE: ['OFFICE', 'MANAGER'],
   VESSEL_IMPORT_INSPECT: ['INSPECTOR', 'MANAGER'],
   VESSEL_EXPORT_EXECUTE: ['INSPECTOR', 'FORKLIFT', 'MANAGER'],
+  // DEC-236: Lái xe tự đăng ký số xe cho cont Nhập tàu
+  VESSEL_TRUCK_REGISTER: ['DRIVER'],
   CATALOG_EDIT: [] as AppRole[],
   // DEC-120: chỉ ADMIN xem / xử lý góp ý
   FEEDBACK_MANAGE: [] as AppRole[],
@@ -104,6 +106,7 @@ export const MENU_ACCESS: Record<WorkspaceMenuId, AppRole[]> = {
   DM_DATABASE: [], // DEC-189: chỉ Admin (Admin thấy mọi menu — DEC-045)
   DM_EDI: ['OFFICE', 'MANAGER'], // DEC-197; DEC-232 (Q-054): Admin + Văn phòng xem / gửi lại EDI
   DM_TON_DAU_KY: [], // DEC-227: Import tồn đầu kỳ — chỉ Admin
+  LX_NHAP_TAU: PERMISSIONS.VESSEL_TRUCK_REGISTER, // DEC-236
   BC_GOP_Y: PERMISSIONS.FEEDBACK_MANAGE, // DEC-120: chỉ Admin
 };
 
@@ -118,6 +121,7 @@ export const ASSIGNABLE_ROLES: AppRole[] = [
   'ADMIN',
   'REPAIR_STAFF',
   'ACCOUNTANT', // DEC-111
+  'DRIVER', // DEC-236
 ];
 
 export function canOpenMenu(user: StaffUser, menuId: WorkspaceMenuId): boolean {
