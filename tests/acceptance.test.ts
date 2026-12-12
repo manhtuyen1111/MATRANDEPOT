@@ -3665,3 +3665,17 @@ describe('DEC-232: EDI CODECO — tồn đầu kỳ không gửi, gate-in lại 
     expect(buildCodecoFile([], new Date(), MAERSK_CODECO).empty).toBe(true);
   });
 });
+
+describe('DEC-231 (2026-12-12): sửa hồ sơ Nhập tàu — Số xe', () => {
+  it('Văn phòng sửa số xe cont NT- đã có hồ sơ → dòng tàu + cont đổi theo; thiếu lý do / sai quyền bị chặn', async () => {
+    const { correctVesselImportInfo } = await import('../src/services/correction');
+    const d = as(createDemoState(), 'usr-office');
+    const item = (d.vesselLists || []).filter((l) => l.mode === 'NHAP_TAU').flatMap((l) => l.items).find((i) => i.dossierCode)!;
+    expect(item).toBeTruthy();
+    const s = correctVesselImportInfo(d, { itemId: item.id, truckNo: '15c-77777', reason: 'Gõ nhầm' });
+    expect(s.vesselLists!.flatMap((l) => l.items).find((i) => i.id === item.id)?.truckNo).toBe('15C-77777');
+    expect(s.containers.find((c) => c.masterDossierCode === item.dossierCode)?.truckNo).toBe('15C-77777');
+    expect(() => correctVesselImportInfo(d, { itemId: item.id, truckNo: '15C-1', reason: '' })).toThrow(/lý do/);
+    expect(() => correctVesselImportInfo(as(d, 'usr-inspector'), { itemId: item.id, truckNo: '15C-1', reason: 'x' })).toThrow();
+  });
+});

@@ -507,3 +507,6 @@ export const correctGateInInfo = wrap(fix.correctGateInInfo, ([, i]) => async (c
 export const correctReleaseOrderInfo = wrap(fix.correctReleaseOrderInfo, ([, i]) => async (c) => {
   await rpc(c, 'correct_release_order_info', { p_gate_out_id: realId(i.gateOutOrderId), p_receiver: i.receiverRep ?? null, p_truck_no: i.truckNo ?? null, p_driver_phone: i.driverPhone ?? null, p_reason: i.reason });
 });
+export const correctVesselImportInfo = wrap(fix.correctVesselImportInfo, ([, i]) => async (c) => {
+  await rpc(c, 'correct_vessel_import_info', { p_item_id: realId(i.itemId), p_truck_no: i.truckNo ?? null, p_reason: i.reason });
+});

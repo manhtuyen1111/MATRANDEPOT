@@ -83,3 +83,27 @@ export function correctReleaseOrderInfo(
   if (cont) next = addYardEvent(next, cont.id, { dept: 'Văn phòng', task: `Sửa sai lệnh ${o.gateOutCode}`, action: 'SỬA', detail: text });
   return appendAudit(next, 'RELEASE_ORDER_CORRECTED', 'GATE_OUT', o.gateOutCode, `[Hồ sơ ${o.gateOutCode}] Sửa sai: ${text}`, o.masterDossierCode);
 }
+
+// Người dùng 2026-12-12: sửa hồ sơ NHẬP TÀU — chỉ Số xe kéo của dòng danh sách tàu (+ cont NT- đổi theo). Văn phòng / Quản lý, bắt buộc lý do.
+export function correctVesselImportInfo(state: DepotState, input: { itemId: string; truckNo?: string; reason: string }): DepotState {
+  assertPermission(state, 'VESSEL_LIST_MANAGE', 'chỉ Văn phòng / Quản lý được sửa hồ sơ Nhập tàu.');
+  const reason = clean(input.reason);
+  if (!reason) throw new Error('Bắt buộc nhập lý do sửa hồ sơ.');
+  const list = (state.vesselLists || []).find((l) => l.mode === 'NHAP_TAU' && l.items.some((i) => i.id === input.itemId));
+  const item = list?.items.find((i) => i.id === input.itemId);
+  if (!list || !item) throw new Error('Không tìm thấy cont trong danh sách Nhập tàu.');
+  if (!item.dossierCode) throw new Error(`Cont ${item.containerNo} chưa có hồ sơ NT- (chưa giám định) — sửa trong danh sách tàu.`);
+  const truckNo = input.truckNo === undefined ? undefined : clean(input.truckNo).toUpperCase();
+  if (truckNo !== undefined && !truckNo) throw new Error('Số xe không được để trống.');
+  const changes = diff('Số xe', item.truckNo, truckNo);
+  if (!changes.length) throw new Error('Không có thông tin nào thay đổi.');
+  let next: DepotState = {
+    ...state,
+    vesselLists: (state.vesselLists || []).map((l) => (l.id !== list.id ? l : { ...l, items: l.items.map((i) => (i.id === item.id ? { ...i, truckNo } : i)) })),
+    containers: state.containers.map((c) => (c.masterDossierCode === item.dossierCode ? { ...c, truckNo } : c)),
+  };
+  const text = `${describe(changes)} — Lý do: ${reason}`;
+  const cont = next.containers.find((c) => c.masterDossierCode === item.dossierCode);
+  if (cont) next = addYardEvent(next, cont.id, { dept: 'Văn phòng', task: 'Sửa sai hồ sơ Nhập tàu', action: 'SỬA', detail: text });
+  return appendAudit(next, 'VESSEL_IMPORT_CORRECTED', 'VESSEL', item.dossierCode, `[Hồ sơ ${item.dossierCode}] Sửa sai: ${text}`, item.dossierCode);
+}

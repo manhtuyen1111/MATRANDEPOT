@@ -1703,20 +1703,6 @@ describe('DEC-229: hộp thoại Hủy đã thanh toán', () => {
   });
 });
 
-describe('DEC-231: hộp thoại Sửa sai hồ sơ', () => {
-  it('Hạ vỏ có ô Số lệnh; Cấp vỏ không; nút LƯU khóa khi chưa có lý do', async () => {
-    const { CorrectInfoModal } = await import('../src/components/CorrectInfoModal');
-    const { createDemoState } = await import('../src/services/demoData');
-    const d = as(createDemoState(), 'usr-office');
-    const gi = d.gateInOrders.find((o) => o.status === 'GATE_IN_OK')!;
-    const go = d.gateOutOrders.find((o) => o.status !== 'CANCELLED')!;
-    const a = renderToString(<CorrectInfoModal state={d} target={{ kind: 'GATE_IN', id: gi.id }} onClose={() => {}} onDone={() => {}} />).replace(/<!-- -->/g, '');
-    const b = renderToString(<CorrectInfoModal state={d} target={{ kind: 'GATE_OUT', id: go.id }} onClose={() => {}} onDone={() => {}} />).replace(/<!-- -->/g, '');
-    expect(a).toContain('Số lệnh / chứng từ');
-    expect(b).not.toContain('Số lệnh / chứng từ');
-    expect(a).toMatch(/<button[^>]*disabled=""[^>]*data-testid="correct-info-save"/);
-  });
-});
 
 describe('DEC-230: Báo cáo Văn phòng → Công nợ TTS / Đối soát tiền', () => {
   it('2 tab có bộ lọc thời gian + nút Tra cứu; Văn phòng thấy, Giám định không', async () => {
@@ -1727,5 +1713,20 @@ describe('DEC-230: Báo cáo Văn phòng → Công nợ TTS / Đối soát tiề
     expect(renderToString(<ReconReportView state={d} />)).toContain('data-testid="recon-report"');
     expect(canOpenMenu(d.currentUser, 'BC_CONG_NO')).toBe(true);
     expect(canOpenMenu(as(d, 'usr-inspector').currentUser, 'BC_DOI_SOAT')).toBe(false);
+  });
+});
+
+describe('DEC-231 (2026-12-12): Hồ sơ container — sửa trực tiếp, nút bút chì cạnh X, phần đầu nền nhạt', () => {
+  it('Văn phòng thấy nút bút chì; Xe nâng không; phần đầu không còn nền navy đậm', async () => {
+    const { MasterDossierModal } = await import('../src/components/MasterDossierModal');
+    const { createDemoState } = await import('../src/services/demoData');
+    const d = as(createDemoState(), 'usr-office');
+    const gi = d.gateInOrders.find((o) => o.status === 'GATE_IN_OK')!;
+    const html = renderToString(<MasterDossierModal masterDossierCode={gi.masterDossierCode} state={d} onClose={() => {}} onUpdateState={() => {}} />);
+    expect(html).toContain('data-testid="dossier-edit"');
+    expect(html).toContain('bg-navy-50');
+    expect(html).not.toMatch(/<header class="bg-navy-900/);
+    const fork = renderToString(<MasterDossierModal masterDossierCode={gi.masterDossierCode} state={as(d, 'usr-forklift')} onClose={() => {}} onUpdateState={() => {}} />);
+    expect(fork).not.toContain('data-testid="dossier-edit"');
   });
 });

@@ -1,7 +1,7 @@
 import React from 'react';
-import { CorrectInfoModal } from './CorrectInfoModal';
+import { correctGateInInfo, correctReleaseOrderInfo, correctVesselImportInfo } from '../services/api';
 import { can } from '../services/permissions';
-import { CheckCircle2, Clock, Eye, EyeOff, FileDown, FileText, Printer, ReceiptText, X } from 'lucide-react';
+import { CheckCircle2, Clock, Eye, EyeOff, FileDown, FileText, Pencil, Printer, ReceiptText, X } from 'lucide-react';
 import { ContainerStatus, K80InternalTicket, VesselList, VesselListItem } from '../types/depot';
 import { DepotState } from '../services/depotStore';
 import { containerIsoCode } from '../services/depotOperations';
@@ -192,7 +192,11 @@ export const HistoryTable: React.FC<{ history: DossierHistory; onOpenReceipt?: (
 export const MasterDossierModal: React.FC<Props> = ({ masterDossierCode, state, onClose, onOpenK80Ticket, onOpenReceipt, onUpdateState }) => {
   // HỒ SƠ CONTAINER khổ A4 (DEC-161): toàn bộ hồ sơ tới thời điểm in — mở cửa sổ xem, trong đó IN / XUẤT PDF
   const [viewDossier, setViewDossier] = React.useState(false);
-  const [correct, setCorrect] = React.useState<{ kind: 'GATE_IN' | 'GATE_OUT'; id: string } | null>(null); // DEC-231
+  // DEC-231 + 2026-12-12: SỬA TRỰC TIẾP trên phần đầu hồ sơ (nút bút chì cạnh X) — Hạ vỏ / Nhập tàu / lệnh Cấp vỏ
+  const [editing, setEditing] = React.useState(false);
+  const [draft, setDraft] = React.useState<Record<string, string>>({});
+  const [editReason, setEditReason] = React.useState('');
+  const [editError, setEditError] = React.useState<string | null>(null);
   const closeDossierView = React.useCallback(() => setViewDossier(false), []);
   // Esc để đóng hồ sơ (DEC-080)
   React.useEffect(() => {
@@ -226,6 +230,53 @@ export const MasterDossierModal: React.FC<Props> = ({ masterDossierCode, state, 
   // DEC-195: mã ISO 6346 (mã riêng của cont → theo Danh mục Size + Type)
   const isoCode = containerIsoCode(state, { size: container?.size || gateIn?.size || '', type: container?.type || gateIn?.type || '', isoCode: container?.isoCode });
 
+  const canEditIn = Boolean(onUpdateState && gateIn?.status === 'GATE_IN_OK' && !importHit && can(state.currentUser, 'GATE_IN_OFFICE'));
+  const canEditNt = Boolean(onUpdateState && importHit?.item.dossierCode && can(state.currentUser, 'VESSEL_LIST_MANAGE'));
+  const canEditOut = Boolean(onUpdateState && activeOut && can(state.currentUser, 'RELEASE_ORDER'));
+  const canEdit = canEditIn || canEditNt || canEditOut;
+  const startEdit = () => {
+    setDraft({
+      inCustomer: gateIn?.customerRep || '', inTruck: gateIn?.truckNo || '', inPhone: gateIn?.driverPhone || '', inDoc: gateIn?.orderDocNo || '',
+      ntTruck: importHit?.item.truckNo || '',
+      outCustomer: activeOut?.receiverRep || '', outTruck: activeOut?.truckNo || '', outPhone: activeOut?.driverPhone || '',
+    });
+    setEditReason('');
+    setEditError(null);
+    setEditing(true);
+  };
+  const saveEdit = () => {
+    setEditError(null);
+    const same = (a?: string, b?: string) => (a || '').trim() === (b || '').trim();
+    try {
+      let next = state;
+      let changed = false;
+      if (canEditIn && gateIn && !(same(draft.inCustomer, gateIn.customerRep) && same(draft.inTruck, gateIn.truckNo) && same(draft.inPhone, gateIn.driverPhone) && same(draft.inDoc, gateIn.orderDocNo))) {
+        next = correctGateInInfo(next, { gateInId: gateIn.id, customerRep: draft.inCustomer, truckNo: draft.inTruck, driverPhone: draft.inPhone, orderDocNo: draft.inDoc, reason: editReason });
+        changed = true;
+      }
+      if (canEditNt && importHit && !same(draft.ntTruck, importHit.item.truckNo)) {
+        next = correctVesselImportInfo(next, { itemId: importHit.item.id, truckNo: draft.ntTruck, reason: editReason });
+        changed = true;
+      }
+      if (canEditOut && activeOut && !(same(draft.outCustomer, activeOut.receiverRep) && same(draft.outTruck, activeOut.truckNo) && same(draft.outPhone, activeOut.driverPhone))) {
+        next = correctReleaseOrderInfo(next, { gateOutOrderId: activeOut.id, receiverRep: draft.outCustomer, truckNo: draft.outTruck, driverPhone: draft.outPhone, reason: editReason });
+        changed = true;
+      }
+      if (!changed) throw new Error('Không có thông tin nào thay đổi.');
+      onUpdateState!(next);
+      setEditing(false);
+    } catch (err) {
+      setEditError(err instanceof Error ? err.message : 'Không lưu được.');
+    }
+  };
+  const editInput = (key: string, label: string, upper = false) => (
+    <label key={key} className="block">
+      <span className="block text-[10px] font-semibold uppercase text-ink-muted">{label}</span>
+      <input value={draft[key] || ''} onChange={(e) => setDraft({ ...draft, [key]: upper ? e.target.value.toUpperCase() : e.target.value })}
+        className="mt-0.5 w-full rounded-md border border-line-strong bg-white px-2 py-1.5 text-xs font-semibold text-ink focus:border-accent focus:outline-hidden" data-testid={`dossier-edit-${key}`} />
+    </label>
+  );
+
   // Nội dung hồ sơ — dùng chung cho màn hình và bản in A4 (bản in mở toàn bộ chi tiết)
   const hq = histQ.trim().toLowerCase();
   const shownHistory = {
@@ -235,25 +286,32 @@ export const MasterDossierModal: React.FC<Props> = ({ masterDossierCode, state, 
   const renderContent = (printMode: boolean) => (
     <>
         {/* THÔNG TIN CƠ BẢN CONTAINER — focus số cont */}
-        <header className="bg-navy-900 px-5 py-4 text-white">
+        <header className="border-b border-line bg-navy-50 px-5 py-4 text-ink">{/* 2026-12-12: nền nhạt (navy-50), tách rõ với thân trắng */}
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-white/70">Hồ sơ container</p>
-              <p className="font-mono text-3xl font-black tracking-wider">{containerNo || 'CHƯA CÓ SỐ CONT'}</p>
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-ink-muted">Hồ sơ container</p>
+              <p className="font-mono text-3xl font-black tracking-wider text-navy-900">{containerNo || 'CHƯA CÓ SỐ CONT'}</p>
               <p className="mt-1 flex flex-wrap gap-1.5 font-mono text-[11px]">
-                <span className="rounded bg-white/15 px-1.5 py-0.5">{importHit ? 'NHẬP TÀU' : 'HẠ VỎ'} {visitCode}</span>
-                {activeOut && <span className="rounded bg-white/15 px-1.5 py-0.5">CẤP VỎ {activeOut.gateOutCode}</span>}
-                {exportHits.map(({ item }) => <span key={item.id} className="rounded bg-white/15 px-1.5 py-0.5">XUẤT TÀU {item.dossierCode}</span>)}
+                <span className="rounded border border-line bg-white px-1.5 py-0.5 text-ink">{importHit ? 'NHẬP TÀU' : 'HẠ VỎ'} {visitCode}</span>
+                {activeOut && <span className="rounded border border-line bg-white px-1.5 py-0.5 text-ink">CẤP VỎ {activeOut.gateOutCode}</span>}
+                {exportHits.map(({ item }) => <span key={item.id} className="rounded border border-line bg-white px-1.5 py-0.5 text-ink">XUẤT TÀU {item.dossierCode}</span>)}
                 {container && <span className="rounded bg-amber-400 px-1.5 py-0.5 font-sans font-bold text-ink">{CONTAINER_STATUS[container.status]}</span>}
-                {container?.isOnHold && <span className="rounded bg-danger-fg px-1.5 py-0.5 font-sans font-bold">ĐANG KHÓA: {container.holdReason}</span>}
-                {container?.releaseDamage && <span className="rounded bg-danger-fg px-1.5 py-0.5 font-sans font-bold">PHÁT SINH CẤP VỎ</span>}
+                {container?.isOnHold && <span className="rounded bg-danger-fg px-1.5 py-0.5 font-sans font-bold text-white">ĐANG KHÓA: {container.holdReason}</span>}
+                {container?.releaseDamage && <span className="rounded bg-danger-fg px-1.5 py-0.5 font-sans font-bold text-white">PHÁT SINH CẤP VỎ</span>}
               </p>
             </div>
-            <button type="button" onClick={onClose} aria-label="Đóng hồ sơ" className="no-print rounded-md border border-white/30 p-1.5 text-white hover:bg-white/10">
-              <X className="h-4 w-4" />
-            </button>
+            <span className="no-print flex shrink-0 items-center gap-1.5">
+              {!printMode && canEdit && !editing && (
+                <button type="button" onClick={startEdit} aria-label="Sửa hồ sơ" title="Sửa thông tin hồ sơ" className="rounded-md border border-line-strong bg-white p-1.5 text-ink hover:bg-canvas" data-testid="dossier-edit">
+                  <Pencil className="h-4 w-4" />
+                </button>
+              )}
+              <button type="button" onClick={onClose} aria-label="Đóng hồ sơ" className="rounded-md border border-line-strong bg-white p-1.5 text-ink hover:bg-canvas">
+                <X className="h-4 w-4" />
+              </button>
+            </span>
           </div>
-          <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-white/20 pt-3 text-xs sm:grid-cols-4 [&_dd]:text-white [&_dt]:text-white/70">
+          <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-line pt-3 text-xs sm:grid-cols-4">
             <Field label="Size / Type (ISO)" value={`${container?.size || gateIn?.size || '-'} / ${container?.type || gateIn?.type || '-'}${isoCode ? ` (${isoCode})` : ''}`} />
             <Field label="Hãng tàu" value={container?.shippingLineCode || gateIn?.shippingLineCode} />
             <Field label="Trạng thái • Đóng hàng" value={<span className="inline-flex items-center gap-1.5"><ConditionBadge condition={container?.conditionClass || gateIn?.conditionClass} /> {container?.stuffingClass || gateIn?.stuffingClass || '-'}</span>} />
@@ -263,6 +321,38 @@ export const MasterDossierModal: React.FC<Props> = ({ masterDossierCode, state, 
             <Field label="Vệ sinh" value={cleaningItems.join(' + ')} />
             <Field label="Gate in" value={formatViTime(container?.gateInAt || gateIn?.gateInOkAt)} mono />
           </dl>
+          {!printMode && editing && (
+            <div className="mt-3 space-y-3 rounded-lg border border-line-strong bg-white p-3" data-testid="dossier-edit-panel">
+              {canEditIn && (
+                <div>
+                  <p className="mb-1.5 text-[11px] font-bold text-ink">HẠ VỎ {gateIn?.masterDossierCode}</p>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{editInput('inCustomer', 'Khách hàng')}{editInput('inTruck', 'Số xe', true)}{editInput('inPhone', 'SĐT lái xe')}{editInput('inDoc', 'Số lệnh / chứng từ')}</div>
+                </div>
+              )}
+              {canEditNt && (
+                <div>
+                  <p className="mb-1.5 text-[11px] font-bold text-ink">NHẬP TÀU {importHit?.item.dossierCode} • {importHit?.list.vesselName}</p>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{editInput('ntTruck', 'Số xe', true)}</div>
+                </div>
+              )}
+              {canEditOut && (
+                <div>
+                  <p className="mb-1.5 text-[11px] font-bold text-ink">CẤP VỎ {activeOut?.gateOutCode}</p>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{editInput('outCustomer', 'Khách hàng nhận vỏ')}{editInput('outTruck', 'Số xe', true)}{editInput('outPhone', 'SĐT lái xe')}</div>
+                </div>
+              )}
+              <p className="text-[11px] text-ink-muted">Số cont / Size / Type / Hãng tàu / tiền không sửa ở đây — sai thì hủy rồi làm lại (DEC-231).</p>
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+                <label className="block flex-1">
+                  <span className="block text-[10px] font-semibold uppercase text-ink-muted">Lý do sửa *</span>
+                  <input value={editReason} onChange={(e) => setEditReason(e.target.value)} placeholder="VD: Gõ nhầm số xe" className="mt-0.5 w-full rounded-md border border-line-strong bg-white px-2 py-1.5 text-xs text-ink focus:border-accent focus:outline-hidden" data-testid="dossier-edit-reason" />
+                </label>
+                <button type="button" onClick={() => setEditing(false)} className="rounded-md border border-line-strong px-3 py-1.5 text-xs font-semibold text-ink hover:bg-canvas">HỦY</button>
+                <button type="button" onClick={saveEdit} disabled={!editReason.trim()} className="rounded-md bg-navy-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-navy-700 disabled:opacity-40" data-testid="dossier-edit-save">LƯU</button>
+              </div>
+              {editError && <p className="rounded-md bg-danger-bg px-2.5 py-1.5 text-xs text-danger-fg">{editError}</p>}
+            </div>
+          )}
         </header>
 
         <div className="space-y-2.5 px-5 py-4">
@@ -308,13 +398,6 @@ export const MasterDossierModal: React.FC<Props> = ({ masterDossierCode, state, 
         {renderContent(false)}
 
         <footer className="sticky bottom-0 flex flex-wrap items-center justify-end gap-2 border-t border-line bg-white px-5 py-3">
-          {/* DEC-231: sửa sai thông tin (Văn phòng / Quản lý) */}
-          {onUpdateState && gateIn?.status === 'GATE_IN_OK' && can(state.currentUser, 'GATE_IN_OFFICE') && (
-            <button type="button" onClick={() => setCorrect({ kind: 'GATE_IN', id: gateIn.id })} className="inline-flex items-center gap-1.5 rounded-md border border-line-strong px-3 py-2 text-xs font-semibold text-ink hover:bg-canvas" data-testid="dossier-correct-gate-in">SỬA HỒ SƠ HẠ VỎ</button>
-          )}
-          {onUpdateState && activeOut && can(state.currentUser, 'RELEASE_ORDER') && (
-            <button type="button" onClick={() => setCorrect({ kind: 'GATE_OUT', id: activeOut.id })} className="inline-flex items-center gap-1.5 rounded-md border border-line-strong px-3 py-2 text-xs font-semibold text-ink hover:bg-canvas" data-testid="dossier-correct-gate-out">SỬA LỆNH CẤP VỎ</button>
-          )}
           <button
             type="button"
             onClick={() => setViewDossier(true)}
@@ -324,9 +407,6 @@ export const MasterDossierModal: React.FC<Props> = ({ masterDossierCode, state, 
             HỒ SƠ CONTAINER
           </button>
         </footer>
-        {correct && onUpdateState && (
-          <CorrectInfoModal state={state} target={correct as { kind: 'GATE_IN'; id: string } | { kind: 'GATE_OUT'; id: string }} onClose={() => setCorrect(null)} onDone={(next) => { onUpdateState(next); setCorrect(null); }} />
-        )}
         {/* HỒ SƠ CONTAINER A4: mở ra xem → trong cửa sổ chọn IN hoặc XUẤT PDF */}
         {viewDossier && (
           <PrintPreviewModal

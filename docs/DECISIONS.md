@@ -1544,6 +1544,7 @@ Quy ước trạng thái:
 ### DEC-231 — Ngoại lệ: sửa sai hồ sơ đã GATE IN OK / đã lập lệnh; hủy không khôi phục (giải quyết OPEN-006)
 
 - Trạng thái: CONFIRMED (2026-12-11, người dùng).
+- **Sửa trực tiếp (người dùng 2026-12-12):** nút bút chì cạnh nút X của Hồ sơ container, sửa ngay trên phần đầu hồ sơ; thêm **Nhập tàu — Số xe** (`correctVesselImportInfo`, migration `20261212000001`).
 - **Sửa sai:** Văn phòng / Quản lý sửa được **Khách hàng, Số xe, SĐT lái xe, Số lệnh / chứng từ, Ghi chú** của hồ sơ Hạ vỏ đã GATE IN OK và lệnh Cấp vỏ đã lập; **bắt buộc lý do**, ghi nhật ký giá trị cũ → mới (hiện ở Hồ sơ container). **Không** sửa Số cont / Size / Type / Hãng tàu / số tiền — sai những ô này thì **hủy (DEC-229) rồi làm lại**.
 - **Hủy là cuối cùng:** hồ sơ / lệnh đã hủy **không khôi phục**, giữ nguyên lịch sử; cần lại thì tạo hồ sơ / lệnh mới (mã mới).
 - Xử lý trùng giữ quy tắc đã có (DEC-220 cont đang tồn bãi gộp hồ sơ; một cont chỉ 1 lượt đang trong bãi).
