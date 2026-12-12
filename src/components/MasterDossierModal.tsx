@@ -12,7 +12,7 @@ import { DossierHistory, dossierHistory, DossierHistoryRow, SWAP_TASK, HistoryAc
 import { CompanyHeader, PrintPreviewModal } from "./ReceiptPrint";
 import { exportPdf, printNow } from "./printNow";
 import { CustomerSlipK80, EeirK80Sheet, slipPrintCount, VesselEeirPrintSheet } from './K80TicketModal';
-import { CELL_MAX, CellText, ConditionBadge, linkCls, formatViTime, LocText, LocationText, PhotoGallery } from './shared';
+import { CELL_MAX, CellText, ConditionBadge, linkCls, formatViTime, LocText, LocationText, PhotoGallery, dossierAnchor, useCoverLeft } from './shared';
 import { InspectionPhotoSet } from './InspectionPhotoSet';
 
 interface Props {
@@ -193,6 +193,8 @@ export const MasterDossierModal: React.FC<Props> = ({ masterDossierCode, state, 
   // HỒ SƠ CONTAINER khổ A4 (DEC-161): toàn bộ hồ sơ tới thời điểm in — mở cửa sổ xem, trong đó IN / XUẤT PDF
   const [viewDossier, setViewDossier] = React.useState(false);
   // DEC-231 + 2026-12-12: SỬA TRỰC TIẾP trên phần đầu hồ sơ (nút bút chì cạnh X) — Hạ vỏ / Nhập tàu / lệnh Cấp vỏ
+  // 2026-12-12: mở từ Tồn vỏ / Phiếu thu / Báo giá → phủ ngay sau cột Hãng tàu của danh sách đó
+  const coverLeft = useCoverLeft(Boolean(masterDossierCode), () => dossierAnchor.current, 'right');
   const [editing, setEditing] = React.useState(false);
   const [draft, setDraft] = React.useState<Record<string, string>>({});
   const [editReason, setEditReason] = React.useState('');
@@ -394,7 +396,7 @@ export const MasterDossierModal: React.FC<Props> = ({ masterDossierCode, state, 
   return (
     // DEC-080: hồ sơ mở dạng cửa sổ trượt bên phải (giống chi tiết các danh sách); bấm ra ngoài / Esc để đóng
     <div className="fixed inset-0 z-50 flex justify-end bg-navy-900/30" role="dialog" aria-modal="true" aria-label="Hồ sơ container" onClick={onClose}>
-      <div className="h-full w-full overflow-y-auto bg-white shadow-2xl lg:w-[min(960px,80vw)]" onClick={(e) => e.stopPropagation()}>
+      <div className="h-full w-full overflow-y-auto bg-white shadow-2xl lg:w-[min(960px,80vw)]" style={coverLeft !== null ? { width: `max(560px, calc(100vw - ${coverLeft}px))` } : undefined} onClick={(e) => e.stopPropagation()}>
         {renderContent(false)}
 
         <footer className="sticky bottom-0 flex flex-wrap items-center justify-end gap-2 border-t border-line bg-white px-5 py-3">

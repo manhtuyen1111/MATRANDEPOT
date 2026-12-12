@@ -12,13 +12,13 @@ import {
 import { DepotState, formatVnd } from '../../services/depotStore';
 
 import { masterReceiptUsage, receiptOperationOf } from '../../services/payments';
-import { collectAllPages, queryReceipts, ReceiptQueryFilter, ReceiptRow, receiptsSheet } from '../../services/reports';
+import { collectAllPages, queryReceipts, ReceiptQueryFilter, ReceiptRow, receiptContainerInfo, receiptsSheet } from '../../services/reports';
 import { useReportState } from '../../components/useReportState';
 import { can } from '../../services/permissions';
 import { INVOICE_STATUS_LABELS, invoicePortalUrl, prepaidInvoiceView, PrepaidInvoiceView, receiptInvoiceLabel, receiptInvoiceStatus } from '../../services/invoice';
 import type { InvoiceStatus, PaymentReceipt } from '../../types/depot';
 import { ReceiptViewButton } from '../../components/ReceiptPrint';
-import { quickRange, fileStamp } from '../../services/datetime';
+import { quickRange, fileStamp, formatDateTime } from '../../services/datetime';
 import { linkCls,
   CELL_MAX,
   CellText,
@@ -36,6 +36,7 @@ import { linkCls,
   primaryBtn,
   secondaryBtn,
   SectionCard,
+  useDossierAnchor,
 } from '../../components/shared';
 
 const STATUS_STYLE: Record<PaymentTransactionStatus, string> = {
@@ -52,6 +53,8 @@ export const ReceiptsWorkspace: React.FC<{
   // Mở thẳng 1 phiếu thu (mã PT- hoặc id giao dịch) khi bấm từ hồ sơ container (DEC-051); nonce để mở lại cùng phiếu
   focus?: { key: string; nonce: number } | null;
 }> = ({ state, onUpdateState, onOpenDossier, focus }) => {
+  const lineThRef = React.useRef<HTMLTableCellElement>(null); // 2026-12-12: cột Hãng tàu — chi tiết phiếu thu / Hồ sơ container phủ ngay sau cột này
+  useDossierAnchor(lineThRef);
   const [draft, setDraft] = useState<ReceiptQueryFilter>(() => ({ ...quickRange('TODAY'), keyword: '', method: 'ALL', status: 'ALL', operation: 'ALL', invoiceStatus: 'ALL' }));
   const [applied, setApplied] = useState<ReceiptQueryFilter | null>(null);
   const [page, setPage] = useState(1);
@@ -304,12 +307,14 @@ export const ReceiptsWorkspace: React.FC<{
                   <div className="hidden lg:block"><table className="data-table w-full min-w-[1180px] whitespace-nowrap text-left text-xs">
                     <thead className="border-b border-line bg-canvas text-[11px] uppercase text-ink-muted">
                       <tr>
-                        <th className="whitespace-nowrap px-2 py-2">Mã phiếu thu</th>
-                        <th className="whitespace-nowrap px-2 py-2">Tác nghiệp</th>
-                        <th className="whitespace-nowrap px-2 py-2">Số cont</th>
-                        <th className="whitespace-nowrap px-2 py-2 text-right">Số tiền</th>
-                        <th className="whitespace-nowrap px-2 py-2">Phương thức TT</th>
-                        <th className="px-2 py-2">Bên thanh toán</th>
+                        <th className="whitespace-nowrap px-2 py-2.5">Mã phiếu thu</th>
+                        <th className="whitespace-nowrap px-2 py-2.5">Tác nghiệp</th>
+                        <th className="whitespace-nowrap px-2 py-2.5">Số container</th>
+                        <th className="whitespace-nowrap px-2 py-2.5 text-center">Size/Type</th>
+                        <th ref={lineThRef} className="whitespace-nowrap px-2 py-2.5">Hãng tàu</th>{/* 2026-12-12: chi tiết phiếu thu / Hồ sơ container phủ ngay sau cột này */}
+                        <th className="whitespace-nowrap px-2 py-2.5 text-right">Số tiền</th>
+                        <th className="whitespace-nowrap px-2 py-2.5">Phương thức TT</th>
+                        <th className="px-2 py-2.5">Khách hàng</th>
                         <th className="whitespace-nowrap px-2 py-2">Mã hồ sơ</th>
                         <th className="whitespace-nowrap px-2 py-2">Thời gian</th>
                         <th className="whitespace-nowrap px-2 py-2">Nhân viên</th>
@@ -325,13 +330,17 @@ export const ReceiptsWorkspace: React.FC<{
                         const usage = t.purpose === 'PREPAID_TOPUP' ? masterReceiptUsage(state, r?.masterReceiptCode || t.paymentRef) : undefined;
                         return (
                         <tr key={t.id} onClick={() => setSelectedTxId(t.id)} className={`cursor-pointer ${selectedTxId === t.id ? 'bg-navy-50' : 'hover:bg-canvas'}`}>
-                          <td className="whitespace-nowrap px-2 py-2">{r ? <><button type="button" onClick={() => setSelectedTxId(t.id)} className={linkCls}>{r.receiptNo}</button>{r.refundNo && <span className="ml-1.5 rounded bg-danger-bg px-1.5 py-0.5 text-[10px] font-bold text-danger-fg" title={`Đã hoàn tiền — phiếu ${r.refundNo}`} data-testid="receipt-refunded">ĐÃ HOÀN {r.refundNo}</span>}</> : '—'}</td>
-                          <td className="whitespace-nowrap px-2 py-2 font-bold">{RECEIPT_OPERATION_LABELS[operationOf(row)]}</td>
-                          <td className="whitespace-nowrap px-2 py-2 font-mono font-bold">{t.containerNo || '-'}</td>
-                          <td className="whitespace-nowrap px-2 py-2 text-right font-mono font-bold">{formatVnd(t.amount)}</td>
-                          <td className="whitespace-nowrap px-2 py-2">{PAYMENT_METHOD_LABELS[t.method]}</td>
-                          <td className="px-2 py-2">{t.payerName}</td>
-                          <td className="whitespace-nowrap px-2 py-2 font-mono">
+                          <td className="whitespace-nowrap px-2 py-2.5">{r ? <><button type="button" onClick={() => setSelectedTxId(t.id)} className={linkCls}>{r.receiptNo}</button>{r.refundNo && <span className="ml-1.5 rounded bg-danger-bg px-1.5 py-0.5 text-[10px] font-bold text-danger-fg" title={`Đã hoàn tiền — phiếu ${r.refundNo}`} data-testid="receipt-refunded">ĐÃ HOÀN {r.refundNo}</span>}</> : '—'}</td>
+                          <td className="whitespace-nowrap px-2 py-2.5 font-bold">{RECEIPT_OPERATION_LABELS[operationOf(row)]}</td>
+                          <td className="whitespace-nowrap px-2 py-2.5"><span className="font-mono text-sm font-bold text-ink">{t.containerNo || '-'}</span></td>
+                          {(() => { const ci = receiptContainerInfo(state, t); return (<>
+                            <td className="px-2 py-2.5 text-center">{ci.sizeType || '-'}</td>
+                            <td className="whitespace-nowrap px-2 py-2.5">{ci.line || '-'}</td>
+                          </>); })()}
+                          <td className="whitespace-nowrap px-2 py-2.5 text-right font-mono font-bold">{formatVnd(t.amount)}</td>
+                          <td className="whitespace-nowrap px-2 py-2.5">{PAYMENT_METHOD_LABELS[t.method]}</td>
+                          <td className="px-2 py-2.5"><CellText text={t.payerName} max={CELL_MAX.MEDIUM} /></td>
+                          <td className="whitespace-nowrap px-2 py-2.5 font-mono">
                             {usage ? (
                               // DEC-122: thu trước chỉ hiện tóm tắt — bấm để xem chi tiết (cửa sổ phiếu + bảng các lượt đã dùng)
                               <button type="button" onClick={(e) => { e.stopPropagation(); setSelectedTxId(t.id); }} className={`${linkCls} font-sans text-[11px]`} data-testid="prepaid-usage-link">
@@ -345,11 +354,11 @@ export const ReceiptsWorkspace: React.FC<{
                               ) : '-'
                             )}
                           </td>
-                          <td className="whitespace-nowrap px-2 py-2 font-mono text-[11px]">{formatViTime(t.createdAt)}</td>
-                          <td className="px-2 py-2 text-[11px]">{t.createdBy}</td>
-                          <td className="px-2 py-2"><span className={`whitespace-nowrap rounded px-1.5 py-0.5 text-[11px] font-semibold ${STATUS_STYLE[t.status]}`}>{PAYMENT_TX_STATUS_LABELS[t.status]}</span></td>
-                          <td className="px-2 py-2">{r ? <InvoiceBadge status={receiptInvoiceStatus(state, r)} label={receiptInvoiceLabel(state, r)} /> : '—'}</td>
-                          <td className={`px-2 py-2 text-center font-bold ${(r?.printLog?.length || 0) > 1 ? "text-danger-fg" : "text-ink-muted"}`}>{r ? r.printLog?.length || 0 : "—"}</td>
+                          <td className="whitespace-nowrap px-2 py-2.5 font-mono">{formatDateTime(t.createdAt).slice(0, 10)} <span className="text-ink-muted">{formatDateTime(t.createdAt).slice(11)}</span></td>{/* như cột Date in của Tồn vỏ */}
+                          <td className="whitespace-nowrap px-2 py-2.5"><CellText text={t.createdBy} max={CELL_MAX.SHORT} /></td>
+                          <td className="px-2 py-2.5"><span className={`whitespace-nowrap rounded px-1.5 py-0.5 text-[11px] font-semibold ${STATUS_STYLE[t.status]}`}>{PAYMENT_TX_STATUS_LABELS[t.status]}</span></td>
+                          <td className="px-2 py-2.5">{r ? <InvoiceBadge status={receiptInvoiceStatus(state, r)} label={receiptInvoiceLabel(state, r)} /> : '—'}</td>
+                          <td className={`px-2 py-2.5 text-center font-bold ${(r?.printLog?.length || 0) > 1 ? "text-danger-fg" : "text-ink-muted"}`}>{r ? r.printLog?.length || 0 : "—"}</td>
                         </tr>
                         );
                       })}
@@ -367,6 +376,8 @@ export const ReceiptsWorkspace: React.FC<{
             <DetailDrawer
               open
               wide
+              coverFrom={lineThRef}
+              coverEdge="right"
               onClose={() => setSelectedTxId("")}
               title={selected.receipt ? `Phiếu thu ${selected.receipt.receiptNo}` : 'Yêu cầu thanh toán (chưa phát hành phiếu thu)'}
               actions={
@@ -398,7 +409,7 @@ export const ReceiptsWorkspace: React.FC<{
                 <dd className="font-mono font-bold">{formatVnd(selected.transaction.amount)}</dd>
                 <dt className="text-ink-muted">Phương thức TT</dt>
                 <dd>{PAYMENT_METHOD_LABELS[selected.transaction.method]}</dd>
-                <dt className="text-ink-muted">Bên thanh toán</dt>
+                <dt className="text-ink-muted">Khách hàng</dt>
                 <dd>{selected.transaction.payerName}</dd>
                 <dt className="text-ink-muted">Mã tham chiếu</dt>
                 <dd className="font-mono">{selected.transaction.paymentRef}</dd>

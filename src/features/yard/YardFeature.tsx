@@ -38,6 +38,7 @@ import {
   CELL_MAX,
   LocationText,
   yardStatusTone,
+  useDossierAnchor,
 } from '../../components/shared';
 import { CONTAINER_SEARCH_HINT, matchContainerNo } from '../../services/containerSearch';
 
@@ -64,6 +65,8 @@ export const YardFeature: React.FC<Props> = ({ state, onUpdateState, onOpenDossi
   const [progress, setProgress] = useState<'ALL' | YardProgress>('ALL'); // DEC-202: lọc Tiến độ (7 tiến độ chờ thực tế)
   const [page, setPage] = useState(1);
   const [PAGE_SIZE, setPageSize] = usePageSize("yard", 50); // DEC-080
+  const lineThRef = React.useRef<HTMLTableCellElement>(null);
+  useDossierAnchor(lineThRef);
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [ageEditId, setAgeEditId] = useState<string | null>(null); // DEC-227: sửa AGE cont tồn đầu kỳ
   const [ageDraft, setAgeDraft] = useState('');
@@ -314,7 +317,7 @@ export const YardFeature: React.FC<Props> = ({ state, onUpdateState, onOpenDossi
               <th className="whitespace-nowrap px-2 py-2.5">Số container</th>
               <th className="px-2 py-2.5 text-center">Size</th>
               <th className="px-2 py-2.5 text-center">Type</th>
-              <th className="whitespace-nowrap px-2 py-2.5">Hãng tàu</th>
+              <th ref={lineThRef} className="whitespace-nowrap px-2 py-2.5">Hãng tàu</th>{/* 2026-12-12: Hồ sơ container phủ ngay sau cột này */}
               <th className="w-14 px-2 py-2.5 text-center">AGE</th>{/* DEC-129 */}
               <th className="w-40 whitespace-nowrap px-2 py-2.5">Date in</th>
               <th className="w-24 whitespace-nowrap px-2 py-2.5 text-center">Trạng thái</th>{/* DEC-202: DAMAGE / AV */}

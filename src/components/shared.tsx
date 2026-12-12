@@ -826,26 +826,46 @@ export function useQueuePage<T>(items: T[]): { rows: T[]; pager: React.ReactNode
 }
 
 // DEC-080: CHI TIẾT 1 DÒNG — cửa sổ trượt bên phải; danh sách vẫn thấy phía sau; đóng bằng X / Esc / bấm ra ngoài
+// 2026-12-12: cửa sổ chi tiết / Hồ sơ container phủ từ 1 cột của danh sách sang phải (máy tính ≥ 1024px).
+// Đo khi mở + khi đổi cỡ cửa sổ; null = độ rộng mặc định.
+export function useCoverLeft(open: boolean, getEl: () => HTMLElement | null, edge: 'left' | 'right' = 'left'): number | null {
+  const [left, setLeft] = React.useState<number | null>(null);
+  const getRef = React.useRef(getEl);
+  getRef.current = getEl;
+  React.useLayoutEffect(() => {
+    if (!open) return;
+    const measure = () => {
+      const el = getRef.current();
+      if (!el || window.innerWidth < 1024) return setLeft(null);
+      const r = el.getBoundingClientRect();
+      setLeft(Math.max(0, Math.floor(edge === 'right' ? r.right : r.left)));
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [open, edge]);
+  return left;
+}
+// Mốc cột Hãng tàu của màn danh sách đang mở (Tồn vỏ / Phiếu thu / Báo giá) — Hồ sơ container mở từ màn đó phủ ngay sau cột này
+export const dossierAnchor: { current: HTMLElement | null } = { current: null };
+export function useDossierAnchor(ref: React.RefObject<HTMLElement | null>) {
+  React.useEffect(() => {
+    dossierAnchor.current = ref.current;
+    return () => { if (dossierAnchor.current === ref.current) dossierAnchor.current = null; };
+  });
+}
+
 export const DetailDrawer: React.FC<{
   open: boolean;
   title: React.ReactNode;
   onClose: () => void;
   actions?: React.ReactNode;
   wide?: boolean;
-  coverFrom?: React.RefObject<HTMLElement | null>; // máy tính: mép trái cửa sổ = mép trái phần tử này (VD cột Trạng thái) — che từ đó sang phải
+  coverFrom?: React.RefObject<HTMLElement | null>; // máy tính: cửa sổ phủ từ phần tử này sang phải (VD cột Hãng tàu)
+  coverEdge?: 'left' | 'right'; // mép trái cửa sổ = mép trái (mặc định) / mép PHẢI của phần tử (2026-12-12: ngay sau cột Hãng tàu)
   children: React.ReactNode;
-}> = ({ open, title, onClose, actions, wide, coverFrom, children }) => {
-  const [left, setLeft] = React.useState<number | null>(null);
-  React.useLayoutEffect(() => {
-    if (!open) return;
-    const measure = () => {
-      const el = coverFrom?.current;
-      setLeft(el && window.innerWidth >= 1024 ? Math.max(0, Math.floor(el.getBoundingClientRect().left)) : null);
-    };
-    measure();
-    window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
-  }, [open, coverFrom]);
+}> = ({ open, title, onClose, actions, wide, coverFrom, coverEdge = 'left', children }) => {
+  const left = useCoverLeft(open, () => coverFrom?.current ?? null, coverEdge);
   React.useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -856,7 +876,7 @@ export const DetailDrawer: React.FC<{
   return (
     <div className="fixed inset-0 z-40 flex justify-end" role="dialog" aria-modal="true" aria-label="Chi tiết">
       <button type="button" aria-label="Đóng chi tiết" onClick={onClose} className="absolute inset-0 cursor-default bg-navy-900/30" />
-      <aside className={`relative flex h-full w-full flex-col bg-white shadow-2xl ${wide ? 'lg:w-[min(960px,75vw)]' : 'lg:w-[min(760px,60vw)]'}`} style={left !== null ? { width: `max(${wide ? 960 : 760}px, calc(100vw - ${left}px))` } : undefined}>
+      <aside className={`relative flex h-full w-full flex-col bg-white shadow-2xl ${wide ? 'lg:w-[min(960px,75vw)]' : 'lg:w-[min(760px,60vw)]'}`} style={left !== null ? { width: coverEdge === 'right' ? `max(560px, calc(100vw - ${left}px))` : `max(${wide ? 960 : 760}px, calc(100vw - ${left}px))` } : undefined}>
         <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
           <h3 className="min-w-0 flex-1 text-sm font-black text-ink">{title}</h3>
           <div className="flex flex-wrap items-center gap-2">

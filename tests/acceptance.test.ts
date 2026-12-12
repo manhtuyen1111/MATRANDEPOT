@@ -3679,3 +3679,21 @@ describe('DEC-231 (2026-12-12): sửa hồ sơ Nhập tàu — Số xe', () => {
     expect(() => correctVesselImportInfo(as(d, 'usr-inspector'), { itemId: item.id, truckNo: '15C-1', reason: 'x' })).toThrow();
   });
 });
+
+describe('2026-12-12: Phiếu thu — cột Size/Type + Hãng tàu, Khách hàng (màn + Excel)', () => {
+  it('receiptContainerInfo lấy size/type + hãng theo hồ sơ HV- / CV-; Excel có SIZE/TYPE, HÃNG TÀU, KHÁCH HÀNG', async () => {
+    const { receiptContainerInfo, receiptsSheet } = await import('../src/services/reports');
+    const d = as(createDemoState(), 'usr-office');
+    const rows = d.paymentTransactions.filter((t) => t.purpose === 'VOUCHER' && t.status === 'SUCCEEDED').map((t) => ({ transaction: t, receipt: d.paymentReceipts.find((r) => r.transactionId === t.id) }));
+    expect(rows.length).toBeGreaterThan(0);
+    const t = rows[0].transaction;
+    const info = receiptContainerInfo(d, t);
+    expect(info.sizeType).toMatch(/^\d{2}[A-Z]{2}$/);
+    expect(info.line).toBe('MSK');
+    const sheet = receiptsSheet(d, rows);
+    expect(sheet.columns.slice(2, 5)).toEqual(['SỐ CONTAINER', 'SIZE/TYPE', 'HÃNG TÀU']);
+    expect(sheet.columns).toContain('KHÁCH HÀNG');
+    expect(sheet.columns).not.toContain('BÊN THANH TOÁN');
+    expect(sheet.rows[0][3]).toBe(info.sizeType);
+  });
+});
