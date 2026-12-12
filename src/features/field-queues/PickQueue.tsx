@@ -30,18 +30,18 @@ export const PickRow: React.FC<{
   detail: React.ReactNode;
   testId?: string;
 }> = ({ code, codeCls, selected, expanded, onToggle, onExpand, line1, line2, detail, testId }) => (
-  <li className={`border-l-4 ${selected ? 'border-accent bg-accent-soft' : 'border-transparent'}`}>
+  <li className={`border-l-4 ${selected ? 'border-l-accent bg-accent-soft' : 'border-l-transparent bg-white'}`}>
     <div className="flex items-stretch">
-      <button type="button" onClick={onToggle} aria-pressed={selected} className="flex min-w-0 flex-1 items-center gap-2.5 py-2.5 pl-2 pr-1 text-left active:bg-canvas" data-testid={testId}>
+      <button type="button" onClick={onToggle} aria-pressed={selected} className="flex min-w-0 flex-1 items-center gap-3 py-3 pl-2 pr-1 text-left active:bg-canvas" data-testid={testId}>
         <span className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[11px] font-extrabold ${codeCls}`}>
           {code}
           <span className={`absolute -left-1 -top-1 grid h-4 w-4 place-items-center rounded-full text-white ring-2 ring-white ${selected ? 'bg-accent' : 'bg-amber-500'}`}>
             {selected ? <Check className="h-3 w-3" strokeWidth={3.5} /> : <Clock className="h-2.5 w-2.5" strokeWidth={3.5} />}
           </span>
         </span>
-        <span className="min-w-0 flex-1 space-y-0.5">
-          <span className="flex items-center gap-2 whitespace-nowrap">{line1}</span>
-          <span className="flex items-center gap-2 whitespace-nowrap text-[11px] text-ink-muted">{line2}</span>
+        <span className="min-w-0 flex-1 space-y-1">
+          <span className="flex items-center gap-2 whitespace-nowrap text-ink">{line1}</span>
+          <span className="flex items-center gap-3 whitespace-nowrap text-xs text-ink-muted">{line2}</span>
         </span>
       </button>
       <button type="button" onClick={onExpand} aria-expanded={expanded} aria-label="Xem thông tin" className="flex w-10 shrink-0 items-center justify-center text-ink-muted active:bg-canvas" data-testid="pick-expand">

@@ -79,7 +79,7 @@ export const RepairPlacementList: React.FC<{ state: DepotState; onUpdateState: (
         </div>
       ) : (
         <div className="rounded-xl border border-line bg-white p-3">
-          <ContSearch value={q} onChange={(v) => { setQ(v); setPage(1); }} ariaLabel="Tìm cont chờ hạ sửa chữa" />
+          <ContSearch sticky value={q} onChange={(v) => { setQ(v); setPage(1); }} ariaLabel="Tìm cont chờ hạ sửa chữa" />
         </div>
       )}
 

@@ -246,7 +246,7 @@ ${conts.map((c) => c.containerNo).join(', ')}`)) return;
             <Search className="h-4 w-4 text-ink-muted" />
             Tìm theo số container
           </span>
-          <ContSearch value={search} onChange={setSearch} onSubmit={() => lookup(matches.length === 1 ? matches[0].containerNo : searchKey)} />
+          <ContSearch sticky value={search} onChange={setSearch} onSubmit={() => lookup(matches.length === 1 ? matches[0].containerNo : searchKey)} />
           {searchKey && (
             <ul className="divide-y divide-line overflow-hidden rounded-md border border-line">
               {matches.length === 0 ? (
@@ -262,7 +262,7 @@ ${conts.map((c) => c.containerNo).join(', ')}`)) return;
           )}
         </div>
       ) : (
-        <div className="space-y-2 rounded-xl border border-line bg-white p-3">
+        <div className="sticky top-[var(--sticky-top,45px)] z-10 space-y-2 rounded-xl border border-line bg-white p-3 lg:static">
           <span className="flex items-center gap-1.5 text-xs font-bold uppercase text-ink">
             <QrCode className="h-4 w-4 text-ink-muted" />
             Quét mã QR trên phiếu EEIR (K80)
@@ -475,12 +475,11 @@ ${conts.map((c) => c.containerNo).join(', ')}`)) return;
                   onExpand={() => setOpenId(openId === c.id ? '' : c.id)}
                   line1={<>
                     <ContainerNo no={c.containerNo} locked={c.isOnHold} lockReason={c.holdReason} className="text-sm" />
-                    <span className="rounded bg-canvas px-1.5 text-[10px] font-bold text-ink-muted">{c.size}{c.type}</span>
-                    <span className="text-[10px] font-bold text-ink-muted">{c.shippingLineCode}</span>
+                    <span className="w-12 shrink-0 rounded bg-canvas px-1.5 py-0.5 text-center text-[11px] font-bold text-ink-muted">{c.size}{c.type}</span>
                     <ConditionBadge condition={c.conditionClass} className="ml-auto" />
                   </>}
                   line2={<>
-                    <span className="min-w-0 truncate">{c.cleaningItems.join(', ')}</span>
+                    <span className="min-w-0 truncate">{c.cleaningItems.join(' · ')}</span>
                     <LocationText loc={c} className="ml-auto shrink-0 font-mono" />
                   </>}
                   detail={<InfoGrid cells={[

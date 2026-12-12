@@ -144,7 +144,7 @@ export const ForkliftQuickPanel: React.FC<{
   return (
     <div className="space-y-2" data-testid="forklift-quick">
       <Feedback error={error} success={success} onClose={() => { setError(null); setSuccess(null); }} />
-      <ContSearch value={q} onChange={setQ} ariaLabel="Tìm container xe nâng" />
+      <ContSearch sticky value={q} onChange={setQ} ariaLabel="Tìm container xe nâng" />
       {term.length >= 3 && (
         <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white" data-testid="forklift-quick-results">
           {hits.map((h) => {

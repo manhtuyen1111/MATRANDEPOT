@@ -239,7 +239,7 @@ export const VesselFieldMobile: React.FC<{
           <Feedback error={error} onClose={() => setError(null)} />
 
           {!item && (
-            <ContSearch value={code} onChange={(v) => { setCode(v); if (item) setItemId(''); }} onSubmit={() => lookup()} placeholder={isInspect ? 'Số cont về thực tế / 7 số seri' : 'Nhập 7 số seri'} numeric={!isInspect} />
+            <ContSearch sticky value={code} onChange={(v) => { setCode(v); if (item) setItemId(''); }} onSubmit={() => lookup()} placeholder={isInspect ? 'Số cont về thực tế / 7 số seri' : 'Nhập 7 số seri'} numeric={!isInspect} />
           )}
           {item && (
             <div className="space-y-3 rounded-lg border-2 border-navy-900 bg-white p-3 text-xs">

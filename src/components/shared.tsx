@@ -1107,9 +1107,10 @@ export const ContSearch: React.FC<{
   autoFocus?: boolean;
   right?: React.ReactNode;
   className?: string;
-}> = ({ value, onChange, onSubmit, placeholder = 'Nhập 7 số seri', ariaLabel = 'Tìm số container', numeric = true, autoFocus, right, className = '' }) => (
+  sticky?: boolean; // ghim dưới header khi cuộn danh sách (mobile)
+}> = ({ value, onChange, onSubmit, placeholder = 'Nhập 7 số seri', ariaLabel = 'Tìm số container', numeric = true, autoFocus, right, className = '', sticky }) => (
   <form
-    className={`relative ${className}`}
+    className={`${sticky ? 'sticky top-[var(--sticky-top,45px)] z-10 lg:static' : 'relative'} ${className}`}
     onSubmit={(e) => {
       e.preventDefault();
       onSubmit?.();
@@ -1141,3 +1142,4 @@ export const ContSearch: React.FC<{
     </span>
   </form>
 );
+

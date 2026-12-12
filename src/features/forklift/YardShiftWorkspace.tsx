@@ -144,7 +144,7 @@ export const YardShiftWorkspace: React.FC<{
       {/* 2026-12-05: ô tìm 7 số seri / tiếp đầu ngữ mở sẵn (nút + Nâng hạ) — gõ mới hiện cont trong bãi khớp; không hiện cả danh sách tồn bãi */}
       {!selected && (
         <div className="space-y-2 rounded-xl border border-line bg-white p-3">
-          <ContSearch value={search} onChange={(v) => { setSearch(v); resetPage(); }} ariaLabel="Tìm container đảo chuyển" autoFocus />
+          <ContSearch sticky value={search} onChange={(v) => { setSearch(v); resetPage(); }} ariaLabel="Tìm container đảo chuyển" autoFocus />
           {searching && (
             <div className="grid grid-cols-2 gap-2">
               <select value={size} onChange={(e) => { setSize(e.target.value); resetPage(); }} className={inputCls} aria-label="Lọc size">

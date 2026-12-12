@@ -33,8 +33,8 @@ export const ForkliftHome: React.FC<{
   if (active) {
     const t = FORKLIFT_TASKS.find((x) => x.id === active)!;
     return (
-      <div className="mx-auto w-full max-w-lg space-y-3" data-testid="forklift-task">
-        <div className="-mx-3 -mt-3 flex items-center gap-2 border-b border-line bg-white px-2 py-1.5 text-ink sm:-mx-4 sm:-mt-4 lg:mx-0 lg:mt-0 lg:rounded-xl lg:border">
+      <div className="mx-auto w-full max-w-lg space-y-3 [--sticky-top:94px] lg:[--sticky-top:45px]" data-testid="forklift-task">
+        <div className="sticky top-[45px] z-20 -mx-3 -mt-3 flex items-center gap-2 border-b border-line bg-white px-2 py-1.5 text-ink sm:-mx-4 sm:-mt-4 lg:mx-0 lg:mt-0 lg:rounded-xl lg:border">
           <button type="button" onClick={() => onOpen(null)} aria-label="Về màn Nâng hạ" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg hover:bg-canvas">
             <ArrowLeft className="h-[18px] w-[18px]" />
           </button>

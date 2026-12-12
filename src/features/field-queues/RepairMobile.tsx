@@ -226,16 +226,16 @@ export const RepairMobile: React.FC<{ state: DepotState; onUpdateState: (s: Depo
   }
 
   return (
-    <div className="mx-auto w-full max-w-lg space-y-2.5 pb-24" data-testid="repair-mobile">
+    <div className="mx-auto w-full max-w-lg space-y-2.5 pb-24 [--sticky-top:94px] lg:[--sticky-top:45px]" data-testid="repair-mobile">
       <Feedback error={error} success={success} onClose={() => { setError(null); setSuccess(null); }} />
-      <div className="-mx-3 -mt-3 flex items-center gap-2 border-b border-line bg-white px-2 py-1.5 text-ink sm:-mx-4 sm:-mt-4 lg:mx-0 lg:mt-0 lg:rounded-xl lg:border">
+      <div className="sticky top-[45px] z-20 -mx-3 -mt-3 flex items-center gap-2 border-b border-line bg-white px-2 py-1.5 text-ink sm:-mx-4 sm:-mt-4 lg:mx-0 lg:mt-0 lg:rounded-xl lg:border">
         <button type="button" onClick={() => { setView('HOME'); setQ(''); setPage(1); }} aria-label="Về màn M&R" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg hover:bg-canvas"><ArrowLeft className="h-[18px] w-[18px]" /></button>
         <span className="text-sm font-bold tracking-tight">M&R · {view === 'REPORT' ? 'Báo cáo' : 'MNR LIST'}</span>
         <span className={`ml-auto rounded-full px-2 py-0.5 text-[11px] font-bold ${view === 'REPORT' ? 'bg-success-bg text-success-fg' : queue.length ? 'bg-amber-50 text-amber-800' : 'bg-canvas text-ink-muted'}`}>
           {view === 'REPORT' ? `${rows.length} đã nghiệm thu` : `${queue.length} chờ SC`}
         </span>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="sticky top-[var(--sticky-top,45px)] z-10 -mx-3 flex items-center gap-2 bg-canvas px-3 py-1.5 sm:-mx-4 sm:px-4 lg:static lg:mx-0 lg:px-0 lg:py-0">
         <ContSearch value={q} onChange={(v) => { setQ(v); setPage(1); }} ariaLabel="Tìm số container M&R" className="min-w-0 flex-1" />
         {view === 'REPORT' && <CompactSelect value={range} onChange={(v) => { setRange(v); setPage(1); }} ariaLabel="Thời gian"
           options={[...QUICK_RANGE_OPTIONS.filter((o) => o.key !== 'CUSTOM').map((o) => ({ value: o.key, label: o.label })), { value: 'ALL', label: 'Tất cả' }]} />}
