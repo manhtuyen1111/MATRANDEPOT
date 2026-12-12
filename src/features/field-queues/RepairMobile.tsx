@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, Camera, Check, Clock, Plus, Search, Send, Users, Wrench, X } from 'lucide-react';
+import { ArrowLeft, Camera, Check, Plus, Search, Send, Users, Wrench, X } from 'lucide-react';
 import type { DepotState } from '../../services/depotStore';
 import type { ContainerRecord } from '../../types/depot';
 import { completeRepairTask } from '../../services/api';
@@ -10,7 +10,7 @@ import { PhotoCamera } from '../../components/PhotoCamera';
 import { PhotoThumbs } from '../../components/EeirSurveyFields';
 import { CompactSelect, fabCls, Feedback, LocationText, Pager, QUEUE_PAGE_SIZE } from '../../components/shared';
 import { getFieldQueue } from './FieldQueueWorkspaces';
-import { BigContNo, CardList, ConfirmSheet, SelectCircle, SelectionBar, selectRowCls } from '../../components/MobileSelect';
+import { BigContNo, CardList, ConfirmSheet, SelectLead, SelectionBar, selectRowCls } from '../../components/MobileSelect';
 
 // ============================================================================
 // M&R — SỬA CHỮA (người dùng 2026-12-05: theo tab MNR của app MNR-V3)
@@ -253,14 +253,8 @@ export const RepairMobile: React.FC<{ state: DepotState; onUpdateState: (s: Depo
             <button type="button" aria-pressed={!r.done && sel?.id === r.container?.id}
               onClick={() => (r.done ? onOpenDossier?.(r.dossier) : setSel((p) => (p?.id === r.container?.id ? null : r.container || null)))}
               className={selectRowCls(!r.done && sel?.id === r.container?.id)}>
-              {!r.done && <SelectCircle checked={sel?.id === r.container?.id} />}
-              <span className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[11px] font-extrabold ${r.done ? 'bg-success-bg text-success-fg' : 'bg-amber-50 text-ink'}`}>
-                SC
-                <span className={`absolute -left-1 -top-1 grid h-3.5 w-3.5 place-items-center rounded-full text-white ring-2 ring-white ${r.done ? 'bg-success-fg' : 'animate-pulse bg-amber-500'}`}>
-                  {r.done ? <Check className="h-2.5 w-2.5" strokeWidth={3.5} /> : <Clock className="h-2.5 w-2.5" strokeWidth={3.5} />}
-                </span>
-              </span>
-              <span className="min-w-0 flex-1 space-y-0.5">
+              <SelectLead checked={!r.done && sel?.id === r.container?.id} done={r.done} code="SC" />
+              <span className="min-w-0 flex-1 space-y-0.5 py-2.5">
                 <span className="flex items-center gap-2 whitespace-nowrap">
                   <BigContNo no={r.containerNo} />
                   {r.sizeType && <span className="rounded bg-canvas px-1.5 text-[10px] font-bold text-ink-muted">{r.sizeType}</span>}

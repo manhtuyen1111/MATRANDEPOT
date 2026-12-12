@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ScanField } from '../../components/Qr';
 import { bulkCompleteCleaning, completeCleaningTask, completeRepairTask, executeGateOut, updateContainerLocation } from '../../services/api';
 import { ArrowRight, Camera, CheckCircle2, MapPin, QrCode, Search, X } from 'lucide-react';
-import { CardList, ConfirmSheet, SelectAllBar, SelectCircle, SelectionBar, selectRowCls } from '../../components/MobileSelect';
+import { CardList, ConfirmSheet, SelectAllBar, SelectLead, SelectionBar, selectRowCls } from '../../components/MobileSelect';
 import { ContainerRecord, RETURN_REASON_LABELS } from '../../types/depot';
 import { conditionLabel } from '../../types/depot';
 import { DepotState } from '../../services/depotStore';
@@ -577,9 +577,8 @@ export const QueueListRow: React.FC<{ state: DepotState; container: ContainerRec
   const move: MoveKind = op.code === 'XUAT_TAU' ? 'XT' : op.code === 'NHAP_TAU' ? 'NT' : op.code === 'CAP_VO' ? 'OUT' : 'IN';
   return (
     <button type="button" onClick={onClick} aria-pressed={selected} className={`${selected === undefined ? 'flex w-full items-center gap-2.5 px-3 py-2.5 text-left active:bg-canvas' : selectRowCls(selected)} text-xs`} data-testid="queue-row">
-      {selected !== undefined && <SelectCircle checked={selected} />}
-      <MoveBox move={move} done={false} />
-      <span className="min-w-0 flex-1 space-y-0.5">
+      {selected !== undefined ? <SelectLead checked={selected} code={move} /> : <MoveBox move={move} done={false} />}
+      <span className={`min-w-0 flex-1 space-y-0.5 ${selected !== undefined ? 'py-2.5' : ''}`}>
         <span className="flex items-center gap-2 whitespace-nowrap">
           <ContainerNo no={c.containerNo} locked={c.isOnHold} lockReason={c.holdReason} className="text-sm" />
           <span className="rounded bg-canvas px-1.5 text-[10px] font-bold text-ink-muted">{c.size}{c.type}</span>

@@ -28,7 +28,7 @@ export const CardList: React.FC<{ children: React.ReactNode; className?: string 
 
 // Lớp dòng: đang chọn → nền accent-soft + vạch trái accent
 export const selectRowCls = (selected: boolean) =>
-  `flex w-full items-center gap-3 border-l-4 px-3 py-2.5 text-left transition active:bg-canvas ${selected ? 'border-accent bg-accent-soft' : 'border-transparent bg-white'}`;
+  `flex w-full items-stretch gap-2.5 border-l-4 pl-1 pr-3 text-left transition active:bg-canvas ${selected ? 'border-accent bg-accent-soft' : 'border-transparent bg-white'}`;
 
 // Số cont: 4 chữ tiền tố màu nhấn, 7 số đậm — dễ đọc khi đứng ngoài bãi
 export const BigContNo: React.FC<{ no: string }> = ({ no }) => (
@@ -121,3 +121,24 @@ export const ConfirmSheet: React.FC<{
     </div>
   );
 };
+
+// Cột đầu thẻ (người dùng 2026-12-12, bản vẽ): nửa dưới nút tròn chọn cắt ở mép trên thẻ, bên dưới là mã tác nghiệp
+//   IN / OUT / NT / XT / SC — thay icon ô tác nghiệp cũ ở đầu thẻ. Trạng thái (AV / DAMAGE…) hiển thị ở dòng trên của thẻ.
+export const SelectLead: React.FC<{ checked: boolean; code: string; done?: boolean }> = ({ checked, code, done }) => (
+  <span className="flex w-11 shrink-0 flex-col items-center justify-between self-stretch pb-2.5" aria-hidden>
+    <span
+      className={`flex h-[22px] w-11 items-start justify-center rounded-b-full border-x-2 border-b-2 pt-[3px] shadow-sm transition-colors ${
+        checked ? 'border-accent bg-accent text-white shadow-accent/30' : done ? 'border-success-fg/30 bg-success-bg text-success-fg' : 'border-line-strong bg-white text-transparent'
+      }`}
+    >
+      <Check className="h-3.5 w-3.5" strokeWidth={3.5} />
+    </span>
+    <span
+      className={`min-w-[2.25rem] rounded-md px-1 py-0.5 text-center font-mono text-[10px] font-black leading-none tracking-wide ${
+        checked ? 'bg-accent text-white' : 'bg-canvas text-ink-muted'
+      }`}
+    >
+      {code}
+    </span>
+  </span>
+);
