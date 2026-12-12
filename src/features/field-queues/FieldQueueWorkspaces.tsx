@@ -480,7 +480,7 @@ ${conts.map((c) => c.containerNo).join(', ')}`)) return;
                     <ConditionBadge condition={c.conditionClass} className="ml-auto" />
                   </>}
                   line2={<>
-                    <span className="min-w-0 truncate font-semibold text-ink">{c.cleaningItems.join(', ')}</span>
+                    <span className="min-w-0 truncate">{c.cleaningItems.join(', ')}</span>
                     <LocationText loc={c} className="ml-auto shrink-0 font-mono" />
                   </>}
                   detail={<InfoGrid cells={[
@@ -573,7 +573,7 @@ export const QueueListRow: React.FC<{ state: DepotState; container: ContainerRec
         </span>
         <span className="flex items-center gap-2 whitespace-nowrap text-[11px] text-ink-muted">
           <span className="min-w-0 truncate">
-            <b className="font-semibold text-ink">{label || op.label}</b>
+            <b className="font-semibold">{label || op.label}</b>
             {[op.vesselName && ` · Tàu ${op.vesselName}`, op.truckNo && ` · Xe ${op.truckNo}`, extra && ` · ${extra}`].filter(Boolean).join('')}
           </span>
           <LocationText loc={c} className="ml-auto shrink-0 font-mono" />

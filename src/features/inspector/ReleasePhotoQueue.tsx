@@ -61,7 +61,7 @@ export const ReleasePhotoQueue: React.FC<{ state: DepotState; onPick: (container
                       <span className="ml-auto shrink-0 font-mono">{formatDateTime(o.confirmedAt || o.createdAt)}</span>
                     </span>
                     <span className="flex items-center gap-2 whitespace-nowrap text-[11px] text-ink-muted">
-                      <span>Xe <b className="font-semibold text-ink">{o.truckNo || '-'}</b></span>
+                      <span>Xe <b className="font-semibold">{o.truckNo || '-'}</b></span>
                       {o.bookingNo && <span className="min-w-0 truncate">· BK {o.bookingNo}</span>}
                       {c?.currentBlock && <span className="ml-auto shrink-0 font-mono"><LocationText loc={c} /></span>}
                     </span>

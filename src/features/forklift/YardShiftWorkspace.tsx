@@ -243,7 +243,7 @@ export const YardShiftWorkspace: React.FC<{
                         {c && yardCondition(c) && <span className={`ml-auto rounded-md px-1.5 py-0.5 text-[11px] font-bold ${yardStatusTone(yardCondition(c)!)}`}>{yardCondition(c)}</span>}
                       </span>
                       <span className="flex items-center gap-2 whitespace-nowrap text-[11px] text-ink-muted">
-                        <span className="min-w-0 truncate font-mono font-semibold text-ink">{blockLabel(h.fromLocation)} → {blockLabel(h.toLocation)}</span>
+                        <span className="min-w-0 truncate font-mono">{blockLabel(h.fromLocation)} → {blockLabel(h.toLocation)}</span>
                         <span className="ml-auto shrink-0 font-mono">{formatDateTime(h.performedAt)}</span>
                       </span>
                     </span>
