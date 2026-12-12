@@ -816,6 +816,7 @@ export interface CleaningReportRow {
   container?: ContainerRecord;
 }
 export const CLEANING_STATUS_LABELS: Record<string, string> = { OPEN: 'Chờ vệ sinh', IN_PROGRESS: 'Đang vệ sinh', COMPLETED: 'Đã vệ sinh', CANCELLED: 'Đã hủy', REWORK_REQUIRED: 'Làm lại' };
+export const REPAIR_STATUS_LABELS: Record<string, string> = { OPEN: 'Chờ sửa chữa', IN_PROGRESS: 'Đang sửa', COMPLETED: 'Đã sửa xong', CANCELLED: 'Đã đóng (cấp DAMAGE)', REWORK_REQUIRED: 'Làm lại' };
 
 // VỆ SINH — CHI TIẾT: phiếu vệ sinh, theo thời điểm hoàn tất (chưa xong thì lúc tạo)
 export function queryCleaningReport(state: DepotState, filter: CleaningReportFilter, page = 1, pageSize = REPORT_PAGE_SIZE): PagedResult<CleaningReportRow> {

@@ -127,7 +127,7 @@ src/
 ├── features/<bộ phận>/        Màn hình theo bộ phận — chỉ gọi services, hiển thị lỗi
 │   ├── inspector/             Giám định: Hạ vỏ (3 bước, trên kệ), Cấp vỏ (ảnh)
 │   ├── office/                Văn phòng: Hạ vỏ, Cấp vỏ, Trả chứng từ, Đổi container
-│   ├── field-queues/          Hàng chờ Vệ sinh, Xe nâng, Sửa chữa (mobile)
+│   ├── field-queues/          Hàng chờ Vệ sinh, Xe nâng, Sửa chữa (mobile); PickQueue.tsx = danh sách chọn nhiều (Vệ sinh, MNR LIST)
 │   ├── forklift/              Xe nâng — Đảo chuyển
 │   ├── vessel/                Nhập / Xuất tàu (văn phòng + hiện trường)
 │   ├── quotation/             Báo giá (QuotationWorkspace; AemsQuoteForm — form AEMS cho hãng bật aemsQuotation)

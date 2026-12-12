@@ -3738,3 +3738,20 @@ describe('DEC-235: Giám định sau không cần ảnh cửa', () => {
     expect(s.vesselLists[0].items[0].status).toBe('INSPECTED');
   });
 });
+
+describe('2026-12-12: Vệ sinh hoàn tất hàng loạt (chọn nhiều cont)', () => {
+  it('Đúng quyền; hoàn tất cont đang chờ; bỏ qua cont không còn chờ vệ sinh', async () => {
+    const { bulkCompleteCleaning } = await import('../src/services/depotOperations');
+    const base = createInitialState();
+    const vs = as(base, 'usr-cleaning');
+    const waiting = vs.containers.filter((c) => c.needsCleaning && c.status !== 'GATED_OUT');
+    const notWaiting = vs.containers.find((c) => !c.needsCleaning && c.status !== 'GATED_OUT');
+    expect(waiting.length).toBeGreaterThan(0);
+    expect(() => bulkCompleteCleaning(as(base, 'usr-forklift'), { containerIds: [waiting[0].id] })).toThrow(/Không đủ quyền/);
+    expect(() => bulkCompleteCleaning(vs, { containerIds: [] })).toThrow(/Chưa chọn/);
+    const res = bulkCompleteCleaning(vs, { containerIds: [...waiting.map((c) => c.id), ...(notWaiting ? [notWaiting.id] : [])] });
+    expect(res.done).toEqual(waiting.map((c) => c.containerNo));
+    if (notWaiting) expect(res.skipped).toEqual([{ containerNo: notWaiting.containerNo, reason: 'Không còn chờ vệ sinh' }]);
+    expect(res.state.containers.filter((c) => waiting.some((w) => w.id === c.id)).every((c) => !c.needsCleaning)).toBe(true);
+  });
+});

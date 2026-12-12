@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ScanField } from '../../components/Qr';
-import { completeCleaningTask, completeRepairTask, executeGateOut, updateContainerLocation } from '../../services/api';
+import { bulkCompleteCleaning, completeCleaningTask, completeRepairTask, executeGateOut, updateContainerLocation } from '../../services/api';
 import { Camera, CheckCircle2, ChevronDown, ChevronUp, MapPin, QrCode, Search, X } from 'lucide-react';
 import { ContainerRecord, RETURN_REASON_LABELS } from '../../types/depot';
 import { conditionLabel } from '../../types/depot';
@@ -14,6 +14,8 @@ import { findTicketByQr, isTicketClosed } from '../../services/driverRoute';
 import { OperationBadge } from '../vessel/VesselShared';
 import { containerOperation } from '../../services/vessel';
 import { QuotationWorkspace } from '../quotation/QuotationWorkspace';
+import { InfoGrid, PickBar, PickHeader, PickRow } from './PickQueue';
+import { formatDateTime } from '../../services/datetime';
 import { linkCls,
   ContainerNo,
   EMPTY_SLOT,
@@ -81,6 +83,9 @@ export const FieldQueueWorkspaces: React.FC<Props> = ({ mode, state, onUpdateSta
   const [scanned, setScanned] = useState<ContainerRecord | null>(null);
   const [slot, setSlot] = useState<SlotValue>(EMPTY_SLOT);
   const [showList, setShowList] = useState(true); // mobile 2026-12-05: danh sách chờ mở sẵn — thấy ngay việc cần làm
+  // 2026-12-12 (người dùng): Vệ sinh chọn nhiều cont như Xe nâng / MNR LIST → HOÀN TẤT VỆ SINH cả nhóm
+  const [pickIds, setPickIds] = useState<string[]>([]);
+  const [openId, setOpenId] = useState('');
   const [teamId, setTeamId] = useState('');
   const [memberIds, setMemberIds] = useState<string[]>([]);
   // DEC-176: ảnh HOÀN THÀNH SỬA CHỮA (đã nén < 200 KB khi chụp)
@@ -196,6 +201,24 @@ export const FieldQueueWorkspaces: React.FC<Props> = ({ mode, state, onUpdateSta
     }
   };
 
+  const completePicked = () => {
+    const conts = queue.filter((c) => pickIds.includes(c.id));
+    if (!conts.length) return;
+    if (!window.confirm(`HOÀN TẤT VỆ SINH ${conts.length} cont?
+${conts.map((c) => c.containerNo).join(', ')}`)) return;
+    setError(null);
+    setSuccess(null);
+    try {
+      const res = bulkCompleteCleaning(state, { containerIds: conts.map((c) => c.id) });
+      onUpdateState(res.state);
+      setPickIds([]);
+      setSuccess(`Đã hoàn tất VỆ SINH ${res.done.length} cont: ${res.done.join(', ')}.`);
+      if (res.skipped.length) setError(`Bỏ qua: ${res.skipped.map((x) => `${x.containerNo} (${x.reason})`).join('; ')}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Lỗi xác nhận hoàn tất');
+    }
+  };
+
   // DEC-084: Chờ báo giá hiển thị như Tồn vỏ (bảng + cửa sổ trượt nhập báo giá)
   if (mode === 'BG_CHO_BAO_GIA') {
     return <QuotationWorkspace state={state} queue={queue} onUpdateState={onUpdateState} onOpenDossier={onOpenDossier} />;
@@ -212,7 +235,7 @@ export const FieldQueueWorkspaces: React.FC<Props> = ({ mode, state, onUpdateSta
   const scannedRepair = scanned && isRepair ? repairWoOf(scanned) : undefined;
 
   return (
-    <div className="mx-auto w-full max-w-lg space-y-2.5 pb-4">
+    <div className={`mx-auto w-full max-w-lg space-y-2.5 ${pickIds.length ? 'pb-24' : 'pb-4'}`}>
       <QueueHeader dept={title.dept} name={title.name} count={queue.length} />
       <Feedback error={error} success={success} onClose={() => (setError(null), setSuccess(null))} />
 
@@ -450,7 +473,51 @@ export const FieldQueueWorkspaces: React.FC<Props> = ({ mode, state, onUpdateSta
         </div>
       )}
 
-      {!scanned && <div className="overflow-hidden rounded-xl border border-line bg-white">
+      {!scanned && mode === 'VS_CHO_VE_SINH' && (
+        <div className="overflow-hidden rounded-xl border border-line bg-white" data-testid="cleaning-pick-list">
+          <PickHeader title={<>Danh sách vệ sinh<span className={`rounded-full px-2 py-px text-[11px] text-white ${queue.length ? 'bg-amber-500' : 'bg-navy-900'}`}>{queue.length}</span></>}
+            total={queue.length} selected={pickIds.length} onAll={() => setPickIds(queue.map((c) => c.id))} onNone={() => setPickIds([])} />
+          <ul className="divide-y divide-line">
+            {queuePage.rows.map((c) => {
+              const op = containerOperation(state, c);
+              return (
+                <PickRow
+                  key={c.id}
+                  code="VS" codeCls="bg-navy-50 text-navy-700" testId="cleaning-row"
+                  selected={pickIds.includes(c.id)} expanded={openId === c.id}
+                  onToggle={() => setPickIds((p) => (p.includes(c.id) ? p.filter((x) => x !== c.id) : [...p, c.id]))}
+                  onExpand={() => setOpenId(openId === c.id ? '' : c.id)}
+                  line1={<>
+                    <ContainerNo no={c.containerNo} locked={c.isOnHold} lockReason={c.holdReason} className="text-sm" />
+                    <span className="rounded bg-canvas px-1.5 text-[10px] font-bold text-ink-muted">{c.size}{c.type}</span>
+                    <span className="text-[10px] font-bold text-ink-muted">{c.shippingLineCode}</span>
+                    <ConditionBadge condition={c.conditionClass} className="ml-auto" />
+                  </>}
+                  line2={<>
+                    <span className="min-w-0 truncate"><b className="font-semibold text-ink">{op.label}</b>{op.vesselName ? ` · Tàu ${op.vesselName}` : ''} · {c.cleaningItems.join(', ')}</span>
+                    <LocationText loc={c} className="ml-auto shrink-0 font-mono" />
+                  </>}
+                  detail={<InfoGrid cells={[
+                    ['Mã hồ sơ', <span className="font-mono">{c.masterDossierCode}</span>],
+                    ['Số container', <span className="font-mono">{c.containerNo}</span>],
+                    ['Size', c.size],
+                    ['Type', c.type],
+                    ['Thời gian hạ vỏ', <span className="font-mono">{formatDateTime(c.gateInAt)}</span>],
+                    ['Tác nghiệp', `${op.label}${op.vesselName ? ` · ${op.vesselName}` : ''}`],
+                    ['Trạng thái', <ConditionBadge condition={c.conditionClass} />],
+                    ['Tình trạng vệ sinh', c.cleaningItems.join(', ') || '-'],
+                  ]} />}
+                />
+              );
+            })}
+            {queue.length === 0 && <li className="p-6 text-center text-xs text-ink-muted">Không có container nào trong danh sách chờ.</li>}
+          </ul>
+          {queuePage.pager}
+        </div>
+      )}
+      {mode === 'VS_CHO_VE_SINH' && !scanned && <PickBar count={pickIds.length} total={queue.length} onClear={() => setPickIds([])} label={<><CheckCircle2 className="h-5 w-5" /> Hoàn tất vệ sinh</>} onAction={completePicked} />}
+
+      {!scanned && mode !== 'VS_CHO_VE_SINH' && <div className="overflow-hidden rounded-xl border border-line bg-white">
         <button type="button" onClick={() => setShowList((v) => !v)} className="flex w-full items-center justify-between px-4 py-3 text-left text-xs font-bold text-ink hover:bg-canvas">
           <span>Danh sách chờ ({queue.length})</span>
           {showList ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}

@@ -1730,3 +1730,22 @@ describe('DEC-231 (2026-12-12): Hồ sơ container — sửa trực tiếp, nút
     expect(fork).not.toContain('data-testid="dossier-edit"');
   });
 });
+
+describe('2026-12-12: danh sách chọn nhiều Vệ sinh / MNR LIST', async () => {
+  const { PickRow, PickHeader, PickBar } = await import('../src/features/field-queues/PickQueue');
+  it('dòng chọn tô xanh + tích; nút > mở thông tin; đầu danh sách có Chọn tất cả / Hủy chọn tất cả', () => {
+    const on = renderToString(<ul><PickRow code="VS" codeCls="" selected expanded onToggle={noop} onExpand={noop} line1="A" line2="B" detail={<span>CHI-TIET</span>} /></ul>);
+    expect(on).toContain('bg-accent-soft');
+    expect(on).toContain('CHI-TIET');
+    const off = renderToString(<ul><PickRow code="VS" codeCls="" selected={false} expanded={false} onToggle={noop} onExpand={noop} line1="A" line2="B" detail={<span>CHI-TIET</span>} /></ul>);
+    expect(off).not.toContain('CHI-TIET');
+    const head = renderToString(<PickHeader title="X" total={5} selected={2} onAll={noop} onNone={noop} />);
+    expect(head).toContain('Chọn tất cả');
+    expect(head).toContain('Hủy chọn tất cả');
+    expect(renderToString(<PickBar count={3} total={9} onClear={noop} label="Hoàn tất" onAction={noop} />).replace(/<[^>]+>/g, '')).toContain('Đã chọn 3/9');
+  });
+  it('màn Vệ sinh dùng danh sách chọn nhiều', () => {
+    const html = renderToString(<FieldQueueWorkspaces mode="VS_CHO_VE_SINH" state={as(base, 'usr-cleaning')} onUpdateState={noop} />);
+    expect(html).toContain('cleaning-pick-list');
+  });
+});
