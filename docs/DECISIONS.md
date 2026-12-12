@@ -1527,6 +1527,12 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-235 — GIÁM ĐỊNH SAU không chụp ảnh cửa, lưu hồ sơ ngay
+
+- Trạng thái: CONFIRMED (2026-12-12, người dùng: "khi chọn Giám định sau hiển thị luôn TÌNH TRẠNG VỆ SINH… xóa bỏ yêu cầu phải chụp ẢNH MẶT CỬA, LƯU HỒ SƠ luôn").
+- Giám định Hạ vỏ / Nhập tàu chọn **GIÁM ĐỊNH SAU** (W-SURVEY): ngay dưới là **TÌNH TRẠNG VỆ SINH (chọn 1 hoặc nhiều)** (`CleaningPicker`), nút **LƯU HỒ SƠ** lưu luôn — không sang bước chụp ảnh.
+- **Bỏ bắt buộc ảnh mặt cửa** cho W-SURVEY (thay một phần DEC-224 / DEC-147): `recordGateInFieldStep`, `inspectVesselImportItem`; database `record_gate_in_field_step`, `inspect_vessel_import_item` (migration `20261212000002`, pgTAP 0048). Giám định trực tiếp (AV / DAMAGE) **vẫn bắt buộc** ảnh cửa. Ảnh chụp ở lần giám định bổ sung (tab Giám định sau).
+
 ### DEC-233 — Nhãn thời gian ghi rõ mốc (thay "Thời gian" / "Date in" / "GATE IN OK" chung chung)
 
 - Trạng thái: CONFIRMED (2026-12-12, người dùng: "cần phân biệt các mốc: Thời gian hạ vỏ, cấp vỏ, nhập tàu, xuất tàu, thanh toán").

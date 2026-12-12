@@ -4,7 +4,7 @@ import { deleteGateInFieldRecord, inspectVesselImportItem, recordGateInFieldStep
 import { stockContainerFor } from '../../services/stockReinspection';
 import { pendingVesselImportFor } from '../../services/vessel';
 import { ChoiceButtons } from '../vessel/VesselShared';
-import { InspectionFields } from '../../components/InspectionFields';
+import { CleaningPicker, InspectionFields } from '../../components/InspectionFields';
 import { LocationText, linkCls, QUEUE_PAGE_SIZE } from '../../components/shared';
 import { InspectionPhotoSet } from '../../components/InspectionPhotoSet';
 import { EeirMoveLine } from '../../components/EeirMoveLine';
@@ -248,7 +248,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
   const effDoor = directSurvey ? survey.noDamagePhotos[0] || '' : doorPhotoDataUrl;
   const slotsOk = true;
   const isAllFieldsValid = Boolean(
-    effDoor && slotsOk &&
+    (effDoor || isDeferred) && slotsOk && // DEC-235: GIÁM ĐỊNH SAU không bắt buộc ảnh cửa
       contNoOk &&
       (!vesselHit || vesselTruck) &&
       lineCode &&
@@ -258,6 +258,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
       (!surveyMode || isDeferred || Boolean(survey.size)) // cont MSK: chọn SIZE CONT trước khi giám định
   );
 
+  const deferredSaveNow = move === 'IN' && !stockCont && mode === 'DEFERRED'; // DEC-235: lưu ngay ở bước 1
   // Nút LƯU PHIẾU (như app giám định): số ảnh + câu nhắc còn thiếu gì
   const photoCount = (directSurvey ? 0 : doorPhotoDataUrl ? 1 : 0) + (surveyMode && !isDeferred
     ? survey.noDamagePhotos.length + survey.wearTearPhotos.length + survey.damages.reduce((s, d) => s + d.photos.length, 0)
@@ -273,7 +274,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
 
   const handleNextToConfirm = () => {
     setErrorMsg(null);
-    if (!effDoor) {
+    if (!effDoor && !isDeferred) {
       setErrorMsg(isDeferred ? 'Vui lòng chụp ảnh mặt cửa container.' : 'Vui lòng chụp đủ 4 ảnh không hư: mặt cửa, trong cont, vách trái, vách phải.');
       return;
     }
@@ -888,10 +889,14 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                       </button>
                     ))}
                   </div>
-                  {mode === 'DEFERRED' && (
-                    <p className="text-xs text-ink-muted">Lên kệ giám định: chỉ chọn Vệ sinh rồi xác nhận. Xe nâng hạ cont lên kệ; Giám định bổ sung ở tab Chờ giám định trên kệ.</p>
-                  )}
                 </div>
+                {/* DEC-235: GIÁM ĐỊNH SAU — hiện luôn TÌNH TRẠNG VỆ SINH, không chụp ảnh cửa, bấm LƯU HỒ SƠ là xong */}
+                {mode === 'DEFERRED' && !(move === 'IN' && stockCont) && (
+                  <div className="space-y-1.5 rounded-lg border border-line bg-white p-3" data-testid="deferred-cleaning">
+                    <span className="block text-xs font-bold text-ink">TÌNH TRẠNG VỆ SINH (chọn 1 hoặc nhiều phương án) *</span>
+                    <CleaningPicker value={cleaningItems} onChange={setCleaningItems} />
+                  </div>
+                )}
 
                 {/* DEC-203: cont MSK giám định trực tiếp — chọn SIZE CONT ngay ở màn thông tin (số ô sơ đồ vị trí hư) */}
                 {((surveyMode && mode === 'DIRECT') || vesselHit) && (
@@ -914,9 +919,10 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                   type="button"
                   data-testid="inspector-info-next"
                   data-vessel={vesselHit ? 'NT' : undefined}
-                  disabled={move === 'IN' && stockCont ? false : move === 'OUT' ? !outOrder : !lineCode || !contNoOk || !mode || (surveyMode && mode === 'DIRECT' && !survey.size) || Boolean(vesselHit && !vesselTruck)}
+                  disabled={move === 'IN' && stockCont ? false : move === 'OUT' ? !outOrder : !lineCode || !contNoOk || !mode || (surveyMode && mode === 'DIRECT' && !survey.size) || Boolean(vesselHit && !vesselTruck) || (mode === 'DEFERRED' && cleaningItems.length === 0)}
                   onClick={() => {
                     stopCameraStream();
+                    if (deferredSaveNow) { if (containerNo) rememberPrefix(containerNo); handleConfirmOperation(); return; } // DEC-235
                     if (move === 'IN' && stockCont) {
                       // cont tồn bãi: lấy hãng / size / AGE / phân loại / vệ sinh theo cont, giám định luôn
                       setLineCode(stockCont.shippingLineCode);
@@ -932,8 +938,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                   }}
                   className="flex w-full items-center justify-center gap-2 rounded-lg bg-navy-900 px-4 py-3 text-sm font-bold text-white hover:bg-navy-700 disabled:opacity-45"
                 >
-                  <span>TIẾP TỤC</span>
-                  <ArrowRight className="h-4 w-4" />
+                  {deferredSaveNow ? <><Send className="h-4 w-4" /><span>LƯU HỒ SƠ</span></> : <><span>TIẾP TỤC</span><ArrowRight className="h-4 w-4" /></>}
                 </button>
               </div>
             ) : (

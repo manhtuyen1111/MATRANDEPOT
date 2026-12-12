@@ -341,7 +341,7 @@ export function inspectVesselImportItem(
   const size = (input.size || item.size).trim();
   if (!state.containerSizes.includes(size)) throw new Error(`SIZE CONT ${size} không có trong Danh mục.`);
   const doorPhotoUrl = input.doorPhotoUrl?.trim();
-  if (!doorPhotoUrl) throw new Error('Bắt buộc phải chụp 1 ảnh cửa container nhìn rõ số container.');
+  if (!doorPhotoUrl && !deferred) throw new Error('Bắt buộc phải chụp 1 ảnh cửa container nhìn rõ số container.'); // DEC-235
   const stuffing = deferred ? undefined : resolveStuffing(state, lineCode, input.stuffingClass); // DEC-166: theo Danh mục của hãng tàu
   if (!input.cleaningItems?.some((i) => String(i).trim())) throw new Error('Bắt buộc chọn TÌNH TRẠNG VỆ SINH (1 hoặc nhiều phương án).');
   const cleaningItems = normalizeCleaningItems(input.cleaningItems);

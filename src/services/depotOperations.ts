@@ -159,7 +159,8 @@ export function recordGateInFieldStep(
     'GATE_IN_FIELD',
     'chỉ Bộ phận Giám định / Hiện trường / Quản lý mới được xác nhận tác nghiệp Hạ vỏ.'
   );
-  if (!input.doorPhotoUrl?.trim()) {
+  // DEC-235: GIÁM ĐỊNH SAU (W-SURVEY) không bắt buộc ảnh cửa — chỉ chọn Vệ sinh rồi lưu
+  if (!input.doorPhotoUrl?.trim() && input.conditionClass !== CONDITION_DEFERRED) {
     throw new Error('Bắt buộc phải chụp 1 ảnh cửa container nhìn rõ số container.');
   }
   // DEC-223: cont thuộc danh sách NHẬP TÀU chưa giám định → giám định theo Nhập tàu, không tạo hồ sơ Hạ vỏ
@@ -196,7 +197,7 @@ export function recordGateInFieldStep(
     masterDossierCode: code,
     orderCode: code,
     gateInType: input.gateInType,
-    doorPhotoUrl: input.doorPhotoUrl.trim(),
+    doorPhotoUrl: input.doorPhotoUrl?.trim() || '',
     initialContainerHint: hint,
     conditionClass: input.conditionClass,
     damageRemarks: remarks,

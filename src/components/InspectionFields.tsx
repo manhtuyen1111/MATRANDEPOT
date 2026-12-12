@@ -82,11 +82,6 @@ export const InspectionFields: React.FC<{
 }> = ({ value: v, onChange, progressive, allowDeferred, hideCleaning, hideCondition, stuffingOptions, stuffingInfo, survey, surveyDirect }) => {
   const [showStuffingInfo, setShowStuffingInfo] = React.useState(false);
   const set = (patch: Partial<InspectionValue>) => onChange({ ...v, ...patch });
-  const toggleCleaning = (item: FieldCleaningItem) => {
-    if (item === 'KHÔNG VỆ SINH') return set({ cleaning: ['KHÔNG VỆ SINH'] });
-    const rest = v.cleaning.filter((x) => x !== 'KHÔNG VỆ SINH');
-    set({ cleaning: rest.includes(item) ? rest.filter((x) => x !== item) : normalizeCleaningItems([...rest, item]) });
-  };
   const deferred = v.condition === 'W-SURVEY';
   const step1 = Boolean(v.condition && isInspectionDamageValid(v));
   const usesStuffing = stuffingOptions.length > 0;
@@ -210,24 +205,7 @@ export const InspectionFields: React.FC<{
 
       {show3 && (
         <Section title="3. TÌNH TRẠNG VỆ SINH (chọn 1 hoặc nhiều phương án) *">
-          <div className="grid grid-cols-2 gap-1.5">
-            {CLEANING_ITEM_OPTIONS.map((item) => {
-              const on = v.cleaning.includes(item);
-              return (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => toggleCleaning(item)}
-                  className={`flex items-center justify-between rounded-lg border px-2.5 py-2 text-left text-xs font-semibold transition ${
-                    on ? 'border-navy-900 bg-navy-50 text-navy-900' : 'border-line-strong bg-white text-ink hover:bg-canvas'
-                  }`}
-                >
-                  <span>{item}</span>
-                  {on && <span className="font-bold text-navy-700">✓</span>}
-                </button>
-              );
-            })}
-          </div>
+          <CleaningPicker value={v.cleaning} onChange={(cleaning) => set({ cleaning })} />
         </Section>
       )}
 
@@ -258,6 +236,35 @@ export const InspectionFields: React.FC<{
           </div>
         </Section>
       )}
+    </div>
+  );
+};
+
+// TÌNH TRẠNG VỆ SINH (chọn 1 hoặc nhiều; KHÔNG VỆ SINH loại trừ mục khác) — dùng chung form giám định + GIÁM ĐỊNH SAU (DEC-235)
+export const CleaningPicker: React.FC<{ value: FieldCleaningItem[]; onChange: (v: FieldCleaningItem[]) => void }> = ({ value, onChange }) => {
+  const toggle = (item: FieldCleaningItem) => {
+    if (item === 'KHÔNG VỆ SINH') return onChange(['KHÔNG VỆ SINH']);
+    const rest = value.filter((x) => x !== 'KHÔNG VỆ SINH');
+    onChange(rest.includes(item) ? rest.filter((x) => x !== item) : (normalizeCleaningItems([...rest, item]) as FieldCleaningItem[]));
+  };
+  return (
+    <div className="grid grid-cols-2 gap-1.5" data-testid="cleaning-picker">
+      {CLEANING_ITEM_OPTIONS.map((item) => {
+        const on = value.includes(item);
+        return (
+          <button
+            key={item}
+            type="button"
+            onClick={() => toggle(item)}
+            className={`flex items-center justify-between rounded-lg border px-2.5 py-2 text-left text-xs font-semibold transition ${
+              on ? 'border-navy-900 bg-navy-50 text-navy-900' : 'border-line-strong bg-white text-ink hover:bg-canvas'
+            }`}
+          >
+            <span>{item}</span>
+            {on && <span className="font-bold text-navy-700">✓</span>}
+          </button>
+        );
+      })}
     </div>
   );
 };

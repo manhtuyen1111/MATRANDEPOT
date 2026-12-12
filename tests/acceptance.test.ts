@@ -3718,3 +3718,23 @@ describe('2026-12-12: Xe nâng MNR LIST — hạ sửa chữa nhiều cont 1 l�
     expect(pendingRepairPlacement(res.state).some((x) => x.id === b.id)).toBe(true);
   });
 });
+
+// DEC-235: GIÁM ĐỊNH SAU không bắt buộc ảnh cửa (Hạ vỏ + Nhập tàu); giám định trực tiếp vẫn bắt buộc
+describe('DEC-235: Giám định sau không cần ảnh cửa', () => {
+  it('Hạ vỏ: W-SURVEY lưu được không ảnh; AV không ảnh bị chặn', () => {
+    const s0 = as(createInitialState(), 'usr-inspector');
+    const base = { gateInType: 'CUSTOMER_RETURN' as const, shippingLineCode: 'MAERSK', doorPhotoUrl: '', cleaningItems: ['WP - QUÉT'] as never };
+    expect(() => recordGateInFieldStep(s0, { ...base, conditionClass: 'AV', stuffingClass: 'E', manufactureYear: 2019 })).toThrow(/ảnh cửa/);
+    const s = recordGateInFieldStep(s0, { ...base, conditionClass: 'W-SURVEY' });
+    expect(s.gateInOrders[0]).toMatchObject({ conditionClass: 'W-SURVEY', doorPhotoUrl: '' });
+  });
+  it('Nhập tàu: W-SURVEY lưu được không ảnh', () => {
+    const s0 = createVesselList223(as(createInitialState(), 'usr-office'), {
+      mode: 'NHAP_TAU', vesselName: 'Ever Gentle', plannedAt: new Date().toISOString(), truckNos: ['15C-111.11'], shippingLineCode: 'MAERSK',
+      importItems: [{ containerNo: 'TCLU1234567', size: '40', type: 'HC' }],
+    }).state;
+    const l = s0.vesselLists[0];
+    const s = inspectNT224(as(s0, 'usr-inspector'), { listId: l.id, itemId: l.items[0].id, actualContainerNo: 'TCLU1234567', truckNo: '15C-111.11', cleaningItems: ['KHÔNG VỆ SINH'], conditionClass: 'W-SURVEY' });
+    expect(s.vesselLists[0].items[0].status).toBe('INSPECTED');
+  });
+});
