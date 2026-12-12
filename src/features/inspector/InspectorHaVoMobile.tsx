@@ -273,7 +273,6 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
     : cleaningItems.length === 0 ? 'Chọn Tình trạng vệ sinh.'
     : !isDeferred && !isYearValid ? 'Nhập AGE (năm sản xuất).' : '';
 
-  const [askIn, setAskIn] = React.useState(false); // 2026-12-12: hỏi lại trước khi lưu phiếu giám định
   const handleNextToConfirm = () => {
     setErrorMsg(null);
     if (!effDoor) {
@@ -289,7 +288,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
         setErrorMsg('Vui lòng chọn TÌNH TRẠNG VỆ SINH.');
         return;
       }
-      setAskIn(true);
+      handleConfirmOperation(); // DEC-234: Lưu phiếu giám định lưu luôn (người dùng chốt)
       return;
     }
     if (!isDamageValid) {
@@ -310,7 +309,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
       setErrorMsg('Vui lòng chọn hoặc nhập năm sản xuất AGE hợp lệ (4 chữ số, VD: 2018).');
       return;
     }
-    setAskIn(true);
+    handleConfirmOperation(); // DEC-234: Lưu phiếu giám định lưu luôn (người dùng chốt)
   };
 
   const handleConfirmOperation = () => {
@@ -1036,16 +1035,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                   }}
                 />}
 
-                {/* Nút LƯU PHIẾU · n ảnh dính đáy màn → hỏi lại (ConfirmSheet) rồi mới lưu — 2026-12-12 */}
-                <ConfirmSheet
-                  open={askIn}
-                  title="Lưu phiếu giám định?"
-                  message={<>Trạng thái <b>{conditionClass ? conditionLabel(conditionClass) : '—'}</b> · {photoCount} ảnh{containerNo ? '' : ' · chưa nhập số cont (Văn phòng điền sau)'}.</>}
-                  items={containerNo ? [containerNo] : []}
-                  confirmLabel="Lưu phiếu"
-                  onConfirm={() => { setAskIn(false); handleConfirmOperation(); }}
-                  onCancel={() => setAskIn(false)}
-                />
+                {/* Nút LƯU PHIẾU · n ảnh dính đáy màn — bấm là lưu (DEC-234: ngoại lệ, không hỏi lại) */}
                 <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-canvas/95 px-3 pt-2 backdrop-blur" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom, 0px))' }}>
                   <div className="mx-auto w-full max-w-lg space-y-1">
                     {!isAllFieldsValid && <p className="text-center text-xs text-ink-muted" data-testid="inspector-save-hint">{saveHint}</p>}
