@@ -483,7 +483,7 @@ ${conts.map((c) => c.containerNo).join(', ')}`)) return;
               return (
                 <PickRow
                   key={c.id}
-                  code="VS" codeCls="bg-navy-50 text-navy-700" testId="cleaning-row"
+                  code={op.code === 'NHAP_TAU' ? 'NT' : 'HV'} codeCls={op.code === 'NHAP_TAU' ? 'bg-success-bg text-op-nhap-tau' : 'bg-navy-50 text-op-ha-vo'} testId="cleaning-row"
                   selected={pickIds.includes(c.id)} expanded={openId === c.id}
                   onToggle={() => setPickIds((p) => (p.includes(c.id) ? p.filter((x) => x !== c.id) : [...p, c.id]))}
                   onExpand={() => setOpenId(openId === c.id ? '' : c.id)}
@@ -494,7 +494,7 @@ ${conts.map((c) => c.containerNo).join(', ')}`)) return;
                     <ConditionBadge condition={c.conditionClass} className="ml-auto" />
                   </>}
                   line2={<>
-                    <span className="min-w-0 truncate"><b className="font-semibold text-ink">{op.label}</b>{op.vesselName ? ` · Tàu ${op.vesselName}` : ''} · {c.cleaningItems.join(', ')}</span>
+                    <span className="min-w-0 truncate font-semibold text-ink">{c.cleaningItems.join(', ')}</span>
                     <LocationText loc={c} className="ml-auto shrink-0 font-mono" />
                   </>}
                   detail={<InfoGrid cells={[
