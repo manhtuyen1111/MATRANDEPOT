@@ -3698,3 +3698,23 @@ describe('2026-12-12: Phiếu thu — cột Size | Type | Hãng tàu, Khách hà
     expect(sheet.rows[0].slice(3, 5)).toEqual([info.size, info.type]);
   });
 });
+
+describe('2026-12-12: Xe nâng MNR LIST — hạ sửa chữa nhiều cont 1 lần', () => {
+  it('đúng quyền; cont hạ được rời danh sách; cont trùng ô bị bỏ qua và báo lý do', async () => {
+    const { pendingRepairPlacement, bulkPlaceRepair } = await import('../src/services/repairPlacement');
+    const demo = createDemoState();
+    const list = pendingRepairPlacement(demo);
+    expect(list.length).toBeGreaterThan(1);
+    const [a, b] = list;
+    const p2 = (n: number) => String(n).padStart(2, '0');
+    const blk = demo.yardBlocks.find((x) => !x.isInspectionRack && x.maxBay > 0 && x.blockCode !== a.currentBlock && x.blockCode !== b.currentBlock)!;
+    const slot = { blockCode: blk.blockCode, bay: p2(blk.maxBay), row: p2(blk.maxRow), tier: p2(blk.maxTier) };
+    expect(() => bulkPlaceRepair(as(demo, 'usr-cleaning'), { containerIds: [a.id], ...slot })).toThrow(/Không đủ quyền/);
+    expect(() => bulkPlaceRepair(as(demo, 'usr-forklift'), { containerIds: [], ...slot })).toThrow(/Chưa chọn/);
+    const res = bulkPlaceRepair(as(demo, 'usr-forklift'), { containerIds: [a.id, b.id], ...slot }); // cùng 1 ô đầy đủ → cont thứ 2 trùng ô
+    expect(res.done).toEqual([a.containerNo]);
+    expect(res.skipped.map((x) => x.containerNo)).toEqual([b.containerNo]);
+    expect(pendingRepairPlacement(res.state).some((x) => x.id === a.id)).toBe(false);
+    expect(pendingRepairPlacement(res.state).some((x) => x.id === b.id)).toBe(true);
+  });
+});

@@ -20,6 +20,7 @@ import * as aems from './aemsQuotation';
 import * as opening from './openingStock';
 import * as cancel from './cancellation';
 import * as fix from './correction';
+import * as rplace from './repairPlacement';
 import type { DepotState } from './depotStore';
 import { enqueue, isRemoteMode, mapId, realId, requestId, rpc, uploadDoorPhoto, uploadReleasePhotos, uploadRepairPhotos, uploadSurveyPhotos, type RemoteOp } from './remote/sync';
 import { callEdgeFunction } from './remote/edge';
@@ -122,6 +123,12 @@ export const updateContainerLocation = wrap(ops.updateContainerLocation, ([, i])
 });
 export const shiftContainer = wrap(ops.shiftContainer, ([, i]) => async (c) => {
   await rpc(c, 'shift_container', { p_request_id: requestId(), p_container_id: i.containerId, ...slot(i), p_note: nul(i.note) });
+});
+// Hạ sửa chữa hàng loạt: gửi từng cont đã làm được (giống bulk khác)
+export const bulkPlaceRepair = wrap(rplace.bulkPlaceRepair, ([s, i], res) => async (c) => {
+  for (const id of i.containerIds.filter((x) => res.done.includes(s.containers.find((k) => k.id === x)?.containerNo || ''))) {
+    await rpc(c, 'shift_container', { p_request_id: requestId(), p_container_id: id, ...slot(i), p_note: rplace.REPAIR_PLACE_NOTE });
+  }
 });
 export const correctContainerLocation = wrap(ops.correctContainerLocation, ([, i]) => async (c) => {
   await rpc(c, 'correct_container_location', { p_container_id: i.containerId, ...slot(i) });

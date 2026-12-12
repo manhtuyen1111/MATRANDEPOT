@@ -30,3 +30,30 @@ export function pendingRepairPlacement(state: DepotState): ContainerRecord[] {
     })
     .sort((a, b) => (openRepairOrderOf(state, a)?.createdAt || '').localeCompare(openRepairOrderOf(state, b)?.createdAt || ''));
 }
+
+// 2026-12-12 (người dùng): HẠ SỬA CHỮA HÀNG LOẠT — chọn nhiều cont trong MNR LIST, cùng 1 vị trí khu sửa chữa.
+//   Gọi lại shiftContainer cho từng cont (cùng quyền / kiểm tra ô trùng DEC-087); cont lỗi được bỏ qua và báo lại.
+import { shiftContainer, type BulkResult } from './depotOperations';
+import { assertPermission } from './core';
+export function bulkPlaceRepair(
+  state: DepotState,
+  input: { containerIds: string[]; blockCode: string; bay?: string; row?: string; tier?: string }
+): BulkResult {
+  assertPermission(state, 'FORKLIFT_OPS', 'chỉ Bộ phận Xe nâng / Hiện trường / Văn phòng / Quản lý mới được hạ sửa chữa.');
+  if (input.containerIds.length === 0) throw new Error('Chưa chọn container nào.');
+  const waiting = new Set(pendingRepairPlacement(state).map((c) => c.id));
+  let next = state;
+  const done: string[] = [];
+  const skipped: BulkResult['skipped'] = [];
+  for (const id of input.containerIds) {
+    const c = next.containers.find((x) => x.id === id);
+    if (!c || !waiting.has(id)) { skipped.push({ containerNo: c?.containerNo || id, reason: 'Không còn chờ hạ sửa chữa' }); continue; }
+    try {
+      next = shiftContainer(next, { containerId: id, blockCode: input.blockCode, bay: input.bay, row: input.row, tier: input.tier, note: REPAIR_PLACE_NOTE });
+      done.push(c.containerNo);
+    } catch (err) {
+      skipped.push({ containerNo: c.containerNo, reason: err instanceof Error ? err.message : 'Lỗi' });
+    }
+  }
+  return { state: next, done, skipped };
+}
