@@ -324,7 +324,7 @@ export const VesselFieldMobile: React.FC<{
                           <span className="flex items-center gap-2 whitespace-nowrap">
                             <span className="font-mono text-sm font-bold text-ink">{i.containerNo}</span>
                             <span className="rounded bg-canvas px-1.5 text-[10px] font-bold text-ink-muted">{i.size}{i.type}</span>
-                            {i.conditionClass ? <ConditionBadge condition={i.conditionClass} className="ml-auto" /> : <span className={`ml-auto rounded px-1.5 py-0.5 text-[11px] font-bold ${info.status === 'WAIT' ? 'bg-canvas text-ink-muted' : 'bg-amber-50 text-amber-800'}`}>{info.status === 'WAIT' ? 'CHƯA TỚI' : 'CHỜ'}</span>}
+                            {i.conditionClass ? <ConditionBadge condition={i.conditionClass} className="ml-auto" /> : <span className={`ml-auto rounded px-1.5 py-0.5 text-[11px] font-bold ${info.status === 'WAIT' ? 'bg-canvas text-ink-muted' : 'bg-amber-50 text-amber-800'}`}>{info.status === 'WAIT' ? 'CHƯA TỚI' : t.mode === 'NHAP_TAU' ? 'CHỜ NHẬP TÀU' : 'CHỜ'}</span>}
                           </span>
                           <span className="flex items-center gap-2 whitespace-nowrap text-[11px] text-ink-muted">
                             <span className="min-w-0 truncate">{info.status === 'DONE' ? `${info.truckNo ? `Xe ${info.truckNo} · ` : ''}${mine ? 'Bạn' : info.by}` : t.mode === 'XUAT_TAU' ? (i.locationAtList ? <ListLoc loc={i.locationAtList} /> : null) : info.note}</span>
