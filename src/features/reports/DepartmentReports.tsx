@@ -174,7 +174,7 @@ export const InspectionReport: React.FC<Props> = ({ state: live, onOpenDossier }
             <thead className={head}>
               <tr>
                 <TH>Mã hồ sơ</TH><TH>Số container</TH><TH className="text-center">Size</TH><TH className="text-center">Type</TH><TH>Hãng tàu</TH>
-                <TH>Tác nghiệp</TH><TH>Trạng thái</TH><TH>Ghi chú hư hỏng</TH><TH>Đóng hàng</TH><TH>AGE</TH><TH>Giám định</TH><TH>Thời gian</TH><TH>Ảnh</TH>
+                <TH>Tác nghiệp</TH><TH>Trạng thái</TH><TH>Ghi chú hư hỏng</TH><TH>Đóng hàng</TH><TH>AGE</TH><TH>Giám định</TH><TH>Thời gian giám định</TH><TH>Ảnh</TH>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -332,7 +332,7 @@ export const ForkliftReport: React.FC<Props> = ({ state: live, onOpenDossier }) 
             <thead className={head}>
               <tr>
                 <TH>Mã hồ sơ</TH><TH>Số container</TH><TH className="text-center">Size</TH><TH className="text-center">Type</TH><TH>Hãng tàu</TH>
-                <TH>Loại</TH><TH>Vị trí cũ</TH><TH>Vị trí mới</TH><TH>Người lái</TH><TH>Thời gian</TH><TH>Ghi chú</TH>
+                <TH>Loại</TH><TH>Vị trí cũ</TH><TH>Vị trí mới</TH><TH>Người lái</TH><TH>Thời gian nâng hạ</TH><TH>Ghi chú</TH>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">

@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
+import { enteredByVesselImport } from '../../services/yardStatus';
 import { FileSpreadsheet, ListChecks, Search } from "lucide-react";
 import { ContainerRecord } from '../../types/depot';
 import { DepotState } from '../../services/depotStore';
@@ -217,7 +218,7 @@ export const QuotationWorkspace: React.FC<{
               <th className="w-12 px-2 py-2.5 text-center">Size</th>
               <th className="w-12 px-2 py-2.5 text-center">Type</th>
               <th ref={lineThRef} className="w-20 whitespace-nowrap px-2 py-2.5">Hãng tàu</th>
-              <th className="w-40 whitespace-nowrap px-2 py-2.5">Date in</th>
+              <th className="w-40 whitespace-nowrap px-2 py-2.5">Thời gian hạ vỏ / nhập tàu</th>
               <th className="w-20 whitespace-nowrap px-2 py-2.5 text-center">Trạng thái</th>
               <th className="w-16 whitespace-nowrap px-2 py-2.5 text-right">Lưu bãi</th>
               <th className="w-44 whitespace-nowrap px-2 py-2.5">Vị trí</th>
@@ -244,7 +245,7 @@ export const QuotationWorkspace: React.FC<{
                   <td className="px-2 py-2.5 text-center">{c.type}</td>
                   <td className="whitespace-nowrap px-2 py-2.5">{c.shippingLineCode}</td>
                   <td className="whitespace-nowrap px-2 py-2.5 font-mono">
-                    {formatDateTime(c.gateInAt).slice(0, 10)} <span className="text-ink-muted">{formatDateTime(c.gateInAt).slice(11)}</span>
+                    {formatDateTime(c.gateInAt).slice(0, 10)} <span className="text-ink-muted">{formatDateTime(c.gateInAt).slice(11)}</span>{enteredByVesselImport(c) && <span className="ml-1.5 rounded bg-canvas px-1 py-px font-sans text-[10px] font-bold text-ink-muted" title="Vào bãi bằng Nhập tàu">NT</span>}
                   </td>
                   <td className="px-2 py-2.5 text-center"><ConditionBadge condition={c.conditionClass} /></td>{/* như Tồn vỏ */}
                   <td className="px-2 py-2.5 text-right font-mono font-bold">{storageDays(c.gateInAt, now)}</td>

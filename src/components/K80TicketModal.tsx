@@ -203,7 +203,7 @@ export const VesselEeirPrintSheet: React.FC<{ state: DepotState; list: VesselLis
         <Row label="HÃNG TÀU" value={list.shippingLineCode || container?.shippingLineCode} />
         <Row label={isImport ? 'NHẬP TÀU' : 'XUẤT TÀU'} value={formatDateTime(list.plannedAt)} />
         <Row label={isImport ? 'VÀO BÃI' : 'OUT'} value={formatDateTime(isImport ? container?.gateInAt : item.doneAt)} />
-        {!isImport && <Row label="DATE IN" value={formatDateTime(container?.gateInAt)} />}
+        {!isImport && <Row label="THỜI GIAN HẠ VỎ" value={formatDateTime(container?.gateInAt)} />}
         <Row label={isImport ? 'VỊ TRÍ HẠ' : 'VỊ TRÍ LẤY'} value={location} />
         <Row label="TRẠNG THÁI" value={cond.stuffing ? `${conditionLabel(cond.condition) || '-'} • Đóng hàng ${cond.stuffing}` : conditionLabel(cond.condition)} />
         {cond.damage && cond.damage.length > 0 && <Row label="HƯ HỎNG" value={cond.damage.join(', ')} />}

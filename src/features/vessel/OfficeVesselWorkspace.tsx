@@ -434,7 +434,7 @@ export const ExportPicker: React.FC<{ state: DepotState; picked: Set<string>; on
               <th className="px-2 py-2">Type</th>
               <th className="px-2 py-2">Hãng tàu</th>
               <th className="px-2 py-2">AGE</th>
-              <th className="px-2 py-2">Date in</th>
+              <th className="px-2 py-2">Thời gian hạ vỏ / nhập tàu</th>
               <th className="px-2 py-2">Trạng thái</th>
               <th className="px-2 py-2">Tiến độ</th>
               <th className="px-2 py-2">Phân loại</th>
@@ -663,7 +663,7 @@ export const ListDetail: React.FC<{
                 <th className="px-2 py-1.5">Số xe</th>
                 <th className="px-2 py-1.5">Tiến độ</th>
                 <th className="px-2 py-1.5">Người thực hiện</th>
-                <th className="px-2 py-1.5">Thời gian</th>
+                <th className="px-2 py-1.5">Thời gian {VESSEL_MODE_LABELS[mode].toLowerCase()}</th>
                 <th className="px-2 py-1.5" />
               </tr>
             </thead>

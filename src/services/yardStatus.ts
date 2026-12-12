@@ -61,3 +61,6 @@ export function yardProgress(state: Pick<DepotState, 'gateOutOrders'> | undefine
   if (c.needsRepair) return 'CHO_SUA_CHUA';
   return null;
 }
+
+// 2026-12-12: cont vào bãi bằng NHẬP TÀU (hồ sơ NT-) — cột "Thời gian hạ vỏ / nhập tàu" gắn nhãn NT
+export const enteredByVesselImport = (c: { masterDossierCode: string }): boolean => c.masterDossierCode.startsWith('NT-');

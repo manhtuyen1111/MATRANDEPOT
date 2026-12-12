@@ -792,7 +792,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                         ['Vị trí', stockCont.currentBlock ? <LocationText loc={stockCont} /> : '-'],
                         ['AGE', stockCont.manufactureYear || '-'],
                         ['Phân loại', stockCont.stuffingClass || '-'],
-                        ['Date in', <span className="font-mono">{formatDateTime(stockCont.gateInAt).slice(0, 16)}</span>],
+                        ['Thời gian hạ vỏ / nhập tàu', <span className="font-mono">{formatDateTime(stockCont.gateInAt).slice(0, 16)}</span>],
                         ['Hư hỏng', stockCont.damageRemarks?.length ? stockCont.damageRemarks.join(', ') : '-'],
                         ['Khóa', stockCont.isOnHold ? 'ĐANG KHÓA' : '-'],
                       ] as [string, React.ReactNode][]).map(([k, v]) => (

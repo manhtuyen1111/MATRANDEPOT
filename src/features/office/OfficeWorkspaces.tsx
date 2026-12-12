@@ -213,7 +213,7 @@ export const OfficeHaVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateStat
                         : <ConditionBadge condition={o.conditionClass} />}
                     </span>
                     <span className="truncate whitespace-nowrap font-mono text-[11px] text-ink-muted">{o.masterDossierCode}</span>
-                    <span className="justify-self-end whitespace-nowrap text-[10px] tabular-nums text-ink-muted" title="Thời gian vào bãi">{formatViTime(o.fieldRecordedAt)}</span>
+                    <span className="justify-self-end whitespace-nowrap text-[10px] tabular-nums text-ink-muted" title="Thời gian giám định">{formatViTime(o.fieldRecordedAt)}</span>
                   </button>
                 </li>
               ))}

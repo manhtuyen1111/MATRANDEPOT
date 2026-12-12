@@ -71,7 +71,7 @@ describe('UI smoke — render các màn hình với dữ liệu mẫu', () => {
     expect(html).toMatch(/cursor-pointer whitespace-nowrap[^"]*" data-testid="yard-row"/);
     expect(html).not.toContain('block text-[10px] text-ink-muted');
     // DEC-129: AGE ngay sau Hãng tàu; Date in vẫn trước Trạng thái
-    expect(html).toMatch(/Hãng tàu<\/th><th[^>]*>AGE<\/th><th[^>]*>Date in<\/th><th[^>]*>Trạng thái/);
+    expect(html).toMatch(/Hãng tàu<\/th><th[^>]*>AGE<\/th><th[^>]*>Thời gian hạ vỏ \/ nhập tàu<\/th><th[^>]*>Trạng thái/);
     // DEC-202: giữ 2 cột Trạng thái (DAMAGE / AV) + Tiến độ (1 tiến độ chờ thực tế); cột Tiến độ nằm ngay bên cạnh cột Trạng thái, sau đó là Phân loại
     expect(html).toMatch(/>Trạng thái<\/th><th[^>]*>Tiến độ<\/th><th[^>]*>Phân loại<\/th>/);
     expect(html).toMatch(/>Phương thức thanh toán<\/th><th[^>]*>Ghi chú<\/th>/); // 2026-12-06: bỏ cột Mã phiếu thu
@@ -627,7 +627,7 @@ describe('DEC-084: Báo giá → Chờ báo giá hiển thị như Tồn vỏ', 
     const q = getFieldQueue(base, 'BG_CHO_BAO_GIA');
     const html = renderToString(<FieldQueueWorkspaces mode="BG_CHO_BAO_GIA" state={as(base, 'usr-quotation')} onUpdateState={noop} />).replace(/<!-- -->/g, '');
     expect(html).toContain('Chờ báo giá');
-    for (const col of ['Mã hồ sơ', 'Số container', 'Hãng tàu', 'Date in', 'Trạng thái', 'Lưu bãi', 'Vị trí', 'Tình trạng sửa chữa', 'Giờ công', 'Ghi chú', 'Tác nghiệp']) expect(html).toContain(col);
+    for (const col of ['Mã hồ sơ', 'Số container', 'Hãng tàu', 'Thời gian hạ vỏ / nhập tàu', 'Trạng thái', 'Lưu bãi', 'Vị trí', 'Tình trạng sửa chữa', 'Giờ công', 'Ghi chú', 'Tác nghiệp']) expect(html).toContain(col);
     expect(html).not.toContain('Hư hỏng (giám định)');
     if (q.length) expect(html).toContain('Xác nhận chờ sửa chữa');
     // DEC-088: tìm hàng loạt + chọn nhiều
@@ -972,7 +972,7 @@ describe('DEC-146: Văn phòng → Nhập / Xuất tàu — bảng chi tiết t�
       expect(html).toMatch(/<table class="[^"]*whitespace-nowrap[^"]*" data-testid="vessel-detail-table"/);
       expect(html).toMatch(/Mã hồ sơ<\/th><th[^>]*>Số container<\/th><th[^>]*>Size<\/th><th[^>]*>Type<\/th><th[^>]*>Hãng tàu<\/th><th[^>]*>Trạng thái<\/th><th[^>]*>Phân loại<\/th>/);
       expect(html).toContain('>Người thực hiện</th>');
-      expect(html).toContain('>Thời gian</th>');
+      expect(html).toMatch(/>Thời gian (nhập tàu|xuất tàu)<\/th>/); // 2026-12-12: ghi rõ mốc thời gian
       for (const merged of ['Size/Type', 'Trạng thái • Phân loại', 'Người / giờ', '>Giám định</th>']) expect(html).not.toContain(merged);
     }
     expect(renderToString(<ListDetail list={both.vesselLists.find((l) => l.mode === 'NHAP_TAU')!} mode="NHAP_TAU" state={both} canManage run={() => true} onDeleted={noop} />)).toContain('MAERSK');

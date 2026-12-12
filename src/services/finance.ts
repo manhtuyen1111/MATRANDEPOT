@@ -41,7 +41,7 @@ export function debtReport(state: DepotState, input: FinanceRange & { payer?: st
   return { rows, byPayer: [...map.values()].sort((a, b) => b.amount - a.amount), total: rows.reduce((s, r) => s + r.amount, 0) };
 }
 
-export const DEBT_COLUMNS = ['Mã hồ sơ', 'Số container', 'Hãng tàu', 'Khách hàng', 'Tác nghiệp', 'Số tiền', 'Ghi chú TTS', 'Thời gian'];
+export const DEBT_COLUMNS = ['Mã hồ sơ', 'Số container', 'Hãng tàu', 'Khách hàng', 'Tác nghiệp', 'Số tiền', 'Ghi chú TTS', 'Thời gian ghi công nợ'];
 export function debtSheets(r: DebtReport): SheetData[] {
   return [
     { name: 'CONG NO TTS', columns: DEBT_COLUMNS, rows: r.rows.map((x) => [x.dossierCode, x.containerNo, x.shippingLineCode, x.payerName, x.operation, x.amount, x.note, formatDateTime(x.at)]) },

@@ -1527,6 +1527,14 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-233 — Nhãn thời gian ghi rõ mốc (thay "Thời gian" / "Date in" / "GATE IN OK" chung chung)
+
+- Trạng thái: CONFIRMED (2026-12-12, người dùng: "cần phân biệt các mốc: Thời gian hạ vỏ, cấp vỏ, nhập tàu, xuất tàu, thanh toán").
+- Mọi cột / nhãn thời gian trên màn hình, phiếu in, Excel ghi rõ **mốc gì**: **Thời gian hạ vỏ**, **Thời gian cấp vỏ**, **Thời gian nhập tàu**, **Thời gian xuất tàu**, **Thời gian thanh toán**; các bước khác cũng ghi rõ (Thời gian giám định / nâng hạ / tác nghiệp / góp ý / ghi công nợ / tạo yêu cầu thanh toán).
+- Cột cũ **Date in** (DEC-074, Tồn vỏ / Báo giá / Xuất tàu) → **Thời gian hạ vỏ / nhập tàu**; cont vào bãi bằng Nhập tàu có nhãn nhỏ **NT** (`enteredByVesselImport`). Hồ sơ container: Thời gian hạ vỏ / Thời gian nhập tàu theo hồ sơ. Phiếu K80: THỜI GIAN HẠ VỎ.
+- **Phiếu thu:** cột **Thời gian thanh toán** = lúc **xác nhận đã thu** (`confirmedAt`); phiếu đang chờ ghi "Chờ thanh toán". Excel: THỜI GIAN TẠO YÊU CẦU / THỜI GIAN THANH TOÁN.
+- Bộ lọc thời gian (`DateRangeFilter`) giữ nhãn "Thời gian" vì đã nằm trong ngữ cảnh báo cáo.
+
 ### DEC-232 — EDI CODECO Maersk: trả lời Q-048 → Q-055 (OPEN-009 — một phần)
 
 - Trạng thái: CONFIRMED (2026-12-11, người dùng). Chi tiết `docs/EDI_MAERSK.md` mục 9.

@@ -12,6 +12,7 @@ import {
   YardCondition,
   yardProgress,
   YardProgress,
+  enteredByVesselImport,
 } from '../../services/yardStatus';
 import { can } from '../../services/permissions';
 import { yardStockSheet } from '../../services/reports';
@@ -319,7 +320,7 @@ export const YardFeature: React.FC<Props> = ({ state, onUpdateState, onOpenDossi
               <th className="px-2 py-2.5 text-center">Type</th>
               <th ref={lineThRef} className="whitespace-nowrap px-2 py-2.5">Hãng tàu</th>{/* 2026-12-12: Hồ sơ container phủ ngay sau cột này */}
               <th className="w-14 px-2 py-2.5 text-center">AGE</th>{/* DEC-129 */}
-              <th className="w-40 whitespace-nowrap px-2 py-2.5">Date in</th>
+              <th className="w-40 whitespace-nowrap px-2 py-2.5">Thời gian hạ vỏ / nhập tàu</th>
               <th className="w-24 whitespace-nowrap px-2 py-2.5 text-center">Trạng thái</th>{/* DEC-202: DAMAGE / AV */}
               <th className="w-40 whitespace-nowrap px-2 py-2.5 text-center">Tiến độ</th>{/* DEC-202: 1 tiến độ chờ thực tế, ngay bên cạnh cột Trạng thái */}
               <th className="w-16 whitespace-nowrap px-2 py-2.5 text-center">Phân loại</th>{/* DEC-128: phân loại đóng hàng M / K / E */}
@@ -393,7 +394,7 @@ export const YardFeature: React.FC<Props> = ({ state, onUpdateState, onOpenDossi
                         )}
                       </td>
                       <td className="whitespace-nowrap px-2 py-2.5 font-mono" title="Thời gian vào bãi (Hạ vỏ / Nhập tàu)">
-                        {formatDateTime(c.gateInAt).slice(0, 10)} <span className="text-ink-muted">{formatDateTime(c.gateInAt).slice(11)}</span>
+                        {formatDateTime(c.gateInAt).slice(0, 10)} <span className="text-ink-muted">{formatDateTime(c.gateInAt).slice(11)}</span>{enteredByVesselImport(c) && <span className="ml-1.5 rounded bg-canvas px-1 py-px font-sans text-[10px] font-bold text-ink-muted" title="Vào bãi bằng Nhập tàu">NT</span>}
                       </td>
                       <td className="px-2 py-2.5 text-center" onClick={(e) => e.stopPropagation()}>
                         {avEditId === c.id ? (

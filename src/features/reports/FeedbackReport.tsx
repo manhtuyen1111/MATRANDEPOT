@@ -83,7 +83,7 @@ export const FeedbackReport: React.FC<{ state: DepotState; onUpdateState: (next:
               <thead className="border-b border-line bg-canvas text-[11px] uppercase text-ink-muted">
                 <tr>
                   <th className="px-3 py-2">Mã góp ý</th>
-                  <th className="px-3 py-2">Thời gian</th>
+                  <th className="px-3 py-2">Thời gian góp ý</th>
                   <th className="px-3 py-2">Người góp ý</th>
                   <th className="px-3 py-2">Menu / tính năng</th>
                   <th className="px-3 py-2">Nội dung</th>

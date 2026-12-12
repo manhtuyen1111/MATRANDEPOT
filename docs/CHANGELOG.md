@@ -5,6 +5,7 @@ Ghi lại những thay đổi quan trọng của tài liệu, thiết kế, data
 ## [0.5.0-dev] — 2026-10-27 (nhánh `agent/claude/p4-database`)
 
 ### Added
+- DEC-233 (2026-12-12): **Nhãn thời gian ghi rõ mốc** toàn app — Date in → **Thời gian hạ vỏ / nhập tàu** (nhãn NT) ở Tồn vỏ / Báo giá / Xuất tàu + Excel; Báo cáo Hạ vỏ "GATE IN OK" → Thời gian hạ vỏ; Phiếu thu → **Thời gian thanh toán** (lúc xác nhận đã thu, chờ thì ghi "Chờ thanh toán"); Giám định / Xe nâng / Góp ý / Công nợ / Hồ sơ container / K80 / phiếu thu in đều ghi rõ mốc.
 - 2026-12-12 (2): Phiếu thu — cột Size/Type **tách 2 cột Size | Type** (màn + Excel), như Tồn vỏ.
 - 2026-12-12: Máy tính — cửa sổ chi tiết **Phiếu thu**, **Báo giá** và **Hồ sơ container** (mở từ Tồn vỏ / Phiếu thu / Báo giá) luôn mở rộng sang trái tới **ngay sau cột Hãng tàu** (`DetailDrawer coverEdge="right"`, `useCoverLeft`, mốc `useDossierAnchor`). **Phiếu thu:** thêm cột **Size**, **Type**, **Hãng tàu** (`receiptContainerInfo`), "Bên thanh toán" → **Khách hàng** (màn + Excel); chữ / số đồng bộ Tồn vỏ (số container `font-mono text-sm font-bold`, thời gian ngày + giờ mờ, dòng `py-2.5`).
 - 2026-12-12: **Hồ sơ container** — nút **bút chì** bên trái nút X: bấm là **sửa trực tiếp** ngay trên phần đầu hồ sơ (Hạ vỏ: Khách hàng / Số xe / SĐT / Số lệnh; **Nhập tàu: Số xe** (mới); Cấp vỏ: Khách nhận / Số xe / SĐT) + lý do + LƯU / HỦY — bỏ nút ở chân và hộp thoại riêng. Phần đầu hồ sơ đổi nền **navy nhạt** (`navy-50`, viền dưới) thay navy đậm. **Migration `20261212000001_correct_vessel_import`** (pgTAP `0047`) — chưa chạy thử local.

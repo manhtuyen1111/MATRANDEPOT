@@ -16,7 +16,7 @@ import {
 } from '../types/depot';
 import type { DepotState } from './depotStore';
 import { formatLocation, storageDays } from './core';
-import { YARD_PROGRESS_LABELS, yardCondition, yardProgress } from './yardStatus';
+import { enteredByVesselImport, YARD_PROGRESS_LABELS, yardCondition, yardProgress } from './yardStatus';
 import { containerPaymentInfo, masterReceiptUsage, PAYMENT_CATEGORY_FULL_LABELS, receiptOperationOf, voucherPaymentInfo } from './payments';
 import { formatDateTime, parseDateTime } from './datetime';
 import { receiptInvoiceLabel, receiptInvoiceStatus } from './invoice';
@@ -212,7 +212,7 @@ export function gateInSheet(name: string, orders: GateInOrder[], state?: DepotSt
       'MÃ HỒ SƠ', 'SỐ CONTAINER', 'SIZE', 'TYPE', 'HÃNG TÀU', 'LOẠI', 'TRẠNG THÁI HỒ SƠ', 'KHÁCH HÀNG', // DEC-139: 5 cột đầu cố định
       'SỐ XE', 'SĐT LÁI XE', 'SỐ LỆNH / CHỨNG TỪ', 'TRẠNG THÁI', 'GHI CHÚ HƯ HỎNG', 'PHÂN LOẠI ĐÓNG HÀNG',
       'TÌNH TRẠNG VỆ SINH', 'AGE', 'GIÁM ĐỊNH', 'THỜI GIAN GIÁM ĐỊNH', 'VĂN PHÒNG', 'THỜI GIAN VĂN PHÒNG',
-      'CHI PHÍ (ĐÃ GỒM VAT)', 'THANH TOÁN', 'MÃ PHIẾU THU', 'GATE IN OK LÚC', 'GATE IN OK BỞI', 'LÝ DO HỦY',
+      'CHI PHÍ (ĐÃ GỒM VAT)', 'THANH TOÁN', 'MÃ PHIẾU THU', 'THỜI GIAN HẠ VỎ', 'GATE IN OK BỞI', 'LÝ DO HỦY',
     ],
     rows: orders.map((o) => [
       o.masterDossierCode, o.containerNo || '', o.size || '', o.type || '', o.shippingLineCode || '',
@@ -582,8 +582,8 @@ export function receiptsSheet(state: DepotState, rows: ReceiptRow[]): SheetData 
     name: 'PHIẾU THU',
     columns: [
       'MÃ PHIẾU THU', 'TÁC NGHIỆP', 'SỐ CONTAINER', 'SIZE', 'TYPE', 'HÃNG TÀU', 'TRẠNG THÁI THANH TOÁN', 'SỐ TIỀN', 'HÌNH THỨC TT', 'PHƯƠNG THỨC TT', 'KHÁCH HÀNG', 'MÃ HỒ SƠ',
-      'PHIẾU THU TRẢ TRƯỚC', 'MÃ THAM CHIẾU', 'MÃ GD NGÂN HÀNG', 'TẠO LÚC', 'NGƯỜI TẠO',
-      'XÁC NHẬN THU LÚC', 'NGƯỜI XÁC NHẬN', 'LÝ DO HỦY', 'SỐ LẦN IN', 'IN GẦN NHẤT',
+      'PHIẾU THU TRẢ TRƯỚC', 'MÃ THAM CHIẾU', 'MÃ GD NGÂN HÀNG', 'THỜI GIAN TẠO YÊU CẦU', 'NGƯỜI TẠO',
+      'THỜI GIAN THANH TOÁN', 'NGƯỜI XÁC NHẬN', 'LÝ DO HỦY', 'SỐ LẦN IN', 'IN GẦN NHẤT',
       // DEC-111: xuất hóa đơn
       'TRẠNG THÁI HÓA ĐƠN', 'MÃ SỐ THUẾ', 'GMAIL NHẬN HĐ', 'TÊN CÔNG TY', 'ĐỊA CHỈ', 'GHI CHÚ HĐ', 'SỐ HÓA ĐƠN', 'CẬP NHẬT XHD',
       'SỐ LƯỢT ĐÃ DÙNG (TTR)', 'CÒN LẠI (TTR)',
@@ -613,14 +613,14 @@ export function yardStockSheet(rows: ContainerRecord[], state?: DepotState): She
     name: 'TỒN VỎ',
     columns: [
             // DEC-128: PHÂN LOẠI ngay sau TRẠNG THÁI; DEC-129: AGE sau HÃNG TÀU (cùng thứ tự màn hình); DEC-202: bỏ TIẾN ĐỘ, TRẠNG THÁI = 1 trạng thái hiện tại
-      'MÃ HỒ SƠ', 'SỐ CONTAINER', 'SIZE', 'TYPE', 'HÃNG TÀU', 'AGE', 'DATE IN', 'VÀO BÃI BẰNG', 'TRẠNG THÁI', 'TIẾN ĐỘ', 'PHÂN LOẠI', 'LƯU BÃI (NGÀY)', 'VỊ TRÍ',
+      'MÃ HỒ SƠ', 'SỐ CONTAINER', 'SIZE', 'TYPE', 'HÃNG TÀU', 'AGE', 'THỜI GIAN HẠ VỎ / NHẬP TÀU', 'VÀO BÃI BẰNG', 'TRẠNG THÁI', 'TIẾN ĐỘ', 'PHÂN LOẠI', 'LƯU BÃI (NGÀY)', 'VỊ TRÍ',
       'PHƯƠNG THỨC THANH TOÁN', // 2026-12-06: bỏ cột MÃ PHIẾU THU (màn hình có nút mở chứng từ Tài chính)
       'KHÁCH HÀNG', 'SỐ XE HẠ', 'KHÓA', 'NGƯỜI KHÓA', 'KHÓA LÚC', 'GHI CHÚ', 'GHI CHÚ BỞI', 'GHI CHÚ LÚC',
     ],
     rows: rows.map((c) => {
       const pay = state ? containerPaymentInfo(state, c) : undefined;
       return [
-        c.masterDossierCode, c.containerNo, c.size, c.type, c.shippingLineCode, c.manufactureYear || '', fmt(c.gateInAt), c.masterDossierCode.startsWith('NT-') ? 'NHẬP TÀU' : 'HẠ VỎ',
+        c.masterDossierCode, c.containerNo, c.size, c.type, c.shippingLineCode, c.manufactureYear || '', fmt(c.gateInAt), enteredByVesselImport(c) ? 'NHẬP TÀU' : 'HẠ VỎ',
         yardCondition(c) || '', yardProgress(state, c) ? YARD_PROGRESS_LABELS[yardProgress(state, c)!] : '', c.stuffingClass || '', storageDays(c.gateInAt), formatLocation(c),
         pay?.label || '',
         c.customerRep || '', c.truckNo || '', c.isOnHold ? 'ĐANG KHÓA' : '', c.holdBy || '', fmt(c.holdAt),
@@ -757,7 +757,7 @@ export function queryFeedback(state: DepotState, filter: FeedbackFilter, page = 
 export function feedbackSheet(rows: FeedbackItem[]): SheetData {
   return {
     name: 'GÓP Ý',
-    columns: ['MÃ GÓP Ý', 'THỜI GIAN', 'NGƯỜI GÓP Ý', 'MENU / TÍNH NĂNG', 'NỘI DUNG', 'TRẠNG THÁI', 'PHẢN HỒI', 'PHẢN HỒI LÚC', 'NGƯỜI PHẢN HỒI'],
+    columns: ['MÃ GÓP Ý', 'THỜI GIAN GÓP Ý', 'NGƯỜI GÓP Ý', 'MENU / TÍNH NĂNG', 'NỘI DUNG', 'TRẠNG THÁI', 'PHẢN HỒI', 'PHẢN HỒI LÚC', 'NGƯỜI PHẢN HỒI'],
     rows: rows.map((f) => [
       f.code, fmt(f.createdAt), f.createdBy, f.menuLabel, f.content, FEEDBACK_STATUS_LABELS[f.status], f.response || '', fmt(f.respondedAt), f.respondedBy || '',
     ]),
@@ -880,7 +880,7 @@ export function queryForkliftReport(state: DepotState, filter: ForkliftReportFil
 export function forkliftSheet(rows: ForkliftReportRow[]): SheetData {
   return {
     name: 'XE NÂNG',
-    columns: ['MÃ HỒ SƠ', 'SỐ CONTAINER', 'SIZE', 'TYPE', 'HÃNG TÀU', 'LOẠI', 'VỊ TRÍ CŨ', 'VỊ TRÍ MỚI', 'NGƯỜI LÁI', 'THỜI GIAN', 'GHI CHÚ'],
+    columns: ['MÃ HỒ SƠ', 'SỐ CONTAINER', 'SIZE', 'TYPE', 'HÃNG TÀU', 'LOẠI', 'VỊ TRÍ CŨ', 'VỊ TRÍ MỚI', 'NGƯỜI LÁI', 'THỜI GIAN NÂNG HẠ', 'GHI CHÚ'],
     rows: rows.map(({ item: h, container: c }) => [
       h.masterDossierCode, h.containerNo, c?.size || '', c?.type || '', c?.shippingLineCode || '',
       LOCATION_ACTION_LABELS[h.actionType] || h.actionType, h.fromLocation, h.toLocation, h.performedBy, fmt(h.performedAt), h.reason || '',

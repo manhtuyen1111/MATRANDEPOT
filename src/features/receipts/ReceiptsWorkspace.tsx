@@ -292,7 +292,7 @@ export const ReceiptsWorkspace: React.FC<{
                               <span className="font-semibold text-ink">{RECEIPT_OPERATION_LABELS[operationOf(row)]}</span>
                               {t.containerNo && <span className="font-mono">· {t.containerNo}</span>}
                               <span>· {PAYMENT_METHOD_LABELS[t.method]}</span>
-                              <span className="ml-auto font-mono text-[11px]">{formatViTime(t.createdAt)}</span>
+                              <span className="ml-auto font-mono text-[11px]">{t.confirmedAt ? formatViTime(t.confirmedAt) : 'Chờ thanh toán'}</span>
                             </span>
                             <span className="flex items-center gap-1.5">
                               <span className={`whitespace-nowrap rounded px-1.5 py-0.5 text-[11px] font-semibold ${STATUS_STYLE[t.status]}`}>{PAYMENT_TX_STATUS_LABELS[t.status]}</span>
@@ -317,7 +317,7 @@ export const ReceiptsWorkspace: React.FC<{
                         <th className="whitespace-nowrap px-2 py-2.5">Phương thức TT</th>
                         <th className="px-2 py-2.5">Khách hàng</th>
                         <th className="whitespace-nowrap px-2 py-2">Mã hồ sơ</th>
-                        <th className="whitespace-nowrap px-2 py-2">Thời gian</th>
+                        <th className="whitespace-nowrap px-2 py-2">Thời gian thanh toán</th>
                         <th className="whitespace-nowrap px-2 py-2">Nhân viên</th>
                         <th className="whitespace-nowrap px-2 py-2">Trạng thái thanh toán</th>
                         <th className="whitespace-nowrap px-2 py-2">Trạng thái hóa đơn</th>
@@ -356,7 +356,7 @@ export const ReceiptsWorkspace: React.FC<{
                               ) : '-'
                             )}
                           </td>
-                          <td className="whitespace-nowrap px-2 py-2.5 font-mono">{formatDateTime(t.createdAt).slice(0, 10)} <span className="text-ink-muted">{formatDateTime(t.createdAt).slice(11)}</span></td>{/* như cột Date in của Tồn vỏ */}
+                          <td className="whitespace-nowrap px-2 py-2.5 font-mono">{t.confirmedAt ? <>{formatDateTime(t.confirmedAt).slice(0, 10)} <span className="text-ink-muted">{formatDateTime(t.confirmedAt).slice(11)}</span></> : <span className="font-sans text-ink-muted">Chờ thanh toán</span>}</td>{/* như cột Date in của Tồn vỏ */}
                           <td className="whitespace-nowrap px-2 py-2.5"><CellText text={t.createdBy} max={CELL_MAX.SHORT} /></td>
                           <td className="px-2 py-2.5"><span className={`whitespace-nowrap rounded px-1.5 py-0.5 text-[11px] font-semibold ${STATUS_STYLE[t.status]}`}>{PAYMENT_TX_STATUS_LABELS[t.status]}</span></td>
                           <td className="px-2 py-2.5">{r ? <InvoiceBadge status={receiptInvoiceStatus(state, r)} label={receiptInvoiceLabel(state, r)} /> : '—'}</td>
@@ -421,11 +421,11 @@ export const ReceiptsWorkspace: React.FC<{
                     <dd className="font-mono">{selected.transaction.providerTxRef}</dd>
                   </>
                 )}
-                <dt className="text-ink-muted">Người tạo</dt>
+                <dt className="text-ink-muted">Tạo yêu cầu thanh toán</dt>
                 <dd>{selected.transaction.createdBy} • {formatViTime(selected.transaction.createdAt)}</dd>
                 {selected.transaction.confirmedBy && (
                   <>
-                    <dt className="text-ink-muted">Xác nhận thu</dt>
+                    <dt className="text-ink-muted">Thời gian thanh toán</dt>
                     <dd>{selected.transaction.confirmedBy} • {formatViTime(selected.transaction.confirmedAt)}</dd>
                   </>
                 )}
@@ -561,7 +561,7 @@ export const MasterUsagePanel: React.FC<{
             <thead className="border-b border-line text-[11px] uppercase text-ink-muted">
               <tr>
                 <th className="py-1.5 pr-2">#</th>
-                <th className="py-1.5 pr-2">Thời gian</th>
+                <th className="py-1.5 pr-2">Thời gian thanh toán</th>
                 <th className="py-1.5 pr-2">Tác nghiệp</th>
                 <th className="py-1.5 pr-2">Mã hồ sơ</th>
                 <th className="py-1.5 pr-2">Số cont</th>

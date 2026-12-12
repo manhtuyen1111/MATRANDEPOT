@@ -119,7 +119,7 @@ export const HistoryTable: React.FC<{ history: DossierHistory; onOpenReceipt?: (
         <table className="dossier-history w-full whitespace-nowrap text-left text-xs" data-testid="dossier-history">
           <thead className="bg-canvas text-[10px] font-bold uppercase text-ink-muted">
             <tr>
-              <th className="px-2.5 py-2">Thời gian</th>
+              <th className="px-2.5 py-2">Thời gian tác nghiệp</th>
               <th className="px-2.5 py-2">Bộ phận</th>
               <th className="px-2.5 py-2">Tác nghiệp</th>
               <th className="px-2.5 py-2">Nội dung</th>
@@ -321,7 +321,7 @@ export const MasterDossierModal: React.FC<Props> = ({ masterDossierCode, state, 
             <Field label="Vị trí hiện tại" value={container?.currentBlock ? <LocationText loc={container} /> : '-'} mono />
             <Field label={importHit ? "Tàu" : "Khách hàng"} value={importHit ? importHit.list.vesselName : gateIn?.customerRep || container?.customerRep} />
             <Field label="Vệ sinh" value={cleaningItems.join(' + ')} />
-            <Field label="Gate in" value={formatViTime(container?.gateInAt || gateIn?.gateInOkAt)} mono />
+            <Field label={importHit ? 'Thời gian nhập tàu' : 'Thời gian hạ vỏ'} value={formatViTime(container?.gateInAt || gateIn?.gateInOkAt)} mono />
           </dl>
           {!printMode && editing && (
             <div className="mt-3 space-y-3 rounded-lg border border-line-strong bg-white p-3" data-testid="dossier-edit-panel">
