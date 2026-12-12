@@ -5,7 +5,7 @@ import { stockContainerFor } from '../../services/stockReinspection';
 import { pendingVesselImportFor } from '../../services/vessel';
 import { ChoiceButtons } from '../vessel/VesselShared';
 import { CleaningPicker, InspectionFields } from '../../components/InspectionFields';
-import { LocationText, linkCls, QUEUE_PAGE_SIZE, ContSearch, cardListCls, cardRowCls, cardLine1Cls, cardLine2Cls } from '../../components/shared';
+import { LocationText, linkCls, QUEUE_PAGE_SIZE, ContSearch, cardListCls, cardRowCls, cardLine1Cls, cardLine2Cls, mScreenCls, mScrollCls } from '../../components/shared';
 import { InspectionPhotoSet } from '../../components/InspectionPhotoSet';
 import { EeirMoveLine } from '../../components/EeirMoveLine';
 import { eeirCurrentMove } from '../../services/carriers/maersk/eeir';
@@ -442,7 +442,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
     )}
   </>);
   return (
-    <div className="relative mx-auto w-full max-w-lg space-y-4 pb-24">
+    <div className={`relative mx-auto w-full max-w-lg space-y-4 pb-24 ${mScreenCls}`}>
       {/* TIÊU ĐỀ MÀN HẠ VỎ (TỐI ƯU MOBILE NGOÀI HIỆN TRƯỜNG) */}
       {/* Đồng bộ tiêu đề với các màn mobile khác (Vệ sinh, Xe nâng, Sửa chữa) */}
       <div className="hidden items-center justify-between rounded-lg border border-line bg-white px-4 py-2.5 lg:flex">
@@ -467,7 +467,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
       </div>}
 
       {tab === 'TREN_KE' && (() => { const rackDetail = rackId ? rackQueue.find((x) => x.id === rackId) : undefined; return (
-        <div className="space-y-2" data-testid="rack-inspection-list">
+        <div className={`space-y-2 ${mScreenCls}`} data-testid="rack-inspection-list">
           {/* 2026-12-05: hiển thị như danh sách Đã giám định — ô IN có đồng hồ (đang chờ), số cont + hãng | W-SURVEY; mã hồ sơ | giờ hạ */}
           {!rackDetail && <ContSearch value={rackQ} onChange={(v) => { setRackQ(v); setRackPage(1); }} ariaLabel="Tìm cont giám định sau" right={<span className="inline-flex items-center gap-0.5 rounded-full bg-amber-50 px-1.5 py-px text-[11px] font-semibold text-ink"><Clock className="h-3 w-3" />{rackRows.length} chờ</span>} />}
           {!rackDetail && rackRows.length === 0 && <div className="rounded-xl border border-line bg-white p-8 text-center text-xs text-ink-muted">Không có cont nào chờ giám định sau (trên kệ).</div>}
@@ -516,7 +516,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                       TIẾP TỤC GIÁM ĐỊNH
                     </button>
                   </div>
-                ))(rackDetail) : rackPageRows.length > 0 && <ul className={cardListCls} data-testid="rack-card-list">
+                ))(rackDetail) : rackPageRows.length > 0 && <ul className={`${cardListCls} ${mScrollCls}`} data-testid="rack-card-list">
           {rackPageRows.map((c) => {
             return (
               <li key={c.id}>

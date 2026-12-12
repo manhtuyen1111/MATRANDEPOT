@@ -13,7 +13,7 @@ import { DepotState } from '../../services/depotStore';
 import { openVesselLists, sortVesselItems, VesselFieldStep, vesselStepInfo, vesselStepSummary } from '../../services/vessel';
 import { formatDateTime } from '../../services/datetime';
 import { stuffingDescriptions, stuffingOptions } from '../../services/stuffing';
-import { ConditionBadge, linkCls, EMPTY_SLOT, Feedback, inputCls, isSlotComplete, Pager, primaryBtn, SlotPicker, SlotValue, QUEUE_PAGE_SIZE , BlockIcon, blockLabel, ContSearch, cardLine1Cls, cardLine2Cls } from '../../components/shared';
+import { ConditionBadge, linkCls, EMPTY_SLOT, Feedback, inputCls, isSlotComplete, Pager, primaryBtn, SlotPicker, SlotValue, QUEUE_PAGE_SIZE , BlockIcon, blockLabel, ContSearch, cardLine1Cls, cardLine2Cls, mScreenCls, mScrollCls } from '../../components/shared';
 import { ChoiceButtons } from './VesselShared';
 import { EMPTY_INSPECTION, InspectionFields, InspectionValue, inspectionRemarks, isInspectionComplete } from '../../components/InspectionFields';
 import { containerSerial as containerSerialOf, matchContainerNo } from '../../services/containerSearch';
@@ -168,7 +168,7 @@ export const VesselFieldMobile: React.FC<{
   const pct = sum && sum.total ? Math.round((sum.done / sum.total) * 100) : 0;
 
   return (
-    <div className="mx-auto w-full max-w-lg space-y-3 pb-16">
+    <div className={`mx-auto w-full max-w-lg space-y-3 pb-16 ${mScreenCls}`}>
       <div className="hidden items-center justify-between rounded-lg border border-line bg-white px-4 py-2.5 lg:flex">
         <div>
           <span className="block text-[11px] font-semibold uppercase text-ink-muted">{t.dept}</span>
@@ -286,7 +286,7 @@ export const VesselFieldMobile: React.FC<{
           )}
 
           {/* DANH SÁCH: Chờ làm / Đã xong / Tất cả — xếp size 20 → 40, số cont A→Z */}
-          <div className="overflow-hidden rounded-lg border border-line bg-white">
+          <div className={`overflow-hidden rounded-lg border border-line bg-white ${mScreenCls}`}>
             <div className="grid grid-cols-3 border-b border-line text-xs font-bold" role="tablist">
               {([
                 ['TODO', `Chờ làm (${sum.todo + sum.wait})`],
@@ -304,7 +304,7 @@ export const VesselFieldMobile: React.FC<{
                 {q ? `Không có cont khớp "${q}" trong mục này.` : tab === 'TODO' ? `Đã ${t.doneWord} hết danh sách — chờ Văn phòng duyệt.` : 'Chưa có cont nào.'}
               </p>
             ) : (
-              <ul className="divide-y divide-line">
+              <ul className={`divide-y divide-line ${mScrollCls}`}>
                 {shownRows.slice((Math.min(page, Math.max(1, Math.ceil(shownRows.length / pageSize))) - 1) * pageSize, Math.min(page, Math.max(1, Math.ceil(shownRows.length / pageSize))) * pageSize).map(({ item: i, info }) => {
                   const mine = info.status === 'DONE' && info.by === state.currentUser.fullName;
                   return (

@@ -4,7 +4,7 @@ import type { DepotState } from '../../services/depotStore';
 import { pendingReleasePhotos, releaseContainerOf } from '../../services/releasePhoto';
 import { matchContainerNo, normalizeContainerQuery } from '../../services/containerSearch';
 import { formatDateTime } from '../../services/datetime';
-import { LocationText, Pager, ConditionBadge, QUEUE_PAGE_SIZE, ContSearch, cardRowCls, cardLine1Cls, cardLine2Cls } from '../../components/shared';
+import { LocationText, Pager, ConditionBadge, QUEUE_PAGE_SIZE, ContSearch, cardRowCls, cardLine1Cls, cardLine2Cls, mScreenCls, mScrollCls } from '../../components/shared';
 
 // ============================================================================
 // GIÁM ĐỊNH — CẤP VỎ (người dùng 2026-12-05: giao diện như màn Đảo chuyển của Xe nâng)
@@ -29,17 +29,17 @@ export const ReleasePhotoQueue: React.FC<{ state: DepotState; onPick: (container
   };
 
   return (
-    <div className="space-y-2.5" data-testid="release-photo-queue">
+    <div className={`space-y-2.5 ${mScreenCls}`} data-testid="release-photo-queue">
       <div className="rounded-xl border border-line bg-white p-3">
         <ContSearch value={q} onChange={type} ariaLabel="Tìm cont chờ chụp ảnh cấp vỏ" autoFocus />
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-line bg-white">
+      <div className={`overflow-hidden rounded-xl border border-line bg-white ${mScreenCls}`}>
         <div className="flex items-center gap-1.5 border-b border-line px-3 py-2.5 text-xs font-bold uppercase text-ink">
           <Camera className="h-4 w-4 text-ink-muted" />Danh sách chờ chụp ảnh cấp vỏ
           <span className={`ml-auto rounded-full px-2 py-px text-[11px] text-white ${queue.length ? 'bg-amber-500' : 'bg-navy-900'}`}>{rows.length}</span>
         </div>
-        <ul className="divide-y divide-line">
+        <ul className={`divide-y divide-line ${mScrollCls}`}>
           {pageRows.map((o) => {
             const c = releaseContainerOf(state, o);
             return (

@@ -6,7 +6,7 @@ import { driverOpenItems, driverRegisteredItems } from '../../services/driver';
 import { vesselStepInfo } from '../../services/vessel';
 import { matchContainerNo, normalizeContainerQuery } from '../../services/containerSearch';
 import { formatDateTime } from '../../services/datetime';
-import { Feedback, ContSearch, cardListCls, cardRowCls, cardLine1Cls, cardLine2Cls } from '../../components/shared';
+import { Feedback, ContSearch, cardListCls, cardRowCls, cardLine1Cls, cardLine2Cls, mScreenCls, mScrollCls } from '../../components/shared';
 
 // ============================================================================
 // DEC-236: LÁI XE — NHẬP TÀU. Chọn xe (đầu kéo / rơ moóc) → chạm cont trong danh sách tàu để đăng ký nhận.
@@ -44,7 +44,7 @@ export const DriverVesselMobile: React.FC<{ state: DepotState; onUpdateState: (s
   }
 
   return (
-    <div className="mx-auto w-full max-w-lg space-y-2.5 pb-6" data-testid="driver-vessel">
+    <div className={`mx-auto w-full max-w-lg space-y-2.5 pb-6 ${mScreenCls}`} data-testid="driver-vessel">
       <Feedback error={error} success={success} onClose={() => (setError(null), setSuccess(null))} />
       {/* Xe đang dùng */}
       <div className="flex items-center gap-2 rounded-xl border border-line bg-white px-3 py-2.5">
@@ -69,7 +69,7 @@ export const DriverVesselMobile: React.FC<{ state: DepotState; onUpdateState: (s
       {tab === 'OPEN' && (
         <>
           <ContSearch value={q} onChange={setQ} ariaLabel="Tìm cont nhập tàu" />
-          <ul className={cardListCls} data-testid="driver-open-list">
+          <ul className={`${cardListCls} ${mScrollCls}`} data-testid="driver-open-list">
             {open.map(({ list, item }) => (
               <li key={item.id}>
                 <button type="button" data-testid="driver-open-row"
@@ -94,7 +94,7 @@ export const DriverVesselMobile: React.FC<{ state: DepotState; onUpdateState: (s
       )}
 
       {tab === 'MINE' && (
-        <ul className={cardListCls} data-testid="driver-mine-list">
+        <ul className={`${cardListCls} ${mScrollCls}`} data-testid="driver-mine-list">
           {mine.map(({ list, item }) => {
             const info = vesselStepInfo(state, 'NT_INSPECT', item);
             const pending = item.status === 'PENDING';

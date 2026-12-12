@@ -9,7 +9,7 @@ import { PhotoThumbs } from '../../components/EeirSurveyFields';
 import { ContainerNoInput, rememberPrefix } from '../../components/ContainerNoInput';
 import { ContainerScanner } from '../../components/ContainerScanner';
 import { EeirMoveLine } from '../../components/EeirMoveLine';
-import { ContainerNo, Feedback, labelCls, linkCls, primaryBtn } from '../../components/shared';
+import { ContainerNo, Feedback, labelCls, linkCls, primaryBtn, mScreenCls, mScrollCls } from '../../components/shared';
 import { QueueHeader, QueueListRow } from '../field-queues/FieldQueueWorkspaces';
 
 // GIÁM ĐỊNH → CẤP VỎ (DEC-198): cont MSK Xe nâng đã cấp lên xe → chụp 1–30 ảnh cấp vỏ → Văn phòng mới trả chứng từ.
@@ -64,7 +64,7 @@ export const InspectorCapVoMobile: React.FC<{
   };
 
   return (
-    <div className="mx-auto w-full max-w-lg space-y-3 pb-16">
+    <div className={`mx-auto w-full max-w-lg space-y-3 pb-16 ${mScreenCls}`}>
       <QueueHeader dept="Bộ phận Giám định" name="Cấp vỏ" count={queue.length} />
       <Feedback error={error} success={success} onClose={() => (setError(null), setSuccess(null))} />
 
@@ -129,9 +129,9 @@ export const InspectorCapVoMobile: React.FC<{
         </div>
       )}
 
-      <div className="overflow-hidden rounded-lg border border-line bg-white">
+      <div className={`overflow-hidden rounded-lg border border-line bg-white ${mScreenCls}`}>
         <p className="px-4 py-3 text-xs font-bold text-ink">Chờ chụp ảnh cấp vỏ ({search ? `${shown.length}/${queue.length}` : queue.length})</p>
-        <ul className="divide-y divide-line border-t border-line" data-testid="release-photo-queue">
+        <ul className={`divide-y divide-line border-t border-line ${mScrollCls}`} data-testid="release-photo-queue">
           {shown.length === 0 ? (
             <li className="p-6 text-center text-xs text-ink-muted">{queue.length ? `Không có cont bắt đầu bằng ${search}.` : 'Không có cont nào chờ chụp ảnh cấp vỏ.'}</li>
           ) : (

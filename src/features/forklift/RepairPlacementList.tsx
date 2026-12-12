@@ -8,7 +8,7 @@ import { bulkPlaceRepair } from '../../services/api';
 import { openRepairOrderOf, pendingRepairPlacement } from '../../services/repairPlacement';
 import { matchContainerNo, normalizeContainerQuery } from '../../services/containerSearch';
 import { storageDays } from '../../services/core';
-import { EMPTY_SLOT, Feedback, isSlotComplete, LocationText, Pager, primaryBtn, SlotPicker, SlotValue, QUEUE_PAGE_SIZE, ContSearch } from '../../components/shared';
+import { EMPTY_SLOT, Feedback, isSlotComplete, LocationText, Pager, primaryBtn, SlotPicker, SlotValue, QUEUE_PAGE_SIZE, ContSearch, mScreenCls, mScrollCls } from '../../components/shared';
 
 // XE NÂNG — MNR LIST / CHỜ HẠ SC (DEC-215): ô tìm 7 số → danh sách thẻ (chia trang) → chọn cont → vị trí khu sửa chữa → HẠ SỬA CHỮA
 export const RepairPlacementList: React.FC<{ state: DepotState; onUpdateState: (s: DepotState) => void; onOpenDossier?: (code: string) => void }> = ({ state, onUpdateState }) => {
@@ -51,7 +51,7 @@ export const RepairPlacementList: React.FC<{ state: DepotState; onUpdateState: (
   };
 
   return (
-    <div className="mx-auto w-full max-w-lg space-y-2.5 pb-24" data-testid="repair-placement">
+    <div className={`mx-auto w-full max-w-lg space-y-2.5 pb-24 ${mScreenCls}`} data-testid="repair-placement">
       <Feedback error={error} success={success} onClose={() => { setError(null); setSuccess(null); }} />
       {placing && selected.length ? (
         <div className="space-y-3 rounded-xl border border-navy-900 bg-white p-3 text-xs">
@@ -84,13 +84,13 @@ export const RepairPlacementList: React.FC<{ state: DepotState; onUpdateState: (
       )}
 
       {!placing && (
-        <div className="overflow-hidden rounded-xl border border-line bg-white">
+        <div className={`overflow-hidden rounded-xl border border-line bg-white ${mScreenCls}`}>
           <PickHeader
             title={<><Wrench className="h-4 w-4 text-ink-muted" />MNR LIST<span className={`rounded-full px-2 py-px text-[11px] text-white ${queue.length ? 'bg-amber-500' : 'bg-navy-900'}`}>{rows.length}</span></>}
             total={rows.length} selected={rows.filter((c) => selIds.includes(c.id)).length}
             onAll={() => setSelIds(rows.map((c) => c.id))} onNone={() => setSelIds([])}
           />
-          <ul className="divide-y divide-line">
+          <ul className={`divide-y divide-line ${mScrollCls}`}>
             {pageRows.map((c) => {
               const wo = openRepairOrderOf(state, c);
               return (

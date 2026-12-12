@@ -27,7 +27,7 @@ import {
   blockLabel,
   yardStatusTone,
   QUEUE_PAGE_SIZE,
-  useQueuePage, ContSearch, cardRowCls, cardLine1Cls, cardLine2Cls } from '../../components/shared';
+  useQueuePage, ContSearch, cardRowCls, cardLine1Cls, cardLine2Cls, mScreenCls, mScrollCls } from '../../components/shared';
 import { matchContainerNo } from '../../services/containerSearch';
 import { formatDateTime } from '../../services/datetime';
 import { LOCATION_ACTION_LABELS } from '../../services/reports';
@@ -93,7 +93,7 @@ export const YardShiftWorkspace: React.FC<{
   };
 
   return (
-    <div className="mx-auto w-full max-w-lg space-y-3 pb-16">
+    <div className={`mx-auto w-full max-w-lg space-y-3 pb-16 ${mScreenCls}`}>
       <div className="hidden items-center justify-between rounded-lg border border-line bg-white px-4 py-2.5 lg:flex">
         <div>
           <span className="block text-[11px] font-semibold uppercase text-ink-muted">Bộ phận Xe nâng</span>
@@ -160,7 +160,7 @@ export const YardShiftWorkspace: React.FC<{
         </div>
       )}
 
-      {searching && !selected && <ul className="space-y-1.5">
+      {searching && !selected && <ul className={`space-y-1.5 ${mScrollCls}`}>
         {inYard.length === 0 ? (
           <li className="rounded-lg border border-dashed border-line-strong bg-white p-6 text-center text-xs text-ink-muted">Không có container phù hợp.</li>
         ) : (
@@ -221,12 +221,12 @@ export const YardShiftWorkspace: React.FC<{
 
       {/* LỊCH SỬ ĐẢO CHUYỂN — thẻ 2 dòng như Giám định / Hạ vỏ, chia trang (Pager chung toàn app) */}
       {!searching && !selected && (
-        <div className="overflow-hidden rounded-xl border border-line bg-white" data-testid="shift-history">
+        <div className={`overflow-hidden rounded-xl border border-line bg-white ${mScreenCls}`} data-testid="shift-history">
           <div className="flex items-center gap-1.5 border-b border-line px-3 py-2.5 text-xs font-bold uppercase text-ink">
             <History className="h-4 w-4 text-ink-muted" />Lịch sử đảo chuyển
             <span className="ml-auto rounded-full bg-navy-900 px-2 py-px text-[11px] text-white">{history.length}</span>
           </div>
-          <ul className="divide-y divide-line">
+          <ul className={`divide-y divide-line ${mScrollCls}`}>
             {histRows.map((h) => {
               const c = state.containers.find((x) => x.masterDossierCode === h.masterDossierCode && x.status !== 'GATED_OUT');
               return (

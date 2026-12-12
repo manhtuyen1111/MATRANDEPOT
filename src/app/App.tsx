@@ -578,7 +578,8 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
         </div>
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      {/* 2026-12-12 (người dùng): điện thoại — khung cao đúng 1 màn; header / tìm kiếm / phân trang đứng yên, chỉ DANH SÁCH cuộn (mScrollCls) */}
+      <div className="flex min-w-0 flex-1 flex-col max-lg:h-dvh max-lg:overflow-hidden">
         {/* Header 1 dòng: tên màn + Góp ý + icon QUẢN TRỊ HỆ THỐNG (gộp thông tin nhân viên, Tải lại, Đổi mật khẩu, Đăng xuất) */}
         <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-line bg-white px-3 py-2 sm:px-4">
           <div className="flex min-w-0 items-center gap-2">
@@ -635,11 +636,11 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
         </header>
 
         {/* pb-14: chừa thanh trạng thái đáy trên điện thoại */}
-        <main className={`flex-1 p-3 sm:p-4 lg:pb-4 ${mobileItems.length ? 'pb-20 sm:pb-20' : 'pb-20 sm:pb-20'}`}>
+        <main className="flex-1 p-3 pb-7 sm:p-4 sm:pb-7 lg:pb-4 max-lg:flex max-lg:min-h-0 max-lg:flex-col max-lg:overflow-hidden">
           {/* Điện thoại: bộ phận nhiều màn → dải tab con dính dưới header */}
           {/* Điện thoại — Giám định / Văn phòng: màn chính ô vuông mỗi tác nghiệp (như Nâng hạ); mở 1 tác nghiệp → thanh "‹ bộ phận" */}
           {mobileHomeGroup && homeGroup === mobileHomeGroup.key && (
-            <div>
+            <div className="max-lg:min-h-0 max-lg:flex-1 max-lg:overflow-y-auto">
               <DeptHome title={mobileHomeGroup.label} icon={mobileHomeGroup.icon}
                 top={mobileHomeGroup.key === 'GD' ? <InspectorQuickPanel state={state} onOpenVessel={(m, no) => { setHomeGroup(null); if (m === 'NHAP_TAU') { setGdIntent({ kind: 'NEW', no, nonce: Date.now() }); selectMenu('GD_HA_VO'); return; } setVesselFocus(no); selectMenu('GD_XUAT_TAU'); }}
                   onIntent={(i) => { setGdIntent(i); selectMenu(i.kind === 'OUT' ? 'GD_CAP_VO' : 'GD_HA_VO'); setHomeGroup(null); }} /> : undefined}
@@ -656,9 +657,9 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
             <DeptBackBar dept={mobileHomeGroup.label} label={activeItem?.label || ''} onBack={() => setHomeGroup(mobileHomeGroup.key)} />
           )}
           {!mobileHomeGroup && mobileItems.some((m) => m.top === activeGroup?.key) && <MobileSubTabs items={subTabs} active={activeMenu} onSelect={(id) => selectMenu(id as WorkspaceMenuId)} />}
-          <div className={mobileHomeGroup && homeGroup === mobileHomeGroup.key ? 'hidden' : undefined}>
+          <div className={mobileHomeGroup && homeGroup === mobileHomeGroup.key ? 'hidden' : 'max-lg:flex max-lg:min-h-0 max-lg:flex-1 max-lg:flex-col'}>
           <Suspense fallback={<ScreenLoading />}>
-          <div key={activeMenu} className="screen-enter">
+          <div key={activeMenu} className="screen-enter max-lg:flex max-lg:min-h-0 max-lg:flex-1 max-lg:flex-col max-lg:overflow-y-auto">
           {activeMenu === 'DIEU_HANH' && <OperationsBoard state={state} onOpenMenu={(id) => { if (HOME_GROUPS.some((k) => MENU.find((g) => g.key === k)?.items.some((i) => i.id === id))) setHomeGroup(null); selectMenu(id); }} onOpenDossier={setActiveDossierCode} />}
           {activeMenu === 'TON_VO' && (
             <YardFeature state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} onOpenK80Ticket={setActiveK80Ticket} onOpenReceipt={openReceipt} />

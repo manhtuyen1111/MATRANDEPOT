@@ -5,7 +5,7 @@ import type { GateInOrder, GateOutOrder } from '../../types/depot';
 import { conditionLabel } from '../../types/depot';
 import { formatDateTime, parseDateTime, QUICK_RANGE_OPTIONS, quickRange, type QuickRangeKey } from '../../services/datetime';
 import { pendingReleasePhotos, releaseContainerOf } from '../../services/releasePhoto';
-import { ExportExcelButton, Pager, ConditionBadge, QUEUE_PAGE_SIZE, ContSearch, cardListCls, cardLine1Cls, cardLine2Cls } from '../../components/shared';
+import { ExportExcelButton, Pager, ConditionBadge, QUEUE_PAGE_SIZE, ContSearch, cardListCls, cardLine1Cls, cardLine2Cls, mScreenCls, mScrollCls } from '../../components/shared';
 import { createPortal } from 'react-dom';
 
 // ============================================================================
@@ -110,7 +110,7 @@ export const InspectionHistoryList: React.FC<{
   const pageRows = rows.slice((cur - 1) * pageSize, cur * pageSize);
 
   return (
-    <div className="space-y-2" data-testid="inspection-history">
+    <div className={`space-y-2 ${mScreenCls}`} data-testid="inspection-history">
       {/* 1 dòng: MoveType · Thời gian (bộ đếm ở góc) */}
       {!only && <div className="flex items-center gap-2">
         {!only && <Select wrap="w-28 shrink-0" value={move} onChange={(e) => setMove(e.target.value as Move)} aria-label="Lọc MoveType" className={move !== 'ALL' ? 'border-navy-900 text-navy-900' : ''}>
@@ -138,7 +138,7 @@ export const InspectionHistoryList: React.FC<{
       </div>
       {only === 'IN' && <ExportToBackBar rows={rows} state={state} waiting={waiting} />}
 
-      <ul className={cardListCls}>
+      <ul className={`${cardListCls} ${mScrollCls}`}>
         {pageRows.map((r) => (
           // 2026-12-05: thẻ 2 dòng — số cont + hãng | trạng thái ; mã hồ sơ | thời gian đầy đủ (dd/MM/yyyy HH:mm:ss — DEC-054).
           //   Không hiện người làm / nút hồ sơ: bấm thẻ để xem chi tiết.

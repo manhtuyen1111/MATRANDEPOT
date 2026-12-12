@@ -1153,3 +1153,9 @@ export const cardRowCls = 'flex w-full items-center gap-3 px-3 py-3 text-left ac
 export const cardLine1Cls = 'flex items-center gap-2 whitespace-nowrap text-ink';
 export const cardLine2Cls = 'flex items-center gap-3 whitespace-nowrap text-xs text-ink-muted';
 export const cardLeadCls = 'relative flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-[11px] font-extrabold';
+
+// Điện thoại (người dùng 2026-12-12): CHỈ DANH SÁCH CUỘN — phần trên (tiêu đề / tab / tìm / lọc) và dưới (phân trang) đứng yên.
+//   mScreenCls: gốc màn (và khung thẻ bọc danh sách) chiếm phần còn lại của màn hình; mScrollCls: phần tử danh sách có thanh cuộn.
+//   Máy tính (lg) giữ cuộn cả trang như cũ.
+export const mScreenCls = 'max-lg:flex max-lg:min-h-0 max-lg:flex-1 max-lg:flex-col';
+export const mScrollCls = 'max-lg:min-h-0 max-lg:flex-1 max-lg:overflow-y-auto max-lg:overscroll-contain';

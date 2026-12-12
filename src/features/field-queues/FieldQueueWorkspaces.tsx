@@ -29,7 +29,7 @@ import { ContSearch, linkCls,
   SlotValue,
   LocationText,
 ConditionBadge,
-  useQueuePage, cardRowCls, cardLine1Cls, cardLine2Cls } from '../../components/shared';
+  useQueuePage, cardRowCls, cardLine1Cls, cardLine2Cls, mScreenCls, mScrollCls } from '../../components/shared';
 import { matchContainerNo } from '../../services/containerSearch';
 
 export type FieldQueueMode = 'VS_CHO_VE_SINH' | 'XN_CHO_HA_VO' | 'XN_CHO_CAP_VO' | 'BG_CHO_BAO_GIA' | 'SC_CHO_SUA_CHUA';
@@ -235,7 +235,7 @@ ${conts.map((c) => c.containerNo).join(', ')}`)) return;
   const scannedRepair = scanned && isRepair ? repairWoOf(scanned) : undefined;
 
   return (
-    <div className={`mx-auto w-full max-w-lg space-y-2.5 ${pickIds.length ? 'pb-24' : 'pb-4'}`}>
+    <div className={`mx-auto w-full max-w-lg space-y-2.5 ${mScreenCls} ${pickIds.length ? 'pb-24' : 'pb-4'}`}>
       <QueueHeader dept={title.dept} name={title.name} count={queue.length} />
       <Feedback error={error} success={success} onClose={() => (setError(null), setSuccess(null))} />
 
@@ -459,10 +459,10 @@ ${conts.map((c) => c.containerNo).join(', ')}`)) return;
       )}
 
       {!scanned && mode === 'VS_CHO_VE_SINH' && (
-        <div className="overflow-hidden rounded-xl border border-line bg-white" data-testid="cleaning-pick-list">
+        <div className={`overflow-hidden rounded-xl border border-line bg-white ${mScreenCls}`} data-testid="cleaning-pick-list">
           <PickHeader title={<>Danh sách vệ sinh<span className={`rounded-full px-2 py-px text-[11px] text-white ${queue.length ? 'bg-amber-500' : 'bg-navy-900'}`}>{queue.length}</span></>}
             total={queue.length} selected={pickIds.length} onAll={() => setPickIds(queue.map((c) => c.id))} onNone={() => setPickIds([])} />
-          <ul className="divide-y divide-line">
+          <ul className={`divide-y divide-line ${mScrollCls}`}>
             {queuePage.rows.map((c) => {
               const op = containerOperation(state, c);
               return (
@@ -502,13 +502,13 @@ ${conts.map((c) => c.containerNo).join(', ')}`)) return;
       )}
       {mode === 'VS_CHO_VE_SINH' && !scanned && <PickBar count={pickIds.length} total={queue.length} onClear={() => setPickIds([])} label={<><CheckCircle2 className="h-5 w-5" /> Hoàn tất vệ sinh</>} onAction={completePicked} />}
 
-      {!scanned && mode !== 'VS_CHO_VE_SINH' && <div className="overflow-hidden rounded-xl border border-line bg-white">
+      {!scanned && mode !== 'VS_CHO_VE_SINH' && <div className={`overflow-hidden rounded-xl border border-line bg-white ${mScreenCls}`}>
         <button type="button" onClick={() => setShowList((v) => !v)} className="flex w-full items-center justify-between px-4 py-3 text-left text-xs font-bold text-ink hover:bg-canvas">
           <span>Danh sách chờ ({queue.length})</span>
           {showList ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
         </button>
         {showList && (
-          <ul className="divide-y divide-line border-t border-line">
+          <ul className={`divide-y divide-line border-t border-line ${mScrollCls}`}>
             {queue.length === 0 ? (
               <li className="p-6 text-center text-xs text-ink-muted">Không có container nào trong danh sách chờ.</li>
             ) : (

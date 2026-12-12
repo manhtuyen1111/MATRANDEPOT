@@ -8,7 +8,7 @@ import { matchContainerNo, normalizeContainerQuery } from '../../services/contai
 import { formatDateTime, parseDateTime, QUICK_RANGE_OPTIONS, quickRange, type QuickRangeKey } from '../../services/datetime';
 import { PhotoCamera } from '../../components/PhotoCamera';
 import { PhotoThumbs } from '../../components/EeirSurveyFields';
-import { CompactSelect, fabCls, Feedback, LocationText, Pager, QUEUE_PAGE_SIZE, ContSearch, cardListCls, cardRowCls, cardLine1Cls, cardLine2Cls } from '../../components/shared';
+import { CompactSelect, fabCls, Feedback, LocationText, Pager, QUEUE_PAGE_SIZE, ContSearch, cardListCls, cardRowCls, cardLine1Cls, cardLine2Cls, mScreenCls, mScrollCls } from '../../components/shared';
 import { getFieldQueue } from './FieldQueueWorkspaces';
 import { OpTile } from '../../components/DeptHome';
 
@@ -226,7 +226,7 @@ export const RepairMobile: React.FC<{ state: DepotState; onUpdateState: (s: Depo
   }
 
   return (
-    <div className="mx-auto w-full max-w-lg space-y-2.5 pb-24 [--sticky-top:94px] lg:[--sticky-top:45px]" data-testid="repair-mobile">
+    <div className={`mx-auto w-full max-w-lg space-y-2.5 pb-24 [--sticky-top:94px] lg:[--sticky-top:45px] ${mScreenCls}`} data-testid="repair-mobile">
       <Feedback error={error} success={success} onClose={() => { setError(null); setSuccess(null); }} />
       <div className="sticky top-[45px] z-20 -mx-3 -mt-3 flex items-center gap-2 border-b border-line bg-white px-2 py-1.5 text-ink sm:-mx-4 sm:-mt-4 lg:mx-0 lg:mt-0 lg:rounded-xl lg:border">
         <button type="button" onClick={() => { setView('HOME'); setQ(''); setPage(1); }} aria-label="Về màn M&R" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg hover:bg-canvas"><ArrowLeft className="h-[18px] w-[18px]" /></button>
@@ -240,7 +240,7 @@ export const RepairMobile: React.FC<{ state: DepotState; onUpdateState: (s: Depo
         {view === 'REPORT' && <CompactSelect value={range} onChange={(v) => { setRange(v); setPage(1); }} ariaLabel="Thời gian"
           options={[...QUICK_RANGE_OPTIONS.filter((o) => o.key !== 'CUSTOM').map((o) => ({ value: o.key, label: o.label })), { value: 'ALL', label: 'Tất cả' }]} />}
       </div>
-      <ul className={cardListCls}>
+      <ul className={`${cardListCls} ${mScrollCls}`}>
         {pageRows.map((r) => (
           <li key={r.key}>
             <button type="button" onClick={() => (r.done ? onOpenDossier?.(r.dossier) : openForm(r.container))} className={cardRowCls}>
