@@ -15,6 +15,8 @@ import { OperationBadge } from '../vessel/VesselShared';
 import { containerOperation } from '../../services/vessel';
 import { QuotationWorkspace } from '../quotation/QuotationWorkspace';
 import { InfoGrid, PickBar, PickHeader, PickRow } from './PickQueue';
+import { CleaningHome } from './CleaningHome';
+import { ArrowLeft } from 'lucide-react';
 import { formatDateTime } from '../../services/datetime';
 import { storageDays } from '../../services/core';
 import { ContSearch, linkCls,
@@ -40,6 +42,7 @@ interface Props {
   onUpdateState: (next: DepotState) => void;
   initialScannedQr?: string;
   onOpenDossier?: (code: string) => void;
+  startInList?: boolean; // Vệ sinh: mở thẳng danh sách chờ (bỏ qua màn ngoài)
 }
 
 const sortFifo = (arr: ContainerRecord[]) => [...arr].sort((a, b) => a.gateInAt.localeCompare(b.gateInAt));
@@ -78,13 +81,14 @@ const TITLES: Record<FieldQueueMode, { dept: string; name: string }> = {
   SC_CHO_SUA_CHUA: { dept: 'Bộ phận Sửa chữa', name: 'Chờ sửa chữa' },
 };
 
-export const FieldQueueWorkspaces: React.FC<Props> = ({ mode, state, onUpdateState, initialScannedQr = '', onOpenDossier }) => {
+export const FieldQueueWorkspaces: React.FC<Props> = ({ mode, state, onUpdateState, initialScannedQr = '', onOpenDossier, startInList }) => {
   const [scannedQr, setScannedQr] = useState(initialScannedQr);
   const [scanned, setScanned] = useState<ContainerRecord | null>(null);
   const [slot, setSlot] = useState<SlotValue>(EMPTY_SLOT);
   const [showList, setShowList] = useState(true); // mobile 2026-12-05: danh sách chờ mở sẵn — thấy ngay việc cần làm
   // 2026-12-12 (người dùng): Vệ sinh chọn nhiều cont như Xe nâng / MNR LIST → HOÀN TẤT VỆ SINH cả nhóm
   const [pickIds, setPickIds] = useState<string[]>([]);
+  const [vsView, setVsView] = useState<'HOME' | 'LIST'>(startInList ? 'LIST' : 'HOME'); // 2026-12-12: Vệ sinh có màn ngoài (VỆ SINH | BÁO CÁO)
   const [openId, setOpenId] = useState('');
   const [teamId, setTeamId] = useState('');
   const [memberIds, setMemberIds] = useState<string[]>([]);
@@ -224,6 +228,10 @@ ${conts.map((c) => c.containerNo).join(', ')}`)) return;
     return <QuotationWorkspace state={state} queue={queue} onUpdateState={onUpdateState} onOpenDossier={onOpenDossier} />;
   }
 
+  if (mode === 'VS_CHO_VE_SINH' && !scanned && vsView === 'HOME') {
+    return <CleaningHome state={state} queue={queue} onUpdateState={onUpdateState} onOpenList={() => setVsView('LIST')} />;
+  }
+
   const needsSlot = mode === 'XN_CHO_HA_VO';
   const isForklift = mode === 'XN_CHO_HA_VO' || mode === 'XN_CHO_CAP_VO';
   // DEC-186: lệnh đã ĐỔI CONTAINER mà cont cũ chưa hạ → chưa cấp được (kiểm tra ở service, đây chỉ hiển thị lý do)
@@ -236,6 +244,12 @@ ${conts.map((c) => c.containerNo).join(', ')}`)) return;
 
   return (
     <div className={`mx-auto w-full max-w-lg space-y-2.5 ${mScreenCls} ${pickIds.length ? 'pb-24' : 'pb-4'}`}>
+      {mode === 'VS_CHO_VE_SINH' && (
+        <div className="-mx-3 -mt-3 flex items-center gap-2 border-b border-line bg-white px-2 py-1.5 text-ink sm:-mx-4 sm:-mt-4 lg:mx-0 lg:mt-0 lg:rounded-xl lg:border">
+          <button type="button" onClick={() => { setVsView('HOME'); setScanned(null); setPickIds([]); }} aria-label="Về màn Vệ sinh" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg hover:bg-canvas"><ArrowLeft className="h-[18px] w-[18px]" /></button>
+          <span className="text-sm font-bold tracking-tight">Vệ sinh · Danh sách chờ</span>
+        </div>
+      )}
       <QueueHeader dept={title.dept} name={title.name} count={queue.length} />
       <Feedback error={error} success={success} onClose={() => (setError(null), setSuccess(null))} />
 

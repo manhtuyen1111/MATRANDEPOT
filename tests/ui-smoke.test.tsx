@@ -338,7 +338,7 @@ describe('DEC-070: menu Vệ sinh không còn Nhập tàu; cont nhập tàu có 
       conditionClass: 'AV', stuffingClass: 'E', cleaningItems: ['WW'], manufactureYear: 2018,
     });
     expect(getFieldQueue(done, 'VS_CHO_VE_SINH').some((c) => c.containerNo === 'TCLU5555555' && c.masterDossierCode.startsWith('NT-'))).toBe(true);
-    const html = renderToString(<FieldQueueWorkspaces mode="VS_CHO_VE_SINH" state={as(done, 'usr-cleaning')} onUpdateState={noop} />);
+    const html = renderToString(<FieldQueueWorkspaces startInList mode="VS_CHO_VE_SINH" state={as(done, 'usr-cleaning')} onUpdateState={noop} />);
     expect(html).toContain('Chờ vệ sinh');
     expect(renderToString(<App />)).not.toContain('VS_NHAP_TAU');
   });
@@ -1746,7 +1746,7 @@ describe('2026-12-12: danh sách chọn nhiều Vệ sinh / MNR LIST', async () 
     expect(renderToString(<PickBar count={3} total={9} onClear={noop} label="Hoàn tất" onAction={noop} />).replace(/<[^>]+>/g, '')).toContain('Đã chọn 3/9');
   });
   it('màn Vệ sinh dùng danh sách chọn nhiều', () => {
-    const html = renderToString(<FieldQueueWorkspaces mode="VS_CHO_VE_SINH" state={as(base, 'usr-cleaning')} onUpdateState={noop} />);
+    const html = renderToString(<FieldQueueWorkspaces startInList mode="VS_CHO_VE_SINH" state={as(base, 'usr-cleaning')} onUpdateState={noop} />);
     expect(html).toContain('cleaning-pick-list');
   });
 });
@@ -1793,5 +1793,15 @@ describe('2026-12-12: thẻ danh sách mobile 1 kiểu (cardRowCls / cardLine1Cl
       expect(src, f).toMatch(/cardLine2Cls/);
       expect(src, f).not.toContain('whitespace-nowrap text-[11px] text-ink-muted"');
     }
+  });
+});
+
+describe('2026-12-12: Vệ sinh màn ngoài (VỆ SINH | BÁO CÁO) + tìm nhanh', () => {
+  it('mở Vệ sinh → màn ngoài có ô tìm nhanh 7 số + 2 ô', () => {
+    const html = renderToString(<FieldQueueWorkspaces mode="VS_CHO_VE_SINH" state={as(base, 'usr-cleaning')} onUpdateState={noop} />);
+    expect(html).toContain('cleaning-home');
+    expect(html).toContain('cont-search');
+    expect(html).toContain('VỆ SINH');
+    expect(html).toContain('BÁO CÁO');
   });
 });

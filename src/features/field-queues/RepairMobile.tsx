@@ -8,7 +8,7 @@ import { matchContainerNo, normalizeContainerQuery } from '../../services/contai
 import { formatDateTime, parseDateTime, QUICK_RANGE_OPTIONS, quickRange, type QuickRangeKey } from '../../services/datetime';
 import { PhotoCamera } from '../../components/PhotoCamera';
 import { PhotoThumbs } from '../../components/EeirSurveyFields';
-import { CompactSelect, fabCls, Feedback, LocationText, Pager, QUEUE_PAGE_SIZE, ContSearch, cardListCls, cardRowCls, cardLine1Cls, cardLine2Cls, mScreenCls, mScrollCls } from '../../components/shared';
+import { CompactSelect, fabCls, Feedback, LocationText, Pager, QUEUE_PAGE_SIZE, ContSearch, cardLeadCls, cardListCls, cardRowCls, cardLine1Cls, cardLine2Cls, mScreenCls, mScrollCls } from '../../components/shared';
 import { getFieldQueue } from './FieldQueueWorkspaces';
 import { OpTile } from '../../components/DeptHome';
 
@@ -217,10 +217,35 @@ export const RepairMobile: React.FC<{ state: DepotState; onUpdateState: (s: Depo
           <span className="text-sm font-bold tracking-tight text-ink">M&R</span>
           <span className="ml-auto font-mono text-xs text-ink-muted">{queue.length} việc chờ</span>
         </div>
-        <div className="grid grid-cols-3 gap-x-2 gap-y-4 px-1 py-1">
-          <OpTile task={{ id: 'LIST', top: 'MNR LIST', bottom: 'CHỜ SC', icon: Wrench, tone: 'KHAC', badge: queue.length }} onOpen={() => { setView('LIST'); setPage(1); }} />
+        {/* Tìm nhanh 7 số seri → chạm cont để nghiệm thu (như Giám định / Xe nâng) */}
+        <ContSearch value={q} onChange={setQ} ariaLabel="Tìm nhanh cont chờ sửa chữa" />
+        {normalizeContainerQuery(q) && (
+          <ul className={cardListCls} data-testid="repair-quick-hits">
+            {queue.filter((c) => matchContainerNo(c.containerNo, normalizeContainerQuery(q))).slice(0, 8).map((c) => (
+              <li key={c.id}>
+                <button type="button" onClick={() => { setQ(''); openForm(c); }} className={cardRowCls}>
+                  <span className={`${cardLeadCls} bg-danger-bg text-danger-fg`}>SC</span>
+                  <span className="min-w-0 flex-1 space-y-1">
+                    <span className={cardLine1Cls}>
+                      <span className="font-mono text-sm font-bold">{c.containerNo}</span>
+                      <span className="rounded bg-canvas px-1.5 py-0.5 text-[11px] font-bold text-ink-muted">{c.size}{c.type}</span>
+                      <span className="ml-auto rounded bg-navy-900 px-2 py-0.5 text-[11px] font-bold text-white">NGHIỆM THU</span>
+                    </span>
+                    <span className={cardLine2Cls}>
+                      <span>{hoursOf(c) ?? '-'}H</span>
+                      <LocationText loc={c} className="ml-auto shrink-0 font-mono" />
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+            {!queue.some((c) => matchContainerNo(c.containerNo, normalizeContainerQuery(q))) && <li className="px-3 py-6 text-center text-xs text-ink-muted">Không có cont "{normalizeContainerQuery(q)}" chờ sửa chữa.</li>}
+          </ul>
+        )}
+        {!normalizeContainerQuery(q) && <div className="grid grid-cols-3 gap-x-2 gap-y-4 px-1 py-1">
+          <OpTile task={{ id: 'LIST', top: 'MNR LIST', bottom: 'CHỜ SC', icon: Wrench, tone: 'KHAC', badge: queue.length }} onOpen={() => { setView('LIST'); setPage(1); setQ(''); }} />
           <OpTile task={{ id: 'REPORT', top: 'BÁO CÁO', bottom: `${doneToday} HÔM NAY`, icon: ChartColumn, tone: 'KHAC' }} onOpen={() => { setView('REPORT'); setPage(1); }} />
-        </div>
+        </div>}
       </div>
     );
   }

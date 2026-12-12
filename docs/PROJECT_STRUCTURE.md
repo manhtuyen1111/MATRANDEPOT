@@ -127,7 +127,7 @@ src/
 ├── features/<bộ phận>/        Màn hình theo bộ phận — chỉ gọi services, hiển thị lỗi
 │   ├── inspector/             Giám định: Hạ vỏ (3 bước, trên kệ), Cấp vỏ (ảnh)
 │   ├── office/                Văn phòng: Hạ vỏ, Cấp vỏ, Trả chứng từ, Đổi container
-│   ├── field-queues/          Hàng chờ Vệ sinh, Xe nâng, Sửa chữa (mobile); PickQueue.tsx = danh sách chọn nhiều (Vệ sinh, MNR LIST)
+│   ├── field-queues/          Hàng chờ Vệ sinh, Xe nâng, Sửa chữa (mobile); PickQueue.tsx = danh sách chọn nhiều (Vệ sinh, MNR LIST); CleaningHome.tsx = màn ngoài Vệ sinh (VỆ SINH | BÁO CÁO)
 │   ├── forklift/              Xe nâng — Đảo chuyển
 │   ├── vessel/                Nhập / Xuất tàu (văn phòng + hiện trường)
 │   ├── driver/                Lái xe — đăng ký cont Nhập tàu (DEC-236)
