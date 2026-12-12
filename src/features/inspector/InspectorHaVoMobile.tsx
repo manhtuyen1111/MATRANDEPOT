@@ -478,38 +478,25 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
         ))}
       </div>}
 
-      {tab === 'TREN_KE' && (
+      {tab === 'TREN_KE' && (() => { const rackDetail = rackId ? rackQueue.find((x) => x.id === rackId) : undefined; return (
         <div className="space-y-2" data-testid="rack-inspection-list">
           {/* 2026-12-05: hiển thị như danh sách Đã giám định — ô IN có đồng hồ (đang chờ), số cont + hãng | W-SURVEY; mã hồ sơ | giờ hạ */}
-          <div className="relative">
+          {!rackDetail && <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" aria-hidden />
             <input value={rackQ} onChange={(e) => { setRackQ(e.target.value.toUpperCase()); setRackPage(1); }} placeholder="Tìm số container" aria-label="Tìm cont giám định sau"
               className="h-9 w-full rounded-lg border border-line-strong bg-white py-1 pl-9 pr-24 font-mono text-sm text-ink" />
             <span className="pointer-events-none absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1">
               <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-50 px-1.5 py-px text-[11px] font-semibold text-ink"><Clock className="h-3 w-3" />{rackRows.length} chờ</span>
             </span>
-          </div>
-          {rackRows.length === 0 && <div className="rounded-xl border border-line bg-white p-8 text-center text-xs text-ink-muted">Không có cont nào chờ giám định sau (trên kệ).</div>}
-          {rackPageRows.map((c) => {
-            const open = rackId === c.id;
-            return (
-              <div key={c.id} className={`overflow-hidden rounded-xl border bg-white ${open ? 'border-navy-900' : 'border-line'}`}>
-                <button type="button" onClick={() => { setRackId(open ? null : c.id); setErrorMsg(null); }}
-                  className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left active:bg-canvas" aria-label={`IN ${c.containerNo}`}>
-                  <MoveBox move="IN" done={false} />
-                  <span className="min-w-0 flex-1 space-y-0.5">
-                    <span className="flex items-center gap-2 whitespace-nowrap">
-                      <span className="font-mono text-sm font-bold tracking-wide text-ink">{c.containerNo}</span>
-                      {c.shippingLineCode && <span className="rounded bg-canvas px-1.5 py-px text-[10px] font-bold text-ink-muted">{c.shippingLineCode}</span>}
-                      <span className={`ml-auto rounded px-2 py-0.5 text-[11px] font-bold ${c.currentBlock ? "bg-success-bg text-success-fg" : "bg-amber-50 text-amber-800"}`}>CHỜ GIÁM ĐỊNH</span>
-                    </span>
-                    <span className="flex items-center gap-2 whitespace-nowrap text-[11px] text-ink-muted">
-                      <span className="min-w-0 truncate font-mono font-semibold">{c.currentBlock ? <LocationText loc={c} /> : <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" />Chưa có</span>}</span>
-                      <span className="ml-auto shrink-0 font-mono tabular-nums">{formatDateTime(c.gateInAt)}</span>
-                    </span>
-                  </span>
-                </button>                {open && (
-                  <div className="space-y-3 border-t border-line p-3">
+          </div>}
+          {!rackDetail && rackRows.length === 0 && <div className="rounded-xl border border-line bg-white p-8 text-center text-xs text-ink-muted">Không có cont nào chờ giám định sau (trên kệ).</div>}
+          {rackDetail ? ((c: ContainerRecord) => (
+                  <div className="space-y-3 rounded-xl border border-line bg-white p-3" data-testid="rack-detail-page">
+                    <div className="-mx-3 -mt-3 flex items-center gap-2 border-b border-line px-2 py-1.5">
+                      <button type="button" onClick={() => setRackId(null)} aria-label="Về danh sách giám định sau" className="inline-flex h-9 w-9 items-center justify-center rounded-lg hover:bg-canvas"><ArrowLeft className="h-[18px] w-[18px]" /></button>
+                      <span className="font-mono text-lg font-black tracking-wide text-ink">{c.containerNo}</span>
+                      <span className={`ml-auto rounded px-2 py-0.5 text-[11px] font-bold ${c.currentBlock ? 'bg-success-bg text-success-fg' : 'bg-amber-50 text-amber-800'}`}>CHỜ GIÁM ĐỊNH</span>
+                    </div>
                     {(() => {
                       // 2026-12-09: thông tin đã có của cont (ô có nhãn chỉ đọc — DEC-137)
                       const o = state.gateInOrders.find((g) => g.masterDossierCode === c.masterDossierCode);
@@ -548,13 +535,31 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                       TIẾP TỤC GIÁM ĐỊNH
                     </button>
                   </div>
-                )}
-              </div>
+                ))(rackDetail) : rackPageRows.length > 0 && <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white" data-testid="rack-card-list">
+          {rackPageRows.map((c) => {
+            return (
+              <li key={c.id}>
+                <button type="button" onClick={() => { setRackId(c.id); setErrorMsg(null); }}
+                  className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left active:bg-canvas" aria-label={`IN ${c.containerNo}`}>
+                  <MoveBox move="IN" done={false} />
+                  <span className="min-w-0 flex-1 space-y-0.5">
+                    <span className="flex items-center gap-2 whitespace-nowrap">
+                      <span className="font-mono text-sm font-bold tracking-wide text-ink">{c.containerNo}</span>
+                      {c.shippingLineCode && <span className="rounded bg-canvas px-1.5 py-px text-[10px] font-bold text-ink-muted">{c.shippingLineCode}</span>}
+                      <span className={`ml-auto rounded px-2 py-0.5 text-[11px] font-bold ${c.currentBlock ? "bg-success-bg text-success-fg" : "bg-amber-50 text-amber-800"}`}>CHỜ GIÁM ĐỊNH</span>
+                    </span>
+                    <span className="flex items-center gap-2 whitespace-nowrap text-[11px] text-ink-muted">
+                      <span className="min-w-0 truncate font-mono font-semibold">{c.currentBlock ? <LocationText loc={c} /> : <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" />Chưa có</span>}</span>
+                      <span className="ml-auto shrink-0 font-mono tabular-nums">{formatDateTime(c.gateInAt)}</span>
+                    </span>
+                  </span>
+                </button>              </li>
             );
           })}
-          {rackRows.length > 0 && <Pager page={rackCur} pageCount={rackPages} total={rackRows.length} onPage={setRackPage} pageSize={rackSize} />}
+          </ul>}
+          {!rackDetail && rackRows.length > 0 && <Pager page={rackCur} pageCount={rackPages} total={rackRows.length} onPage={setRackPage} pageSize={rackSize} />}
         </div>
-      )}
+      ); })()}
 
       {errorMsg && !activeKey && (
         <div className="rounded-lg border border-danger-fg/30 bg-danger-bg p-3 text-xs text-danger-fg">{errorMsg}</div>

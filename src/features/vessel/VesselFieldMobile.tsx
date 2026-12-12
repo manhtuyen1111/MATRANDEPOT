@@ -13,7 +13,7 @@ import { DepotState } from '../../services/depotStore';
 import { openVesselLists, sortVesselItems, VesselFieldStep, vesselStepInfo, vesselStepSummary } from '../../services/vessel';
 import { formatDateTime } from '../../services/datetime';
 import { stuffingDescriptions, stuffingOptions } from '../../services/stuffing';
-import { ConditionBadge, linkCls, EMPTY_SLOT, Feedback, inputCls, isSlotComplete, Pager, primaryBtn, SlotPicker, SlotValue, QUEUE_PAGE_SIZE } from '../../components/shared';
+import { ConditionBadge, linkCls, EMPTY_SLOT, Feedback, inputCls, isSlotComplete, Pager, primaryBtn, SlotPicker, SlotValue, QUEUE_PAGE_SIZE , BlockIcon, blockLabel } from '../../components/shared';
 import { ChoiceButtons } from './VesselShared';
 import { EMPTY_INSPECTION, InspectionFields, InspectionValue, inspectionRemarks, isInspectionComplete } from '../../components/InspectionFields';
 import { containerSerial as containerSerialOf, matchContainerNo } from '../../services/containerSearch';
@@ -253,7 +253,7 @@ export const VesselFieldMobile: React.FC<{
                 <p className="font-mono text-3xl font-black tracking-wider">{item.containerNo}</p>
                 <p className="mt-1 text-sm font-bold">
                   {item.size} / {item.type}
-                  {t.mode === 'XUAT_TAU' && <> • {conditionLabel(item.conditionClass)} • {item.stuffingClass} • <span className="font-mono">{item.locationAtList}</span></>}
+                  {t.mode === 'XUAT_TAU' && <> • {conditionLabel(item.conditionClass)} • {item.stuffingClass} • <ListLoc loc={item.locationAtList || ""} /></>}
                   {isPlace && <> • {conditionLabel(item.conditionClass)} • xe {item.truckNo}</>}
                 </p>
               </div>
@@ -327,7 +327,7 @@ export const VesselFieldMobile: React.FC<{
                             {i.conditionClass ? <ConditionBadge condition={i.conditionClass} className="ml-auto" /> : <span className={`ml-auto rounded px-1.5 py-0.5 text-[11px] font-bold ${info.status === 'WAIT' ? 'bg-canvas text-ink-muted' : 'bg-amber-50 text-amber-800'}`}>{info.status === 'WAIT' ? 'CHƯA TỚI' : 'CHỜ'}</span>}
                           </span>
                           <span className="flex items-center gap-2 whitespace-nowrap text-[11px] text-ink-muted">
-                            <span className="min-w-0 truncate">{info.status === 'DONE' ? `${info.truckNo ? `Xe ${info.truckNo} · ` : ''}${mine ? 'Bạn' : info.by}` : `${info.note}${t.mode === 'XUAT_TAU' && i.locationAtList ? ` · ${i.locationAtList}` : ''}`}</span>
+                            <span className="min-w-0 truncate">{info.status === 'DONE' ? `${info.truckNo ? `Xe ${info.truckNo} · ` : ''}${mine ? 'Bạn' : info.by}` : t.mode === 'XUAT_TAU' ? (i.locationAtList ? <ListLoc loc={i.locationAtList} /> : null) : info.note}</span>
                             <span className="ml-auto shrink-0 font-mono">{info.status === 'DONE' ? formatDateTime(info.at) : i.dossierCode || ''}</span>
                           </span>
                         </span>
@@ -345,3 +345,8 @@ export const VesselFieldMobile: React.FC<{
     </div>
   );
 };
+
+// Vị trí lưu trong danh sách tàu (chuỗi BLOCK-…): icon định vị thay chữ "BLOCK-" như Tồn vỏ (DEC-136)
+const ListLoc: React.FC<{ loc: string }> = ({ loc }) => (
+  <span className="inline-flex items-center gap-0.5 font-mono"><BlockIcon />{blockLabel(loc)}</span>
+);
