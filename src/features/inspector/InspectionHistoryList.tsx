@@ -1,11 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { Check, ChevronDown, Clock, Search } from 'lucide-react';
+import { Check, ChevronDown, Clock } from 'lucide-react';
 import type { DepotState } from '../../services/depotStore';
 import type { GateInOrder, GateOutOrder } from '../../types/depot';
 import { conditionLabel } from '../../types/depot';
 import { formatDateTime, parseDateTime, QUICK_RANGE_OPTIONS, quickRange, type QuickRangeKey } from '../../services/datetime';
 import { pendingReleasePhotos, releaseContainerOf } from '../../services/releasePhoto';
-import { ExportExcelButton, Pager, ConditionBadge, QUEUE_PAGE_SIZE } from '../../components/shared';
+import { ExportExcelButton, Pager, ConditionBadge, QUEUE_PAGE_SIZE, ContSearch } from '../../components/shared';
 import { createPortal } from 'react-dom';
 
 // ============================================================================
@@ -130,11 +130,7 @@ export const InspectionHistoryList: React.FC<{
         </div>
       </div>}
       <div className="flex items-center gap-2">
-      <div className="relative min-w-0 flex-1">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" aria-hidden />
-        <input value={q} onChange={(e) => { setQ(e.target.value.toUpperCase()); setPage(1); }} placeholder="Tìm số container" enterKeyHint="search"
-          className="h-9 w-full rounded-lg border border-line-strong bg-white py-1 pl-9 pr-3 font-mono text-sm text-ink" />
-      </div>
+      <ContSearch value={q} onChange={(v) => { setQ(v); setPage(1); }} className="min-w-0 flex-1" />
       {only && <Select wrap="w-28 shrink-0" value={range} onChange={(e) => { setRange(e.target.value as RangeKey); setPage(1); }} aria-label="Thời gian">
         {QUICK_RANGE_OPTIONS.filter((o) => o.key !== 'CUSTOM').map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
         <option value="ALL">Tất cả</option>

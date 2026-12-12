@@ -1314,7 +1314,7 @@ describe('Giám định gộp Hạ vỏ + Cấp vỏ (như app giám định): d
     expect(html).toContain('data-testid="inspection-history"');
     expect(html).toContain('>Gate in<');
     expect(html).toContain('>Gate out<');
-    expect(html).toContain('placeholder="Tìm số container"');
+    expect(html).toContain('placeholder="Nhập 7 số seri"');
     expect(html).toContain('data-testid="inspection-count"');
     const rows = inspectionRows(base);
     expect(rows.some((r) => r.kind === 'IN')).toBe(true);
@@ -1760,5 +1760,25 @@ describe('DEC-236: màn Lái xe — Nhập tàu', async () => {
     expect(html).toContain('max-w-lg');
     expect(html).toContain('Chọn cont');
     expect(html).toContain('Đã đăng ký');
+  });
+});
+
+describe('2026-12-12: ô tìm số cont mobile thống nhất (ContSearch)', async () => {
+  const fs = await import('node:fs');
+  const { ContSearch } = await import('../src/components/shared');
+  it('1 kiểu: kính lúp, bàn phím số, nút X khi có chữ', () => {
+    const html = renderToString(<ContSearch value="123" onChange={noop} />);
+    expect(html).toMatch(/inputmode="numeric"/i);
+    expect(html).toContain('Xóa ô tìm');
+    expect(html).toContain('Nhập 7 số seri');
+  });
+  it('màn mobile không tự viết ô tìm số cont riêng', () => {
+    const files = ['field-queues/RepairMobile.tsx', 'field-queues/FieldQueueWorkspaces.tsx', 'forklift/ForkliftQuickPanel.tsx', 'forklift/RepairPlacementList.tsx', 'forklift/YardShiftWorkspace.tsx',
+      'inspector/InspectionHistoryList.tsx', 'inspector/InspectorHaVoMobile.tsx', 'inspector/InspectorQuickPanel.tsx', 'inspector/ReleasePhotoQueue.tsx', 'vessel/VesselFieldMobile.tsx', 'driver/DriverVesselMobile.tsx'];
+    for (const f of files) {
+      const src = fs.readFileSync(`src/features/${f}`, 'utf8');
+      expect(src, f).toContain('<ContSearch');
+      expect(src, f).not.toMatch(/placeholder="(Nhập 7 số seri|Tìm số cont(ainer)?|Gõ số cont[^"]*)"/);
+    }
   });
 });

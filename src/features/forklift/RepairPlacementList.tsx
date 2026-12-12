@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Search, Wrench, X } from 'lucide-react';
+import { Wrench, X } from 'lucide-react';
 import { InfoGrid, PickBar, PickHeader, PickRow } from '../field-queues/PickQueue';
 import { formatDateTime } from '../../services/datetime';
 import { REPAIR_STATUS_LABELS } from '../../services/reports';
@@ -8,7 +8,7 @@ import { bulkPlaceRepair } from '../../services/api';
 import { openRepairOrderOf, pendingRepairPlacement } from '../../services/repairPlacement';
 import { matchContainerNo, normalizeContainerQuery } from '../../services/containerSearch';
 import { storageDays } from '../../services/core';
-import { EMPTY_SLOT, Feedback, isSlotComplete, LocationText, Pager, primaryBtn, SlotPicker, SlotValue, QUEUE_PAGE_SIZE } from '../../components/shared';
+import { EMPTY_SLOT, Feedback, isSlotComplete, LocationText, Pager, primaryBtn, SlotPicker, SlotValue, QUEUE_PAGE_SIZE, ContSearch } from '../../components/shared';
 
 // XE NÂNG — MNR LIST / CHỜ HẠ SC (DEC-215): ô tìm 7 số → danh sách thẻ (chia trang) → chọn cont → vị trí khu sửa chữa → HẠ SỬA CHỮA
 export const RepairPlacementList: React.FC<{ state: DepotState; onUpdateState: (s: DepotState) => void; onOpenDossier?: (code: string) => void }> = ({ state, onUpdateState }) => {
@@ -79,13 +79,7 @@ export const RepairPlacementList: React.FC<{ state: DepotState; onUpdateState: (
         </div>
       ) : (
         <div className="rounded-xl border border-line bg-white p-3">
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-muted" />
-            <input value={q} onChange={(e) => { setQ(e.target.value.toUpperCase()); setPage(1); }} placeholder="Nhập 7 số seri" inputMode="numeric" pattern="[0-9]*"
-              aria-label="Tìm cont chờ hạ sửa chữa" autoComplete="off" spellCheck={false}
-              className="input-xl h-14 w-full rounded-xl border border-line-strong bg-white pl-11 pr-10 font-mono text-2xl font-bold tracking-[0.12em] text-ink placeholder:font-sans placeholder:text-base placeholder:font-normal placeholder:tracking-normal" />
-            {q && <button type="button" onClick={() => setQ('')} aria-label="Xóa ô tìm" className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-ink-muted"><X className="h-4 w-4" /></button>}
-          </div>
+          <ContSearch value={q} onChange={(v) => { setQ(v); setPage(1); }} ariaLabel="Tìm cont chờ hạ sửa chữa" />
         </div>
       )}
 
@@ -121,6 +115,7 @@ export const RepairPlacementList: React.FC<{ state: DepotState; onUpdateState: (
                     ['Size', c.size],
                     ['Type', c.type],
                     ['Thời gian hạ vỏ', <span className="font-mono">{formatDateTime(c.gateInAt)}</span>],
+                    ['Lưu bãi', `${storageDays(c.gateInAt)} ngày`],
                     ['Giờ công sửa chữa', `${hoursOf(c) ?? '-'}H`],
                     ['Trạng thái sửa chữa', wo ? REPAIR_STATUS_LABELS[wo.workStatus] || wo.workStatus : 'Chờ sửa chữa'],
                     ['Tình trạng sửa chữa', (wo?.items || c.quotationItems || []).join(', ') || '-'],

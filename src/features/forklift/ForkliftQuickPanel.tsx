@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine, CheckCircle2, Search, Ship, Wrench, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine, CheckCircle2, Ship, Wrench, X } from 'lucide-react';
 import type { DepotState } from '../../services/depotStore';
 import type { ContainerRecord } from '../../types/depot';
 import { conditionLabel, RETURN_REASON_LABELS } from '../../types/depot';
@@ -8,7 +8,7 @@ import { swapPlacementBlocker } from '../../services/depotOperations';
 import { pendingRepairPlacement, REPAIR_PLACE_NOTE } from '../../services/repairPlacement';
 import { matchContainerNo, normalizeContainerQuery } from '../../services/containerSearch';
 import { openVesselLists } from '../../services/vessel';
-import { EMPTY_SLOT, Feedback, isSlotComplete, LocationText, SlotPicker, SlotValue , ConditionBadge } from '../../components/shared';
+import { EMPTY_SLOT, Feedback, isSlotComplete, LocationText, SlotPicker, SlotValue , ConditionBadge, ContSearch } from '../../components/shared';
 import { getFieldQueue } from '../field-queues/FieldQueueWorkspaces';
 import type { ForkliftTaskId } from '../../components/ForkliftHome';
 
@@ -144,13 +144,7 @@ export const ForkliftQuickPanel: React.FC<{
   return (
     <div className="space-y-2" data-testid="forklift-quick">
       <Feedback error={error} success={success} onClose={() => { setError(null); setSuccess(null); }} />
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-muted" />
-        <input value={q} onChange={(e) => setQ(e.target.value.toUpperCase())} placeholder="Gõ số cont (7 số seri)" inputMode="numeric" pattern="[0-9]*"
-          aria-label="Tìm container xe nâng" autoComplete="off" spellCheck={false}
-          className="input-xl h-14 w-full rounded-2xl border-2 border-navy-900 bg-white pl-11 pr-10 font-mono text-2xl font-bold tracking-[0.12em] text-ink placeholder:font-sans placeholder:text-base placeholder:font-normal placeholder:tracking-normal" />
-        {q && <button type="button" onClick={() => setQ('')} aria-label="Xóa ô tìm" className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-ink-muted"><X className="h-4 w-4" /></button>}
-      </div>
+      <ContSearch value={q} onChange={setQ} ariaLabel="Tìm container xe nâng" />
       {term.length >= 3 && (
         <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white" data-testid="forklift-quick-results">
           {hits.map((h) => {

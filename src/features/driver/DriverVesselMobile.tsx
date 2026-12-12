@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { Check, Search, Truck, X } from 'lucide-react';
+import { Check, Truck, X } from 'lucide-react';
 import type { DepotState } from '../../services/depotStore';
 import { cancelVesselImportTruck, registerVesselImportTruck } from '../../services/api';
 import { driverOpenItems, driverRegisteredItems } from '../../services/driver';
 import { vesselStepInfo } from '../../services/vessel';
 import { matchContainerNo, normalizeContainerQuery } from '../../services/containerSearch';
 import { formatDateTime } from '../../services/datetime';
-import { Feedback } from '../../components/shared';
+import { Feedback, ContSearch } from '../../components/shared';
 
 // ============================================================================
 // DEC-236: LÁI XE — NHẬP TÀU. Chọn xe (đầu kéo / rơ moóc) → chạm cont trong danh sách tàu để đăng ký nhận.
@@ -68,11 +68,7 @@ export const DriverVesselMobile: React.FC<{ state: DepotState; onUpdateState: (s
 
       {tab === 'OPEN' && (
         <>
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
-            <input value={q} onChange={(e) => setQ(e.target.value.toUpperCase())} placeholder="Tìm số container" aria-label="Tìm cont nhập tàu"
-              className="h-10 w-full rounded-lg border border-line-strong bg-white pl-9 pr-2 font-mono text-sm" />
-          </div>
+          <ContSearch value={q} onChange={setQ} ariaLabel="Tìm cont nhập tàu" />
           <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white" data-testid="driver-open-list">
             {open.map(({ list, item }) => (
               <li key={item.id}>

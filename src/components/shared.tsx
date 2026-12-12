@@ -17,6 +17,7 @@ import {
   Plus,
   QrCode,
   Receipt,
+  Search,
   ShieldAlert,
   Trash2,
   X,
@@ -1090,3 +1091,53 @@ export const ConditionBadge: React.FC<{ condition?: string | null; className?: s
 export const yardStatusTone = (status: string) =>
   status === 'AV' ? 'bg-success-bg text-success-fg' : status === 'DAMAGE' ? 'bg-danger-bg text-danger-fg' : 'bg-accent-soft text-ink';
 
+
+// ============================================================================
+// Ô TÌM SỐ CONT MOBILE — DÙNG CHUNG MỌI MÀN (người dùng 2026-12-12: "không để mỗi màn một kiểu search").
+//   1 kiểu duy nhất: kính lúp trái, chữ số to dễ đọc, nút X xóa, bàn phím số (7 số seri — matchContainerNo).
+//   right: ô nhỏ bên phải (VD số đang chờ). numeric=false khi phải gõ đủ số cont (chữ + số).
+// ============================================================================
+export const ContSearch: React.FC<{
+  value: string;
+  onChange: (v: string) => void;
+  onSubmit?: () => void;
+  placeholder?: string;
+  ariaLabel?: string;
+  numeric?: boolean;
+  autoFocus?: boolean;
+  right?: React.ReactNode;
+  className?: string;
+}> = ({ value, onChange, onSubmit, placeholder = 'Nhập 7 số seri', ariaLabel = 'Tìm số container', numeric = true, autoFocus, right, className = '' }) => (
+  <form
+    className={`relative ${className}`}
+    onSubmit={(e) => {
+      e.preventDefault();
+      onSubmit?.();
+    }}
+    role="search"
+    data-testid="cont-search"
+  >
+    <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-muted" aria-hidden />
+    <input
+      value={value}
+      onChange={(e) => onChange(e.target.value.toUpperCase())}
+      placeholder={placeholder}
+      aria-label={ariaLabel}
+      inputMode={numeric ? 'numeric' : 'text'}
+      autoCapitalize="characters"
+      autoComplete="off"
+      spellCheck={false}
+      enterKeyHint="search"
+      autoFocus={autoFocus}
+      className="input-xl h-12 w-full rounded-xl border border-line-strong bg-white pl-10 pr-20 font-mono text-xl font-bold uppercase tracking-[0.1em] text-ink placeholder:font-sans placeholder:text-sm placeholder:font-normal placeholder:normal-case placeholder:tracking-normal focus:border-navy-900 focus:outline-none"
+    />
+    <span className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1">
+      {right && <span className="pointer-events-none">{right}</span>}
+      {value && (
+        <button type="button" onClick={() => onChange('')} aria-label="Xóa ô tìm" className="grid h-8 w-8 place-items-center rounded-md text-ink-muted hover:bg-canvas">
+          <X className="h-4 w-4" />
+        </button>
+      )}
+    </span>
+  </form>
+);

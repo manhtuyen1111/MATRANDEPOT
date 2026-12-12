@@ -5,7 +5,7 @@ import { stockContainerFor } from '../../services/stockReinspection';
 import { pendingVesselImportFor } from '../../services/vessel';
 import { ChoiceButtons } from '../vessel/VesselShared';
 import { CleaningPicker, InspectionFields } from '../../components/InspectionFields';
-import { LocationText, linkCls, QUEUE_PAGE_SIZE } from '../../components/shared';
+import { LocationText, linkCls, QUEUE_PAGE_SIZE, ContSearch } from '../../components/shared';
 import { InspectionPhotoSet } from '../../components/InspectionPhotoSet';
 import { EeirMoveLine } from '../../components/EeirMoveLine';
 import { eeirCurrentMove } from '../../services/carriers/maersk/eeir';
@@ -19,20 +19,7 @@ import { ConditionBadge, Pager } from '../../components/shared';
 import { ReleasePhotoQueue } from './ReleasePhotoQueue';
 import type { InspectorIntent } from './InspectorQuickPanel';
 import { pendingReleasePhotos, RELEASE_PHOTO_MAX, RELEASE_PHOTO_MIN, releaseContainerOf } from '../../services/releasePhoto';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Camera,
-  Check,
-  Search,
-  CheckCircle2,
-  Clock,
-  Plus,
-  Send,
-  ShieldAlert,
-  X,
-  MapPin,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, Camera, Check, CheckCircle2, Clock, Plus, Send, ShieldAlert, X, MapPin } from 'lucide-react';
 import {
   FieldCleaningItem,
   FieldConditionClass,
@@ -482,14 +469,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
       {tab === 'TREN_KE' && (() => { const rackDetail = rackId ? rackQueue.find((x) => x.id === rackId) : undefined; return (
         <div className="space-y-2" data-testid="rack-inspection-list">
           {/* 2026-12-05: hiển thị như danh sách Đã giám định — ô IN có đồng hồ (đang chờ), số cont + hãng | W-SURVEY; mã hồ sơ | giờ hạ */}
-          {!rackDetail && <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" aria-hidden />
-            <input value={rackQ} onChange={(e) => { setRackQ(e.target.value.toUpperCase()); setRackPage(1); }} placeholder="Tìm số container" aria-label="Tìm cont giám định sau"
-              className="h-9 w-full rounded-lg border border-line-strong bg-white py-1 pl-9 pr-24 font-mono text-sm text-ink" />
-            <span className="pointer-events-none absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1">
-              <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-50 px-1.5 py-px text-[11px] font-semibold text-ink"><Clock className="h-3 w-3" />{rackRows.length} chờ</span>
-            </span>
-          </div>}
+          {!rackDetail && <ContSearch value={rackQ} onChange={(v) => { setRackQ(v); setRackPage(1); }} ariaLabel="Tìm cont giám định sau" right={<span className="inline-flex items-center gap-0.5 rounded-full bg-amber-50 px-1.5 py-px text-[11px] font-semibold text-ink"><Clock className="h-3 w-3" />{rackRows.length} chờ</span>} />}
           {!rackDetail && rackRows.length === 0 && <div className="rounded-xl border border-line bg-white p-8 text-center text-xs text-ink-muted">Không có cont nào chờ giám định sau (trên kệ).</div>}
           {rackDetail ? ((c: ContainerRecord) => (
                   <div className="space-y-3 rounded-xl border border-line bg-white p-3" data-testid="rack-detail-page">

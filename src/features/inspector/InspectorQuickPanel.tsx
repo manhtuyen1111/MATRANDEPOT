@@ -1,5 +1,6 @@
+import { ContSearch } from '../../components/shared';
 import React, { useMemo, useState } from 'react';
-import { ArrowUpFromLine, Boxes, Camera, ClipboardCheck, Search, Ship, X } from 'lucide-react';
+import { ArrowUpFromLine, Boxes, Camera, ClipboardCheck, Ship } from 'lucide-react';
 import type { DepotState } from '../../services/depotStore';
 import { pendingRackInspections } from '../../services/depotOperations';
 import { pendingReleasePhotos } from '../../services/releasePhoto';
@@ -71,13 +72,7 @@ export const InspectorQuickPanel: React.FC<{
 
   return (
     <div className="space-y-2" data-testid="inspector-quick">
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-muted" />
-        <input value={q} onChange={(e) => setQ(e.target.value.toUpperCase())} placeholder="Gõ số cont (7 số seri)" aria-label="Tìm container giám định"
-          autoComplete="off" spellCheck={false}
-          className="input-xl h-14 w-full rounded-2xl border-2 border-navy-900 bg-white pl-11 pr-10 font-mono text-2xl font-bold uppercase tracking-[0.12em] text-ink placeholder:font-sans placeholder:text-base placeholder:font-normal placeholder:normal-case placeholder:tracking-normal" />
-        {q && <button type="button" onClick={() => setQ('')} aria-label="Xóa ô tìm" className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-ink-muted"><X className="h-4 w-4" /></button>}
-      </div>
+      <ContSearch value={q} onChange={setQ} ariaLabel="Tìm container giám định" numeric={false} />
       {term.length >= 3 && (
         <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white" data-testid="inspector-quick-results">
           {hits.map((h) => {

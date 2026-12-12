@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, Camera, Check, Clock, Plus, Search, Send, Users, Wrench, X } from 'lucide-react';
+import { ArrowLeft, Camera, Check, Clock, Plus, Send, Users, Wrench, X } from 'lucide-react';
 import type { DepotState } from '../../services/depotStore';
 import type { ContainerRecord } from '../../types/depot';
 import { completeRepairTask } from '../../services/api';
@@ -8,7 +8,7 @@ import { matchContainerNo, normalizeContainerQuery } from '../../services/contai
 import { formatDateTime, parseDateTime, QUICK_RANGE_OPTIONS, quickRange, type QuickRangeKey } from '../../services/datetime';
 import { PhotoCamera } from '../../components/PhotoCamera';
 import { PhotoThumbs } from '../../components/EeirSurveyFields';
-import { CompactSelect, fabCls, Feedback, LocationText, Pager, QUEUE_PAGE_SIZE } from '../../components/shared';
+import { CompactSelect, fabCls, Feedback, LocationText, Pager, QUEUE_PAGE_SIZE, ContSearch } from '../../components/shared';
 import { getFieldQueue } from './FieldQueueWorkspaces';
 
 // ============================================================================
@@ -121,11 +121,7 @@ export const RepairMobile: React.FC<{ state: DepotState; onUpdateState: (s: Depo
         <Step n={1} title="Số container" done={Boolean(picked)}>
           {!picked ? (
             <>
-              <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-muted" />
-                <input value={contQ} onChange={(e) => typeCont(e.target.value)} type="tel" inputMode="numeric" placeholder="Nhập 7 số seri" autoFocus
-                  aria-label="7 số seri container" className="input-xl h-14 w-full rounded-xl border border-line-strong bg-white pl-11 pr-3 font-mono text-2xl font-bold tracking-[0.15em] text-ink placeholder:font-sans placeholder:text-base placeholder:font-normal placeholder:tracking-normal" />
-              </div>
+              <ContSearch value={contQ} onChange={typeCont} ariaLabel="7 số seri container" autoFocus />
               {digits && <p className="text-[11px] font-semibold uppercase text-ink-muted">Nhập {digits.length}/7 số seri</p>}
               {suggestions.length > 0 && (
                 <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line">
@@ -222,11 +218,7 @@ export const RepairMobile: React.FC<{ state: DepotState; onUpdateState: (s: Depo
         </span>
       </div>
       <div className="flex items-center gap-2">
-        <div className="relative min-w-0 flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
-          <input value={q} onChange={(e) => { setQ(e.target.value.toUpperCase()); setPage(1); }} placeholder="Tìm số cont" aria-label="Tìm số container M&R"
-            className="h-9 w-full rounded-lg border border-line-strong bg-white pl-9 pr-2 font-mono text-sm" />
-        </div>
+        <ContSearch value={q} onChange={(v) => { setQ(v); setPage(1); }} ariaLabel="Tìm số container M&R" className="min-w-0 flex-1" />
         <CompactSelect value={statusF} onChange={(v) => { setStatusF(v as 'ALL' | 'TODO' | 'DONE'); setPage(1); }} ariaLabel="Lọc trạng thái"
           options={[{ value: 'ALL', label: 'Tất cả' }, { value: 'TODO', label: 'Chờ SC' }, { value: 'DONE', label: 'Hoàn thành' }]} />
         <CompactSelect value={range} onChange={(v) => { setRange(v); setPage(1); }} ariaLabel="Thời gian"

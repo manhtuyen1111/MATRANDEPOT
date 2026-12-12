@@ -16,7 +16,8 @@ import { containerOperation } from '../../services/vessel';
 import { QuotationWorkspace } from '../quotation/QuotationWorkspace';
 import { InfoGrid, PickBar, PickHeader, PickRow } from './PickQueue';
 import { formatDateTime } from '../../services/datetime';
-import { linkCls,
+import { storageDays } from '../../services/core';
+import { ContSearch, linkCls,
   ContainerNo,
   EMPTY_SLOT,
   Feedback,
@@ -30,7 +31,7 @@ import { linkCls,
 ConditionBadge,
   useQueuePage,
 } from '../../components/shared';
-import { CONTAINER_SEARCH_HINT, matchContainerNo } from '../../services/containerSearch';
+import { matchContainerNo } from '../../services/containerSearch';
 
 export type FieldQueueMode = 'VS_CHO_VE_SINH' | 'XN_CHO_HA_VO' | 'XN_CHO_CAP_VO' | 'BG_CHO_BAO_GIA' | 'SC_CHO_SUA_CHUA';
 
@@ -245,22 +246,7 @@ ${conts.map((c) => c.containerNo).join(', ')}`)) return;
             <Search className="h-4 w-4 text-ink-muted" />
             Tìm theo số container
           </span>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              lookup(matches.length === 1 ? matches[0].containerNo : searchKey);
-            }}
-          >
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value.toUpperCase())}
-              placeholder={CONTAINER_SEARCH_HINT}
-              autoCapitalize="characters"
-              autoComplete="off"
-              spellCheck={false}
-              className={`${inputCls} font-mono uppercase`}
-            />
-          </form>
+          <ContSearch value={search} onChange={setSearch} onSubmit={() => lookup(matches.length === 1 ? matches[0].containerNo : searchKey)} />
           {searchKey && (
             <ul className="divide-y divide-line overflow-hidden rounded-md border border-line">
               {matches.length === 0 ? (
@@ -503,6 +489,7 @@ ${conts.map((c) => c.containerNo).join(', ')}`)) return;
                     ['Size', c.size],
                     ['Type', c.type],
                     ['Thời gian hạ vỏ', <span className="font-mono">{formatDateTime(c.gateInAt)}</span>],
+                    ['Lưu bãi', `${storageDays(c.gateInAt)} ngày`],
                     ['Tác nghiệp', `${op.label}${op.vesselName ? ` · ${op.vesselName}` : ''}`],
                     ['Trạng thái', <ConditionBadge condition={c.conditionClass} />],
                     ['Tình trạng vệ sinh', c.cleaningItems.join(', ') || '-'],

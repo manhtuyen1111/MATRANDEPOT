@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { shiftContainer } from '../../services/api';
-import { ArrowLeftRight, Check, History, Search, X } from 'lucide-react';
+import { ArrowLeftRight, Check, History, X } from 'lucide-react';
 import { DepotState } from '../../services/depotStore';
 
 import { formatLocation } from '../../services/core';
@@ -27,8 +27,7 @@ import {
   blockLabel,
   yardStatusTone,
   QUEUE_PAGE_SIZE,
-  useQueuePage,
-} from '../../components/shared';
+  useQueuePage, ContSearch } from '../../components/shared';
 import { matchContainerNo } from '../../services/containerSearch';
 import { formatDateTime } from '../../services/datetime';
 import { LOCATION_ACTION_LABELS } from '../../services/reports';
@@ -145,20 +144,7 @@ export const YardShiftWorkspace: React.FC<{
       {/* 2026-12-05: ô tìm 7 số seri / tiếp đầu ngữ mở sẵn (nút + Nâng hạ) — gõ mới hiện cont trong bãi khớp; không hiện cả danh sách tồn bãi */}
       {!selected && (
         <div className="space-y-2 rounded-xl border border-line bg-white p-3">
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-muted" />
-            <input
-              value={search}
-              onChange={(e) => { setSearch(e.target.value.toUpperCase()); resetPage(); }}
-              placeholder="Nhập 7 số seri" inputMode="numeric" pattern="[0-9]*"
-              aria-label="Tìm container đảo chuyển"
-              autoFocus
-              autoComplete="off"
-              spellCheck={false}
-              className="input-xl h-14 w-full rounded-xl border border-line-strong bg-white pl-11 pr-10 font-mono text-2xl font-bold uppercase tracking-[0.12em] text-ink placeholder:font-sans placeholder:text-base placeholder:font-normal placeholder:normal-case placeholder:tracking-normal"
-            />
-            {search && <button type="button" onClick={() => setSearch('')} aria-label="Xóa ô tìm" className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-ink-muted"><X className="h-4 w-4" /></button>}
-          </div>
+          <ContSearch value={search} onChange={(v) => { setSearch(v); resetPage(); }} ariaLabel="Tìm container đảo chuyển" autoFocus />
           {searching && (
             <div className="grid grid-cols-2 gap-2">
               <select value={size} onChange={(e) => { setSize(e.target.value); resetPage(); }} className={inputCls} aria-label="Lọc size">

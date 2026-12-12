@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { conditionLabel } from '../../types/depot';
 import { surveyCatalogOf } from '../../services/damageSteps';
 import { executeVesselExport, inspectVesselImportItem, updateContainerLocation } from '../../services/api';
-import { CheckCircle2, ChevronDown, Search, Truck, X } from 'lucide-react';
+import { CheckCircle2, ChevronDown, Truck, X } from 'lucide-react';
 import {
   FieldConditionClass,
   VesselListItem,
@@ -13,7 +13,7 @@ import { DepotState } from '../../services/depotStore';
 import { openVesselLists, sortVesselItems, VesselFieldStep, vesselStepInfo, vesselStepSummary } from '../../services/vessel';
 import { formatDateTime } from '../../services/datetime';
 import { stuffingDescriptions, stuffingOptions } from '../../services/stuffing';
-import { ConditionBadge, linkCls, EMPTY_SLOT, Feedback, inputCls, isSlotComplete, Pager, primaryBtn, SlotPicker, SlotValue, QUEUE_PAGE_SIZE , BlockIcon, blockLabel } from '../../components/shared';
+import { ConditionBadge, linkCls, EMPTY_SLOT, Feedback, inputCls, isSlotComplete, Pager, primaryBtn, SlotPicker, SlotValue, QUEUE_PAGE_SIZE , BlockIcon, blockLabel, ContSearch } from '../../components/shared';
 import { ChoiceButtons } from './VesselShared';
 import { EMPTY_INSPECTION, InspectionFields, InspectionValue, inspectionRemarks, isInspectionComplete } from '../../components/InspectionFields';
 import { containerSerial as containerSerialOf, matchContainerNo } from '../../services/containerSearch';
@@ -102,8 +102,8 @@ export const VesselFieldMobile: React.FC<{
   }, [focusNo]);;
 
   // Bấm tìm: đúng 1 cont khớp → mở; cont đã làm / chưa tới lượt → báo rõ, không cho làm trùng
-  const lookup = (e: React.FormEvent) => {
-    e.preventDefault();
+  const lookup = (e?: React.FormEvent) => {
+    e?.preventDefault();
     setError(null);
     if (!q) return;
     const matches = rows.filter((r) => matchContainerNo(r.item.containerNo, q) || r.item.dossierCode === q);
@@ -239,11 +239,7 @@ export const VesselFieldMobile: React.FC<{
           <Feedback error={error} onClose={() => setError(null)} />
 
           {!item && (
-            <form onSubmit={lookup} className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
-              <input value={code} onChange={(e) => { setCode(e.target.value.toUpperCase()); if (item) setItemId(''); }} placeholder={isInspect ? 'Số cont về thực tế / 7 số seri' : 'Tìm số container'}
-                aria-label="Tìm số container" enterKeyHint="search" className="h-10 w-full rounded-lg border border-line-strong bg-white pl-9 pr-3 font-mono text-sm font-bold uppercase text-ink placeholder:font-sans placeholder:font-normal placeholder:normal-case" />
-            </form>
+            <ContSearch value={code} onChange={(v) => { setCode(v); if (item) setItemId(''); }} onSubmit={() => lookup()} placeholder={isInspect ? 'Số cont về thực tế / 7 số seri' : 'Nhập 7 số seri'} numeric={!isInspect} />
           )}
           {item && (
             <div className="space-y-3 rounded-lg border-2 border-navy-900 bg-white p-3 text-xs">
