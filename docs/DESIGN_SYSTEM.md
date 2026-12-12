@@ -94,3 +94,13 @@ Không tự viết lại màu / bo / cỡ chữ cho các phần trên. Cần bi�
 ## Trạng thái container (DEC-217)
 
 Mọi màn hiển thị AV / DAMAGE / W-SURVEY dùng `<ConditionBadge condition={...} />` (`shared.tsx`) — cùng kiểu ô Tồn vỏ: AV nền xanh (`success`), DAMAGE nền đỏ (`danger`), W-SURVEY nền vàng (`accent-soft`). Không tự tô màu chữ trạng thái.
+
+## Mobile hiện trường — khuôn chung (2026-12-12)
+
+| Thành phần | Dùng | Ghi chú |
+|---|---|---|
+| Ô tìm số cont | `ContSearch` (`shared.tsx`) | 1 kiểu duy nhất: kính lúp, chữ số to, bàn phím số (7 số seri), nút X, ô đếm bên phải (`right`). Test chặn tự viết. |
+| Thẻ danh sách | `cardListCls`, `cardRowCls`, `cardLeadCls`, `cardLine1Cls`, `cardLine2Cls` | Thẻ liền nhau, nét mờ phân cách; ô tác nghiệp 36px bên trái; dòng 1 chữ thường; dòng 2 chữ mờ xám 12px. |
+| Chọn nhiều | `PickHeader` / `PickRow` / `PickBar` (`field-queues/PickQueue.tsx`) | Chạm dòng = chọn (chấm vàng → tích xanh, nền `accent-soft`, vạch trái `accent`); 1 nút Chọn tất cả ↔ Hủy chọn tất cả; thanh đáy "Đã chọn n/N" + nút tác nghiệp; nút > mở thông tin ngay dưới dòng (`InfoGrid`). |
+| Chỉ danh sách cuộn | `mScreenCls` (gốc màn + khung bọc), `mScrollCls` (danh sách) | Điện thoại: khung app cao 1 màn; tiêu đề / tab / tìm / lọc / phân trang đứng yên; thanh cuộn mảnh 3px. Máy tính giữ cuộn cả trang. |
+| Màn ngoài bộ phận | `OpTile` (ô vuông) + ô tìm nhanh | Xe nâng (`ForkliftHome`), Vệ sinh (`CleaningHome`: VỆ SINH \| BÁO CÁO), M&R (MNR LIST \| BÁO CÁO). Màn con có thanh "‹ quay lại". |

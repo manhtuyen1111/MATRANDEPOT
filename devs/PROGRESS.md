@@ -2,6 +2,29 @@
 
 > Agent cập nhật file này sau mỗi việc (skill `matran-docs-sync`). Bạn chỉ cần đọc mục A, B và F.
 
+**▶ ĐIỂM DỪNG 2026-12-12 — BÀN GIAO PHIÊN SAU** (Claude Code)
+
+- **Trạng thái:** `develop` = GitHub, Vercel tự deploy. `npm test` 403 đạt, build đạt. **Staging CHƯA có 4 migration mới** — người dùng chạy theo thứ tự: `migration up` local → `test db` (pgTAP 0047–0049) → `npx supabase db push --remote`:
+  - `20261212000001_correct_vessel_import` (sửa Số xe hồ sơ Nhập tàu)
+  - `20261212000002_deferred_no_door_photo` (DEC-235)
+  - `20261212000003_driver_role` (enum DRIVER — file riêng) → `20261212000004_driver_vessel_register` (DEC-236)
+- **Đã xong hôm nay:**
+  - **DEC-233** nhãn thời gian ghi rõ mốc; Phiếu thu tách Size | Type, thêm Hãng tàu.
+  - **DEC-235** Giám định sau: hiện ngay Tình trạng vệ sinh → **LƯU HỒ SƠ** luôn, **không bắt buộc ảnh cửa** (service + RPC).
+  - **DEC-236** Vai trò **Lái xe** (vai trò thứ 10): Admin gán xe (đầu kéo + rơ moóc) ở User - Role; màn mobile Lái xe → Nhập tàu đăng ký cont; Giám định Nhập tàu lấy số xe đăng ký (`services/driver.ts`). Hồ sơ lái xe lúc đầu chỉ tài khoản + xe — mở rộng sau.
+  - **Mobile đồng bộ toàn app:** ô tìm `ContSearch` (1 kiểu, 7 số seri); thẻ danh sách `cardListCls / cardRowCls / cardLeadCls / cardLine1Cls / cardLine2Cls` (dòng 2 chữ mờ); **chỉ danh sách cuộn** (`mScreenCls / mScrollCls`, tiêu đề / tìm / lọc / phân trang đứng yên); thanh cuộn mảnh.
+  - **Vệ sinh** + **M&R** có màn ngoài như Xe nâng (ô vuông + tìm nhanh 7 số): Vệ sinh = VỆ SINH | BÁO CÁO (`CleaningHome.tsx`); M&R = MNR LIST (chỉ chờ sửa chữa) | BÁO CÁO.
+  - **Chọn nhiều cont** (chấm vàng → tích xanh, dòng tô xanh, 1 nút Chọn / Hủy chọn tất cả, thanh đáy Đã chọn n/N): Vệ sinh hoàn tất hàng loạt (`bulkCompleteCleaning`), Xe nâng MNR LIST hạ sửa chữa hàng loạt (`bulkPlaceRepair`); nút > mở thông tin (MNR: tình trạng / giờ công / trạng thái sửa chữa / Lưu bãi).
+  - Giám định: Xuất tàu bỏ "Chờ xuất" + vị trí icon; Giám định sau thẻ liền + trang chi tiết riêng; Đã giám định cửa sổ ở giữa; Nhập tàu nhãn CHỜ NHẬP TÀU.
+  - Hoàn tác theo yêu cầu: bản mobile DEC-234 (tích xanh + hỏi lại mọi nút) đã gỡ (`5e0a6d2`) — các thay đổi sau làm lại theo yêu cầu mới.
+  - Sửa lỗi cũ: chế độ database chưa đọc người / thời gian giám định, hạ bãi của dòng Nhập tàu (`loadWorking.ts`).
+- **Việc tiếp theo:**
+  1. Người dùng chạy 4 migration (trên) + thử trên điện thoại thật: cuộn chỉ danh sách (iPhone), Lái xe đăng ký → Giám định Nhập tàu, Vệ sinh / MNR chọn nhiều, Giám định sau không ảnh.
+  2. EDI gửi thật — chờ Q-046 / Q-047 / Q-050 / Q-053 (như phiên 2026-12-11).
+  3. Import tồn đầu kỳ thật (DEC-227).
+  4. Hồ sơ Lái xe mở rộng (quản lý / vận hành xe) — chờ người dùng mô tả.
+- **Lưu ý:** Supabase local cổng **56322**; agent bị chặn lệnh Supabase / psql. File `supabase/test-data/05_ma_cedex_tu_app_giam_dinh_msk.sql` của người dùng — không commit. Build trên Windows: chạy từ đường dẫn `D:/…` (chữ ổ đĩa hoa) — `/d/…` làm Vite lỗi "No matching HTML proxy".
+
 **▶ ĐIỂM DỪNG 2026-12-11 — BÀN GIAO PHIÊN SAU** (Claude Code)
 
 - **Trạng thái:** `develop` = GitHub (`657746f`), Vercel đã deploy. **Staging đủ migration đến `20261211000003`** (đã kiểm `migration list --linked`). pgTAP local 555 test đạt (người dùng chạy). `npm test` 388 đạt, build đạt.
