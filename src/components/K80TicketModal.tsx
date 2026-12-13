@@ -27,7 +27,7 @@ const Row: React.FC<{ label: string; value?: React.ReactNode; big?: boolean }> =
 
 // ĐẦU PHIẾU dùng chung PHIẾU EEIR (Hạ vỏ / Cấp vỏ / Nhập tàu / Xuất tàu) và PHIẾU TRẢ KHÁCH HÀNG:
 // thông tin depot → (tên phiếu / Số / TÁC NGHIỆP | mã QR tác nghiệp)
-const SheetHeader: React.FC<{ state?: DepotState; title?: string; number: string; operation: string; qrCode: string; qrAtBottom?: boolean }> = ({ state, title, number, operation, qrCode, qrAtBottom }) => {
+const SheetHeader: React.FC<{ state?: DepotState; title?: string; number: string; operation: string; qrCode?: string; qrAtBottom?: boolean }> = ({ state, title, number, operation }) => {
   const company = state?.companyProfile;
   return (
     <div className="border-b-2 border-ink pb-2">
@@ -40,19 +40,12 @@ const SheetHeader: React.FC<{ state?: DepotState; title?: string; number: string
           {company.taxCode && <p className="text-[10px]">MST: {company.taxCode}</p>}
         </div>
       )}
-      {/* Bên trái: tên phiếu → Số → TÁC NGHIỆP; bên phải: MÃ QR TÁC NGHIỆP vừa khít 3 dòng (QR-<mã hồ sơ> như cũ, DEC-057) */}
-      <div className="mt-2 flex items-center justify-between gap-2">
-        <div className="min-w-0 space-y-1">
-          {title && <p className="text-sm font-black tracking-wide">{title}</p>}
-          <p className="text-xs font-bold">Số: {number}</p>
-          <p className="inline-block bg-navy-900 px-2 py-0.5 text-xs font-black text-white">TÁC NGHIỆP: {operation}</p>
-        </div>
-        {qrCode && !qrAtBottom && (
-          <div className="shrink-0 border-2 border-ink bg-white p-0.5 text-center">
-            <QrImage value={qrCode} size={60} />
-            <span className="block text-[8px] font-black tracking-tighter">{qrCode}</span>
-          </div>
-        )}
+      {/* 2026-12-13 (người dùng): đầu phiếu không còn mã QR (EEIR: QR to ở cuối phiếu; phiếu trả khách: không cần QR) →
+          tên phiếu / Số / TÁC NGHIỆP căn giữa */}
+      <div className="mt-2 space-y-1 text-center">
+        {title && <p className="text-sm font-black tracking-wide">{title}</p>}
+        <p className="text-xs font-bold">Số: {number}</p>
+        <p className="inline-block bg-navy-900 px-2 py-0.5 text-xs font-black text-white">TÁC NGHIỆP: {operation}</p>
       </div>
     </div>
   );

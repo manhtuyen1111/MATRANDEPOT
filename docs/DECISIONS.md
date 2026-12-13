@@ -1531,7 +1531,7 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-12-13, người dùng: "bỏ LỘ TRÌNH — QUÉT MÃ TẠI TỪNG BỘ PHẬN; lộ trình thật đơn giản, không tốn diện tích; MÃ QR chuyển xuống cuối, rõ ràng dễ quét").
 - Phiếu EEIR tác nghiệp (Hạ vỏ / Cấp vỏ / Nhập tàu / Xuất tàu): lộ trình là **1 dải bước** `① VỆ SINH → ② XE NÂNG → ③ VĂN PHÒNG` (`RouteBox`) — bước đã xong ✓ gạch mờ, bước kế tiếp khung đậm; không tiêu đề, không ô ☐ từng dòng. Bước lấy từ `getDriverRoute` / `getVesselRoute` như cũ.
-- **Mã QR** bỏ khỏi đầu phiếu, đặt **cuối phiếu cỡ to** (`BigQr`, 150px + mã chữ). Phiếu trả khách hàng (CustomerSlipK80) giữ nguyên. Sửa một phần DEC-052.
+- **Mã QR** bỏ khỏi đầu phiếu, đặt **cuối phiếu cỡ to** (`BigQr`, 150px + mã chữ). **Phiếu trả khách hàng** (CustomerSlipK80) **không còn mã QR** (đã tác nghiệp xong). Đầu cả 2 phiếu: tên phiếu / Số / TÁC NGHIỆP **căn giữa** (`SheetHeader`). Sửa một phần DEC-052, DEC-162.
 
 ### DEC-238 — Vị trí bãi 2 cấp: KHU → DÃY (📍A-5), bỏ Hàng / Tầng
 

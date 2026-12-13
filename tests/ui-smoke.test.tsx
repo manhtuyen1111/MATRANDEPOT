@@ -404,7 +404,8 @@ describe('DEC-162: PHIẾU TRẢ KHÁCH HÀNG — gộp EEIR + phiếu thu, đ�
     expect(html).toContain(`Số: ${t.outDossierCode || t.masterDossierCode}`);
     expect(html).toMatch(/TÁC NGHIỆP: (HẠ|CẤP) VỎ/);
     expect(html).toContain('k80-sheet');
-    expect(html).toContain(`Mã QR ${t.qrCode}`); // QR tác nghiệp ở đầu phiếu như phiếu tác nghiệp
+    expect(html).not.toContain(`Mã QR ${t.qrCode}`); // 2026-12-13: phiếu trả khách không cần mã QR tác nghiệp (đã tác nghiệp xong)
+    expect(html).toMatch(/mt-2 space-y-1 text-center/); // Số / TÁC NGHIỆP căn giữa
     expect(html).toContain(t.containerNo);
     expect(html).not.toContain('LỘ TRÌNH');
     // 2026-12-05: bỏ khối PHIẾU THU — chỉ còn YÊU CẦU XUẤT HÓA ĐƠN (QR + link + mã bảo mật)
