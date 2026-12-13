@@ -5,7 +5,7 @@ import { Ban, Camera, Droplets, Eye, FileCheck2, CheckCircle2, Forklift, QrCode,
 import type { K80InternalTicket } from '../../types/depot';
 import { DepotState } from '../../services/depotStore';
 
-import { DocumentPack, getDriverRoute, RouteStep, previewDocumentPack, releaseTicketsInProgress, ticketsAwaitingReturn } from '../../services/driverRoute';
+import { DocumentPack, RouteStep, previewDocumentPack, releaseTicketsInProgress, gateInTicketsInProgress, nextRouteStep } from '../../services/driverRoute';
 import { linkCls, Feedback, miniBtn, inputCls, Pager, primaryBtn, ScrollTable, secondaryBtn, SectionCard, usePageSize } from '../../components/shared';
 import { matchContainerNo, normalizeContainerQuery } from '../../services/containerSearch';
 import { PrintPortal } from '../../components/ReceiptPrint';
@@ -32,7 +32,7 @@ export const DocumentReturnWorkspace: React.FC<{
   const [success, setSuccess] = useState<string | null>(null);
   const [swapOrderId, setSwapOrderId] = useState<string | null>(null); // DEC-185
   const [cancelTarget, setCancelTarget] = useState<{ kind: 'GATE_OUT' | 'GATE_IN'; id: string } | null>(null); // DEC-229
-  const allWaiting = ticketsAwaitingReturn(state);
+  const gateInTickets = gateInTicketsInProgress(state); // 2026-12-13: hiện ngay khi Văn phòng thu phí xong
   const releaseRows = releaseTicketsInProgress(state); // DEC-192
   // 2026-12-13: ô tìm lọc luôn 2 danh sách chờ — 7 số seri / số cont / mã hồ sơ / mã QR; mỗi danh sách phân trang + chỉ danh sách cuộn
   const [pages, setPages] = useState<Record<Mode, number>>({ HA_VO: 1, CAP_VO: 1 });
@@ -46,10 +46,10 @@ export const DocumentReturnWorkspace: React.FC<{
   };
   const hit = (t: { containerNo?: string; truckNo?: string; qrCode: string; masterDossierCode: string; outDossierCode?: string }) =>
     !q || matchContainerNo(t.containerNo, code) || truckHit(t.truckNo) || [t.qrCode, t.masterDossierCode, t.outDossierCode].some((x) => normalizeContainerQuery(x).includes(q));
-  const waitingOf = (m: Mode) => (m === 'CAP_VO' ? releaseRows.map((r) => r.ticket) : allWaiting.filter((t) => t.operationMode === m))
+  const waitingOf = (m: Mode) => (m === 'CAP_VO' ? releaseRows.map((r) => r.ticket) : gateInTickets)
       .filter(hit)
       // 2026-12-13: phiếu đã xong hết thủ tục (tích xanh — chỉ còn trả chứng từ) lên đầu; giữ thứ tự cũ trong từng nhóm
-      .map((t, i) => ({ t, i, ready: getDriverRoute(state, t).find((s) => !s.done)?.key === 'OFFICE_RETURN' }))
+      .map((t, i) => ({ t, i, ready: nextRouteStep(state, t)?.key === 'OFFICE_RETURN' }))
       .sort((x, y) => Number(y.ready) - Number(x.ready) || x.i - y.i)
       .map((x) => x.t);
   const submit = () => {
@@ -123,7 +123,8 @@ export const DocumentReturnWorkspace: React.FC<{
                     // DEC-185 / DEC-192: đổi container được cả khi chưa / đã nâng hạ; chưa nâng hạ thì chưa trả chứng từ. Icon nâng hạ: màu token success / trung tính (DEC-193)
                     const rel = m === 'CAP_VO' ? releaseRows.find((r) => r.ticket.ticketCode === t.ticketCode) : undefined;
                     const outOrder = rel?.order;
-                    const canReturn = !rel || (rel.lifted && !rel.photoWait); // DEC-198: cont MSK chờ Giám định chụp ảnh cấp vỏ
+                    const nextStep = nextRouteStep(state, t);
+                    const canReturn = nextStep?.key === 'OFFICE_RETURN'; // chỉ khi các bộ phận trước đã xong (gồm DEC-198 chụp ảnh cấp vỏ)
                     return (
                     <li key={t.ticketCode} className="flex h-16 items-center gap-2">
                       <NextStepIcon state={state} ticket={t} />
@@ -137,7 +138,7 @@ export const DocumentReturnWorkspace: React.FC<{
                       </span>
                       <span className="grid shrink-0 grid-cols-2 gap-1 [&>button]:h-7">{/* 2026-12-13: nút 2 hàng × 2 — khớp 2 dòng thông tin */}
                         <button type="button" onClick={() => showPreview(t.qrCode)} title="Xem trước" aria-label="Xem trước" className={miniBtn.neutral}><Eye className="h-3.5 w-3.5" /></button>
-                        <button type="button" onClick={() => confirm(t.qrCode)} disabled={!canReturn} title={canReturn ? undefined : rel?.lifted ? 'Chờ Giám định chụp ảnh cấp vỏ' : 'Chưa nâng hạ — chờ Xe nâng cấp cont'} className={miniBtn.primary}><FileCheck2 className="h-3.5 w-3.5" />Trả chứng từ</button>
+                        <button type="button" onClick={() => confirm(t.qrCode)} disabled={!canReturn} title={canReturn ? undefined : nextStep?.key === 'FORKLIFT_RELEASE' ? 'Chưa nâng hạ — chờ Xe nâng cấp cont' : `Chờ ${nextStep?.dept} — ${nextStep?.action}`} className={miniBtn.primary}><FileCheck2 className="h-3.5 w-3.5" />Trả chứng từ</button>
                         {outOrder && canSwapGateOut(outOrder) && (
                           <button type="button" onClick={() => setSwapOrderId(outOrder.id)} title="Đổi container" className={miniBtn.accent}><Repeat className="h-3.5 w-3.5" />Đổi</button>
                         )}
@@ -231,7 +232,7 @@ const STEP_ICON: Record<RouteStep['key'], React.ComponentType<{ className?: stri
   OFFICE_RETURN: CheckCircle2,
 };
 const NextStepIcon: React.FC<{ state: DepotState; ticket: K80InternalTicket }> = ({ state, ticket }) => {
-  const next = getDriverRoute(state, ticket).find((s) => !s.done);
+  const next = nextRouteStep(state, ticket);
   if (!next) return null;
   const Icon = STEP_ICON[next.key];
   const ready = next.key === 'OFFICE_RETURN';

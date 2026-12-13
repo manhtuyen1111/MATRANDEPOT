@@ -5,6 +5,7 @@ Ghi lại những thay đổi quan trọng của tài liệu, thiết kế, data
 ## [0.5.0-dev] — 2026-10-27 (nhánh `agent/claude/p4-database`)
 
 ### Added
+- 2026-12-13 (22): **DEC-241 — Trả chứng từ HẠ VỎ hiện phiếu ngay khi Văn phòng thu phí xong** (như Cấp vỏ DEC-192) — `gateInTicketsInProgress` (`driverRoute.ts`); icon vàng cho biết đang chờ Vệ sinh / Xe nâng; nút Trả chứng từ chỉ mở khi đủ lộ trình (`nextRouteStep` = Văn phòng; service vẫn chặn). Test acceptance thêm.
 - 2026-12-13 (21): Trả chứng từ — ô tìm thêm **số xe**: gõ liền 4–5 số cuối (15C-679.89 → `67989`) hoặc cả biển số.
 - 2026-12-13 (20): Trả chứng từ — dòng 1: **mã hồ sơ ngay bên trái số cont**, dòng 2 Xe / SĐT; phân cách thẻ đậm hơn (`divide-line-strong`); mọi thẻ cao 64px (Hạ vỏ = Cấp vỏ); **phiếu xong hết thủ tục (tích xanh) tự lên đầu** danh sách.
 - 2026-12-13 (19): Trả chứng từ — icon đầu dòng: **xong hết → tích xanh**; còn chờ → icon bộ phận đang chờ **màu vàng** (bỏ đồng hồ cát).

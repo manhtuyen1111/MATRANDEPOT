@@ -1527,6 +1527,13 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-241 — Văn phòng → Trả chứng từ: hiện phiếu ngay khi Văn phòng xong, 1 icon việc đang chờ
+
+- Trạng thái: CONFIRMED (2026-12-13, người dùng: "Khi hoàn thành tác nghiệp văn phòng là đã hiển thị thông tin ở màn Trả chứng từ rồi — công việc pending đến bộ phận nào thì xem ở đây cũng biết").
+- **Hạ vỏ** hiện phiếu ngay khi Văn phòng thu phí xong (), giống Cấp vỏ (DEC-192). Trả chứng từ vẫn chỉ khi đi đủ lộ trình (DEC-052 — service chặn).
+- Đầu dòng **đúng 1 icon** = bước đầu tiên chưa xong của  (): còn chờ → icon bộ phận đó **màu vàng**; xong hết → **tích xanh**. Phiếu tích xanh **tự lên đầu** danh sách.
+- Thẻ 2 dòng (mã hồ sơ + số cont | Xe • SĐT), cao bằng nhau; nút nhỏ 2 × 2 (👁 · Trả chứng từ / Đổi · Hủy — ). Ô tìm: mã QR / mã hồ sơ / 7 số seri / 4–5 số cuối biển số xe; mỗi danh sách phân trang + chỉ danh sách cuộn.
+
 ### DEC-240 — EDI hãng tàu: danh sách file, theo dõi gửi, thiết lập SFTP, tự động gửi
 
 - Trạng thái: CONFIRMED (2026-12-13, người dùng: danh sách file đã tạo có phân trang + thời gian tạo; theo dõi chưa gửi / đang gửi / hoàn thành; tab thiết lập SFTP; tab cài đặt tự động gửi). Giai đoạn 1 (giao diện + nghiệp vụ `src/services/ediTransfer.ts`) + **giai đoạn 2** (2026-12-13: bảng `edi_settings` / `edi_files` + RPC — migration `20261213000002`, pgTAP 0051; Edge Function `edi-send` chạy mỗi 5 phút: lúc xx:00 tạo file, gửi SFTP bằng `npm:ssh2-sftp-client`, tự thử lại; bộ dựng CODECO **dùng lại code app** qua bundle `npm run build:edge` → `supabase/functions/edi-send/codeco.bundle.js`, test chặn bundle cũ; nút Thử kết nối). Đặt lịch: `supabase/README.md`.

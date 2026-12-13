@@ -3932,3 +3932,20 @@ describe('DEC-240: Demo có dữ liệu EDI thử trong 3 ngày', () => {
     for (const f of files) expect(Math.abs(new Date(f.createdAt).getTime() - new Date(f.stamp).getTime() - 60e3)).toBeLessThan(1000); // tạo lúc Giờ file + 1 phút (như tự động)
   });
 });
+
+describe('2026-12-13: Trả chứng từ HẠ VỎ hiện ngay khi Văn phòng thu phí xong', () => {
+  it('gateInTicketsInProgress gồm phiếu còn chờ bộ phận khác; trả chứng từ vẫn bị chặn tới khi đủ lộ trình', async () => {
+    const { createDemoState } = await import('../src/services/demoData');
+    const { gateInTicketsInProgress, nextRouteStep, ticketsAwaitingReturn, confirmDocumentsReturn } = await import('../src/services/driverRoute');
+    const demo = createDemoState();
+    const list = gateInTicketsInProgress(demo);
+    const ready = ticketsAwaitingReturn(demo).filter((t) => t.operationMode === 'HA_VO');
+    // mọi phiếu sẵn sàng đều có trong danh sách mới
+    for (const t of ready) expect(list.some((x) => x.ticketCode === t.ticketCode)).toBe(true);
+    const pending = list.find((t) => nextRouteStep(demo, t)?.key !== 'OFFICE_RETURN');
+    expect(pending).toBeTruthy();
+    expect(['CLEANING', 'FORKLIFT_PLACE']).toContain(nextRouteStep(demo, pending!)!.key);
+    // vẫn chặn trả chứng từ khi còn chờ
+    expect(() => confirmDocumentsReturn(as(demo, 'usr-office'), { scannedQrCode: pending!.qrCode })).toThrow(/VỆ SINH|XE NÂNG|chưa|Chưa/);
+  });
+});

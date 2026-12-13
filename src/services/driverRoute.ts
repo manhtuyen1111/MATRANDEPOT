@@ -177,3 +177,19 @@ export function isTicketClosed(state: DepotState, ticket: K80InternalTicket): bo
   const steps = getDriverRoute(state, ticket);
   return steps[steps.length - 1].done;
 }
+
+// 2026-12-13 (như DEC-192 cho Hạ vỏ): Văn phòng → Trả chứng từ, cột HẠ VỎ hiện phiếu NGAY KHI Văn phòng thu phí xong
+// (chưa trả chứng từ) — icon đầu dòng cho biết đang chờ bộ phận nào. Trả chứng từ vẫn chỉ khi đi đủ lộ trình (confirmDocumentsReturn chặn).
+export function gateInTicketsInProgress(state: DepotState): K80InternalTicket[] {
+  const seen = new Set<string>();
+  return state.k80Tickets.filter((t) => {
+    if (t.operationMode !== 'HA_VO' || seen.has(t.masterDossierCode)) return false;
+    seen.add(t.masterDossierCode);
+    const steps = getDriverRoute(state, t);
+    return steps[0].done && !steps[steps.length - 1].done;
+  });
+}
+
+// Bước kế tiếp chưa xong của phiếu (undefined = đã trả chứng từ)
+export const nextRouteStep = (state: DepotState, ticket: K80InternalTicket): RouteStep | undefined =>
+  getDriverRoute(state, ticket).find((s) => !s.done);
