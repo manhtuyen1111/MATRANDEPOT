@@ -114,7 +114,7 @@ export const DocumentReturnWorkspace: React.FC<{
                     const outOrder = rel?.order;
                     const canReturn = !rel || (rel.lifted && !rel.photoWait); // DEC-198: cont MSK chờ Giám định chụp ảnh cấp vỏ
                     return (
-                    <li key={t.ticketCode} className="flex items-center gap-2 py-2">
+                    <li key={t.ticketCode} className="flex items-center gap-2 py-1.5">
                       <span className="flex shrink-0 items-center gap-1">
                         {rel && (
                           <span
@@ -145,7 +145,7 @@ export const DocumentReturnWorkspace: React.FC<{
                           <span className="ml-2">Xe {t.truckNo || '-'} • {t.driverPhone || '-'}</span>
                         </span>
                       </span>
-                      <span className="flex shrink-0 items-center gap-1">
+                      <span className="grid shrink-0 grid-cols-2 gap-1 [&>button]:h-7">{/* 2026-12-13: nút 2 hàng × 2 — khớp 2 dòng thông tin */}
                         <button type="button" onClick={() => showPreview(t.qrCode)} title="Xem trước" aria-label="Xem trước" className={miniBtn.neutral}><Eye className="h-3.5 w-3.5" /></button>
                         <button type="button" onClick={() => confirm(t.qrCode)} disabled={!canReturn} title={canReturn ? undefined : rel?.lifted ? 'Chờ Giám định chụp ảnh cấp vỏ' : 'Chưa nâng hạ — chờ Xe nâng cấp cont'} className={miniBtn.primary}><FileCheck2 className="h-3.5 w-3.5" />Trả chứng từ</button>
                         {outOrder && canSwapGateOut(outOrder) && (
