@@ -519,6 +519,7 @@ ${conts.map((c) => c.containerNo).join(', ')}`)) return;
                   <QueueListRow
                     state={state}
                     container={c}
+                    hideOp={mode === 'XN_CHO_CAP_VO'}
                     label={isRepair ? 'CHỜ SỬA CHỮA' : undefined} // nhãn đầu dòng Chờ sửa chữa (không hiện HẠ VỎ)
                     extra={
                       mode === 'XN_CHO_CAP_VO'
@@ -559,7 +560,7 @@ export const QueueHeader: React.FC<{ dept: string; name: string; count: number }
 //   ô IN (hạ vỏ / nhập tàu) | OUT (cấp vỏ / xuất tàu) có đồng hồ chờ; 2 dòng:
 //   dòng 1 SỐ CONT · size/type · trạng thái (badge) ; dòng 2 tác nghiệp · tàu / xe · thông tin phụ | vị trí
 //   (thay bố cục DEC-089 — ô tác nghiệp cột 5rem)
-export const QueueListRow: React.FC<{ state: DepotState; container: ContainerRecord; extra?: string; label?: string; onClick: () => void }> = ({ state, container: c, extra, label, onClick }) => {
+export const QueueListRow: React.FC<{ state: DepotState; container: ContainerRecord; extra?: string; label?: string; hideOp?: boolean; onClick: () => void }> = ({ state, container: c, extra, label, hideOp, onClick }) => {
   const op = containerOperation(state, c);
   const move: MoveKind = op.code === 'XUAT_TAU' ? 'XT' : op.code === 'NHAP_TAU' ? 'NT' : op.code === 'CAP_VO' ? 'OUT' : 'IN';
   return (
@@ -573,8 +574,9 @@ export const QueueListRow: React.FC<{ state: DepotState; container: ContainerRec
         </span>
         <span className={cardLine2Cls}>
           <span className="min-w-0 truncate">
-            <b className="font-semibold">{label || op.label}</b>
-            {[op.vesselName && ` · Tàu ${op.vesselName}`, op.truckNo && ` · Xe ${op.truckNo}`, extra && ` · ${extra}`].filter(Boolean).join('')}
+            {/* hideOp: bỏ chữ tác nghiệp (ô OUT / IN đã rõ) — 2026-12-13 Xe nâng Chờ cấp vỏ */}
+            {!hideOp && <b className="font-semibold">{label || op.label}</b>}
+            {[op.vesselName && `Tàu ${op.vesselName}`, op.truckNo && `Xe ${op.truckNo}`, extra].filter(Boolean).map((x, i) => `${i || !hideOp ? ' · ' : ''}${x}`).join('')}
           </span>
           <LocationText loc={c} className="ml-auto shrink-0 font-mono" />
         </span>
