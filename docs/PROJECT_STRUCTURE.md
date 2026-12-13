@@ -22,6 +22,8 @@ MATRAN_DEPOT/
 │   ├── DECISIONS.md
 │   ├── CHANGELOG.md
 │   ├── OPEN_QUESTIONS.md
+│   ├── PRODUCTION_CHECKLIST.md   Checklist chuyển Supabase production (bảo mật, database, Vercel, ngày chốt sổ)
+│   ├── EDI_SEND_SETUP.md         Cài đặt + vận hành EDI gửi Maersk (DEC-240)
 │   └── PROJECT_STRUCTURE.md
 │
 ├── src/
