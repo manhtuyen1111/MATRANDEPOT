@@ -3836,7 +3836,7 @@ describe('DEC-240: EDI — tạo file, gửi lại, thiết lập SFTP / tự đ
     const { MAERSK_CODECO } = await import('../src/services/carriers/maersk/config');
     const { codecoEvents } = await import('../src/services/carriers/standards/codeco');
     const { vi } = await import('vitest');
-    const demo = createDemoState();
+    const demo = { ...createDemoState(), ediFiles: [], ediSettings: [] }; // Demo đã có file EDI thử → test bắt đầu từ trống
     // Dữ liệu Demo vừa tạo nằm trong giờ hiện tại → chạy như đã sang giờ sau (file giờ đó đã tới hạn)
     const now = new Date(Date.now() + 3600e3);
     vi.useFakeTimers({ toFake: ['Date'] });
@@ -3855,8 +3855,13 @@ describe('DEC-240: EDI — tạo file, gửi lại, thiết lập SFTP / tự đ
     expect(f).toMatchObject({ status: 'PENDING', carrier: 'MSK' });
     expect(f.count).toBeGreaterThan(0);
     expect(() => m.createEdiFile(s1, { cfg, stamp })).toThrow(/đã tạo rồi/);
-    // giờ kế tiếp: các lượt đã nằm trong file trước không được lặp lại → không còn lượt → không tạo
-    expect(() => m.createEdiFile(s1, { cfg, stamp: new Date(stamp.getTime() - 3600e3) })).toThrow(/không có lượt/);
+    // file giờ khác không được lặp lại lượt đã nằm trong file trước (mỗi lượt chỉ 1 file)
+    let s2 = s1;
+    try { s2 = m.createEdiFile(s1, { cfg, stamp: new Date(stamp.getTime() - 3600e3) }); } catch (e) { expect(String(e)).toMatch(/không có lượt/); }
+    const keys = (s2.ediFiles || []).flatMap((x) => x.eventKeys);
+    expect(new Set(keys).size).toBe(keys.length);
+    // giờ không có lượt nào (5 ngày trước, ngoài dữ liệu Demo) → không tạo file
+    expect(() => m.createEdiFile({ ...s1, ediFiles: [] }, { cfg, stamp: new Date(stamp.getTime() - 120 * 3600e3) })).toThrow(/không có lượt/);
     } finally { done(); }
   });
   it('kết quả gửi: lỗi tự thử lại rồi LỖI; gửi lại file ĐÃ GỬI phải xác nhận + lý do', async () => {
@@ -3908,5 +3913,21 @@ describe('DEC-240: supabase/functions/edi-send/codeco.bundle.js cập nhật the
     const fresh = r.outputFiles[0].text.replace(/\r\n/g, '\n');
     const onDisk = fs.readFileSync('supabase/functions/edi-send/codeco.bundle.js', 'utf8').replace(/\r\n/g, '\n');
     expect(onDisk, 'Chạy npm run build:edge rồi commit lại bundle').toBe(fresh);
+  });
+});
+
+describe('DEC-240: Demo có dữ liệu EDI thử trong 3 ngày', () => {
+  it('lượt hạ / cấp rải 2–3 ngày; file EDI theo giờ với đủ trạng thái; mỗi lượt chỉ 1 file', () => {
+    const d = createDemoState();
+    const ins = d.gateInOrders.filter((o) => o.officeVerifiedAt).map((o) => new Date(o.officeVerifiedAt!).getTime());
+    expect(Date.now() - Math.min(...ins)).toBeGreaterThan(48 * 3600e3); // lượt cũ nhất > 2 ngày trước
+    const files = d.ediFiles || [];
+    expect(files.length).toBeGreaterThan(10);
+    const st = new Set(files.map((f) => f.status));
+    expect(st.has('SENT') && st.has('FAILED') && st.has('PENDING')).toBe(true);
+    const keys = files.flatMap((f) => f.eventKeys);
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(files.some((f) => f.content.includes('BGM+36'))).toBe(true); // có cấp vỏ
+    expect(files.some((f) => f.content.includes('BGM+34'))).toBe(true); // có hạ vỏ
   });
 });

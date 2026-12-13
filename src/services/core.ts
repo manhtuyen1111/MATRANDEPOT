@@ -2,8 +2,20 @@ import { ContainerRecord, YardBlock } from '../types/depot';
 import type { DepotState } from './depotStore';
 import { can, PermissionKey } from './permissions';
 
+// Đồng hồ nghiệp vụ. Demo (DEC-240) dùng withClockOffset để rải lượt hạ / cấp trong 2–3 ngày gần nhất (dữ liệu EDI thử) —
+//   vẫn qua đúng hàm nghiệp vụ, không ghi tay thời gian. Ứng dụng thật luôn offset = 0.
+let clockOffsetMs = 0;
 export function nowIso(): string {
-  return new Date().toISOString();
+  return new Date(Date.now() + clockOffsetMs).toISOString();
+}
+export function withClockOffset<T>(offsetMs: number, fn: () => T): T {
+  const prev = clockOffsetMs;
+  clockOffsetMs = offsetMs;
+  try {
+    return fn();
+  } finally {
+    clockOffsetMs = prev;
+  }
 }
 
 let idSeq = 0;

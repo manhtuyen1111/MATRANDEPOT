@@ -37,8 +37,8 @@ import { defaultStuffingClasses } from './stuffing';
 import { withCatalogCodes } from './catalogCodes';
 
 // DEC-106, DEC-108, DEC-111: đổi khóa để mọi máy nạp lại dữ liệu test mới; khóa cũ bị xóa khi nạp
-const STORAGE_KEY = 'matran_depot_erp_state_v16'; // v16: DEC-238 vị trí 2 cấp — Demo 11 khu A → K + V × 10 dãy
-const LEGACY_STORAGE_KEYS = ['matran_depot_erp_state_v7', 'matran_depot_erp_state_v8', 'matran_depot_erp_state_v9', 'matran_depot_erp_state_v10', 'matran_depot_erp_state_v11', 'matran_depot_erp_state_v12', 'matran_depot_erp_state_v13', 'matran_depot_erp_state_v14', 'matran_depot_erp_state_v15'];
+const STORAGE_KEY = 'matran_depot_erp_state_v17'; // v17: DEC-240 Demo rải hạ / cấp 3 ngày + file EDI thử
+const LEGACY_STORAGE_KEYS = ['matran_depot_erp_state_v7', 'matran_depot_erp_state_v8', 'matran_depot_erp_state_v9', 'matran_depot_erp_state_v10', 'matran_depot_erp_state_v11', 'matran_depot_erp_state_v12', 'matran_depot_erp_state_v13', 'matran_depot_erp_state_v14', 'matran_depot_erp_state_v15', 'matran_depot_erp_state_v16'];
 
 export interface DepotState {
   currentUser: StaffUser;

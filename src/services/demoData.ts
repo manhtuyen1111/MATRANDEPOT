@@ -3,6 +3,9 @@
 // nên mã hồ sơ / phiếu thu / chứng từ / K80 / nhật ký luôn khớp quy tắc như khi nhân viên thao tác thật.
 // DEC-148: Hãng tàu duy nhất MSK; 10 khách hàng (KH01 → KH10); công ty CÔNG TY CỔ PHẦN MATRAN; biểu giá 20DC / 40DC / 40HC / 45HC + Thu gom rác LV1 / LV2.
 import { createCleanState, DepotState } from './depotStore';
+import { withClockOffset } from './core';
+import { createEdiFile, hourStart, recordEdiSendResult, updateEdiSftp } from './ediTransfer';
+import { MAERSK_CODECO } from './carriers/maersk/config';
 import {
   completeRepairTask,
   confirmGateInPaymentAndComplete,
@@ -249,12 +252,13 @@ function bulkData(state: DepotState): DepotState {
     const damage = i % 5 === 3;
     const cleaning = i % 4 === 1;
     const rack = !damage && i % 15 === 7;
-    s = gateIn(s, {
+    // DEC-240: rải 80 lượt hạ vỏ trong ~3 ngày gần nhất (cũ nhất ~70 giờ trước) — có dữ liệu EDI thử theo từng giờ
+    s = withClockOffset(-(70 - i * 0.8) * 3600e3, () => gateIn(s, {
       containerNo: no, size, type, customer: CUSTOMERS[custIdx].name, pay: pending ? { kind: 'NONE' } : pay,
       damage: damage ? DAMAGES[i % DAMAGES.length] : undefined,
       cleaning: cleaning ? CLEANINGS[i % CLEANINGS.length] : undefined,
       rack, truckNo: `15C-${String(600 + i).padStart(3, '0')}.${String(10 + (i % 90)).padStart(2, '0')}`,
-    });
+    }));
     made.push({ no, damage, cleaning, rack, pending });
   }
 
@@ -306,18 +310,25 @@ function bulkData(state: DepotState): DepotState {
   const free = av.slice(8, 32);
   free.forEach((no, k) => {
     const c = s.containers.find((x) => x.containerNo === no && x.status === 'IN_YARD')!;
+    // DEC-240: lập lệnh + cấp vỏ ~6–20 giờ sau khi cont vào bãi (không muộn hơn 1 giờ trước) — dữ liệu EDI thử
+    const outAt = Math.min(new Date(c.gateInAt).getTime() + (6 + (k % 15)) * 3600e3, Date.now() - 3600e3);
+    s = withClockOffset(outAt - Date.now(), () => releaseOne(s, c, no, k));
+  });
+  function releaseOne(s0: DepotState, c: (typeof s0.containers)[number], no: string, k: number): DepotState {
+    let s = s0;
     const fee = FEES[c.size === '40' && c.type === 'DC' ? '40DC' : c.size];
     const cust = CUSTOMERS[k % 8].name;
     s = createReleaseOrder(as(s, 'usr-office'), { bookingNo: `5631${String(k).padStart(5, '0')}` /* DEC-199: booking Maersk 9 chữ số */, customerName: cust, containerNo: no, truckNo: `15H-${String(700 + k)}.${String(10 + k).padStart(2, '0')}`, driverPhone: '0912 907 980', feeCatalogIds: fee });
     const order = s.gateOutOrders[0];
-    if (k % 4 === 3) return; // chờ thanh toán
+    if (k % 4 === 3) return s; // chờ thanh toán
     if (k % 4 === 2) {
       s = confirmReleasePayment(as(s, 'usr-office'), { gateOutOrderId: order.id, paymentCategory: 'TTS', ttsNote: 'Hãng tàu MSK duyệt công nợ' });
-      return;
+      return s;
     }
     s = confirmReleasePayment(as(s, 'usr-office'), { gateOutOrderId: order.id, paymentCategory: 'TTTT', directMethod: 'CASH' });
     s = executeGateOut(as(s, 'usr-forklift'), { containerNo: no });
-  });
+    return s;
+  }
 
   // Nhập tàu: 3 tàu × 20 cont — tàu 1 đã giám định hết + hạ một phần, tàu 2 giám định một nửa, tàu 3 chưa làm
   const planned = new Date().toISOString();
@@ -496,5 +507,31 @@ export function createDemoState(): DepotState {
   s = submitFeedback(as(s, 'usr-forklift'), { menuId: 'XN_DAO_CHUYEN', menuLabel: 'Xe nâng → Đảo chuyển', content: 'Muốn lọc nhanh theo Block khi đảo chuyển.' });
   s = submitFeedback(as(s, 'usr-office'), { menuId: 'VP_PHIEU_THU', menuLabel: 'Văn phòng → Phiếu thu', content: 'Cần in lại nhiều phiếu thu cùng lúc.' });
   s = respondFeedback(as(s, 'usr-admin'), { id: s.feedbacks[0].id, status: 'DA_XU_LY', response: 'Đã ghi nhận, sẽ làm ở bản sau.' });
+  s = ediDemo(s);
   return as(s, 'usr-admin');
+}
+
+// DEC-240: EDI thử — thiết lập SFTP mẫu + tạo file CODECO cho từng giờ có lượt trong 3 ngày qua (bằng hàm nghiệp vụ);
+//   trạng thái: các file cũ ĐÃ GỬI, 1 file LỖI (hết lượt thử lại), file mới nhất CHỜ GỬI
+function ediDemo(state: DepotState): DepotState {
+  let s = updateEdiSftp(as(state, 'usr-admin'), { carrier: MAERSK_CODECO.partnerCode, host: 'sftp.demo.local', port: 22, username: 'vnhphvi', remoteDir: '/in' });
+  const now = hourStart(new Date()).getTime();
+  for (let t = now - 72 * 3600e3; t <= now; t += 3600e3) {
+    try {
+      s = createEdiFile(as(s, 'usr-office'), { cfg: MAERSK_CODECO, stamp: new Date(t) });
+    } catch {
+      /* giờ không có lượt → không tạo file (DEC-232) */
+    }
+  }
+  const files = [...(s.ediFiles || [])].sort((a, b) => a.stamp.localeCompare(b.stamp));
+  files.forEach((f, i) => {
+    const at = new Date(new Date(f.stamp).getTime() + 60e3).toISOString();
+    if (i === files.length - 1) return; // mới nhất: CHỜ GỬI
+    if (i === files.length - 3) {
+      for (let k = 0; k < 4; k++) s = recordEdiSendResult(s, { fileId: f.id, ok: false, error: 'Không kết nối được SFTP (timeout)', at: new Date(new Date(at).getTime() + k * 5 * 60e3).toISOString() });
+      return; // LỖI
+    }
+    s = recordEdiSendResult(s, { fileId: f.id, ok: true, at });
+  });
+  return s;
 }
