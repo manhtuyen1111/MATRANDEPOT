@@ -30,12 +30,13 @@
 - [x] Edge Function `edi-send` (code) + bộ CODECO đóng gói (`npm run build:edge`).
 - [x] Demo có dữ liệu thử 3 ngày (file ĐÃ GỬI / LỖI / CHỜ GỬI).
 - [x] Thiết lập SFTP hãng MSK đã nhập ở app (người dùng, 2026-12-13).
+- [x] Migration `20261213000001` + `20261213000002` đã `db push` lên staging; **Edge Function `edi-send` đã deploy** lên staging (người dùng, 2026-12-13).
 
 ## 4. Còn phải làm (theo thứ tự)
 
 | # | Việc | Ai | Lệnh / chỗ làm |
 |---|---|---|---|
-| 1 | Deploy Edge Function | Người dùng | `npx supabase functions deploy edi-send` |
+| 1 | ~~Deploy Edge Function~~ ✅ 2026-12-13 | Người dùng | `npx supabase functions deploy edi-send` (sửa bộ CODECO → build:edge + deploy lại) |
 | 2 | Nhập mật khẩu (hoặc khóa) SFTP — **không** đưa ai, không ghi vào app | Người dùng | `npx supabase secrets set EDI_MSK_SFTP_PASSWORD=…` (hoặc `EDI_MSK_SFTP_KEY`) |
 | 3 | **Thử kết nối** | Admin | App → EDI hãng tàu → Thiết lập SFTP → *Thử kết nối*. Lỗi → gửi nguyên câu lỗi cho agent |
 | 4 | Đặt lịch 5 phút (1 lần) | Người dùng | SQL Editor: câu `cron.schedule('matran-edi-send', '*/5 * * * *', …)` trong `supabase/README.md` (cần 2 secret Vault `project_url`, `service_role_key` — đã có nếu đã đặt lịch xóa ảnh) |
