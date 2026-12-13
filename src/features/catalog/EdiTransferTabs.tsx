@@ -5,9 +5,10 @@ import type { EdiFile, EdiFileStatus } from '../../types/depot';
 import { can } from '../../services/permissions';
 import { formatDateTime, parseDateTime, quickRange } from '../../services/datetime';
 import { MAERSK_CODECO } from '../../services/carriers/maersk/config';
-import { EDI_STATUS_LABELS, ediSettingsOf, hourStart, recordEdiSendResult, sftpReady } from '../../services/ediTransfer';
+import { EDI_LOOKBACK_HOURS, EDI_STATUS_LABELS, EDI_STUCK_HOURS, ediSettingsOf, ediWaitsForClick, hourStart, recordEdiSendResult, sftpReady, stuckEdiEvents } from '../../services/ediTransfer';
+import { CODECO_SOURCE_LABELS } from '../../services/carriers/standards/codeco';
 import { createEdiFile, requestEdiResend, updateEdiAutoSend, updateEdiSftp } from '../../services/api';
-import { ediTransferRemote, loadEdiTransfer } from '../../services/remote/ediSource';
+import { ediStateFor, ediTransferRemote, loadEdiTransfer } from '../../services/remote/ediSource';
 import { callEdgeFunction } from '../../services/remote/edge';
 import { isSupabaseConfigured } from '../../lib/env';
 import { DateRangeFilter, DetailDrawer, Feedback, inputCls, labelCls, Pager, primaryBtn, secondaryBtn, usePageSize } from '../../components/shared';
@@ -80,10 +81,26 @@ export const EdiFilesTab: React.FC<{ state: DepotState; onUpdateState: (s: Depot
     setError(null); setSuccess(null);
     try { onUpdateState(fn()); setSuccess(msg); return true; } catch (e) { setError(e instanceof Error ? e.message : 'Không thực hiện được'); return false; }
   };
-  const createNow = () => {
+  // DEC-244: dựng file từ ĐỦ dữ liệu 30 ngày (database: tải riêng — dữ liệu đang mở trên màn không đủ); chỉ ghi thêm file vào state
+  const createNow = async () => {
     const stamp = hourStart(new Date());
-    run(() => createEdiFile(state, { cfg: CFG, stamp }), `Đã tạo file ${formatDateTime(stamp).slice(0, 16).replace(/[/: ]/g, '')}…`);
+    setError(null); setSuccess(null);
+    try {
+      const data = await ediStateFor(state, { from: new Date(stamp.getTime() - EDI_LOOKBACK_HOURS * 3600e3), to: stamp });
+      const src = data === state ? state : { ...data, ediFiles: state.ediFiles, ediSettings: state.ediSettings, currentUser: state.currentUser };
+      run(() => { const next = createEdiFile(src, { cfg: CFG, stamp }); return data === state ? next : { ...state, ediFiles: next.ediFiles }; },
+        `Đã tạo file ${formatDateTime(stamp).slice(0, 16).replace(/[/: ]/g, '')}…${settings.autoSend ? '' : ' — Tự động gửi đang TẮT: mở file, bấm Gửi để gửi Maersk.'}`);
+    } catch (e) { setError(e instanceof Error ? e.message : 'Không tải được dữ liệu'); }
   };
+  // DEC-244 B: lượt quá 2 giờ chưa vào file nào (kèm lý do)
+  const [stuck, setStuck] = useState<ReturnType<typeof stuckEdiEvents>>([]);
+  useEffect(() => {
+    const now = new Date();
+    ediStateFor(state, { from: new Date(now.getTime() - EDI_LOOKBACK_HOURS * 3600e3), to: now })
+      .then((d) => setStuck(stuckEdiEvents({ ...d, ediFiles: state.ediFiles }, CFG, now)))
+      .catch(() => setStuck([]));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.ediFiles]);
   const resend = (f: EdiFile) => {
     if (f.status === 'SENT') {
       if (!window.confirm(`File ${f.fileName} ĐÃ GỬI thành công. Gửi lại thì Maersk sẽ nhận TRÙNG tin. Tiếp tục?`)) return;
@@ -105,6 +122,17 @@ export const EdiFilesTab: React.FC<{ state: DepotState; onUpdateState: (s: Depot
           Tự động gửi: {settings.autoSend ? 'ĐANG BẬT (mỗi giờ xx:00)' : 'TẮT'}
         </span>
       </div>
+      {stuck.length > 0 && (
+        <div className="rounded-lg border border-danger-fg/30 bg-danger-bg px-3 py-2 text-xs text-danger-fg" data-testid="edi-stuck">
+          <p className="flex items-center gap-1.5 font-bold"><TriangleAlert className="h-4 w-4" />{stuck.length} lượt ra / vào cổng quá {EDI_STUCK_HOURS} giờ chưa vào file EDI — xử lý để Maersk nhận đủ</p>
+          <ul className="mt-1 space-y-0.5 text-ink">
+            {stuck.slice(0, 8).map(({ event: e, reason: r }) => (
+              <li key={e.key}><b className="font-mono">{e.containerNo}</b> · {CODECO_SOURCE_LABELS[e.source]} · {formatDateTime(e.at)} · <span className="font-mono">{e.dossierCode}</span> — <span className="text-danger-fg">{r}</span></li>
+            ))}
+            {stuck.length > 8 && <li className="text-ink-muted">… và {stuck.length - 8} lượt khác (xem tab Đối chiếu)</li>}
+          </ul>
+        </div>
+      )}
       <div className="flex flex-wrap items-end gap-2 rounded-lg border border-line bg-white p-3">
         <DateRangeFilter label="Thời gian tạo" value={range} onChange={(r) => { setRange(r); setPage(1); }} />
         <label>
@@ -140,7 +168,7 @@ export const EdiFilesTab: React.FC<{ state: DepotState; onUpdateState: (s: Depot
                   <td className="px-3 py-2 font-mono">{formatDateTime(f.stamp)}</td>
                   <td className="px-3 py-2 font-mono">{formatDateTime(f.createdAt)}</td>
                   <td className="px-3 py-2 text-right font-mono">{f.count}</td>
-                  <td className="px-3 py-2"><EdiStatusBadge s={f.status} /></td>
+                  <td className="px-3 py-2"><EdiStatusBadge s={f.status} />{ediWaitsForClick(f, settings) && <span className="ml-1 text-[11px] text-ink-muted">chờ bấm Gửi</span>}</td>
                   <td className="px-3 py-2 text-right font-mono">{f.attempts.filter((a) => !a.manual).length}</td>
                   <td className="px-3 py-2 font-mono">{f.sentAt ? formatDateTime(f.sentAt) : '-'}</td>
                   <td className="px-3 py-2 text-danger-fg">{lastErr || ''}</td>
@@ -157,7 +185,7 @@ export const EdiFilesTab: React.FC<{ state: DepotState; onUpdateState: (s: Depot
         actions={opened && (
           <>
             <button type="button" onClick={() => download(opened)} className={secondaryBtn}><Download className="h-3.5 w-3.5" />Tải file</button>
-            {canManage && opened.status !== 'SENDING' && <button type="button" onClick={() => resend(opened)} className={primaryBtn} data-testid="edi-resend"><RotateCcw className="h-3.5 w-3.5" />Gửi lại</button>}
+            {canManage && opened.status !== 'SENDING' && <button type="button" onClick={() => resend(opened)} className={primaryBtn} data-testid="edi-resend"><RotateCcw className="h-3.5 w-3.5" />{ediWaitsForClick(opened, settings) ? 'Gửi' : 'Gửi lại'}</button>}
           </>
         )}>
         {opened && (

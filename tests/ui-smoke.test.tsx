@@ -1938,3 +1938,17 @@ describe('DEC-243: menu — Cài đặt chung; Điều hành có Trả chứng t
     expect(canOpenMenu(as(demo, 'usr-admin').currentUser, 'DM_EDI')).toBe(true);
   });
 });
+
+describe('DEC-244: Điều hành → EDI Maersk — tab Danh sách file | Đối chiếu', () => {
+  it('có 2 tab; Đối chiếu có bộ lọc + Tra cứu', async () => {
+    const { EdiFilesWorkspace } = await import('../src/features/catalog/EdiWorkspace');
+    const { EdiReconcileTab } = await import('../src/features/catalog/EdiReconcileTab');
+    const st = as(createDemoState(), 'usr-office');
+    const html = renderToString(<EdiFilesWorkspace state={st} onUpdateState={noop} />);
+    expect(html).toContain('edi-tab-FILES');
+    expect(html).toContain('edi-tab-RECONCILE');
+    const rec = renderToString(<EdiReconcileTab state={st} />);
+    expect(rec).toContain('Tình trạng gửi');
+    expect(rec).toContain('Tra cứu');
+  });
+});

@@ -6,6 +6,7 @@ import { buildCodecoFile, CODECO_SOURCE_LABELS, CodecoCodeSet, codecoEvents, cod
 import { MAERSK_CODECO } from '../../services/carriers/maersk/config';
 import { ediStateFor } from '../../services/remote/ediSource';
 import { EdiAutoTab, EdiFilesTab, EdiSftpTab } from './EdiTransferTabs';
+import { EdiReconcileTab } from './EdiReconcileTab';
 import { DateTimeField, Feedback, inputCls, labelCls, linkCls, primaryBtn, secondaryBtn, SectionCard } from '../../components/shared';
 
 const HOUR = 3600 * 1000;
@@ -17,11 +18,22 @@ const hourStart = (d: Date) => new Date(Math.floor(d.getTime() / HOUR) * HOUR);
 // DEC-243: tách 2 nơi — Điều hành → EDI Maersk = chỉ DANH SÁCH FILE (theo dõi gửi, gửi lại); Cài đặt chung → EDI hãng tàu = CHẠY THỬ | SFTP | TỰ ĐỘNG GỬI
 type EdiTab = 'FILES' | 'DRY' | 'SFTP' | 'AUTO';
 const SETTING_TABS: [EdiTab, string][] = [['DRY', 'Chạy thử (xem trước)'], ['SFTP', 'Thiết lập SFTP'], ['AUTO', 'Tự động gửi']];
-export const EdiFilesWorkspace: React.FC<{ state: DepotState; onUpdateState?: (s: DepotState) => void }> = ({ state, onUpdateState }) => (
-  <div className="space-y-3" data-testid="edi-files-workspace">
-    <EdiFilesTab state={state} onUpdateState={onUpdateState || (() => undefined)} />
-  </div>
-);
+// DEC-244 E: Điều hành → EDI Maersk có 2 tab — DANH SÁCH FILE | ĐỐI CHIẾU
+export const EdiFilesWorkspace: React.FC<{ state: DepotState; onUpdateState?: (s: DepotState) => void; onOpenDossier?: (code: string) => void }> = ({ state, onUpdateState, onOpenDossier }) => {
+  const [tab, setTab] = useState<'FILES' | 'RECONCILE'>('FILES');
+  return (
+    <div className="space-y-3" data-testid="edi-files-workspace">
+      <div className="flex flex-wrap gap-1 border-b border-line" role="tablist">
+        {([['FILES', 'Danh sách file'], ['RECONCILE', 'Đối chiếu']] as const).map(([k, label]) => (
+          <button key={k} type="button" role="tab" aria-selected={tab === k} data-testid={`edi-tab-${k}`} onClick={() => setTab(k)}
+            className={`-mb-px border-b-2 px-3 py-2 text-xs font-bold ${tab === k ? 'border-navy-900 text-navy-900' : 'border-transparent text-ink-muted hover:text-ink'}`}>{label}</button>
+        ))}
+      </div>
+      {tab === 'FILES' && <EdiFilesTab state={state} onUpdateState={onUpdateState || (() => undefined)} />}
+      {tab === 'RECONCILE' && <EdiReconcileTab state={state} onOpenDossier={onOpenDossier} />}
+    </div>
+  );
+};
 export const EdiWorkspace: React.FC<{ state: DepotState; onUpdateState?: (s: DepotState) => void; onOpenDossier?: (code: string) => void }> = ({ state, onUpdateState, onOpenDossier }) => {
   const [tab, setTab] = useState<EdiTab>('SFTP');
   const upd = onUpdateState || (() => undefined);
