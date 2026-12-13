@@ -90,6 +90,7 @@ export const InspectionHistoryList: React.FC<{
     if (move !== 'ALL' && r.kind !== move) return false;
     if (only === 'IN' && outDossiers.has(r.dossier)) return false; // cont đã OUT khỏi bãi → ẩn
     if (only === 'IN' && r.condition === 'W-SURVEY') return false; // còn chờ GIÁM ĐỊNH SAU → ở tab Giám định sau; xong mới sang Đã giám định
+    if (only === 'IN' && r.done) return false; // 2026-12-13 (người dùng): Đã hạ vỏ chỉ còn cont Văn phòng CHƯA làm thủ tục — làm xong thì biến mất (không lọc thời gian)
     if (term && !r.containerNo.includes(term)) return false;
     // việc còn CHỜ luôn hiện (không bị lọc thời gian) — như hàng chờ app giám định
     if (!r.done || !from || !to) return true;
@@ -131,7 +132,7 @@ export const InspectionHistoryList: React.FC<{
       </div>}
       <div className="flex items-center gap-2">
       <ContSearch value={q} onChange={(v) => { setQ(v); setPage(1); }} className="min-w-0 flex-1" />
-      {only && <Select wrap="w-28 shrink-0" value={range} onChange={(e) => { setRange(e.target.value as RangeKey); setPage(1); }} aria-label="Thời gian">
+      {only === 'OUT' && <Select wrap="w-28 shrink-0" value={range} onChange={(e) => { setRange(e.target.value as RangeKey); setPage(1); }} aria-label="Thời gian">
         {QUICK_RANGE_OPTIONS.filter((o) => o.key !== 'CUSTOM').map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
         <option value="ALL">Tất cả</option>
       </Select>}

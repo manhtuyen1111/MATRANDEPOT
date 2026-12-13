@@ -1613,8 +1613,9 @@ describe('Giám định Hạ vỏ (2026-12-05): lọc thời gian mặc định 
     const demo = createDemoState();
     const out = demo.containers.find((c) => c.status === 'GATED_OUT')!;
     const html = renderToString(<InspectionHistoryList state={demo} onOpen={noop} only="IN" />);
-    expect(html).toContain('aria-label="Thời gian"'); // 2026-12-05: lại có lọc thời gian cuối dòng tìm, mặc định Hôm nay
-    expect(html).toMatch(/<option value="TODAY" selected="">/);
+    expect(html).not.toContain('aria-label="Thời gian"'); // 2026-12-13: Đã hạ vỏ chỉ còn cont Văn phòng chưa làm — bỏ lọc thời gian
+    const officeDone = demo.gateInOrders.find((o) => o.status === 'GATE_IN_OK' && o.containerNo)!;
+    expect(html).not.toContain(`>${officeDone.masterDossierCode}<`); // Văn phòng làm xong → biến mất
     expect(out).toBeTruthy();
     expect(html).not.toContain(`>${out.masterDossierCode}<`);
   });

@@ -457,7 +457,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
       {/* 3 tab theo dõi (người dùng 2026-12-05): Hạ vỏ | Cấp vỏ | Giám định sau (W-SURVEY trên kệ) */}
       {section !== 'CAP_VO' && <div className={`grid ${section === 'HA_VO' ? 'grid-cols-2' : 'grid-cols-3'} gap-1 rounded-lg border border-line bg-white p-1`} role="tablist">
         {(section === 'HA_VO'
-          ? ([['HA_VO', `Đã giám định (${recentOrders.length})`], ['TREN_KE', `Giám định sau (${rackQueue.length})`]] as const)
+          ? ([['HA_VO', `Đã hạ vỏ (${recentOrders.filter((o) => o.conditionClass !== 'W-SURVEY').length})`], ['TREN_KE', `Giám định sau (${rackQueue.length})`]] as const)
           : ([['HA_VO', `Hạ vỏ (${recentOrders.length})`], ['CAP_VO', `Cấp vỏ (${releaseQueue.length})`], ['TREN_KE', `Giám định sau (${rackQueue.length})`]] as const)).map(([k, label]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} data-testid={`inspector-tab-${k}`} onClick={() => { setTab(k); setRackId(null); }}
             className={`rounded-md py-2.5 text-xs font-bold ${tab === k ? 'bg-navy-900 text-white' : (k === 'TREN_KE' && rackQueue.length) || (k === 'CAP_VO' && releaseQueue.length) ? 'bg-amber-50 text-amber-800' : 'text-ink-muted'}`}>
@@ -585,7 +585,11 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
           <div className="mb-3 flex items-start justify-between gap-2 border-b border-line pb-2.5">
             <div className="min-w-0">
               <span className="block text-[11px] font-semibold uppercase text-ink-muted">Chi tiết giám định · Hạ vỏ</span>
-              <h3 className="font-mono text-xl font-black tracking-wide text-ink">{selectedOrder.containerNo || selectedOrder.initialContainerHint || '—'}</h3>
+              <h3 className="flex flex-wrap items-center gap-2 font-mono text-xl font-black tracking-wide text-ink">
+                {selectedOrder.containerNo || selectedOrder.initialContainerHint || '—'}
+                {/* 2026-12-13: Đã hạ vỏ = Văn phòng chưa làm thủ tục */}
+                {selectedOrder.status !== 'GATE_IN_OK' && <span className="rounded-md bg-pending px-2 py-0.5 font-sans text-[11px] font-bold text-ink" data-testid="waiting-office">CHỜ VĂN PHÒNG</span>}
+              </h3>
               <span className="mt-0.5 flex flex-wrap items-center gap-1.5">
                 <ConditionBadge condition={selectedOrder.conditionClass} />
                 {selectedOrder.shippingLineCode && <span className="rounded bg-canvas px-1.5 py-px text-[11px] font-bold text-ink-muted">{selectedOrder.shippingLineCode}</span>}
