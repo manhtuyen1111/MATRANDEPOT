@@ -111,10 +111,13 @@ Edge Function `purge-expired-photos` cần được gọi mỗi đêm. Khóa `se
 
 Edge Function `edi-send` tạo file CODECO lúc xx:00 (khi Admin bật **Tự động gửi**) và upload SFTP, tự thử lại khi lỗi.
 
+- **DEC-244:** chỉ gửi file khi *Tự động gửi* BẬT hoặc người dùng đã bấm **Gửi** file đó (`edi_claim_due`, migration `20261213000004`, pgTAP 0053). Lượt chưa gửi gom tối đa **30 ngày**; mỗi lần nâng cont = 1 tin OUT; hủy hồ sơ Hạ vỏ đã gửi IN → OUT bù. Chỉ cont hãng **MSK**.
+- **Mẫu in (DEC-242):** `company_profile.print_formats` + RPC `catalog_update_print_formats` (migration `20261213000003`, pgTAP 0052).
+
 1. **Build + deploy:** `npm run build:edge` (tạo `supabase/functions/edi-send/codeco.bundle.js` từ code app — test sẽ báo nếu quên), rồi `npx supabase functions deploy edi-send`.
 2. **Mật khẩu SFTP** (không bao giờ vào app / database), 1 trong 2:
    `npx supabase secrets set EDI_MSK_SFTP_PASSWORD=…` hoặc `npx supabase secrets set EDI_MSK_SFTP_KEY="$(cat khoa_rieng)"`.
-3. Trong app: Danh mục chung → EDI hãng tàu → **Thiết lập SFTP** (máy chủ, cổng, tài khoản, thư mục) → **Thử kết nối** → tab **Tự động gửi** bật.
+3. Trong app: Cài đặt chung → EDI hãng tàu → **Thiết lập SFTP** (máy chủ, cổng, tài khoản, thư mục) → **Thử kết nối** → tab **Tự động gửi** bật. Theo dõi file / gửi lại / **Đối chiếu**: Điều hành → EDI Maersk (DEC-243, DEC-244).
 4. **SQL Editor**, chạy 1 lần (dùng 2 secret Vault `project_url` / `service_role_key` như lịch xóa ảnh ở trên) — chạy mỗi 5 phút (lúc xx:00 tạo file; các lần sau gửi lại file lỗi theo thời gian chờ):
 
    ```sql

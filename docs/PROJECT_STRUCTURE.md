@@ -211,7 +211,7 @@ Nguyên tắc: giao diện (`features/`, `components/`) không tự đặt quy t
 
 ### Thêm hãng tàu / API mới — các bước
 
-1. Thêm hãng trong **Danh mục chung → Hãng tàu** (mã, ví dụ `ONE`) + Phân loại + CODE CEDEX (Excel) cho hãng.
+1. Thêm hãng trong **Cài đặt chung → Hãng tàu** (mã, ví dụ `ONE`) + Phân loại + CODE CEDEX (Excel) cho hãng.
 2. Tạo `src/services/carriers/<hãng>/profile.ts` (`CarrierProfile`): `lineCodes`, `features`, `bookingRule?`, `equipment?`, `codeco?`.
 3. Thêm hồ sơ vào `CARRIERS` trong `carriers/registry.ts`.
 4. Có API riêng → file `carriers/<hãng>/<api>.ts` (dựng dữ liệu, kiểm tra thiếu) + Edge Function gọi API (khóa ở máy chủ); có EDI CODECO → `config.ts` khai báo `CodecoConfig`.

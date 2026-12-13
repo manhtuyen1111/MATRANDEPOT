@@ -70,7 +70,7 @@ Trạng thái: **ĐÃ CHỐT → DEC-227** (mở 2026-10-27, chốt 2026-12-08).
 
 | # | Câu hỏi | Đề xuất của Claude | Trả lời của bạn |
 |---|---|---|---|
-| F1 | Ai chạy import? | Chỉ **Admin**, 1 lần, trên màn riêng (Danh mục chung → Import tồn đầu) | |
+| F1 | Ai chạy import? | Chỉ **Admin**, 1 lần, trên màn riêng (Cài đặt chung → Import tồn đầu) | |
 | F2 | Có xem trước trước khi ghi không? | Có: tải file → hiện **bảng kiểm tra** (dòng hợp lệ / dòng lỗi + lý do) → bấm **Ghi vào hệ thống** khi 0 lỗi | |
 | F3 | Import một phần (chỉ các dòng đúng) hay tất cả hoặc không? | **Tất cả hoặc không**: còn 1 dòng lỗi thì không ghi, tránh lệch số tồn | |
 | F4 | Sau import cần đối chiếu thế nào? | Màn Tồn vỏ + Excel Tồn vỏ: tổng số cont theo Size / Hãng tàu / Block khớp file. Bạn ký xác nhận số tồn đầu | |

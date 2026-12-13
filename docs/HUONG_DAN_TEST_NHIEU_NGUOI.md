@@ -94,10 +94,10 @@ Có thể để sau. Trong thời gian test chưa có ảnh nào quá 2 tháng.
 ## Bước 6 — Tạo tài khoản cho người test
 
 1. Mở địa chỉ app, đăng nhập **admin** với mật khẩu đã chọn (không gõ `::matran`).
-2. **Danh mục chung → User - Role → Thêm:** tạo mỗi người 1 tài khoản đúng vai trò.
+2. **Cài đặt chung → User - Role → Thêm:** tạo mỗi người 1 tài khoản đúng vai trò.
    - Mật khẩu ban đầu `123456`, lần đầu đăng nhập bắt buộc đổi (DEC-143).
    - Nên có đủ vai trò: Giám định, Văn phòng, Xe nâng, Vệ sinh, Báo giá, Sửa chữa, Kế toán, Quản lý.
-3. **Danh mục chung → Sửa chữa:** thêm nhân viên Sửa chữa vào **Tổ sửa chữa 1**.
+3. **Cài đặt chung → Sửa chữa:** thêm nhân viên Sửa chữa vào **Tổ sửa chữa 1**.
 4. Gửi địa chỉ app + tên đăng nhập cho từng người. Người hiện trường mở bằng **điện thoại**.
 
 ## Bước 7 — Kịch bản test gợi ý

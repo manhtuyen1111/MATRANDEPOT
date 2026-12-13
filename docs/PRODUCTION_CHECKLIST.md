@@ -55,13 +55,13 @@
 - ☐ Admin đăng nhập app production → nhập Danh mục thật (mục A).
 - ☐ Danh mục → Vị trí: các khu + số dãy thật (DEC-238).
 - ☐ User - Role: tạo nhân viên + vai trò; Lái xe gán xe (đầu kéo / rơ moóc). Mỗi người đổi mật khẩu lần đầu.
-- ☐ EDI: Thiết lập SFTP → **Thử kết nối** (chưa bật Tự động gửi).
+- ☐ EDI: Cài đặt chung → EDI hãng tàu → Thiết lập SFTP → **Thử kết nối** (chưa bật Tự động gửi — file tạo tay sẽ **không** tự gửi, DEC-244).
 
 ## G. Ngày chốt sổ
 
 - ☐ Ngưng nhập trên app cũ; xuất tồn vỏ cuối cùng → **Import tồn đầu kỳ** (Admin) → đối chiếu số lượng.
 - ☐ Bật **Tự động gửi EDI** ở app mới **và tắt EDI app cũ cùng lúc**.
-- ☐ Ngày đầu: theo dõi sát — Danh sách file EDI không có LỖI; phiếu thu / công nợ khớp; nhân viên hiện trường dùng được trên điện thoại.
+- ☐ Ngày đầu: theo dõi sát — Điều hành → EDI Maersk: Danh sách file không có LỖI / không có khung đỏ "quá 2 giờ", tab **Đối chiếu** không còn lượt chưa gửi (DEC-244); phiếu thu / công nợ khớp; nhân viên hiện trường dùng được trên điện thoại.
 - ☐ Kế hoạch quay lại: giữ app cũ sẵn sàng 1–2 tuần; sự cố nặng → dùng lại app cũ, báo agent.
 
 ## H. Vận hành định kỳ

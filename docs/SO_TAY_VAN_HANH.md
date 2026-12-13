@@ -51,7 +51,8 @@ Kết quả đo tải thật: mục 8.
 
 ### Hằng ngày (2 phút — đầu ca)
 - [ ] Mở app, đăng nhập được, màn **Điều hành** hiện số liệu.
-- [ ] Danh mục chung → **Database** (Admin): không có ô đỏ / vàng. Có cảnh báo → mục 6.
+- [ ] Cài đặt chung → **Database** (Admin): không có ô đỏ / vàng. Có cảnh báo → mục 6.
+- [ ] Điều hành → **EDI Maersk** (Văn phòng): không có file LỖI, không có khung đỏ "quá 2 giờ"; tab **Đối chiếu** ngày hôm trước lọc "Chưa gửi" → không còn dòng (DEC-244). Có thì xử lý / Gửi lại trong ngày.
 
 ### Hằng tuần (15 phút — sáng thứ Hai)
 - [ ] Supabase Dashboard → **Reports / Usage**: dung lượng database, dung lượng Storage, lượt API, lỗi.

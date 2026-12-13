@@ -2,6 +2,27 @@
 
 > Agent cập nhật file này sau mỗi việc (skill `matran-docs-sync`). Bạn chỉ cần đọc mục A, B và F.
 
+**▶ ĐIỂM DỪNG 2026-12-13 (tối) — BÀN GIAO PHIÊN SAU** (Claude Code)
+
+- **Trạng thái:** `develop` = GitHub, Vercel tự deploy. `npm test` 430 đạt, build đạt. **Staging CHƯA có 2 migration mới** — người dùng chạy: `migration up` local → `test db` (pgTAP **0052**, **0053**) → `npx supabase db push --remote`:
+  - `20261213000003_print_formats` (DEC-242 Mẫu in)
+  - `20261213000004_edi_send_gate` (DEC-244 D — chỉ gửi khi Tự động gửi bật / bấm Gửi)
+  - Sau đó **`npx supabase functions deploy edi-send`** (bundle CODECO đã build lại — gom 30 ngày, lượt bù, OUT mỗi lần nâng).
+- **Đã xong (chiều / tối 2026-12-13):**
+  - **Bảng toàn app đồng bộ Tồn vỏ:** tiêu đề cột 1 kiểu, số cont `font-mono text-sm font-bold`, cỡ chữ gốc 12px; Văn phòng Cấp vỏ thêm cột Mã hồ sơ, tách Size / Type.
+  - **`ScrollTable`** (chỉ danh sách cuộn, tiêu đề cột đứng yên, mép dưới = dòng phân trang, thanh cuộn mảnh navy): Tồn vỏ, Cấp vỏ, Báo giá, Phiếu thu, Trả chứng từ, EDI Đối chiếu. Tồn vỏ thu gọn cột Vị trí / Thanh toán (bảng 1640 → 1340px).
+  - **Trả chứng từ (DEC-241):** Hạ vỏ hiện ngay khi Văn phòng thu phí xong; 1 icon việc đang chờ (vàng) / chứng từ tích xanh (lên đầu); thẻ 2 dòng; nút nhỏ 2 × 2 (`miniBtn`); tìm 7 số seri + 4–5 số cuối biển số; phân trang.
+  - **DEC-242 Mẫu in** K80 / A5 / A4 cho 6 loại phiếu (Cài đặt chung → Mẫu in, chỉ Admin) — bố cục A5 / A4 là bản đầu, **chờ mẫu của người dùng**.
+  - **DEC-243 Menu:** Danh mục chung → **Cài đặt chung**; Điều hành (luôn mở) = Bảng điều hành · Trả chứng từ · **EDI Maersk** (danh sách file); cài đặt EDI chỉ Admin.
+  - **DEC-244 EDI đủ IN / OUT:** OUT mỗi lần nâng cont (đổi cont / hủy lệnh), gom 30 ngày + cảnh báo lượt quá 2 giờ, OUT bù khi hủy hồ sơ Hạ vỏ đã gửi, chỉ gửi khi bật / bấm Gửi, tab **Đối chiếu**. Q-052 / Q-054 / Q-055 đóng (Maersk không có tin hủy / sửa, không trả phản hồi). Giữ mốc IN = GATE IN OK, OUT = Xe nâng nâng (người dùng chốt, không tính từ Trả chứng từ). Chỉ gửi cont hãng MSK.
+  - **DEC-245** cột Thanh toán: Tồn vỏ đổi tên, Báo cáo Hạ / Cấp vỏ hiển thị như Tồn vỏ (giữ Mã phiếu thu).
+  - **DEC-246** thanh menu: nền `nav` đậm hơn, menu con dạng cây, mục đang mở thẻ trắng nổi.
+- **Việc tiếp theo:**
+  - Người dùng: 2 migration + deploy `edi-send` (trên) → secrets SFTP → **Thử kết nối** → lịch `matran-edi-send` → chạy song song (file tạo tay không tự gửi) → bật Tự động gửi + tắt EDI app cũ cùng lúc.
+  - Agent (khi được đồng ý): `edi-send` bỏ qua dựng file khi file giờ đó đã có (tránh tải 30 ngày mỗi 5 phút).
+  - Hỏi Maersk: tin OUT bù ghi mã HV- ở RFF+BN có được không; Q-048 (GRADE / DAM), Q-051 (giờ DTM).
+  - Chờ người dùng: mẫu phiếu A5 / A4; cấp vỏ theo loại hay theo số cont; hồ sơ Lái xe mở rộng.
+
 **▶ ĐIỂM DỪNG 2026-12-13 — BÀN GIAO PHIÊN SAU** (Claude Code)
 
 - **Trạng thái:** `develop` = GitHub, Vercel tự deploy. `npm test` 414 đạt, build đạt. **Staging đủ migration đến `20261213000002`** (đã kiểm `migration list`).

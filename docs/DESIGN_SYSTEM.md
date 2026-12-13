@@ -21,6 +21,8 @@ Tối giản, thân thiện: nền trắng, nhiều khoảng trắng, **một m�
 | Token (class Tailwind) | Giá trị | Dùng cho |
 |---|---|---|
 | `canvas` (`bg-canvas`) | #f5f7fa | Nền trang, tiêu đề cột bảng, rê chuột dòng |
+| `nav` (`bg-nav`) | #e8edf4 | Nền thanh menu trái — đậm hơn `canvas` 1 bậc (DEC-246) |
+| `nav-line` | #b9c5d3 | Nhánh cây menu chính → menu con (CSS `.nav-tree`, DEC-246) |
 | `surface` (`bg-surface` / `bg-white`) | #ffffff | Thẻ, bảng, ô nhập |
 | `line` (`border-line`, `divide-line`) | #e4e9ef | Viền thẻ, kẻ ngang bảng |
 | `line-strong` (`border-line-strong`) | #c8d1dc | Viền ô nhập, nút phụ |
@@ -67,6 +69,9 @@ Còn giữ màu Tailwind có sẵn cho trạng thái phụ (`emerald-*`, `red-*`
 | Ô chữ dài trong bảng | `CellText` + `CELL_MAX` |
 | Bảng danh sách (chiều cao dòng chuẩn 40px = Tồn vỏ) | class `data-table` trên `<table>` (DEC-164) |
 | Phân trang, chi tiết | `Pager` + `usePageSize`, `DetailDrawer` |
+| Khung cuộn bảng (máy tính): tiêu đề cột đứng yên, chỉ danh sách cuộn, mép dưới = dòng phân trang, thanh cuộn mảnh navy | `ScrollTable` (bọc `<table>`, `Pager` đặt ngay sau) |
+| Nút nhỏ tác nghiệp trong dòng danh sách (32px, màu theo sắc thái) | `miniBtn.primary` / `.neutral` / `.accent` / `.danger` |
+| Khung phiếu in theo mẫu in K80 / A5 / A4 | `sheetCls(printFormatOf(state, key))` (`printSheet.ts`, DEC-242) |
 | Thời gian | `DateTimeField`, `DateRangeFilter` |
 | Nhãn tác nghiệp | `OperationBadge` (`src/features/vessel/VesselShared.tsx`) |
 

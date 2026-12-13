@@ -26,6 +26,7 @@ Thứ tự từ trên xuống:
   - Cột ngắn (size, type, trạng thái) hẹp, canh giữa. Số tiền và số đếm canh phải.
   - Cột ghi chú hoặc tên dài là cột rộng nhất.
   - Bảng đặt `min-w-[…]` và cuộn ngang khi màn hẹp. Không bóp chữ.
+- **Chỉ danh sách cuộn (2026-12-13):** bọc `<table>` bằng `ScrollTable` (`shared.tsx`), `Pager` đặt ngay sau — tiêu đề cột + bộ lọc đứng yên, mép dưới khung = mép trên dòng phân trang, thanh cuộn mảnh màu navy. Đã áp: Tồn vỏ, Văn phòng Cấp vỏ, Báo giá, Phiếu thu, Trả chứng từ, EDI Đối chiếu.
 - **Ghi chú / cảnh báo** nổi bật bằng nền màu ở ô đó (ví dụ Ghi chú nền vàng — DEC-067), không tô cả dòng.
 - **Một dòng = một bản ghi.** Bấm vào dòng → mở chi tiết (mục 3). Dòng đang mở chi tiết được tô nền xanh nhạt.
 - **Phân trang** bằng `Pager`, có ô **chọn số dòng / trang: 20 / 50 / 100**:
