@@ -3367,19 +3367,24 @@ describe('2026-12-08: Danh mục Vị trí — sửa cấu hình; Demo dùng v�
   it('Không thu nhỏ / bỏ chiều đang có cont tồn bãi dùng tới', async () => {
     const { updateYardBlockCatalogItem } = await import('../src/services/depotOperations');
     const d = as(createDemoState(), 'usr-admin');
-    const c = d.containers.find((x) => x.status === 'IN_YARD' && x.currentBlock === 'BLOCK-AV' && Number(x.currentBay) >= 2)!;
-    expect(() => updateYardBlockCatalogItem(d, { blockCode: 'BLOCK-AV', maxBay: 1, maxRow: 6, maxTier: 5 })).toThrow(/đang có container/);
+    const c = d.containers.find((x) => x.status === 'IN_YARD' && x.currentBlock === 'BLOCK-A' && Number(x.currentBay) >= 2)!;
+    expect(() => updateYardBlockCatalogItem(d, { blockCode: 'BLOCK-A', maxBay: 1 })).toThrow(/đang có container/);
     expect(c).toBeTruthy();
-    expect(updateYardBlockCatalogItem(d, { blockCode: 'BLOCK-AV', maxBay: 25, maxRow: 6, maxTier: 5 }).yardBlocks.find((b) => b.blockCode === 'BLOCK-AV')!.maxBay).toBe(25);
+    expect(updateYardBlockCatalogItem(d, { blockCode: 'BLOCK-A', maxBay: 25 }).yardBlocks.find((b) => b.blockCode === 'BLOCK-A')!.maxBay).toBe(25);
   });
 
-  it('Demo: 4 vị trí BLOCK-AV / DAMAGE / GD (kệ) / SC; tài khoản TCB 29356868', () => {
+  it('Demo (DEC-238): khu A → K + V × 10 dãy, GD-SAU (1) / KE-GD (5 kệ) / SUA-CHUA (4); tài khoản TCB 29356868', () => {
     const d = createDemoState();
-    expect(d.yardBlocks.map((b) => b.blockCode)).toEqual(['BLOCK-AV', 'BLOCK-DAMAGE', 'BLOCK-GD', 'BLOCK-SC']);
-    expect(d.yardBlocks.find((b) => b.isInspectionRack)!.blockCode).toBe('BLOCK-GD');
+    const ABC = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'K', 'V'].map((x) => `BLOCK-${x}`);
+    expect(d.yardBlocks.map((b) => b.blockCode)).toEqual([...ABC, 'BLOCK-GD-SAU', 'BLOCK-KE-GD', 'BLOCK-SUA-CHUA']);
+    for (const b of d.yardBlocks.filter((x) => ABC.includes(x.blockCode))) expect(b).toMatchObject({ maxBay: 10, maxRow: 0, maxTier: 0 });
+    expect(d.yardBlocks.filter((b) => b.isInspectionRack).map((b) => [b.blockCode, b.maxBay])).toEqual([['BLOCK-GD-SAU', 1], ['BLOCK-KE-GD', 5]]);
+    expect(d.yardBlocks.find((b) => b.blockCode === 'BLOCK-SUA-CHUA')!.maxBay).toBe(4);
+    // tồn vỏ Demo: vị trí mới Khu - Dãy (không còn Row / Tier)
+    expect(d.containers.filter((c) => c.status !== 'GATED_OUT' && c.currentBlock).every((c) => !c.currentRow && !c.currentTier)).toBe(true);
     expect(d.companyProfile).toMatchObject({ bankBin: '970407', bankAccountNo: '29356868', bankAccountName: 'VND-TGTT-CTCP MATRAN' });
     const used = new Set(d.containers.filter((c) => c.status !== 'GATED_OUT' && c.currentBlock).map((c) => c.currentBlock));
-    for (const b of used) expect(['BLOCK-AV', 'BLOCK-DAMAGE', 'BLOCK-GD', 'BLOCK-SC', 'BLOCK-CLEAN']).toContain(b);
+    for (const b of used) expect(d.yardBlocks.map((x) => x.blockCode)).toContain(b);
   });
 });
 
@@ -3387,19 +3392,19 @@ describe('DEC-226 (bổ sung): Vị trí có mã tự sinh V1001…; Mã Vị tr
   it('Cấp mã V1001… không trùng; đổi Mã Vị trí → cont đang đứng + K80 theo mã mới; trùng mã bị chặn', async () => {
     const { addYardBlockCatalogItem, updateYardBlockCatalogItem } = await import('../src/services/depotOperations');
     let d = as(createDemoState(), 'usr-admin');
-    expect(d.yardBlocks.map((b) => b.catalogCode)).toEqual(['V1001', 'V1002', 'V1003', 'V1004']);
+    expect(d.yardBlocks.map((b) => b.catalogCode)).toEqual(Array.from({ length: 14 }, (_, i) => `V${1001 + i}`));
     d = addYardBlockCatalogItem(d, { blockCode: 'X' });
-    expect(d.yardBlocks.find((b) => b.blockCode === 'BLOCK-X')!.catalogCode).toBe('V1005');
-    expect(() => updateYardBlockCatalogItem(d, { blockCode: 'BLOCK-AV', newBlockCode: 'X', maxBay: 20, maxRow: 6, maxTier: 5 })).toThrow(/đã tồn tại/);
-    expect(() => updateYardBlockCatalogItem(d, { blockCode: 'BLOCK-AV', newBlockCode: 'A V!', maxBay: 20, maxRow: 6, maxTier: 5 })).toThrow(/chữ, số/);
-    const inAv = d.containers.filter((c) => c.status !== 'GATED_OUT' && c.currentBlock === 'BLOCK-AV').length;
+    expect(d.yardBlocks.find((b) => b.blockCode === 'BLOCK-X')!.catalogCode).toBe('V1015');
+    expect(() => updateYardBlockCatalogItem(d, { blockCode: 'BLOCK-A', newBlockCode: 'X', maxBay: 20, maxRow: 6, maxTier: 5 })).toThrow(/đã tồn tại/);
+    expect(() => updateYardBlockCatalogItem(d, { blockCode: 'BLOCK-A', newBlockCode: 'A V!', maxBay: 20, maxRow: 6, maxTier: 5 })).toThrow(/chữ, số/);
+    const inAv = d.containers.filter((c) => c.status !== 'GATED_OUT' && c.currentBlock === 'BLOCK-A').length;
     expect(inAv).toBeGreaterThan(0);
-    const s = updateYardBlockCatalogItem(d, { blockCode: 'BLOCK-AV', newBlockCode: 'AV1', maxBay: 20, maxRow: 6, maxTier: 5 });
+    const s = updateYardBlockCatalogItem(d, { blockCode: 'BLOCK-A', newBlockCode: 'AV1', maxBay: 20, maxRow: 6, maxTier: 5 });
     const b = s.yardBlocks.find((x) => x.catalogCode === 'V1001')!;
     expect(b.blockCode).toBe('BLOCK-AV1');
     expect(s.containers.filter((c) => c.status !== 'GATED_OUT' && c.currentBlock === 'BLOCK-AV1').length).toBe(inAv);
-    expect(s.containers.some((c) => c.currentBlock === 'BLOCK-AV')).toBe(false);
-    expect(s.k80Tickets.some((t) => t.targetBlock === 'BLOCK-AV')).toBe(false);
+    expect(s.containers.some((c) => c.currentBlock === 'BLOCK-A')).toBe(false);
+    expect(s.k80Tickets.some((t) => t.targetBlock === 'BLOCK-A')).toBe(false);
     expect(() => updateYardBlockCatalogItem(as(s, 'usr-office'), { blockCode: 'BLOCK-AV1', newBlockCode: 'AV' })).toThrow(/ADMIN/);
   });
 });
@@ -3470,11 +3475,11 @@ describe('DEC-227: cont tồn đầu kỳ chưa có vị trí được xếp ô 
     const d = as(createDemoState(), 'usr-admin');
     const s = as(importOpeningStock(d, parseOpeningStockGrid(d, [['Số container', 'Size', 'Type', 'Hãng tàu', 'Ngày vào bãi', 'Trạng thái'], [no, '40', 'HC', 'MSK', '15/11/2026 08:30:00', 'AV']]).rows), 'usr-office');
     const c = s.containers.find((x) => x.containerNo === no)!;
-    const free = (() => { for (let bay = 1; bay <= 19; bay++) for (let row = 1; row <= 6; row++) { const k = [String(bay).padStart(2, '0'), String(row).padStart(2, '0'), '01']; if (!s.containers.some((x) => x.status !== 'GATED_OUT' && x.currentBlock === 'BLOCK-AV' && x.currentBay === k[0] && x.currentRow === k[1] && x.currentTier === k[2])) return k; } return null; })()!;
-    const t = correctContainerLocation(s, { containerId: c.id, blockCode: 'BLOCK-AV', bay: free[0], row: free[1], tier: free[2] });
-    expect(t.containers.find((x) => x.id === c.id)!.currentBlock).toBe('BLOCK-AV');
+    const free = ['05', '', '']; // DEC-238: Khu - Dãy, chung dãy được
+    const t = correctContainerLocation(s, { containerId: c.id, blockCode: 'BLOCK-A', bay: free[0], row: free[1], tier: free[2] });
+    expect(t.containers.find((x) => x.id === c.id)!.currentBlock).toBe('BLOCK-A');
     const plain = { ...c, id: 'x-plain', openingStock: undefined, containerNo: 'ZZZU0000000' };
-    expect(() => correctContainerLocation({ ...s, containers: [plain, ...s.containers] }, { containerId: 'x-plain', blockCode: 'BLOCK-AV', bay: free[0], row: free[1], tier: free[2] })).toThrow(/chưa có vị trí/);
+    expect(() => correctContainerLocation({ ...s, containers: [plain, ...s.containers] }, { containerId: 'x-plain', blockCode: 'BLOCK-A', bay: free[0], row: free[1], tier: free[2] })).toThrow(/chưa có vị trí/);
   });
 });
 
@@ -3487,8 +3492,8 @@ describe('DEC-227: Xe nâng Đảo chuyển xếp ô cont tồn đầu kỳ chư
     const d = as(createDemoState(), 'usr-admin');
     const s = as(importOpeningStock(d, parseOpeningStockGrid(d, [['Số container', 'Size', 'Type', 'Hãng tàu', 'Ngày vào bãi', 'Trạng thái'], [no, '40', 'HC', 'MSK', '15/11/2026 08:30:00', 'AV']]).rows), 'usr-forklift');
     const c = s.containers.find((x) => x.containerNo === no)!;
-    const t = shiftContainer(s, { containerId: c.id, blockCode: 'BLOCK-SC', bay: '10', row: '04', tier: '03' });
-    expect(t.containers.find((x) => x.id === c.id)).toMatchObject({ currentBlock: 'BLOCK-SC', currentBay: '10' });
+    const t = shiftContainer(s, { containerId: c.id, blockCode: 'BLOCK-SUA-CHUA', bay: '04' });
+    expect(t.containers.find((x) => x.id === c.id)).toMatchObject({ currentBlock: 'BLOCK-SUA-CHUA', currentBay: '04' });
     expect(t.locationHistory.some((h) => h.masterDossierCode === c.masterDossierCode && h.actionType === 'YARD_SHIFT')).toBe(true);
   });
 });
@@ -3648,10 +3653,10 @@ describe('DEC-232: EDI CODECO — tồn đầu kỳ không gửi, gate-in lại 
     const o = office.gateOutOrders.find((x) => x.status === 'GATE_OUT_OK' && !x.documentsReturnedAt && office.containers.some((c) => c.containerNo === x.containerNo && c.shippingLineCode === 'MSK'))!;
     let t = cancelReleaseOrder(office, { gateOutOrderId: o.id, reason: 'hủy' });
     const c = t.containers.find((x) => x.containerNo === o.containerNo && x.status === 'WAITING_PLACEMENT')!;
-    const used = new Set(t.containers.filter((x) => x.status !== 'GATED_OUT' && x.currentBlock === 'BLOCK-SC').map((x) => `${x.currentBay}-${x.currentRow}-${x.currentTier}`));
+    const used = new Set(t.containers.filter((x) => x.status !== 'GATED_OUT' && x.currentBlock === 'BLOCK-SUA-CHUA').map((x) => `${x.currentBay}-${x.currentRow}-${x.currentTier}`));
     const slot = ['01', '01', '01'].join('-');
     expect(used.has(slot)).toBe(false);
-    t = updateContainerLocation(as(t, 'usr-forklift'), { containerNo: c.containerNo, blockCode: 'BLOCK-SC', bay: '01', row: '01', tier: '01', reason: '' });
+    t = updateContainerLocation(as(t, 'usr-forklift'), { containerNo: c.containerNo, blockCode: 'BLOCK-SUA-CHUA', bay: '01', row: '01', tier: '01', reason: '' });
     expect(codecoEvents(t, all, MAERSK_CODECO).some((e) => e.source === 'TRA_LAI' && e.containerNo === o.containerNo && e.gateIn)).toBe(true);
     expect(buildCodecoFile([], new Date(), MAERSK_CODECO).empty).toBe(true);
   });

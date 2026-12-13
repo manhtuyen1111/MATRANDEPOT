@@ -5,6 +5,7 @@ Ghi lại những thay đổi quan trọng của tài liệu, thiết kế, data
 ## [0.5.0-dev] — 2026-10-27 (nhánh `agent/claude/p4-database`)
 
 ### Added
+- 2026-12-13 (2): **Demo Vercel theo vị trí 2 cấp** — 11 khu A, B, C, D, E, F, G, H, I, K, V × 10 dãy + **GD-SAU** (1 dãy) + **KE-GD** (5 kệ — kệ giám định) + **SUA-CHUA** (4 dãy). Tồn vỏ Demo xếp lại Khu - Dãy (AV khu A → H, DAMAGE khu I, giám định sau KE-GD). Khóa lưu Demo lên v16 → trình duyệt tự nạp dữ liệu mới.
 - DEC-238 (2026-12-13): **Vị trí bãi 2 cấp Khu → Dãy** (📍A-5) — bỏ Hàng / Tầng, xe nâng chọn 2 bước, nhiều cont chung 1 dãy được; Danh mục Vị trí chỉ nhập Số dãy; lưu / Excel BLOCK-A-5. Migration `20261213000001_yard_two_level` (mọi khu Row / Tier = 0), pgTAP 0050. Mobile: sửa thanh quay lại / ô tìm bị cắt chữ, đè danh sách (Xe nâng, M&R, Vệ sinh); Xe nâng Chờ cấp vỏ bỏ chữ Cấp vỏ.
 - DEC-237 (2026-12-13): **Ảnh hồ sơ gọn** — "Hồ sơ ảnh giám định" → **Ảnh giám định**; mọi chỗ ảnh (Hồ sơ container đầu + lịch sử, chi tiết Giám định / Văn phòng, Báo cáo Giám định) chỉ còn **nhãn · n ảnh [PDF]**, 3 loại Ảnh giám định / Ảnh sửa chữa / Ảnh cấp cont (phần đầu Hồ sơ gom đủ 3). Giám định Cấp vỏ: thẻ chờ chụp bỏ chữ "Xe" / "Lệnh", chỉ hiện số xe + lệnh.
 - 2026-12-13: Giám định → Hạ vỏ → tab **Đã hạ vỏ** (trước: Đã giám định) chỉ còn cont **Văn phòng chưa làm thủ tục** — Văn phòng GATE IN OK thì biến mất; **bỏ lọc thời gian**; cont W-SURVEY vẫn ở Giám định sau. Chi tiết cont có nhãn **CHỜ VĂN PHÒNG** cạnh số container. Mobile: danh sách kéo sát thanh phân trang.
