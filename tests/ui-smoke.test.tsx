@@ -1096,11 +1096,11 @@ describe('DEC-057: mã QR tác nghiệp THẬT + quét bằng camera', () => {
     expect(closed).not.toContain('<img');
     const html = renderToString(<HistoryTable history={dossierHistory(demo, resolveDossier(demo, wo.masterDossierCode)!)} printMode />).replace(/<!-- -->/g, '');
     expect(html).toContain('data-testid="repair-photo-list"');
-    expect(html).toContain(`XEM ẢNH (${wo.repairPhotos!.length})`);
-    expect(html).not.toContain('Ảnh hoàn thành sửa chữa 1');
-    // DEC-182: ảnh cửa cont Giám định hiện luôn (1 ảnh), ảnh sửa chữa vẫn chờ bấm XEM ẢNH
-    expect(html.match(/<img/g)).toHaveLength(1);
-    expect(html).toContain('alt="Ảnh cửa container"');
+    // 2026-12-13 (người dùng): ảnh chỉ còn REMARK + nút PDF — không tải / không hiện ảnh nào (thay DEC-182)
+    expect(html).toContain('Ảnh sửa chữa');
+    expect(html).toContain(`${wo.repairPhotos!.length} ảnh`);
+    expect(html).toContain('Ảnh giám định');
+    expect(html).not.toContain('<img');
   });
 
   it('DEC-182: PhotoGallery autoShow — hiện ảnh ngay, không có nút XEM ẢNH', async () => {
@@ -1668,7 +1668,7 @@ describe('DEC-217: trạng thái cont đồng nhất như Tồn vỏ', () => {
   });
 });
 
-describe('Hồ sơ ảnh giám định = file PDF (2026-12-06)', () => {
+describe('Ảnh giám định = file PDF (2026-12-06, đổi tên 2026-12-13)', () => {
   it('tạo được PDF từ phiếu Hạ vỏ; W-SURVEY chưa có hồ sơ', async () => {
     const { buildInspectionPdf } = await import('../src/components/inspectionPdf');
     const { InspectionPhotoSet } = await import('../src/components/InspectionPhotoSet');
@@ -1676,9 +1676,9 @@ describe('Hồ sơ ảnh giám định = file PDF (2026-12-06)', () => {
     const gi = demo.gateInOrders.find((g) => g.survey && g.conditionClass !== 'W-SURVEY')!;
     const blob = await buildInspectionPdf({ order: gi, sizeType: '40HC', depot: 'TEST' });
     expect(blob.size).toBeGreaterThan(500);
-    expect(renderToString(<InspectionPhotoSet order={gi} />)).toContain('aria-label="Phiếu giám định PDF');
+    expect(renderToString(<InspectionPhotoSet order={gi} />)).toContain('aria-label="Ảnh giám định PDF');
     const ws = demo.gateInOrders.find((g) => g.conditionClass === 'W-SURVEY')!;
-    expect(renderToString(<InspectionPhotoSet order={ws} />)).toContain('chưa có hồ sơ');
+    expect(renderToString(<InspectionPhotoSet order={ws} />)).toContain('chưa có ảnh');
   });
 });
 

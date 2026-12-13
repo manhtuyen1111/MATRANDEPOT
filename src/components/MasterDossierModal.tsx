@@ -12,8 +12,8 @@ import { DossierHistory, dossierHistory, DossierHistoryRow, SWAP_TASK, HistoryAc
 import { CompanyHeader, PrintPreviewModal } from "./ReceiptPrint";
 import { exportPdf, printNow } from "./printNow";
 import { CustomerSlipK80, EeirK80Sheet, slipPrintCount, VesselEeirPrintSheet } from './K80TicketModal';
-import { CELL_MAX, CellText, ConditionBadge, linkCls, formatViTime, LocText, LocationText, PhotoGallery, dossierAnchor, useCoverLeft } from './shared';
-import { InspectionPhotoSet } from './InspectionPhotoSet';
+import { CELL_MAX, CellText, ConditionBadge, linkCls, formatViTime, LocText, LocationText, dossierAnchor, useCoverLeft } from './shared';
+import { InspectionPhotoSet, PhotoPdfSet } from './InspectionPhotoSet';
 
 interface Props {
   masterDossierCode: string | null; // Mã hồ sơ HẠ VỎ (HV-...) hoặc CẤP VỎ (CV-...)
@@ -73,7 +73,7 @@ const HistoryDetail: React.FC<{ row: DossierHistoryRow; onOpenReceipt?: (key: st
     {/* Ảnh cửa cont Giám định hiện luôn (DEC-182); ảnh khác chỉ tải khi bấm XEM ẢNH (DEC-178) */}
     {row.photos && row.photos.length > 0 && (
       <div data-testid={row.operation === 'Sửa chữa' ? 'repair-photo-list' : undefined}>
-        <PhotoGallery photos={row.photos} alt={row.photoAlt || 'Ảnh'} className={row.showPhotos ? 'h-24 w-36' : 'h-16 w-16'} autoShow={row.showPhotos} />
+        <PhotoPdfSet label={row.photoAlt || 'Ảnh'} title={`${row.photoAlt || 'Ảnh'} — ${row.operation}`} info={[['Tác nghiệp', row.operation], ['Nhân viên', row.staff || '']]} photos={row.photos} />
       </div>
     )}
   </div>
@@ -367,7 +367,16 @@ export const MasterDossierModal: React.FC<Props> = ({ masterDossierCode, state, 
 
           {/* LỊCH SỬ HỒ SƠ (DEC-181, DEC-183): mỗi tác nghiệp 1 dòng, chi tiết ẩn — bản in A4 mở hết */}
           {/* 2026-12-06: HỒ SƠ ẢNH GIÁM ĐỊNH gom theo nhóm (bấm xem) */}
-          {gateIn && !printMode && <InspectionPhotoSet order={gateIn} depot={state.companyProfile?.shortName} />}
+          {/* 2026-12-13: ẢNH của hồ sơ — Ảnh giám định | Ảnh sửa chữa | Ảnh cấp cont: mỗi loại 1 dòng nhãn + PDF */}
+          {!printMode && (gateIn || history.rows.some((r) => r.photos?.length)) && (
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 rounded-lg border border-line bg-canvas px-3 py-2" data-testid="dossier-photos">
+              {gateIn && <InspectionPhotoSet order={gateIn} depot={state.companyProfile?.shortName} />}
+              {(['Ảnh sửa chữa', 'Ảnh cấp cont'] as const).map((k) => {
+                const photos = history.rows.filter((r) => r.photoAlt === k).flatMap((r) => r.photos || []);
+                return photos.length ? <PhotoPdfSet key={k} label={k} title={`${k} — ${container?.containerNo || ''}`} info={[['Số container', container?.containerNo || '']]} photos={photos} /> : null;
+              })}
+            </div>
+          )}
 
           {/* 2026-12-06: lọc nhanh lịch sử — theo bộ phận + ô tìm (tác nghiệp / nội dung / nhân viên) */}
           {!printMode && history.rows.length > 4 && (

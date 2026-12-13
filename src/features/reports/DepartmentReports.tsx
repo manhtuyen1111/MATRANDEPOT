@@ -1,3 +1,4 @@
+import { InspectionPhotoSet } from '../../components/InspectionPhotoSet';
 import React, { useState } from 'react';
 import { Search } from 'lucide-react';
 import type { GateInOrder } from '../../types/depot';
@@ -35,7 +36,6 @@ import {
   linkCls,
   LocText,
   Pager,
-  PhotoGallery,
   primaryBtn,
   SectionCard,
   usePageSize,
@@ -192,8 +192,8 @@ export const InspectionReport: React.FC<Props> = ({ state: live, onOpenDossier }
                   <td className="px-3 py-2">{o.manufactureYear || '-'}</td>
                   <td className="px-3 py-2"><CellText text={o.fieldStaffName} max={CELL_MAX.SHORT} /></td>
                   <td className="px-3 py-2">{formatViTime(o.fieldRecordedAt)}</td>
-                  {/* DEC-178: ảnh chỉ tải khi bấm XEM ẢNH */}
-                  <td className="px-3 py-2"><PhotoGallery photos={[o.doorPhotoUrl]} alt={`Ảnh cửa ${o.containerNo || o.masterDossierCode}`} className="h-7 w-10" /></td>
+                  {/* 2026-12-13: Ảnh giám định = nhãn + PDF */}
+                  <td className="px-3 py-2"><InspectionPhotoSet order={o} /></td>
                 </tr>
               ))}
             </tbody>

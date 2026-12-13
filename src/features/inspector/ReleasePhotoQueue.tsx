@@ -57,8 +57,8 @@ export const ReleasePhotoQueue: React.FC<{ state: DepotState; onPick: (container
                     </span>
                     {/* 2026-12-13 (người dùng): bỏ Mã hồ sơ + Thời gian — thay bằng SỐ XE (trái) + LỆNH CẤP VỎ (booking, phải) */}
                     <span className={cardLine2Cls}>
-                      <span>Xe <b className="font-mono font-semibold">{o.truckNo || '-'}</b></span>
-                      <span className="ml-auto min-w-0 truncate">Lệnh <b className="font-mono font-semibold">{o.bookingNo || '-'}</b></span>
+                      <span className="font-mono">{o.truckNo || '-'}</span>
+                      <span className="ml-auto min-w-0 truncate font-mono">{o.bookingNo || '-'}</span>
                     </span>
                   </span>
                 </button>

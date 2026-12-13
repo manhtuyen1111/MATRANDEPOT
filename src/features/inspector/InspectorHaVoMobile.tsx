@@ -494,7 +494,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                       ];
                       return (
                         <>
-                          {o && <InspectionPhotoSet order={o} thumbs />}
+                          {o && <InspectionPhotoSet order={o} />}
                           <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-3" data-testid="rack-detail">
                             {cells.map(([k, v]) => (
                               <div key={k} className="min-w-0 rounded-md border border-line bg-canvas px-2.5 py-1.5">
@@ -601,7 +601,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
             </button>
           </div>
 
-          <InspectionPhotoSet order={selectedOrder} thumbs />
+          <InspectionPhotoSet order={selectedOrder} />
 
           <div className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
             {([

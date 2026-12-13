@@ -257,7 +257,7 @@ export const OfficeHaVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateStat
                       {order.damageRemarks.length > 0 && <span className="rounded bg-danger-bg px-2 py-0.5 font-semibold text-danger-fg">Hư hỏng: {order.damageRemarks.join(', ')}</span>}
                     </p>
                   )}
-                  <InspectionPhotoSet order={order} depot={state.companyProfile?.shortName} thumbs />
+                  <InspectionPhotoSet order={order} depot={state.companyProfile?.shortName} />
                 </div>
               </SectionCard>
 
@@ -729,9 +729,9 @@ export const OfficeCapVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateSta
                     <div className="col-span-full space-y-1.5" data-testid="release-photo-info">
                       <span className="block text-[10px] font-semibold uppercase text-ink-muted">Thông tin hình ảnh</span>
                       <div className="flex flex-wrap gap-2">
-                        {gi ? <InspectionPhotoSet order={{ ...gi, size: selected.size, type: selected.type }} depot={state.companyProfile?.shortName} thumbs label="Gate in" /> : <span className="text-[11px] text-ink-muted">Chưa có ảnh Gate in.</span>}
+                        {gi ? <InspectionPhotoSet order={{ ...gi, size: selected.size, type: selected.type }} depot={state.companyProfile?.shortName} label="Ảnh giám định" /> : <span className="text-[11px] text-ink-muted">Chưa có ảnh Gate in.</span>}
                         {repairs.map((w) => (
-                          <PhotoPdfSet key={w.id} label="Sửa chữa" title={`PHIEU SUA CHUA ${w.workOrderCode}`} photos={w.repairPhotos || []}
+                          <PhotoPdfSet key={w.id} label="Ảnh sửa chữa" title={`PHIEU SUA CHUA ${w.workOrderCode}`} photos={w.repairPhotos || []}
                             info={[['Container', selected.containerNo], ['Ho so', w.masterDossierCode], ['To sua chua', w.repairTeamName || ''], ['Hoan thanh', formatViTime(w.completedAt)]]} />
                         ))}
                       </div>

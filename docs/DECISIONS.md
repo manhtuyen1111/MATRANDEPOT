@@ -1527,6 +1527,13 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-237 — Ảnh hồ sơ: chỉ remark + PDF (Ảnh giám định / Ảnh sửa chữa / Ảnh cấp cont)
+
+- Trạng thái: CONFIRMED (2026-12-13, người dùng: "Hồ sơ ảnh giám định sửa thành Ảnh giám định… 1 hồ sơ container có thể có Ảnh giám định, Ảnh sửa chữa, Ảnh cấp cont — chỉ cần remark + file ảnh PDF bên cạnh").
+- Mọi chỗ hiển thị ảnh tác nghiệp (Hồ sơ container — phần đầu + LỊCH SỬ HỒ SƠ, chi tiết Giám định, Văn phòng, Báo cáo Giám định) chỉ còn **1 dòng: nhãn · n ảnh [PDF]** (`InspectionPhotoSet` / `PhotoPdfSet`, `PdfIcon`) — **không ảnh nhỏ, không XEM ẢNH**; bấm PDF mới tải ảnh và tạo file.
+- 3 loại nhãn cố định: **Ảnh giám định** (cửa + eEIR), **Ảnh sửa chữa**, **Ảnh cấp cont** (`photoAlt` trong `dossierHistory`). Phần đầu Hồ sơ container gom đủ 3 loại.
+- **Thay DEC-182** (ảnh cửa cont hiện luôn) và phần nút XEM ẢNH của DEC-178 ở các màn trên. Không đổi dữ liệu / database.
+
 ### DEC-236 — Vai trò LÁI XE: gán xe, tự đăng ký cont Nhập tàu
 
 - Trạng thái: CONFIRMED (2026-12-12, người dùng: "tạo thêm user Lái xe, gán với số xe (rơ moóc)… lái xe chọn số container đăng ký của mình; số xe hiển thị dưới các cont chờ Nhập tàu; Giám định không cần nhập số xe nữa").

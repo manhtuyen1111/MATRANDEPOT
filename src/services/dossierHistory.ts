@@ -154,7 +154,7 @@ export function dossierHistory(state: DepotState, d: DossierContext): DossierHis
       ]),
       staff,
       photos: [...sv.noDamagePhotos, ...sv.wearTearPhotos, ...sv.damages.flatMap((x) => x.photos)],
-      photoAlt: 'Ảnh tình trạng eEIR',
+      photoAlt: 'Ảnh giám định',
     });
 
 
@@ -206,7 +206,7 @@ export function dossierHistory(state: DepotState, d: DossierContext): DossierHis
       ]),
       staff: gateIn.fieldStaffName,
       photos: gateIn.doorPhotoUrl ? [gateIn.doorPhotoUrl] : [],
-      photoAlt: 'Ảnh cửa container',
+      photoAlt: 'Ảnh giám định',
       showPhotos: true,
     });
     // DEC-203: tình trạng eEIR (cont MSK) — 1 dòng riêng, ảnh bấm XEM ẢNH (DEC-178; ảnh cửa vẫn hiện luôn ở dòng trên — DEC-182)
@@ -275,7 +275,7 @@ export function dossierHistory(state: DepotState, d: DossierContext): DossierHis
         ]),
         staff: item.inspectedBy,
         photos: item.doorPhotoUrl ? [item.doorPhotoUrl] : [],
-        photoAlt: 'Ảnh cửa container',
+        photoAlt: 'Ảnh giám định',
         showPhotos: true,
       });
       if (item.survey) surveyRow(item.survey, item.inspectedAt, item.inspectedBy, 0); // DEC-203: Nhập tàu không có ảnh cửa
@@ -361,7 +361,7 @@ export function dossierHistory(state: DepotState, d: DossierContext): DossierHis
           ]),
           staff: repairWo.completedBy,
           photos: repairWo.repairPhotos || [],
-          photoAlt: 'Ảnh hoàn thành sửa chữa',
+          photoAlt: 'Ảnh sửa chữa',
         });
       } else if (repairWo.workStatus === 'CANCELLED') {
         add({ at: repairWo.completedAt || '', operation: 'Sửa chữa', action: 'XÓA', detail: 'Đóng khi cấp vỏ DAMAGE', staff: repairWo.completedBy });
@@ -442,7 +442,7 @@ export function dossierHistory(state: DepotState, d: DossierContext): DossierHis
       add({ at: o.confirmedAt || '', operation: 'Xe nâng — Cấp vỏ', task: swappedIn ? SWAP_TASK.ISSUE : undefined, action: 'TẠO MỚI', detail: join(['Đã OUT khỏi bãi', o.truckNo && `Số xe ${o.truckNo}`]), staff: o.confirmedBy });
       // DEC-198: Giám định chụp ảnh cấp vỏ (cont MSK) — trước khi trả chứng từ
       if (hasReleasePhoto(o)) {
-        add({ at: o.releasePhotosAt || '', operation: 'Giám định — Chụp ảnh cấp vỏ', action: 'TẠO MỚI', detail: `${o.releasePhotos!.length} ảnh cấp vỏ`, staff: o.releasePhotosBy, photos: o.releasePhotos, photoAlt: `Ảnh cấp vỏ ${o.containerNo}` });
+        add({ at: o.releasePhotosAt || '', operation: 'Giám định — Chụp ảnh cấp vỏ', action: 'TẠO MỚI', detail: `${o.releasePhotos!.length} ảnh cấp vỏ`, staff: o.releasePhotosBy, photos: o.releasePhotos, photoAlt: 'Ảnh cấp cont' });
       } else if (!o.documentsReturnedAt && needsReleasePhoto(state, o)) pend('Giám định', 'Chụp ảnh cấp vỏ', `Chờ giám định chụp ảnh cấp vỏ ${o.gateOutCode}`);
       if (o.documentsReturnedAt) {
         add({ at: o.documentsReturnedAt, operation: 'Văn phòng — Trả chứng từ Cấp vỏ', action: 'TẠO MỚI', detail: 'Trả Phiếu EEIR (K80) + phiếu thu cho lái xe', staff: o.documentsReturnedBy });
