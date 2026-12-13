@@ -139,8 +139,9 @@ src/
 │   ├── invoice/               Trang khách yêu cầu xuất hóa đơn
 │   ├── yard/                  Tồn vỏ
 │   ├── reports/               Báo cáo theo bộ phận (tab), Góp ý
-│   ├── catalog/               Danh mục chung (Khách / Hãng tàu / Vị trí / Container / Phân loại / Biểu giá / Công ty /
-│   │                          Sửa chữa + CODE CEDEX / User - Role / Database / EDI / Import tồn đầu kỳ — OpeningStockImport.tsx)
+│   ├── catalog/               Cài đặt chung (Khách / Hãng tàu / Vị trí / Container / Phân loại / Biểu giá / Công ty /
+│   │                          Sửa chữa + CODE CEDEX / User - Role / Database / EDI / Import tồn đầu kỳ — OpeningStockImport.tsx / Mẫu in — PrintFormatCatalog.tsx;
+│   │                          EDI: EdiWorkspace.tsx (cài đặt + EdiFilesWorkspace cho Điều hành), EdiTransferTabs.tsx, EdiReconcileTab.tsx — Đối chiếu DEC-244)
 │   └── auth/                  Màn đăng nhập (chế độ database)
 ├── lib/                       env.ts (cấu hình môi trường) · supabase.ts (client) · pwa.ts (cài ứng dụng)
 ├── types/depot.ts             Kiểu dữ liệu toàn app

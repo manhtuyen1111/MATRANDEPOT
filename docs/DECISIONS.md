@@ -1527,6 +1527,16 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-244 — EDI gửi Maersk đủ IN / OUT: lượt bù, 30 ngày, chỉ gửi khi bật, đối chiếu
+
+- Trạng thái: CONFIRMED (2026-12-13, người dùng: đồng ý đề xuất A + B + C (lượt bù tự động) + D + E; Maersk **không** trả file phản hồi, **không** có tin hủy / sửa; "cấp cont mà khách không lấy, lỡ gửi EDI rồi thì gate-in lại và gửi EDI IN"; Maersk nhận 1 file / 1 giờ; ngưỡng cảnh báo 2 giờ; **không** đổi sang tính từ Trả chứng từ — giữ mốc GATE IN OK / Xe nâng nâng cont).
+- **A — Mỗi lần nâng cont lên xe = 1 tin OUT**, kể cả cont sau đó bị ĐỔI (`swaps.gatedOutAt`) hoặc lệnh HỦY sau khi đã nâng. Khóa lượt: lần nâng đầu giữ `OUT-<lệnh>` (file cũ không gửi lại), lần sau `OUT-<lệnh>-<số cont>`. Maersk nhận đủ: cont cũ OUT → (hạ lại) IN → cont mới OUT.
+- **B — Lượt chưa gửi được gom vào file sau tối đa 30 ngày** (trước 48 giờ). Lượt **quá 2 giờ** chưa vào file nào → cảnh báo kèm lý do ở Điều hành → EDI Maersk (`stuckEdiEvents`).
+- **C — Lượt bù**: hủy hồ sơ Hạ vỏ sau khi tin IN đã vào file → gửi **OUT bù** (giờ hủy, RFF+BN = mã HV-). IN chưa gửi thì không gửi gì. (Sửa sai DEC-231 chỉ đổi khách / số xe / SĐT / số lệnh — không có trong EDI, không cần bù.)
+- **D — Chỉ gửi khi Tự động gửi BẬT** hoặc người dùng bấm **Gửi** file đó (migration `20261213000004`, hàm `edi_claim_due`). File tạo tay lúc đang tắt hiện "chờ bấm Gửi".
+- **E — Tab Đối chiếu** (Điều hành → EDI Maersk): mọi lượt ra / vào cổng của Maersk trong khoảng thời gian + tình trạng ĐÃ GỬI / TRONG FILE — CHƯA GỬI / CHƯA VÀO FILE (lý do), xuất Excel. Thay cho file phản hồi Maersk không có.
+- Nghiệp vụ: `carriers/standards/codeco.ts` (`codecoEvents`), `ediTransfer.ts` (`buildEdiFileForHour`, `stuckEdiEvents`, `ediReconcile`, `ediWaitsForClick`); database tải đủ lượt ở `loadEdiState`.
+
 ### DEC-243 — Menu: Cài đặt chung; Điều hành gồm Trả chứng từ + EDI Maersk
 
 - Trạng thái: CONFIRMED (2026-12-13, người dùng: "Danh mục chung sửa thành Cài đặt chung"; "EDI Maersk … chỉ có Danh sách file để theo dõi tiến trình gửi, không có cài đặt — cài đặt phải vào Cài đặt chung"; "cho vào làm mục con của Điều hành"; "Trả chứng từ gom vào mục con của Điều hành").
