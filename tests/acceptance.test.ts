@@ -3818,12 +3818,13 @@ describe('EDI CODECO: cấp sale khớp file thật (Q-050)', () => {
 });
 
 // File thật 202612100600.txt (người dùng xác nhận 2026-12-13): MRKU0247442 là 40DC → 4200; các file khác 40HC → 4200
-describe('EDI CODECO: mã size / type 40DC và 40HC đều 4200 (Q-047)', () => {
+describe('EDI CODECO: mã size / type theo file thật — 20DC 2200, 40DC / 40HC 4200, 45HC 4500 (Q-047)', () => {
   it('bảng mã Maersk: 20DC 2200, 40DC 4200, 40HC 4200', async () => {
     const { codecoSizeType } = await import('../src/services/carriers/standards/codeco');
     const { MAERSK_CODECO } = await import('../src/services/carriers/maersk/config');
     expect(codecoSizeType({ size: '20', type: 'DC', isoCode: '' }, MAERSK_CODECO)).toBe('2200');
     expect(codecoSizeType({ size: '40', type: 'DC', isoCode: '' }, MAERSK_CODECO)).toBe('4200');
     expect(codecoSizeType({ size: '40', type: 'HC', isoCode: '' }, MAERSK_CODECO)).toBe('4200');
+    expect(codecoSizeType({ size: '45', type: 'HC', isoCode: '' }, MAERSK_CODECO)).toBe('4500'); // CAIU5861699, file 202610141100.txt
   });
 });
