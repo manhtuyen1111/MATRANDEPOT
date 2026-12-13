@@ -19,7 +19,7 @@ import { CleaningHome } from './CleaningHome';
 import { ArrowLeft } from 'lucide-react';
 import { formatDateTime } from '../../services/datetime';
 import { storageDays } from '../../services/core';
-import { cardListCls, ContSearch, linkCls, ContainerNo, EMPTY_SLOT, Feedback, inputCls, isSlotComplete, labelCls, primaryBtn, SlotPicker, SlotValue, LocationText, ConditionBadge, useQueuePage, cardRowCls, cardLine1Cls, cardLine2Cls, mScreenCls, mScrollCls, mPickPadCls } from '../../components/shared';
+import { ContSearch, linkCls, ContainerNo, EMPTY_SLOT, Feedback, inputCls, isSlotComplete, labelCls, primaryBtn, SlotPicker, SlotValue, LocationText, ConditionBadge, useQueuePage, cardRowCls, cardLine1Cls, cardLine2Cls, mScreenCls, mScrollCls, mPickPadCls } from '../../components/shared';
 import { matchContainerNo } from '../../services/containerSearch';
 
 export type FieldQueueMode = 'VS_CHO_VE_SINH' | 'XN_CHO_HA_VO' | 'XN_CHO_CAP_VO' | 'BG_CHO_BAO_GIA' | 'SC_CHO_SUA_CHUA';
@@ -101,7 +101,11 @@ export const FieldQueueWorkspaces: React.FC<Props> = ({ mode, state, onUpdateSta
   const [success, setSuccess] = useState<string | null>(null);
 
   const queue = getFieldQueue(state, mode); // việc chờ lâu nhất lên đầu (sortFifo)
-  const queuePage = useQueuePage(queue); // tối đa 20 / trang
+  // 2026-12-13 (người dùng): gõ 7 số seri ở ô Quét QR → LỌC NGAY danh sách chờ bên dưới (không mở danh sách mới)
+  const serialQ = scannedQr.trim().toUpperCase().replace(/[\s-]/g, '');
+  const serialFilter = /^[A-Z]{0,4}\d+$/.test(serialQ) ? serialQ : '';
+  const shownQueue = serialFilter ? queue.filter((c) => matchContainerNo(c.containerNo, serialFilter)) : queue;
+  const queuePage = useQueuePage(shownQueue); // tối đa 20 / trang
   const title = TITLES[mode];
 
   useEffect(() => {
@@ -273,20 +277,6 @@ ${conts.map((c) => c.containerNo).join(', ')}`)) return;
             Quét mã QR trên phiếu EEIR (K80)
           </span>
           <ScanField value={scannedQr} onChange={setScannedQr} onSubmit={lookup} placeholder="Quét QR phiếu EEIR (K80) / 7 số seri…" />
-          {/* gợi ý theo 7 số seri khi gõ tay (không phải mã QR / mã hồ sơ) */}
-          {(() => {
-            const q = scannedQr.trim().toUpperCase().replace(/[\s-]/g, '');
-            if (!q || !/^[A-Z]{0,4}\d+$/.test(q)) return null;
-            const hits = queue.filter((c) => matchContainerNo(c.containerNo, q)).slice(0, 8);
-            return (
-              <ul className={cardListCls} data-testid="scan-serial-hits">
-                {hits.map((c) => (
-                  <li key={c.id}><QueueListRow state={state} container={c} hideOp={mode === 'XN_CHO_CAP_VO'} onClick={() => lookup(c.activeQrCode)} /></li>
-                ))}
-                {!hits.length && <li className="px-3 py-4 text-center text-xs text-ink-muted">Không có cont "{q}" trong danh sách {title.name.toLowerCase()}.</li>}
-              </ul>
-            );
-          })()}
         </div>
       )}
 
@@ -524,13 +514,13 @@ ${conts.map((c) => c.containerNo).join(', ')}`)) return;
 
       {!scanned && mode !== 'VS_CHO_VE_SINH' && <div className={`overflow-hidden rounded-xl border border-line bg-white ${mScreenCls}`}>
         <button type="button" onClick={() => setShowList((v) => !v)} className="flex w-full items-center justify-between px-4 py-3 text-left text-xs font-bold text-ink hover:bg-canvas">
-          <span>Danh sách chờ ({queue.length})</span>
+          <span>Danh sách chờ ({serialFilter ? `${shownQueue.length}/${queue.length}` : queue.length})</span>
           {showList ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
         </button>
-        {showList && (
-          <ul className={`divide-y divide-line border-t border-line ${mScrollCls}`}>
-            {queue.length === 0 ? (
-              <li className="p-6 text-center text-xs text-ink-muted">Không có container nào trong danh sách chờ.</li>
+        {(showList || serialFilter) && (
+          <ul className={`divide-y divide-line border-t border-line ${mScrollCls}`} data-testid={serialFilter ? 'scan-serial-hits' : undefined}>
+            {shownQueue.length === 0 ? (
+              <li className="p-6 text-center text-xs text-ink-muted">{serialFilter ? `Không có cont "${serialFilter}" trong danh sách ${title.name.toLowerCase()}.` : 'Không có container nào trong danh sách chờ.'}</li>
             ) : (
               queuePage.rows.map((c) => (
                 <li key={c.id}>
@@ -557,7 +547,7 @@ ${conts.map((c) => c.containerNo).join(', ')}`)) return;
             )}
           </ul>
         )}
-        {showList && queuePage.pager}
+        {(showList || serialFilter) && queuePage.pager}
       </div>}
     </div>
   );
