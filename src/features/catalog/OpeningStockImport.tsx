@@ -7,7 +7,7 @@ import { conditionLabel } from '../../types/depot';
 import { OPENING_STOCK_COLUMNS, readOpeningStockExcel, type OpeningStockPreview } from '../../services/openingStock';
 import { CellText, CELL_MAX, ExportExcelButton, primaryBtn, secondaryBtn } from '../../components/shared';
 
-// DEC-227: Danh mục chung → Import tồn đầu kỳ (chỉ Admin). Tải file → kiểm tra → Ghi vào hệ thống khi 0 lỗi (tất cả hoặc không).
+// DEC-227: Cài đặt chung → Import tồn đầu kỳ (chỉ Admin). Tải file → kiểm tra → Ghi vào hệ thống khi 0 lỗi (tất cả hoặc không).
 export const OpeningStockImport: React.FC<{ state: DepotState; onUpdateState: (next: DepotState) => void }> = ({ state, onUpdateState }) => {
   const [preview, setPreview] = useState<(OpeningStockPreview & { file: string }) | null>(null);
   const [error, setError] = useState<string | null>(null);

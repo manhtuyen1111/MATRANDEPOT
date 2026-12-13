@@ -100,8 +100,10 @@ var MENU_ACCESS = {
   // DEC-242: chỉ Admin
   DM_DATABASE: [],
   // DEC-189: chỉ Admin (Admin thấy mọi menu — DEC-045)
-  DM_EDI: ["OFFICE", "MANAGER"],
-  // DEC-197; DEC-232 (Q-054): Admin + Văn phòng xem / gửi lại EDI
+  DH_EDI: ["OFFICE", "MANAGER"],
+  // DEC-243: Điều hành → EDI MAERSK — theo dõi / gửi lại file (như DEC-232)
+  DM_EDI: [],
+  // DEC-243: Cài đặt chung → EDI hãng tàu (chạy thử, SFTP, tự động gửi) — chỉ Admin
   DM_TON_DAU_KY: [],
   // DEC-227: Import tồn đầu kỳ — chỉ Admin
   LX_NHAP_TAU: PERMISSIONS.VESSEL_TRUCK_REGISTER,

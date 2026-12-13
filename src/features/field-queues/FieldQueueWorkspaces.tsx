@@ -416,7 +416,7 @@ ${conts.map((c) => c.containerNo).join(', ')}`)) return;
                   {activeTeams.map((t) => <option key={t.id} value={t.id}>{t.code} — {t.name}</option>)}
                 </select>
               </label>
-              {activeTeams.length === 0 && <p className="text-[11px] text-amber-700">Chưa có tổ sửa chữa. Admin cấu hình tại Danh mục chung → Sửa chữa.</p>}
+              {activeTeams.length === 0 && <p className="text-[11px] text-amber-700">Chưa có tổ sửa chữa. Admin cấu hình tại Cài đặt chung → Sửa chữa.</p>}
               {selectedTeam && (
                 <fieldset>
                   <legend className={labelCls}>Nhân viên thực hiện * ({memberIds.length}/{selectedTeam.members.filter((m) => m.isActive).length})</legend>

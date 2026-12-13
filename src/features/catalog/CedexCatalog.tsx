@@ -19,7 +19,7 @@ import {
 import { CEDEX_CODE_KIND_LABELS, EEIR_DAMAGE_TYPES, type CedexCode, type CedexCodeKind, type RepairCode } from '../../types/depot';
 import { CellText, CELL_MAX, DetailDrawer, ExportExcelButton, inputCls, labelCls, Pager, primaryBtn, secondaryBtn, usePageSize } from '../../components/shared';
 
-// DEC-206: Danh mục chung → Sửa chữa → CODE CEDEX theo hãng tàu. Chỉ Admin thêm / sửa / nhập Excel; khối Văn phòng xem.
+// DEC-206: Cài đặt chung → Sửa chữa → CODE CEDEX theo hãng tàu. Chỉ Admin thêm / sửa / nhập Excel; khối Văn phòng xem.
 type Kind = CedexCodeKind | 'REPAIR';
 type Run = (fn: () => DepotState, message: string) => boolean;
 // DEC-209: + MÃ BỘ PHẬN / MÃ PP SỬA CHỮA (Giám định nhập chỗ hư 5 bước)

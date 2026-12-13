@@ -179,7 +179,7 @@ export const AemsQuoteForm: React.FC<{
           Add repair item
         </button>
       )}
-      {!cat.repairCodes.length && <p className="rounded-md bg-amber-50 px-3 py-2 text-amber-900">Danh mục CODE CEDEX hãng {c.shippingLineCode} chưa có MÃ SỬA CHỮA — Admin nhập Excel ở Danh mục chung → Sửa chữa.</p>}
+      {!cat.repairCodes.length && <p className="rounded-md bg-amber-50 px-3 py-2 text-amber-900">Danh mục CODE CEDEX hãng {c.shippingLineCode} chưa có MÃ SỬA CHỮA — Admin nhập Excel ở Cài đặt chung → Sửa chữa.</p>}
 
       <div className="grid grid-cols-3 gap-2" data-testid="aems-hours">
         {[['Ordinary Hours', preview?.totalHours], ['Preparation Time', preview?.preparationHours], ['Total Man Hours', preview?.totalHours]].map(([label, v]) => (

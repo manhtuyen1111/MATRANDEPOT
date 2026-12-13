@@ -73,7 +73,7 @@ const StaffTab: React.FC<{ state: DepotState; isAdmin: boolean; run: Run }> = ({
       )}
       <div className="overflow-x-auto rounded-lg border border-line bg-white">
         {staff.length === 0 ? (
-          <p className="p-8 text-center text-xs text-ink-muted">Chưa có user vai trò Sửa chữa — tạo ở Danh mục chung → User - Role.</p>
+          <p className="p-8 text-center text-xs text-ink-muted">Chưa có user vai trò Sửa chữa — tạo ở Cài đặt chung → User - Role.</p>
         ) : (
           <table className="data-table w-full whitespace-nowrap text-left text-xs">
             <thead className="border-b border-line bg-canvas text-[11px] uppercase text-ink-muted">

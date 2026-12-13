@@ -162,7 +162,7 @@ export const RepairMobile: React.FC<{ state: DepotState; onUpdateState: (s: Depo
         </Step>
 
         <Step n={2} title="Tổ sửa chữa" done={teamOk} disabled={!picked}>
-          {activeTeams.length === 0 && <p className="text-xs text-amber-700">Chưa có tổ sửa chữa — Admin cấu hình ở Danh mục chung → Sửa chữa.</p>}
+          {activeTeams.length === 0 && <p className="text-xs text-amber-700">Chưa có tổ sửa chữa — Admin cấu hình ở Cài đặt chung → Sửa chữa.</p>}
           <div className="grid grid-cols-2 gap-2">
             {activeTeams.map((t) => (
               <button key={t.id} type="button" onClick={() => chooseTeam(t.id)} aria-pressed={teamId === t.id}

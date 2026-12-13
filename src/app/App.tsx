@@ -98,6 +98,7 @@ const UserRoleCatalog = named(() => import('../features/catalog/UserRoleCatalog'
 const CompanyCatalog = named(() => import('../features/catalog/CompanyCatalog'), 'CompanyCatalog');
 const PrintFormatCatalog = named(() => import('../features/catalog/PrintFormatCatalog'), 'PrintFormatCatalog'); // DEC-242
 const EdiWorkspace = named(() => import('../features/catalog/EdiWorkspace'), 'EdiWorkspace');
+const EdiFilesWorkspace = named(() => import('../features/catalog/EdiWorkspace'), 'EdiFilesWorkspace'); // DEC-243
 const DatabaseHealthWorkspace = named(() => import('../features/catalog/DatabaseHealthWorkspace'), 'DatabaseHealthWorkspace');
 const OpeningStockImport = named(() => import('../features/catalog/OpeningStockImport'), 'OpeningStockImport');
 const FeedbackReport = named(() => import('../features/reports/FeedbackReport'), 'FeedbackReport');
@@ -118,7 +119,12 @@ interface MenuGroup {
 
 // Cấu trúc menu theo nghiệp vụ (CR-09). Tên mục giữ nguyên tên nghiệp vụ đã dùng.
 const MENU: MenuGroup[] = [
-  { key: 'DH', label: 'Điều hành', icon: LayoutDashboard, items: [{ id: 'DIEU_HANH', label: 'Bảng điều hành' }] }, // 2026-12-05
+  // DEC-243: Điều hành gồm Bảng điều hành + Trả chứng từ (chuyển từ Văn phòng) + EDI MAERSK (danh sách file gửi)
+  { key: 'DH', label: 'Điều hành', icon: LayoutDashboard, items: [
+    { id: 'DIEU_HANH', label: 'Bảng điều hành' },
+    { id: 'VP_TRA_CHUNG_TU', label: 'Trả chứng từ' },
+    { id: 'DH_EDI', label: 'EDI MAERSK' },
+  ] },
   { key: 'TON_VO', label: 'Tồn vỏ', icon: Boxes, items: [{ id: 'TON_VO', label: 'Danh sách tồn vỏ' }] },
   { key: 'GD', label: 'Giám định', icon: ClipboardCheck, items: [
     { id: 'GD_HA_VO', label: 'Hạ vỏ', mobile: true }, // 2026-12-05: Đã giám định | Giám định sau
@@ -133,7 +139,6 @@ const MENU: MenuGroup[] = [
     items: [
       { id: 'VP_HA_VO', label: 'Hạ vỏ' },
       { id: 'VP_CAP_VO', label: 'Cấp vỏ' },
-      { id: 'VP_TRA_CHUNG_TU', label: 'Trả chứng từ' },
       { id: 'VP_NHAP_TAU', label: 'Nhập tàu' },
       { id: 'VP_XUAT_TAU', label: 'Xuất tàu' },
     ],
@@ -175,7 +180,7 @@ const MENU: MenuGroup[] = [
   },
   {
     key: 'DM',
-    label: 'Danh mục chung',
+    label: 'Cài đặt chung', // DEC-243: đổi tên từ Danh mục chung
     icon: Settings2,
     items: [
       { id: 'DM_KHACH_HANG', label: 'Khách hàng' },
@@ -189,7 +194,7 @@ const MENU: MenuGroup[] = [
       { id: 'DM_USER', label: 'User - Role' }, // DEC-144: đổi tên menu (giữ lại)
       { id: 'DM_MAU_IN', label: 'Mẫu in' }, // DEC-242: K80 / A5 / A4 cho từng phiếu (chỉ Admin)
       { id: 'DM_DATABASE', label: 'Database' }, // DEC-189: sức khỏe database (chỉ Admin)
-      { id: 'DM_EDI', label: 'EDI hãng tàu' }, // DEC-197: CODECO chạy thử (chỉ Admin)
+      { id: 'DM_EDI', label: 'EDI hãng tàu' }, // DEC-243: cài đặt EDI — chạy thử / SFTP / tự động gửi (chỉ Admin)
       { id: 'DM_TON_DAU_KY', label: 'Import tồn đầu kỳ' }, // DEC-227: chỉ Admin
     ],
   },
@@ -381,7 +386,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
   badges.GD_XUAT_TAU = badges.XN_XUAT_TAU = vesselTodo("XUAT_TAU", "XT_EXPORT");
   badges.VP_NHAP_TAU = openVesselLists(state, "NHAP_TAU").length;
   badges.LX_NHAP_TAU = driverOpenItems(state).length; // DEC-236
-  badges.DM_EDI = ediFailedCount(state) || undefined; // DEC-240: số file gửi LỖI
+  badges.DH_EDI = ediFailedCount(state) || undefined; // DEC-240: số file gửi LỖI
   badges.VP_XUAT_TAU = openVesselLists(state, "XUAT_TAU").length;
   if (dbAlerts !== undefined) badges.DM_DATABASE = dbAlerts; // DEC-189
   // Màn Nâng hạ cần số chờ TỪNG việc; menu / nút nổi hiện TỔNG các việc xe nâng ở mục Nâng hạ
@@ -408,7 +413,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
   const MOBILE_TABS: Record<string, string> = { GD: 'Giám định', VP: 'Văn phòng', XN: 'Xe nâng', VS: 'Vệ sinh', SC: 'M&R', TC: 'Tài chính' };
   const activeGroup = MENU.find((g) => g.items.some((i) => i.id === activeMenu));
   // DEC-240 (người dùng 2026-12-13): EDI gửi LỖI → cảnh báo giữa thanh trên cùng ở mọi màn Điều hành + Văn phòng
-  const ediAlertScreen = (activeGroup?.key === 'DH' || activeGroup?.key === 'VP') && canOpenMenu(state.currentUser, 'DM_EDI');
+  const ediAlertScreen = (activeGroup?.key === 'DH' || activeGroup?.key === 'VP') && canOpenMenu(state.currentUser, 'DH_EDI');
   const ediFailed = ediAlertScreen ? ediFailedCount(state) : 0;
   useEffect(() => {
     // Database: trạng thái file EDI chỉ tải khi cần → vào nhóm màn có cảnh báo thì tải 1 lần
@@ -438,7 +443,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
       {visibleMenu.map((g) => {
         const Icon = g.icon;
         const containsActive = g.items.some((i) => i.id === activeMenu);
-        const single = g.key === 'TON_VO' || g.key === 'DH';
+        const single = g.key === 'TON_VO'; // DEC-243: Điều hành nay có 3 mục con
         const collapsed = openGroup !== g.key;
         const groupBadge = g.items.reduce((s, i) => s + (badges[i.id] || 0), 0);
         const groupUrgent = g.items.some((i) => urgent(i.id));
@@ -616,7 +621,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
           </div>
           {/* Cảnh báo EDI: căn giữa khoảng trống, bên trái nút Web / Mobile */}
           <div className="flex min-w-0 flex-1 justify-center">
-            <EdiAlertBadge count={ediFailed} onOpen={() => selectMenu('DM_EDI')} />
+            <EdiAlertBadge count={ediFailed} onOpen={() => selectMenu('DH_EDI')} />
           </div>
           <div className="flex shrink-0 items-center gap-1.5 text-xs">
             {!inFrame && (
@@ -735,6 +740,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
           {activeMenu === 'DM_CONG_TY' && <CompanyCatalog state={state} onUpdateState={handleUpdateState} />}
           {activeMenu === 'DM_MAU_IN' && <PrintFormatCatalog state={state} onUpdateState={handleUpdateState} />}
           {activeMenu === 'DM_DATABASE' && <DatabaseHealthWorkspace onAlertCount={setDbAlerts} />}
+          {activeMenu === 'DH_EDI' && <EdiFilesWorkspace state={state} onUpdateState={handleUpdateState} />}
           {activeMenu === 'DM_EDI' && <EdiWorkspace state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />}
           {activeMenu === 'DM_TON_DAU_KY' && <OpeningStockImport state={state} onUpdateState={handleUpdateState} />}
           {CATALOG_TABS[activeMenu] &&<MasterCatalogWorkspace state={state} onUpdateState={handleUpdateState} tab={CATALOG_TABS[activeMenu]} />}

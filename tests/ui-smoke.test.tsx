@@ -1845,14 +1845,17 @@ describe('2026-12-13: vị trí hiển thị ghi liền Khu + Dãy (A1, KEGD1)',
   });
 });
 
-describe('DEC-240: Danh mục chung → EDI hãng tàu — 4 tab', async () => {
-  const { EdiWorkspace } = await import('../src/features/catalog/EdiWorkspace');
+describe('DEC-240 / DEC-243: EDI — Điều hành → EDI MAERSK (danh sách file) + Cài đặt chung → EDI hãng tàu (cài đặt)', async () => {
+  const { EdiWorkspace, EdiFilesWorkspace } = await import('../src/features/catalog/EdiWorkspace');
   const { EdiFilesTab, EdiSftpTab, EdiAutoTab } = await import('../src/features/catalog/EdiTransferTabs');
   it('tab Danh sách file mặc định; SFTP không có ô mật khẩu; Tự động gửi có bật / tắt + thử lại', () => {
     const ad = as(base, 'usr-admin');
     const html = renderToString(<EdiWorkspace state={ad} onUpdateState={noop} />);
-    for (const k of ['FILES', 'DRY', 'SFTP', 'AUTO']) expect(html).toContain(`edi-tab-${k}`);
-    expect(html).toContain('edi-files');
+    for (const k of ['DRY', 'SFTP', 'AUTO']) expect(html).toContain(`edi-tab-${k}`);
+    expect(html).not.toContain('edi-tab-FILES'); // DEC-243: danh sách file ở Điều hành
+    const files = renderToString(<EdiFilesWorkspace state={ad} onUpdateState={noop} />);
+    expect(files).toContain('edi-files');
+    expect(files).not.toContain('edi-tab-SFTP'); // không có cài đặt
     expect(renderToString(<EdiFilesTab state={ad} onUpdateState={noop} />)).toContain('Thời gian tạo');
     const sftp = renderToString(<EdiSftpTab state={ad} onUpdateState={noop} />);
     expect(sftp).not.toMatch(/type="password"/);
@@ -1915,5 +1918,23 @@ describe('DEC-242: Mẫu in — phiếu theo khổ đã chọn', () => {
     const { PrintFormatCatalog } = await import('../src/features/catalog/PrintFormatCatalog');
     const html = renderToString(<PrintFormatCatalog state={as(createDemoState(), 'usr-admin')} onUpdateState={noop} />);
     expect(html.match(/type="radio"/g)!.length).toBe(18);
+  });
+});
+
+describe('DEC-243: menu — Cài đặt chung; Điều hành có Trả chứng từ + EDI MAERSK', () => {
+  it('App khai báo đúng nhóm; quyền DH_EDI cho Văn phòng, DM_EDI chỉ Admin', async () => {
+    const src = (await import('node:fs')).readFileSync('src/app/App.tsx', 'utf8');
+    expect(src).toContain("label: 'Cài đặt chung'");
+    expect(src).not.toContain("label: 'Danh mục chung'");
+    const dh = src.slice(src.indexOf("{ key: 'DH'"), src.indexOf("{ key: 'TON_VO'"));
+    expect(dh).toContain("'VP_TRA_CHUNG_TU'");
+    expect(dh).toContain("{ id: 'DH_EDI', label: 'EDI MAERSK' }");
+    const vp = src.slice(src.indexOf("key: 'VP'"), src.indexOf("key: 'VS'"));
+    expect(vp).not.toContain('VP_TRA_CHUNG_TU');
+    const { canOpenMenu } = await import('../src/services/permissions');
+    const demo = createDemoState();
+    expect(canOpenMenu(as(demo, 'usr-office').currentUser, 'DH_EDI')).toBe(true);
+    expect(canOpenMenu(as(demo, 'usr-office').currentUser, 'DM_EDI')).toBe(false);
+    expect(canOpenMenu(as(demo, 'usr-admin').currentUser, 'DM_EDI')).toBe(true);
   });
 });

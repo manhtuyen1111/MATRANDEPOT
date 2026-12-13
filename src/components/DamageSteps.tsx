@@ -74,7 +74,7 @@ export const DamageSteps: React.FC<{
   let body: React.ReactNode = null;
   if (step === 0) {
     const shown = cut(partList, (x) => x.code === v.component);
-    body = !catalog.components.length ? <p className="text-xs text-ink-muted">Hãng chưa có MÃ BỘ PHẬN — Admin nhập ở Danh mục chung → Sửa chữa → CODE CEDEX.</p>
+    body = !catalog.components.length ? <p className="text-xs text-ink-muted">Hãng chưa có MÃ BỘ PHẬN — Admin nhập ở Cài đặt chung → Sửa chữa → CODE CEDEX.</p>
       : !partList.length ? <p className="text-xs text-ink-muted">{location.length < 4 ? 'Chạm ô vị trí trước.' : `Chưa có mã bộ phận cho mặt ${side}.`}</p>
       : <>
           {shown.map((x) => codeChip(x, v.component === x.code, () => {

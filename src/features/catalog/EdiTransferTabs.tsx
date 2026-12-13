@@ -13,7 +13,7 @@ import { isSupabaseConfigured } from '../../lib/env';
 import { DateRangeFilter, DetailDrawer, Feedback, inputCls, labelCls, Pager, primaryBtn, secondaryBtn, usePageSize } from '../../components/shared';
 
 // ============================================================================
-// DEC-240: Danh mục chung → EDI hãng tàu — 3 tab mới: DANH SÁCH FILE | THIẾT LẬP SFTP | TỰ ĐỘNG GỬI.
+// DEC-240: Cài đặt chung → EDI hãng tàu — 3 tab mới: DANH SÁCH FILE | THIẾT LẬP SFTP | TỰ ĐỘNG GỬI.
 //   Nghiệp vụ ở services/ediTransfer.ts. Upload SFTP chạy ở máy chủ (giai đoạn 2) — mật khẩu chỉ ở supabase secrets.
 // ============================================================================
 const CFG = MAERSK_CODECO;
