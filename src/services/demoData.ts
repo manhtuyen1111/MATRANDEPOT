@@ -518,7 +518,8 @@ function ediDemo(state: DepotState): DepotState {
   const now = hourStart(new Date()).getTime();
   for (let t = now - 72 * 3600e3; t <= now; t += 3600e3) {
     try {
-      s = createEdiFile(as(s, 'usr-office'), { cfg: MAERSK_CODECO, stamp: new Date(t) });
+      // như tự động gửi: file tạo lúc Giờ file + 1 phút
+      s = withClockOffset(t + 60e3 - Date.now(), () => createEdiFile(as(s, 'usr-office'), { cfg: MAERSK_CODECO, stamp: new Date(t) }));
     } catch {
       /* giờ không có lượt → không tạo file (DEC-232) */
     }

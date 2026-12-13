@@ -3929,5 +3929,6 @@ describe('DEC-240: Demo có dữ liệu EDI thử trong 3 ngày', () => {
     expect(new Set(keys).size).toBe(keys.length);
     expect(files.some((f) => f.content.includes('BGM+36'))).toBe(true); // có cấp vỏ
     expect(files.some((f) => f.content.includes('BGM+34'))).toBe(true); // có hạ vỏ
+    for (const f of files) expect(Math.abs(new Date(f.createdAt).getTime() - new Date(f.stamp).getTime() - 60e3)).toBeLessThan(1000); // tạo lúc Giờ file + 1 phút (như tự động)
   });
 });
