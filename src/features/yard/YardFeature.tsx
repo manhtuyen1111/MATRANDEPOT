@@ -304,7 +304,7 @@ export const YardFeature: React.FC<Props> = ({ state, onUpdateState, onOpenDossi
 
       <div className="hidden rounded-lg border border-line bg-white lg:block">
         <ScrollTable bottomGap={28} deps={[filtered.length, safePage, PAGE_SIZE]}>
-        <table className="data-table w-full min-w-[1640px] text-left text-xs">
+        <table className="data-table w-full min-w-[1340px] text-left text-xs">{/* 2026-12-13: vị trí 2 cấp (DEC-238) gọn → bảng hẹp lại, Ghi chú rộng ra */}
           <thead className="border-b border-line bg-canvas text-[11px] uppercase text-ink-muted">
             <tr>
               {canBulk && (
@@ -328,9 +328,9 @@ export const YardFeature: React.FC<Props> = ({ state, onUpdateState, onOpenDossi
               <th className="w-40 whitespace-nowrap px-2 py-2.5 text-center">Tiến độ</th>{/* DEC-202: 1 tiến độ chờ thực tế, ngay bên cạnh cột Trạng thái */}
               <th className="w-16 whitespace-nowrap px-2 py-2.5 text-center">Phân loại</th>{/* DEC-128: phân loại đóng hàng M / K / E */}
               <th className="w-16 whitespace-nowrap px-2 py-2.5 text-right">Lưu bãi</th>
-              <th className="w-44 whitespace-nowrap px-2 py-2.5">Vị trí</th>
-              <th className="w-44 whitespace-nowrap px-2 py-2.5">Thanh toán</th>
-              <th className="min-w-[14rem] px-2 py-2.5">Ghi chú</th>
+              <th className="w-28 whitespace-nowrap px-2 py-2.5">Vị trí</th>
+              <th className="w-32 whitespace-nowrap px-2 py-2.5">Thanh toán</th>
+              <th className="min-w-[16rem] px-2 py-2.5">Ghi chú</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
