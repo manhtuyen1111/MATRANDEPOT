@@ -64,6 +64,8 @@ File `supabase/scripts/reset_operational_data.sql` (không phải migration). Ng
 
 ## Đưa lên project thật (bạn tự làm)
 
+> **Chuyển sang production: dùng checklist đầy đủ `docs/PRODUCTION_CHECKLIST.md`** (bảo mật, Edge Function, Vercel, ngày chốt sổ).
+
 1. Tạo project trên supabase.com, vùng **Singapore**. Làm cho đủ 3 project: dev, staging, production. Bật PITR cho production (DEC-152).
 2. **Authentication → Providers → Email:**
    - tắt "Confirm email";

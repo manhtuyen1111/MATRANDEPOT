@@ -1,5 +1,7 @@
 # 06 — Quy tắc bảo mật bắt buộc
 
+> Khi chuyển production: làm theo `docs/PRODUCTION_CHECKLIST.md` (mục B, E, H có các bước bảo mật).
+
 ## Database (Supabase)
 1. **Bảng mới:** `alter table … enable row level security` + policy SELECT rõ ràng. Không cấp INSERT/UPDATE/DELETE cho `authenticated` — ghi chỉ qua RPC.
 2. **View mới:** coi như bảng. Sau `create view` luôn `revoke insert, update, delete, truncate on <view> from anon, authenticated`. View do `postgres` sở hữu **bỏ qua RLS** của bảng gốc — dùng `with (security_invoker = true)` nếu không cần vượt RLS.
