@@ -60,7 +60,8 @@ Deno.serve(async (req) => {
   // 1. Tự tạo file giờ vừa qua (đúng xx:00)
   if (settings?.auto_send) {
     const stamp = hourStart(new Date());
-    const { data: used } = await admin.from('edi_files').select('event_keys').eq('carrier', CARRIER).gte('stamp', new Date(stamp.getTime() - 72 * 3600e3).toISOString());
+    const { data: used } = await admin.from('edi_files').select('event_keys').eq('carrier', CARRIER).gte('stamp', new Date(stamp.getTime() - 31 * 24 * 3600e3).toISOString()) // DEC-244 B: phủ hết 30 ngày gom lượt chưa gửi
+      .limit(100000);
     const file = await buildHourlyFile(admin, stamp, (used || []).flatMap((r: { event_keys: string[] }) => r.event_keys));
     if (!file.empty) {
       const { error } = await admin.rpc('edi_system_create_file', {

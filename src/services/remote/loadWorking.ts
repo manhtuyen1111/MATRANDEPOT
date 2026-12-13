@@ -305,18 +305,26 @@ export async function loadDossierState(client: SupabaseClient, base: DepotState,
 // EDI CODECO chạy thử (DEC-197): lượt ra / vào bãi trong khoảng giờ — cont hạ (gate_in_at), lệnh cấp đã OUT (confirmed_at),
 // cont xuất tàu (done_at) — đủ để tạo file 1 giờ. base: danh mục đang có (mã ISO, hãng tàu).
 export async function loadEdiState(client: SupabaseClient, base: DepotState, range: { from: string; to: string }): Promise<DepotState> {
-  const [contIn, outs, items] = await Promise.all([
+  // DEC-244: đủ dữ liệu cho mọi lượt EDI trong khoảng — vào bãi; nâng cont (kể cả lệnh đã HỦY sau khi nâng); lệnh đã ĐỔI CONT (cont cũ đã nâng);
+  //   cont hạ lại (SWAP_RETURN); cont của hồ sơ Hạ vỏ bị hủy (gate_out_at) — lượt bù
+  const [contIn, outs, cancelledOuts, swappedOuts, returns, contGone, items] = await Promise.all([
     all((a, b) => client.from('containers').select('*').gte('gate_in_at', range.from).lt('gate_in_at', range.to).range(a, b)),
     all((a, b) => client.from('gate_out_orders').select('*').eq('status', 'GATE_OUT_OK').gte('confirmed_at', range.from).lt('confirmed_at', range.to).range(a, b)),
+    all((a, b) => client.from('gate_out_orders').select('*').eq('status', 'CANCELLED').gte('confirmed_at', range.from).lt('confirmed_at', range.to).range(a, b)),
+    all((a, b) => client.from('gate_out_orders').select('*').neq('swaps', '[]').gte('created_at', new Date(new Date(range.from).getTime() - 7 * 86400e3).toISOString()).range(a, b)),
+    all((a, b) => client.from('location_history').select('container_id').eq('action', 'SWAP_RETURN').gte('performed_at', range.from).lt('performed_at', range.to).range(a, b)),
+    all((a, b) => client.from('containers').select('*').like('dossier_code', 'HV-%').gte('gate_out_at', range.from).lt('gate_out_at', range.to).range(a, b)),
     all((a, b) => client.from('vessel_list_items').select('*').eq('status', 'DONE').gte('done_at', range.from).lt('done_at', range.to).range(a, b)),
   ]);
+  const orders = merge(outs, cancelledOuts, swappedOuts);
+  const swapFrom = orders.flatMap((o) => (o.swaps || []).map((w: Row) => w.fromContainerId));
   const [contOut, lists] = await Promise.all([
-    byIds(client, 'containers', 'id', [...outs.map((o) => o.container_id), ...items.map((i) => i.container_id)]),
+    byIds(client, 'containers', 'id', [...orders.map((o) => o.container_id), ...swapFrom, ...returns.map((h) => h.container_id), ...items.map((i) => i.container_id)]),
     byIds(client, 'vessel_lists', 'id', items.map((i) => i.list_id)),
   ]);
   const raw = await expand(
     client,
-    { containers: merge(contIn, contOut), gateIns: [], gateOuts: outs, bookings: [], prepaids: [], vouchers: [], txs: [], receipts: [], deductions: [], tickets: [], lists, feedbacks: [] },
+    { containers: merge(contIn, contGone, contOut), gateIns: [], gateOuts: orders, bookings: [], prepaids: [], vouchers: [], txs: [], receipts: [], deductions: [], tickets: [], lists, feedbacks: [] },
     false
   );
   return buildState(base, raw);

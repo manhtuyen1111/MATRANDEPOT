@@ -13,7 +13,9 @@ import { assertAdmin } from './depotOperations';
 import { buildCodecoFile, codecoEvents, type CodecoConfig } from './carriers/standards/codeco';
 
 export const EDI_STATUS_LABELS: Record<EdiFileStatus, string> = { PENDING: 'CHỜ GỬI', SENDING: 'ĐANG GỬI', SENT: 'ĐÃ GỬI', FAILED: 'LỖI' };
-export const EDI_LOOKBACK_HOURS = 48; // lượt nhập muộn tối đa bao lâu vẫn được đưa vào file kế tiếp
+// DEC-244 B: lượt chưa gửi luôn được gom vào file sau, tối đa 30 ngày (trước: 48 giờ — giám định sau / bổ sung mã muộn bị mất lượt)
+export const EDI_LOOKBACK_HOURS = 30 * 24;
+export const EDI_STUCK_HOURS = 2; // DEC-244 B: lượt quá 2 giờ chưa vào file nào → cảnh báo ở Điều hành → EDI Maersk
 const HOUR = 3600 * 1000;
 export const hourStart = (d: Date) => new Date(Math.floor(d.getTime() / HOUR) * HOUR);
 
@@ -36,6 +38,7 @@ export function buildEdiFileForHour(state: DepotState, cfg: CodecoConfig, stamp:
   const used = new Set(usedKeys);
   const events = codecoEvents(state, { from: new Date(stamp.getTime() - EDI_LOOKBACK_HOURS * HOUR), to: stamp }, cfg)
     .filter((e) => !used.has(e.key))
+    .filter((e) => !e.requires || used.has(e.requires)) // DEC-244 C: lượt bù chỉ khi lượt gốc đã vào file
     .sort((a, b) => a.at.localeCompare(b.at));
   const file = buildCodecoFile(events, stamp, cfg);
   const skippedKeys = new Set(file.skipped.map((x) => x.event.key));
@@ -109,6 +112,18 @@ export function recordEdiSendResult(state: DepotState, input: { fileId: string; 
 // Số file LỖI (số đỏ trên menu EDI)
 export const ediFailedCount = (state: DepotState) => (state.ediFiles || []).filter((f) => f.status === 'FAILED').length;
 
+// DEC-244 B: LƯỢT CHỜ GỬI QUÁ 2 GIỜ — có ra / vào cổng mà sau 2 giờ vẫn chưa nằm trong file nào
+//   (thiếu dữ liệu: giám định sau, mã sale, mã cảng đến, mã size / type…; hoặc chưa tạo file giờ đó). Kèm lý do để người xử lý.
+export function stuckEdiEvents(state: DepotState, cfg: CodecoConfig, now = new Date()) {
+  const used = new Set((state.ediFiles || []).filter((f) => f.carrier === cfg.partnerCode).flatMap((f) => f.eventKeys));
+  const to = new Date(now.getTime() - EDI_STUCK_HOURS * HOUR);
+  const events = codecoEvents(state, { from: new Date(now.getTime() - EDI_LOOKBACK_HOURS * HOUR), to }, cfg)
+    .filter((e) => !used.has(e.key) && (!e.requires || used.has(e.requires)));
+  const { skipped } = buildCodecoFile(events, hourStart(now), cfg);
+  const why = new Map(skipped.map((x) => [x.event.key, x.reason]));
+  return events.map((e) => ({ event: e, reason: why.get(e.key) || 'Chưa có file giờ chứa lượt này (chưa tạo file / chưa bật tự động gửi)' }));
+}
+
 // THIẾT LẬP SFTP (chỉ Admin) — KHÔNG có ô mật khẩu: mật khẩu / khóa chỉ ở supabase secrets
 export function updateEdiSftp(state: DepotState, input: { carrier: string; host: string; port: number; username: string; remoteDir: string }): DepotState {
   assertAdmin(state);
@@ -142,4 +157,27 @@ function saveSettings(state: DepotState, carrier: string, p: Partial<EdiCarrierS
   const next: EdiCarrierSettings = { ...cur, ...p, updatedBy: state.currentUser.fullName, updatedAt: nowIso() };
   const list = (state.ediSettings || []).filter((s) => s.carrier !== carrier);
   return appendAudit({ ...state, ediSettings: [...list, next] }, 'EDI_SETTINGS', 'EDI', carrier, text);
+}
+
+// DEC-244 D: file CHỜ GỬI không tự gửi khi TỰ ĐỘNG GỬI đang TẮT và chưa ai bấm Gửi (máy chủ: edi_claim_due)
+export const ediWaitsForClick = (f: EdiFile, s: EdiCarrierSettings) =>
+  f.status === 'PENDING' && !s.autoSend && !f.attempts.some((a) => a.manual);
+
+// DEC-244 E: ĐỐI CHIẾU — mọi lượt ra / vào cổng của hãng trong khoảng thời gian, kèm tình trạng gửi:
+//   SENT = nằm trong file ĐÃ GỬI · IN_FILE = trong file chưa gửi được (CHỜ GỬI / ĐANG GỬI / LỖI) · NOT_IN_FILE = chưa vào file nào (kèm lý do)
+export type EdiReconcileStatus = 'SENT' | 'IN_FILE' | 'NOT_IN_FILE';
+export const EDI_RECONCILE_LABELS: Record<EdiReconcileStatus, string> = { SENT: 'ĐÃ GỬI', IN_FILE: 'TRONG FILE — CHƯA GỬI', NOT_IN_FILE: 'CHƯA VÀO FILE' };
+export function ediReconcile(state: DepotState, cfg: CodecoConfig, range: { from: Date; to: Date }) {
+  const files = (state.ediFiles || []).filter((f) => f.carrier === cfg.partnerCode);
+  const fileOf = new Map<string, EdiFile>();
+  for (const f of files) for (const k of f.eventKeys) if (!fileOf.has(k) || f.status === 'SENT') fileOf.set(k, f);
+  const events = codecoEvents(state, range, cfg).filter((e) => !e.requires || fileOf.has(e.requires));
+  const { skipped } = buildCodecoFile(events.filter((e) => !fileOf.has(e.key)), hourStart(range.to), cfg);
+  const why = new Map(skipped.map((x) => [x.event.key, x.reason]));
+  return events.map((e) => {
+    const f = fileOf.get(e.key);
+    const status: EdiReconcileStatus = !f ? 'NOT_IN_FILE' : f.status === 'SENT' ? 'SENT' : 'IN_FILE';
+    const note = !f ? why.get(e.key) || 'Chờ file giờ kế tiếp' : f.status === 'SENT' ? '' : `File ${f.fileName}: ${EDI_STATUS_LABELS[f.status]}`;
+    return { event: e, status, file: f, note };
+  });
 }

@@ -1207,18 +1207,24 @@ async function expand(client, r, payments, activeSince) {
   };
 }
 async function loadEdiState(client, base, range) {
-  const [contIn, outs, items] = await Promise.all([
+  const [contIn, outs, cancelledOuts, swappedOuts, returns, contGone, items] = await Promise.all([
     all((a, b) => client.from("containers").select("*").gte("gate_in_at", range.from).lt("gate_in_at", range.to).range(a, b)),
     all((a, b) => client.from("gate_out_orders").select("*").eq("status", "GATE_OUT_OK").gte("confirmed_at", range.from).lt("confirmed_at", range.to).range(a, b)),
+    all((a, b) => client.from("gate_out_orders").select("*").eq("status", "CANCELLED").gte("confirmed_at", range.from).lt("confirmed_at", range.to).range(a, b)),
+    all((a, b) => client.from("gate_out_orders").select("*").neq("swaps", "[]").gte("created_at", new Date(new Date(range.from).getTime() - 7 * 864e5).toISOString()).range(a, b)),
+    all((a, b) => client.from("location_history").select("container_id").eq("action", "SWAP_RETURN").gte("performed_at", range.from).lt("performed_at", range.to).range(a, b)),
+    all((a, b) => client.from("containers").select("*").like("dossier_code", "HV-%").gte("gate_out_at", range.from).lt("gate_out_at", range.to).range(a, b)),
     all((a, b) => client.from("vessel_list_items").select("*").eq("status", "DONE").gte("done_at", range.from).lt("done_at", range.to).range(a, b))
   ]);
+  const orders = merge(outs, cancelledOuts, swappedOuts);
+  const swapFrom = orders.flatMap((o) => (o.swaps || []).map((w) => w.fromContainerId));
   const [contOut, lists] = await Promise.all([
-    byIds(client, "containers", "id", [...outs.map((o) => o.container_id), ...items.map((i) => i.container_id)]),
+    byIds(client, "containers", "id", [...orders.map((o) => o.container_id), ...swapFrom, ...returns.map((h) => h.container_id), ...items.map((i) => i.container_id)]),
     byIds(client, "vessel_lists", "id", items.map((i) => i.list_id))
   ]);
   const raw = await expand(
     client,
-    { containers: merge(contIn, contOut), gateIns: [], gateOuts: outs, bookings: [], prepaids: [], vouchers: [], txs: [], receipts: [], deductions: [], tickets: [], lists, feedbacks: [] },
+    { containers: merge(contIn, contGone, contOut), gateIns: [], gateOuts: orders, bookings: [], prepaids: [], vouchers: [], txs: [], receipts: [], deductions: [], tickets: [], lists, feedbacks: [] },
     false
   );
   return buildState(base, raw);
@@ -1745,6 +1751,24 @@ function codecoEvents(state, range, cfg) {
     if (!hv && !c.masterDossierCode.startsWith("NT-")) continue;
     out.push(gateInEvent(c, `IN-${c.id}`, hv ? "HA_VO" : "NHAP_TAU", c.gateInAt, c.masterDossierCode));
   }
+  for (const c of state.containers) {
+    if (c.openingStock || !mine(c.shippingLineCode) || !c.masterDossierCode.startsWith("HV-") || !inRange(c.gateOutAt, from, to)) continue;
+    if (!state.gateInOrders.some((g) => g.masterDossierCode === c.masterDossierCode && g.status === "CANCELLED")) continue;
+    out.push({
+      key: `CXL-${c.id}`,
+      source: "HUY_HA_VO",
+      gateIn: false,
+      containerNo: c.containerNo,
+      size: c.size,
+      type: c.type,
+      isoCode: iso(c),
+      at: c.gateOutAt,
+      ref: c.masterDossierCode,
+      eqdStatus: "2",
+      dossierCode: c.masterDossierCode,
+      requires: `IN-${c.id}`
+    });
+  }
   for (const h of state.locationHistory) {
     if (h.actionType !== "SWAP_RETURN" || !inRange(h.performedAt, from, to)) continue;
     const c = state.containers.find((x) => x.masterDossierCode === h.masterDossierCode && x.containerNo === h.containerNo);
@@ -1752,23 +1776,29 @@ function codecoEvents(state, range, cfg) {
     out.push(gateInEvent(c, `RET-${h.id}`, "TRA_LAI", h.performedAt, c.masterDossierCode));
   }
   for (const o of state.gateOutOrders) {
-    if (o.status !== "GATE_OUT_OK" || !inRange(o.confirmedAt, from, to)) continue;
-    const c = state.containers.find((x) => x.masterDossierCode === o.masterDossierCode && x.containerNo === o.containerNo);
-    if (!c || !mine(c.shippingLineCode)) continue;
-    const sale = o.releasePurpose === "SALE";
-    out.push({
-      key: `OUT-${o.id}`,
-      source: sale ? "CAP_SALE" : "CAP_VO",
-      gateIn: false,
-      containerNo: c.containerNo,
-      size: c.size,
-      type: c.type,
-      isoCode: iso(c),
-      at: o.confirmedAt,
-      ref: sale ? o.saleCode || "" : o.bookingNo,
-      eqdStatus: sale ? "8" : "2",
-      dossierCode: o.gateOutCode,
-      problem: sale && !o.saleCode ? "Thi\u1EBFu Sale code" : void 0
+    const lifts = [
+      ...(o.swaps || []).filter((w) => w.gatedOutAt).map((w) => ({ no: w.fromContainerNo, dossier: w.fromMasterDossierCode, at: w.gatedOutAt })),
+      ...(o.status === "GATE_OUT_OK" || o.status === "CANCELLED") && o.confirmedAt ? [{ no: o.containerNo, dossier: o.masterDossierCode, at: o.confirmedAt }] : []
+    ];
+    lifts.forEach((l, i) => {
+      if (!inRange(l.at, from, to)) return;
+      const c = state.containers.find((x) => x.masterDossierCode === l.dossier && x.containerNo === l.no);
+      if (!c || !mine(c.shippingLineCode)) return;
+      const sale = o.releasePurpose === "SALE";
+      out.push({
+        key: i === 0 ? `OUT-${o.id}` : `OUT-${o.id}-${l.no}`,
+        source: sale ? "CAP_SALE" : "CAP_VO",
+        gateIn: false,
+        containerNo: c.containerNo,
+        size: c.size,
+        type: c.type,
+        isoCode: iso(c),
+        at: l.at,
+        ref: sale ? o.saleCode || "" : o.bookingNo,
+        eqdStatus: sale ? "8" : "2",
+        dossierCode: o.gateOutCode,
+        problem: sale && !o.saleCode ? "Thi\u1EBFu Sale code" : void 0
+      });
     });
   }
   for (const l of state.vesselLists || []) {
@@ -1829,12 +1859,12 @@ function buildCodecoFile(events, stamp, cfg) {
 }
 
 // src/services/ediTransfer.ts
-var EDI_LOOKBACK_HOURS = 48;
+var EDI_LOOKBACK_HOURS = 30 * 24;
 var HOUR = 3600 * 1e3;
 var hourStart = (d) => new Date(Math.floor(d.getTime() / HOUR) * HOUR);
 function buildEdiFileForHour(state, cfg, stamp, usedKeys) {
   const used = new Set(usedKeys);
-  const events = codecoEvents(state, { from: new Date(stamp.getTime() - EDI_LOOKBACK_HOURS * HOUR), to: stamp }, cfg).filter((e) => !used.has(e.key)).sort((a, b) => a.at.localeCompare(b.at));
+  const events = codecoEvents(state, { from: new Date(stamp.getTime() - EDI_LOOKBACK_HOURS * HOUR), to: stamp }, cfg).filter((e) => !used.has(e.key)).filter((e) => !e.requires || used.has(e.requires)).sort((a, b) => a.at.localeCompare(b.at));
   const file = buildCodecoFile(events, stamp, cfg);
   const skippedKeys = new Set(file.skipped.map((x) => x.event.key));
   return { ...file, eventKeys: events.filter((e) => !skippedKeys.has(e.key)).map((e) => e.key) };

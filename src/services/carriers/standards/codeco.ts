@@ -28,7 +28,7 @@ export interface CodecoConfig {
 }
 
 
-export type CodecoSource = 'HA_VO' | 'NHAP_TAU' | 'TRA_LAI' | 'CAP_VO' | 'CAP_SALE' | 'XUAT_TAU';
+export type CodecoSource = 'HA_VO' | 'NHAP_TAU' | 'TRA_LAI' | 'CAP_VO' | 'CAP_SALE' | 'XUAT_TAU' | 'HUY_HA_VO';
 export const CODECO_SOURCE_LABELS: Record<CodecoSource, string> = {
   HA_VO: 'Hạ vỏ (gate-in)',
   NHAP_TAU: 'Nhập tàu (gate-in)', // DEC-232 (Q-050)
@@ -36,6 +36,7 @@ export const CODECO_SOURCE_LABELS: Record<CodecoSource, string> = {
   CAP_VO: 'Cấp vỏ (gate-out)',
   CAP_SALE: 'Cấp sale (gate-out)',
   XUAT_TAU: 'Xuất tàu (gate-out)',
+  HUY_HA_VO: 'Hủy hồ sơ Hạ vỏ đã gửi (gate-out bù)', // DEC-244 C
 };
 
 export interface CodecoEvent {
@@ -52,6 +53,7 @@ export interface CodecoEvent {
   damage?: '2' | '6';   // chỉ gate-in
   dossierCode: string;  // mã hồ sơ MATRAN (HV- / CV- / XT-) để mở xem
   problem?: string;     // thiếu dữ liệu → không đưa vào file
+  requires?: string;    // DEC-244 C: LƯỢT BÙ — chỉ gửi khi lượt gốc (key này) ĐÃ nằm trong 1 file; gốc chưa gửi thì bỏ cả hai
 }
 
 // Giờ Việt Nam (UTC+7, không đổi giờ) — EDI ghi giờ địa phương
@@ -94,6 +96,17 @@ export function codecoEvents(state: DepotState, range: { from: Date; to: Date },
     if (!hv && !c.masterDossierCode.startsWith('NT-')) continue;
     out.push(gateInEvent(c, `IN-${c.id}`, hv ? 'HA_VO' : 'NHAP_TAU', c.gateInAt, c.masterDossierCode));
   }
+  // DEC-244 C: HỦY HỒ SƠ HẠ VỎ sau khi tin IN đã vào file → gửi OUT BÙ (Maersk không có tin hủy — người dùng 2026-12-13).
+  //   Giờ = lúc hủy (cont rời khỏi bãi trên sổ). RFF+BN = mã hồ sơ HV- (không có booking). Chưa gửi IN thì không gửi gì.
+  for (const c of state.containers) {
+    if (c.openingStock || !mine(c.shippingLineCode) || !c.masterDossierCode.startsWith('HV-') || !inRange(c.gateOutAt, from, to)) continue;
+    if (!state.gateInOrders.some((g) => g.masterDossierCode === c.masterDossierCode && g.status === 'CANCELLED')) continue;
+    out.push({
+      key: `CXL-${c.id}`, source: 'HUY_HA_VO', gateIn: false, containerNo: c.containerNo, size: c.size, type: c.type, isoCode: iso(c),
+      at: c.gateOutAt!, ref: c.masterDossierCode, eqdStatus: '2', dossierCode: c.masterDossierCode, requires: `IN-${c.id}`,
+    });
+  }
+
   // Gate-in lại: cont đã gate-out rồi quay về bãi do HỦY LỆNH (DEC-229) / ĐỔI CONT (DEC-185) — giờ Xe nâng hạ lại
   for (const h of state.locationHistory) {
     if (h.actionType !== 'SWAP_RETURN' || !inRange(h.performedAt, from, to)) continue;
@@ -103,15 +116,24 @@ export function codecoEvents(state: DepotState, range: { from: Date; to: Date },
   }
 
   // Gate-out: Cấp vỏ / Cấp sale (Xe nâng cấp — giờ ra bãi)
+  // DEC-244 A: MỖI LẦN NÂNG CONT LÊN XE = 1 tin OUT, kể cả cont sau đó bị ĐỔI (swaps.gatedOutAt) hoặc lệnh bị HỦY sau khi đã nâng
+  //   (confirmedAt còn) → Maersk nhận đủ chuỗi: cont cũ OUT → (hạ lại) IN → cont mới OUT.
+  //   Khóa: lần nâng đầu tiên của lệnh giữ khóa cũ OUT-<lệnh> (file đã tạo trước đây không bị gửi lại); các lần sau OUT-<lệnh>-<số cont>.
   for (const o of state.gateOutOrders) {
-    if (o.status !== 'GATE_OUT_OK' || !inRange(o.confirmedAt, from, to)) continue;
-    const c = state.containers.find((x) => x.masterDossierCode === o.masterDossierCode && x.containerNo === o.containerNo);
-    if (!c || !mine(c.shippingLineCode)) continue;
-    const sale = o.releasePurpose === 'SALE';
-    out.push({
-      key: `OUT-${o.id}`, source: sale ? 'CAP_SALE' : 'CAP_VO', gateIn: false, containerNo: c.containerNo, size: c.size, type: c.type, isoCode: iso(c),
-      at: o.confirmedAt!, ref: sale ? o.saleCode || '' : o.bookingNo, eqdStatus: sale ? '8' : '2', dossierCode: o.gateOutCode,
-      problem: sale && !o.saleCode ? 'Thiếu Sale code' : undefined,
+    const lifts = [
+      ...(o.swaps || []).filter((w) => w.gatedOutAt).map((w) => ({ no: w.fromContainerNo, dossier: w.fromMasterDossierCode, at: w.gatedOutAt! })),
+      ...((o.status === 'GATE_OUT_OK' || o.status === 'CANCELLED') && o.confirmedAt ? [{ no: o.containerNo, dossier: o.masterDossierCode, at: o.confirmedAt }] : []),
+    ];
+    lifts.forEach((l, i) => {
+      if (!inRange(l.at, from, to)) return;
+      const c = state.containers.find((x) => x.masterDossierCode === l.dossier && x.containerNo === l.no);
+      if (!c || !mine(c.shippingLineCode)) return;
+      const sale = o.releasePurpose === 'SALE';
+      out.push({
+        key: i === 0 ? `OUT-${o.id}` : `OUT-${o.id}-${l.no}`, source: sale ? 'CAP_SALE' : 'CAP_VO', gateIn: false, containerNo: c.containerNo, size: c.size, type: c.type, isoCode: iso(c),
+        at: l.at, ref: sale ? o.saleCode || '' : o.bookingNo, eqdStatus: sale ? '8' : '2', dossierCode: o.gateOutCode,
+        problem: sale && !o.saleCode ? 'Thiếu Sale code' : undefined,
+      });
     });
   }
 

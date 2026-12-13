@@ -3968,3 +3968,95 @@ describe('DEC-242: Mẫu in K80 / A5 / A4 — chỉ Admin, chung cả depot', ()
     expect(printFormatOf(s2, 'EEIR_HA_VO')).toBe('A4');
   });
 });
+
+describe('DEC-244: EDI đủ IN / OUT — đổi cont, hủy lệnh, hủy hồ sơ (lượt bù), 30 ngày, đối chiếu', async () => {
+  const { codecoEvents } = await import('../src/services/carriers/standards/codeco');
+  const { MAERSK_CODECO } = await import('../src/services/carriers/maersk/config');
+  const { buildEdiFileForHour, stuckEdiEvents, ediReconcile, ediWaitsForClick, EDI_LOOKBACK_HOURS } = await import('../src/services/ediTransfer');
+  const { cancelReleaseOrder, cancelGateIn, canCancelGateIn } = await import('../src/services/cancellation');
+  const ops = await import('../src/services/depotOperations');
+  const ALL = { from: new Date(2000, 0, 1), to: new Date(2100, 0, 1) };
+  const SOON = () => new Date(Date.now() + 3 * 3600e3); // giờ file / giờ kiểm tra: vài giờ sau (trong cửa sổ 30 ngày)
+  const keys = (s: DepotState) => codecoEvents(s, ALL, MAERSK_CODECO).map((e) => e.key);
+  const setup = () => {
+    const demo = createDemoState();
+    const order = demo.gateOutOrders.find((o) => o.status === 'GATE_OUT_OK' && !o.documentsReturnedAt && demo.containers.some((c) => c.containerNo === o.containerNo && c.shippingLineCode === 'MSK'))!;
+    const old = demo.containers.find((c) => c.masterDossierCode === order.masterDossierCode && c.containerNo === order.containerNo)!;
+    const fresh = ops.swapCandidates(demo, order.id)[0];
+    const yard = demo.yardBlocks.find((b) => !b.isInspectionRack)!;
+    let s = ops.swapGateOutContainer(as(demo, 'usr-office'), { gateOutOrderId: order.id, reason: 'KEN_VO', newContainerNo: fresh.containerNo });
+    s = ops.updateContainerLocation(as(s, 'usr-forklift'), { containerNo: old.containerNo, blockCode: yard.blockCode, bay: String(yard.maxBay).padStart(2, '0'), reason: '' });
+    s = ops.executeGateOut(as(s, 'usr-forklift'), { scannedQrCode: `QR-${order.gateOutCode}` });
+    return { demo, order, old, fresh, s };
+  };
+
+  it('A: đổi cont sau khi đã nâng — cont cũ OUT (khóa cũ) → cont cũ IN → cont mới OUT (khóa có số cont)', () => {
+    const { demo, order, old, fresh, s } = setup();
+    expect(keys(demo)).toContain(`OUT-${order.id}`); // trước khi đổi: khóa cũ
+    const evs = codecoEvents(s, ALL, MAERSK_CODECO);
+    const oldOut = evs.find((e) => e.key === `OUT-${order.id}`)!;
+    expect(oldOut.containerNo).toBe(old.containerNo); // file đã gửi trước đây không bị gửi lại
+    expect(evs.some((e) => e.source === 'TRA_LAI' && e.containerNo === old.containerNo)).toBe(true);
+    const newOut = evs.find((e) => e.key === `OUT-${order.id}-${fresh.containerNo}`)!;
+    expect(newOut.containerNo).toBe(fresh.containerNo);
+    // OUT cũ ĐÃ nằm trong file → file sau vẫn có OUT cont mới (trước DEC-244: bị bỏ vì trùng khóa)
+    const f = buildEdiFileForHour(s, MAERSK_CODECO, SOON(), keys(demo));
+    expect(f.eventKeys).toContain(newOut.key);
+    expect(f.eventKeys).not.toContain(oldOut.key);
+  });
+
+  it('A: hủy lệnh đã nâng TRONG CÙNG GIỜ (chưa vào file) → vẫn gửi OUT theo giờ nâng + IN khi hạ lại', () => {
+    const demo = as(createDemoState(), 'usr-office');
+    const o = demo.gateOutOrders.find((x) => x.status === 'GATE_OUT_OK' && !x.documentsReturnedAt && demo.containers.some((c) => c.containerNo === x.containerNo && c.shippingLineCode === 'MSK'))!;
+    const t = cancelReleaseOrder(demo, { gateOutOrderId: o.id, reason: 'khách không lấy' });
+    const out = codecoEvents(t, ALL, MAERSK_CODECO).find((e) => e.key === `OUT-${o.id}`)!;
+    expect(out.at).toBe(o.confirmedAt);
+    // Hủy trước khi nâng → không có OUT
+    const pend = demo.gateOutOrders.find((x) => x.status === 'PENDING_FORKLIFT');
+    if (pend) expect(codecoEvents(cancelReleaseOrder(demo, { gateOutOrderId: pend.id, reason: 'x' }), ALL, MAERSK_CODECO).some((e) => e.key.startsWith(`OUT-${pend.id}`))).toBe(false);
+  });
+
+  it('C: hủy hồ sơ Hạ vỏ — IN chưa gửi → không gửi gì; IN đã vào file → gửi OUT bù', () => {
+    const demo = as(createDemoState(), 'usr-office');
+    const gi = demo.gateInOrders.find((g) => canCancelGateIn(demo, g) && demo.containers.some((c) => c.masterDossierCode === g.masterDossierCode && c.shippingLineCode === 'MSK' && !c.openingStock))!;
+    expect(gi).toBeTruthy();
+    const c = demo.containers.find((x) => x.masterDossierCode === gi.masterDossierCode)!;
+    const t = cancelGateIn(demo, { gateInId: gi.id, reason: 'nhập nhầm' });
+    const end = SOON();
+    const none = buildEdiFileForHour(t, MAERSK_CODECO, end, []);
+    expect(none.eventKeys.some((k) => k === `IN-${c.id}` || k === `CXL-${c.id}`)).toBe(false);
+    const comp = buildEdiFileForHour(t, MAERSK_CODECO, end, [`IN-${c.id}`]);
+    expect(comp.eventKeys).toContain(`CXL-${c.id}`);
+    expect(comp.content).toContain(`EQD+CN+${c.containerNo}`);
+  });
+
+  it('B: lượt muộn vẫn gom trong 30 ngày; lượt thiếu dữ liệu quá 2 giờ → cảnh báo kèm lý do', () => {
+    expect(EDI_LOOKBACK_HOURS).toBe(720);
+    const demo = createDemoState();
+    const stuck = stuckEdiEvents({ ...demo, ediFiles: [] }, MAERSK_CODECO, SOON());
+    expect(stuck.length).toBeGreaterThan(0);
+    expect(stuck.every((x) => x.reason)).toBe(true);
+    const all = stuckEdiEvents({ ...demo, ediFiles: [{ id: 'f', carrier: 'MSK', fileName: 'x', stamp: '', createdAt: '', createdBy: '', content: '', count: 1, eventKeys: keys(demo), status: 'SENT', attempts: [] }] }, MAERSK_CODECO, SOON());
+    expect(all.length).toBe(0);
+  });
+
+  it('D: file CHỜ GỬI khi Tự động gửi TẮT và chưa bấm Gửi → chờ bấm; bấm Gửi (manual) / BẬT → không chờ', () => {
+    const f = { id: 'f', carrier: 'MSK', fileName: 'x', stamp: '', createdAt: '', createdBy: '', content: '', count: 1, eventKeys: [], status: 'PENDING' as const, attempts: [] };
+    const off = { carrier: 'MSK', sftp: { host: 'h', port: 22, username: 'u', remoteDir: '/' }, autoSend: false, retryCount: 3, retryMinutes: 5 };
+    expect(ediWaitsForClick(f, off)).toBe(true);
+    expect(ediWaitsForClick({ ...f, attempts: [{ at: '', by: 'VP', ok: false, manual: true }] }, off)).toBe(false);
+    expect(ediWaitsForClick(f, { ...off, autoSend: true })).toBe(false);
+  });
+
+  it('E: đối chiếu — ĐÃ GỬI / TRONG FILE CHƯA GỬI / CHƯA VÀO FILE', () => {
+    const demo = createDemoState();
+    const evs = codecoEvents(demo, ALL, MAERSK_CODECO);
+    const [a, b] = evs;
+    const base = { carrier: 'MSK', stamp: '', createdAt: '', createdBy: '', content: '', count: 1, attempts: [] };
+    const s = { ...demo, ediFiles: [{ ...base, id: '1', fileName: 'a.txt', eventKeys: [a.key], status: 'SENT' as const }, { ...base, id: '2', fileName: 'b.txt', eventKeys: [b.key], status: 'FAILED' as const }] };
+    const r = ediReconcile(s, MAERSK_CODECO, ALL);
+    expect(r.find((x) => x.event.key === a.key)!.status).toBe('SENT');
+    expect(r.find((x) => x.event.key === b.key)!.status).toBe('IN_FILE');
+    expect(r.filter((x) => x.status === 'NOT_IN_FILE').length).toBe(evs.length - 2);
+  });
+});
