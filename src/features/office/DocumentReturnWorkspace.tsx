@@ -41,7 +41,12 @@ export const DocumentReturnWorkspace: React.FC<{
   const q = normalizeContainerQuery(code);
   const hit = (t: { containerNo?: string; qrCode: string; masterDossierCode: string; outDossierCode?: string }) =>
     !q || matchContainerNo(t.containerNo, code) || [t.qrCode, t.masterDossierCode, t.outDossierCode].some((x) => normalizeContainerQuery(x).includes(q));
-  const waitingOf = (m: Mode) => (m === 'CAP_VO' ? releaseRows.map((r) => r.ticket) : allWaiting.filter((t) => t.operationMode === m)).filter(hit);
+  const waitingOf = (m: Mode) => (m === 'CAP_VO' ? releaseRows.map((r) => r.ticket) : allWaiting.filter((t) => t.operationMode === m))
+      .filter(hit)
+      // 2026-12-13: phiếu đã xong hết thủ tục (tích xanh — chỉ còn trả chứng từ) lên đầu; giữ thứ tự cũ trong từng nhóm
+      .map((t, i) => ({ t, i, ready: getDriverRoute(state, t).find((s) => !s.done)?.key === 'OFFICE_RETURN' }))
+      .sort((x, y) => Number(y.ready) - Number(x.ready) || x.i - y.i)
+      .map((x) => x.t);
   const submit = () => {
     // Gõ 7 số seri / số cont khớp đúng 1 phiếu đang chờ → trả chứng từ phiếu đó; mã QR / mã hồ sơ → như cũ
     const hits = [...waitingOf('HA_VO'), ...waitingOf('CAP_VO')];
@@ -108,22 +113,22 @@ export const DocumentReturnWorkspace: React.FC<{
               ) : (
                 <>
                 <ScrollTable bottomGap={32} deps={[waiting.length, cur, size]}>
-                <ul className="divide-y divide-line text-xs">
+                <ul className="divide-y divide-line-strong text-xs">
                   {waiting.slice((cur - 1) * size, cur * size).map((t) => {
                     // DEC-185 / DEC-192: đổi container được cả khi chưa / đã nâng hạ; chưa nâng hạ thì chưa trả chứng từ. Icon nâng hạ: màu token success / trung tính (DEC-193)
                     const rel = m === 'CAP_VO' ? releaseRows.find((r) => r.ticket.ticketCode === t.ticketCode) : undefined;
                     const outOrder = rel?.order;
                     const canReturn = !rel || (rel.lifted && !rel.photoWait); // DEC-198: cont MSK chờ Giám định chụp ảnh cấp vỏ
                     return (
-                    <li key={t.ticketCode} className="flex items-center gap-2 py-1.5">
+                    <li key={t.ticketCode} className="flex h-16 items-center gap-2">
                       <NextStepIcon state={state} ticket={t} />
-                      {/* 2026-12-13: 2 dòng — số cont như Tồn vỏ; dòng dưới mã hồ sơ (link) + xe / SĐT chữ mờ */}
+                      {/* 2026-12-13: 2 dòng — mã hồ sơ (link) + số cont như Tồn vỏ; dòng dưới xe / SĐT chữ mờ. Mọi thẻ cao 64px (2 danh sách bằng nhau) */}
                       <span className="min-w-0 flex-1">
-                        <span className="block font-mono text-sm font-bold text-ink">{t.containerNo}</span>
-                        <span className="block truncate text-[11px] text-ink-muted">
-                          <button type="button" onClick={() => onOpenDossier?.(t.outDossierCode || t.masterDossierCode)} className={linkCls}>{t.outDossierCode || t.masterDossierCode}</button>
-                          <span className="ml-2">Xe {t.truckNo || '-'} • {t.driverPhone || '-'}</span>
+                        <span className="flex items-baseline gap-2">
+                          <button type="button" onClick={() => onOpenDossier?.(t.outDossierCode || t.masterDossierCode)} className={`${linkCls} text-xs`}>{t.outDossierCode || t.masterDossierCode}</button>
+                          <span className="font-mono text-sm font-bold text-ink">{t.containerNo}</span>
                         </span>
+                        <span className="block truncate text-[11px] text-ink-muted">Xe {t.truckNo || '-'} • {t.driverPhone || '-'}</span>
                       </span>
                       <span className="grid shrink-0 grid-cols-2 gap-1 [&>button]:h-7">{/* 2026-12-13: nút 2 hàng × 2 — khớp 2 dòng thông tin */}
                         <button type="button" onClick={() => showPreview(t.qrCode)} title="Xem trước" aria-label="Xem trước" className={miniBtn.neutral}><Eye className="h-3.5 w-3.5" /></button>

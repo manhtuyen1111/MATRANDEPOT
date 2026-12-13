@@ -5,6 +5,7 @@ Ghi lại những thay đổi quan trọng của tài liệu, thiết kế, data
 ## [0.5.0-dev] — 2026-10-27 (nhánh `agent/claude/p4-database`)
 
 ### Added
+- 2026-12-13 (20): Trả chứng từ — dòng 1: **mã hồ sơ ngay bên trái số cont**, dòng 2 Xe / SĐT; phân cách thẻ đậm hơn (`divide-line-strong`); mọi thẻ cao 64px (Hạ vỏ = Cấp vỏ); **phiếu xong hết thủ tục (tích xanh) tự lên đầu** danh sách.
 - 2026-12-13 (19): Trả chứng từ — icon đầu dòng: **xong hết → tích xanh**; còn chờ → icon bộ phận đang chờ **màu vàng** (bỏ đồng hồ cát).
 - 2026-12-13 (18): Trả chứng từ — đầu mỗi dòng **đúng 1 icon việc cần làm tiếp** (bước đầu tiên chưa xong của `getDriverRoute`): Vệ sinh 💧 / Xe nâng / Giám định chụp ảnh 📷 / Thu phí + đồng hồ cát (nền xám = đang chờ bộ phận đó); tới lượt Văn phòng → icon xanh SẴN SÀNG TRẢ CHỨNG TỪ. Rê chuột xem bộ phận + việc. Thay 2 icon nâng hạ / chụp ảnh cũ.
 - 2026-12-13 (17): Trả chứng từ — nút tác nghiệp xếp **2 hàng × 2** (👁 | Trả chứng từ / Đổi | Hủy), khớp 2 dòng thông tin → chừa chỗ cho Xe / SĐT khi 2 danh sách đặt cạnh nhau.
