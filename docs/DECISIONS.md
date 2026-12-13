@@ -1532,7 +1532,7 @@ Quy ước trạng thái:
 - Trạng thái: CONFIRMED (2026-12-13, người dùng: "Khi hoàn thành tác nghiệp văn phòng là đã hiển thị thông tin ở màn Trả chứng từ rồi — công việc pending đến bộ phận nào thì xem ở đây cũng biết").
 - **Hạ vỏ** hiện phiếu ngay khi Văn phòng thu phí xong (`gateInTicketsInProgress`), giống Cấp vỏ (DEC-192). Trả chứng từ vẫn chỉ khi đi đủ lộ trình (DEC-052 — service chặn).
 - Đầu dòng **đúng 1 icon** = bước đầu tiên chưa xong của `getDriverRoute` (`nextRouteStep`): còn chờ → icon bộ phận đó **màu vàng**; xong hết → **tích xanh**. Phiếu tích xanh **tự lên đầu** danh sách.
-- Thẻ 2 dòng (mã hồ sơ + số cont | Xe • SĐT), cao bằng nhau; nút nhỏ 2 × 2 (👁 · Trả chứng từ / Đổi · Hủy — `miniBtn`). Ô tìm: mã QR / mã hồ sơ / 7 số seri / 4–5 số cuối biển số xe; mỗi danh sách phân trang + chỉ danh sách cuộn.
+- Thẻ 2 dòng (số cont + mã hồ sơ bên phải | Xe • SĐT, cách dòng), cao bằng nhau; nút nhỏ 2 × 2 (👁 · Trả chứng từ / Đổi · Hủy — `miniBtn`). Ô tìm: mã QR / mã hồ sơ / 7 số seri / 4–5 số cuối biển số xe; mỗi danh sách phân trang + chỉ danh sách cuộn.
 
 ### DEC-240 — EDI hãng tàu: danh sách file, theo dõi gửi, thiết lập SFTP, tự động gửi
 

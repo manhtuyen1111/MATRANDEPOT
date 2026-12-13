@@ -128,13 +128,13 @@ export const DocumentReturnWorkspace: React.FC<{
                     return (
                     <li key={t.ticketCode} className="flex h-16 items-center gap-2">
                       <NextStepIcon state={state} ticket={t} />
-                      {/* 2026-12-13: 2 dòng — mã hồ sơ (link) + số cont như Tồn vỏ; dòng dưới xe / SĐT chữ mờ. Mọi thẻ cao 64px (2 danh sách bằng nhau) */}
+                      {/* 2026-12-13: 2 dòng — số cont như Tồn vỏ + mã hồ sơ (link) bên phải; dòng dưới xe / SĐT chữ mờ. Mọi thẻ cao 64px (2 danh sách bằng nhau) */}
                       <span className="min-w-0 flex-1">
                         <span className="flex items-baseline gap-2">
-                          <button type="button" onClick={() => onOpenDossier?.(t.outDossierCode || t.masterDossierCode)} className={`${linkCls} text-xs`}>{t.outDossierCode || t.masterDossierCode}</button>
                           <span className="font-mono text-sm font-bold text-ink">{t.containerNo}</span>
+                          <button type="button" onClick={() => onOpenDossier?.(t.outDossierCode || t.masterDossierCode)} className={`${linkCls} text-xs`}>{t.outDossierCode || t.masterDossierCode}</button>
                         </span>
-                        <span className="block truncate text-[11px] text-ink-muted">Xe {t.truckNo || '-'} • {t.driverPhone || '-'}</span>
+                        <span className="mt-1 block truncate text-[11px] text-ink-muted">Xe {t.truckNo || '-'} • {t.driverPhone || '-'}</span>
                       </span>
                       <span className="grid shrink-0 grid-cols-2 gap-1 [&>button]:h-7">{/* 2026-12-13: nút 2 hàng × 2 — khớp 2 dòng thông tin */}
                         <button type="button" onClick={() => showPreview(t.qrCode)} title="Xem trước" aria-label="Xem trước" className={miniBtn.neutral}><Eye className="h-3.5 w-3.5" /></button>
