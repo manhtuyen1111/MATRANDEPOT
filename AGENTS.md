@@ -82,7 +82,7 @@ Một việc chỉ "xong" khi:
   - Tiêu đề thống nhất: dòng nhỏ "Bộ phận ..." + tên màn + ô số lượng đang chờ (không thêm mô tả dài).
   - Màn quét mã của Xe nâng (Chờ hạ vỏ / Chờ cấp vỏ) dùng chung **một khung nền đậm**: số container chữ rất lớn → Size / Type + (Trạng thái / Đóng hàng hoặc Vị trí hiện tại). Không lặp lại các thông tin này ở bên dưới (DEC-061).
   - Ô nhập trên điện thoại luôn chữ 16px (quy tắc chung ở `src/index.css`, DEC-116) — đừng ghi đè bằng `!text-xs` cho input / select / textarea.
-  - **Thẻ danh sách mobile (1 kiểu toàn app):** khung `cardListCls`, dòng `cardRowCls`, ô tác nghiệp `cardLeadCls`, dòng 1 `cardLine1Cls` (chữ thường), dòng 2 `cardLine2Cls` (chữ mờ xám) — `shared.tsx`; danh sách chọn nhiều dùng `PickRow` (`field-queues/PickQueue.tsx`). Phần đầu màn (tìm / lọc) ghim bằng `ContSearch sticky`.
+  - **Thẻ danh sách mobile (1 kiểu toàn app):** khung `cardListCls`, dòng `cardRowCls`, ô tác nghiệp `cardLeadCls`, dòng 1 `cardLine1Cls` (chữ thường), dòng 2 `cardLine2Cls` (chữ mờ xám) — `shared.tsx`; danh sách chọn nhiều dùng `PickRow` (`field-queues/PickQueue.tsx`). Phần đầu màn đứng yên nhờ khung "chỉ danh sách cuộn" — **không** dùng `sticky` / lề âm `-mx-3 -mt-3` trong màn (bị khung cuộn cắt, đè chữ).
   - **Chỉ danh sách cuộn (điện thoại):** khung app cao đúng 1 màn; gốc màn + khung bọc danh sách thêm `mScreenCls`, phần tử danh sách thêm `mScrollCls` (`shared.tsx`) — tiêu đề / tab / tìm / lọc / phân trang đứng yên. Màn mobile mới phải theo.
   - **Ô tìm số cont mobile:** chỉ dùng `ContSearch` (`shared.tsx`) — không tự viết ô tìm riêng (test chặn).
   - Khung `mx-auto w-full max-w-lg`, một cột, nút lớn, danh sách dạng thẻ (không dùng bảng rộng), "Xem thêm" thay phân trang, phần đang thao tác đặt trên cùng.

@@ -233,7 +233,7 @@ ${conts.map((c) => c.containerNo).join(', ')}`)) return;
   return (
     <div className={`mx-auto w-full max-w-lg space-y-2.5 ${mScreenCls} ${pickIds.length ? `pb-24 ${mPickPadCls}` : 'pb-4'}`}>
       {mode === 'VS_CHO_VE_SINH' && (
-        <div className="-mx-3 -mt-3 flex items-center gap-2 border-b border-line bg-white px-2 py-1.5 text-ink sm:-mx-4 sm:-mt-4 lg:mx-0 lg:mt-0 lg:rounded-xl lg:border">
+        <div className="flex shrink-0 items-center gap-2 rounded-xl border border-line bg-white px-2 py-1.5 text-ink">
           <button type="button" onClick={() => { setVsView('HOME'); setScanned(null); setPickIds([]); }} aria-label="Về màn Vệ sinh" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg hover:bg-canvas"><ArrowLeft className="h-[18px] w-[18px]" /></button>
           <span className="text-sm font-bold tracking-tight">Vệ sinh · Danh sách chờ</span>
         </div>
@@ -263,7 +263,7 @@ ${conts.map((c) => c.containerNo).join(', ')}`)) return;
           )}
         </div>
       ) : (
-        <div className="sticky top-[var(--sticky-top,45px)] z-10 space-y-2 rounded-xl border border-line bg-white p-3 lg:static">
+        <div className="space-y-2 rounded-xl border border-line bg-white p-3 lg:static">
           <span className="flex items-center gap-1.5 text-xs font-bold uppercase text-ink">
             <QrCode className="h-4 w-4 text-ink-muted" />
             Quét mã QR trên phiếu EEIR (K80)

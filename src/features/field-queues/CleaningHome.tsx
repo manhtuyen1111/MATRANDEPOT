@@ -53,7 +53,7 @@ export const CleaningHome: React.FC<{ state: DepotState; queue: ContainerRecord[
     const cur = Math.min(page, pages);
     return (
       <div className={`mx-auto w-full max-w-lg space-y-2.5 ${mScreenCls}`} data-testid="cleaning-report">
-        <div className="-mx-3 -mt-3 flex items-center gap-2 border-b border-line bg-white px-2 py-1.5 text-ink sm:-mx-4 sm:-mt-4 lg:mx-0 lg:mt-0 lg:rounded-xl lg:border">
+        <div className="flex shrink-0 items-center gap-2 rounded-xl border border-line bg-white px-2 py-1.5 text-ink">
           <button type="button" onClick={() => { setView('HOME'); setQ(''); }} aria-label="Về màn Vệ sinh" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg hover:bg-canvas"><ArrowLeft className="h-[18px] w-[18px]" /></button>
           <span className="text-sm font-bold tracking-tight">Vệ sinh · Báo cáo</span>
           <span className="ml-auto rounded-full bg-success-bg px-2 py-0.5 text-[11px] font-bold text-success-fg">{rows.length} đã vệ sinh</span>
