@@ -1157,5 +1157,7 @@ export const cardLeadCls = 'relative flex h-9 w-9 shrink-0 items-center justify-
 // Điện thoại (người dùng 2026-12-12): CHỈ DANH SÁCH CUỘN — phần trên (tiêu đề / tab / tìm / lọc) và dưới (phân trang) đứng yên.
 //   mScreenCls: gốc màn (và khung thẻ bọc danh sách) chiếm phần còn lại của màn hình; mScrollCls: phần tử danh sách có thanh cuộn.
 //   Máy tính (lg) giữ cuộn cả trang như cũ.
-export const mScreenCls = 'max-lg:flex max-lg:min-h-0 max-lg:flex-1 max-lg:flex-col';
+// max-lg:!pb-0: bỏ đệm đáy cũ (thời cuộn cả trang) → danh sách kéo sát tới thanh phân trang; màn có thanh chọn nhiều thêm mPickPadCls khi đang chọn
+export const mScreenCls = 'max-lg:flex max-lg:min-h-0 max-lg:flex-1 max-lg:flex-col max-lg:!pb-0';
+export const mPickPadCls = 'max-lg:!pb-20';
 export const mScrollCls = 'max-lg:min-h-0 max-lg:flex-1 max-lg:overflow-y-auto max-lg:overscroll-contain';

@@ -19,19 +19,7 @@ import { CleaningHome } from './CleaningHome';
 import { ArrowLeft } from 'lucide-react';
 import { formatDateTime } from '../../services/datetime';
 import { storageDays } from '../../services/core';
-import { ContSearch, linkCls,
-  ContainerNo,
-  EMPTY_SLOT,
-  Feedback,
-  inputCls,
-  isSlotComplete,
-  labelCls,
-  primaryBtn,
-  SlotPicker,
-  SlotValue,
-  LocationText,
-ConditionBadge,
-  useQueuePage, cardRowCls, cardLine1Cls, cardLine2Cls, mScreenCls, mScrollCls } from '../../components/shared';
+import { ContSearch, linkCls, ContainerNo, EMPTY_SLOT, Feedback, inputCls, isSlotComplete, labelCls, primaryBtn, SlotPicker, SlotValue, LocationText, ConditionBadge, useQueuePage, cardRowCls, cardLine1Cls, cardLine2Cls, mScreenCls, mScrollCls, mPickPadCls } from '../../components/shared';
 import { matchContainerNo } from '../../services/containerSearch';
 
 export type FieldQueueMode = 'VS_CHO_VE_SINH' | 'XN_CHO_HA_VO' | 'XN_CHO_CAP_VO' | 'BG_CHO_BAO_GIA' | 'SC_CHO_SUA_CHUA';
@@ -243,7 +231,7 @@ ${conts.map((c) => c.containerNo).join(', ')}`)) return;
   const scannedRepair = scanned && isRepair ? repairWoOf(scanned) : undefined;
 
   return (
-    <div className={`mx-auto w-full max-w-lg space-y-2.5 ${mScreenCls} ${pickIds.length ? 'pb-24' : 'pb-4'}`}>
+    <div className={`mx-auto w-full max-w-lg space-y-2.5 ${mScreenCls} ${pickIds.length ? `pb-24 ${mPickPadCls}` : 'pb-4'}`}>
       {mode === 'VS_CHO_VE_SINH' && (
         <div className="-mx-3 -mt-3 flex items-center gap-2 border-b border-line bg-white px-2 py-1.5 text-ink sm:-mx-4 sm:-mt-4 lg:mx-0 lg:mt-0 lg:rounded-xl lg:border">
           <button type="button" onClick={() => { setVsView('HOME'); setScanned(null); setPickIds([]); }} aria-label="Về màn Vệ sinh" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg hover:bg-canvas"><ArrowLeft className="h-[18px] w-[18px]" /></button>

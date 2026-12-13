@@ -636,7 +636,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
         </header>
 
         {/* pb-14: chừa thanh trạng thái đáy trên điện thoại */}
-        <main className="flex-1 p-3 pb-7 sm:p-4 sm:pb-7 lg:pb-4 max-lg:flex max-lg:min-h-0 max-lg:flex-col max-lg:overflow-hidden">
+        <main className="flex-1 p-3 pb-6 sm:p-4 sm:pb-6 lg:pb-4 max-lg:flex max-lg:min-h-0 max-lg:flex-col max-lg:overflow-hidden">
           {/* Điện thoại: bộ phận nhiều màn → dải tab con dính dưới header */}
           {/* Điện thoại — Giám định / Văn phòng: màn chính ô vuông mỗi tác nghiệp (như Nâng hạ); mở 1 tác nghiệp → thanh "‹ bộ phận" */}
           {mobileHomeGroup && homeGroup === mobileHomeGroup.key && (
