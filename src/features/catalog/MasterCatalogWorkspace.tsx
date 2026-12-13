@@ -86,8 +86,6 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
   const [blockName, setBlockName] = useState('');
   // DEC-082: để trống = chiều đó không dùng
   const [maxBay, setMaxBay] = useState('');
-  const [maxRow, setMaxRow] = useState('');
-  const [maxTier, setMaxTier] = useState('');
   const [blockDesc, setBlockDesc] = useState('');
   const [blockIsRack, setBlockIsRack] = useState(false); // DEC-109
   const [editingBlock, setEditingBlock] = useState<string | null>(null); // 2026-12-08: đang sửa vị trí (mã)
@@ -176,8 +174,7 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
         newBlockCode: editingBlock ? blockCode : undefined, // DEC-226: Mã Vị trí sửa được
         blockName,
         maxBay: maxBay ? Number(maxBay) : null,
-        maxRow: maxRow ? Number(maxRow) : null,
-        maxTier: maxTier ? Number(maxTier) : null,
+
         description: blockDesc,
         isInspectionRack: blockIsRack,
       };
@@ -195,8 +192,6 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
     setBlockName('');
     setBlockDesc('');
     setMaxBay('');
-    setMaxRow('');
-    setMaxTier('');
   };
   const startEditBlock = (b: (typeof state.yardBlocks)[number]) => {
     clearFeedback();
@@ -205,8 +200,6 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
     setBlockName(b.blockName);
     setBlockDesc(b.description || '');
     setMaxBay(b.maxBay ? String(b.maxBay) : '');
-    setMaxRow(b.maxRow ? String(b.maxRow) : '');
-    setMaxTier(b.maxTier ? String(b.maxTier) : '');
     setBlockIsRack(Boolean(b.isInspectionRack));
   };
 
@@ -513,12 +506,10 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
                 />
               </div>
               <div>
-                <p className="mb-1 font-bold text-ink">Vị trí chi tiết (để trống = không dùng)</p>
+                <p className="mb-1 font-bold text-ink">Số dãy trong khu (DEC-238: vị trí 2 cấp Khu → Dãy, VD A-5; để trống = không chia dãy)</p>
                 <div className="grid grid-cols-3 gap-2">
                   {([
-                    ['Số Bay tối đa', maxBay, setMaxBay],
-                    ['Số Row tối đa', maxRow, setMaxRow],
-                    ['Số Tier tối đa', maxTier, setMaxTier],
+                    ['Số dãy tối đa', maxBay, setMaxBay],
                   ] as [string, string, (v: string) => void][]).map(([label, val, setVal]) => (
                     <label key={label}>
                       <span className="mb-1 block text-[11px] font-semibold text-ink-muted">{label}</span>
@@ -571,7 +562,7 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
                   <th className="px-4 py-2.5">Mã</th>
                   <th className="px-4 py-2.5">Mã Vị Trí</th>
                   <th className="px-4 py-2.5">Tên Khu Vực</th>
-                  <th className="px-4 py-2.5">Cấu hình Ô (Bay / Row / Tier)</th>
+                  <th className="px-4 py-2.5">Số dãy</th>
                   <th className="px-4 py-2.5 text-center">Kệ giám định</th>
                   <th className="px-4 py-2.5 text-right">Thao tác</th>
                 </tr>

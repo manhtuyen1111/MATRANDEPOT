@@ -86,6 +86,8 @@ export function formatLocation(c: {
   currentTier: string | null;
 }): string {
   if (!c.currentBlock) return '-';
+  // DEC-238: vị trí 2 cấp KHU - DÃY → "BLOCK-A-5" (dãy bỏ số 0 đầu); màn hình hiện 📍A-5
+  if (c.currentBay && !c.currentRow && !c.currentTier) return `${c.currentBlock}-${Number(c.currentBay) || c.currentBay}`;
   const parts = [c.currentBay, c.currentRow, c.currentTier];
   if (parts.every(Boolean)) return `${c.currentBlock} / ${parts.join('-')}`;
   // DEC-082: Block chỉ cấu hình một phần (VD chỉ Bay) → ghi rõ nhãn từng chiều
@@ -109,13 +111,12 @@ export interface ValidSlot {
 
 // DEC-082: chiều vị trí Block có dùng thực tế (giá trị tối đa > 0). Chiều không cấu hình → không hiện, không nhập.
 export type SlotDimension = 'bay' | 'row' | 'tier';
-export const SLOT_DIMENSION_LABELS: Record<SlotDimension, string> = { bay: 'Bay', row: 'Row', tier: 'Tier' };
+export const SLOT_DIMENSION_LABELS: Record<SlotDimension, string> = { bay: 'Dãy', row: 'Row', tier: 'Tier' };
 
+// DEC-238 (người dùng 2026-12-13): vị trí chỉ 2 cấp KHU (Block) → DÃY (Bay); bỏ Row / Tier — nhiều cont chung 1 vị trí là bình thường
 export function blockDimensions(block: Pick<YardBlock, 'maxBay' | 'maxRow' | 'maxTier'>): { key: SlotDimension; max: number }[] {
   return ([
     ['bay', block.maxBay],
-    ['row', block.maxRow],
-    ['tier', block.maxTier],
   ] as [SlotDimension, number][])
     .filter(([, max]) => Number(max) > 0)
     .map(([key, max]) => ({ key, max: Number(max) }));

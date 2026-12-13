@@ -579,17 +579,18 @@ describe('DEC-082: chọn vị trí chỉ hiện chiều Block có cấu hình',
   it('BLOCK-A hiện Bay / Row / Tier; BLOCK-B (chỉ Block) không hiện, báo chỉ cần Block', async () => {
     const { SlotPicker, isSlotComplete } = await import('../src/components/shared');
     const a = renderToString(<SlotPicker state={base} value={{ blockCode: 'BLOCK-A', bay: '', row: '', tier: '' }} onChange={noop} />);
-    expect(a).toContain('Bay');
-    expect(a).toContain('Tier');
+    expect(a).toContain('Dãy'); // DEC-238: chỉ Khu → Dãy
+    expect(a).not.toContain('Tier');
     const b = renderToString(<SlotPicker state={base} value={{ blockCode: 'BLOCK-B', bay: '', row: '', tier: '' }} onChange={noop} />);
     expect(b).not.toContain('>Bay');
     expect(b).toContain('chỉ quản lý theo Block');
     expect(isSlotComplete({ blockCode: 'BLOCK-B', bay: '', row: '', tier: '' }, base)).toBe(true);
-    expect(isSlotComplete({ blockCode: 'BLOCK-A', bay: '01', row: '', tier: '' }, base)).toBe(false);
+    expect(isSlotComplete({ blockCode: 'BLOCK-A', bay: '01', row: '', tier: '' }, base)).toBe(true); // DEC-238: Khu + Dãy là đủ
+    expect(isSlotComplete({ blockCode: 'BLOCK-A', bay: '', row: '', tier: '' }, base)).toBe(false);
   });
 });
 
-describe('DEC-125: chọn vị trí từng bước (Block → Bay → Row → Tier), tóm tắt ở trên', () => {
+describe('DEC-125 + DEC-238: chọn vị trí từng bước (Khu → Dãy), tóm tắt ở trên', () => {
   it('chưa chọn: chỉ hiện toàn bộ Block dạng nút; chọn dần thì tóm tắt hiện giá trị đã chọn và bước tiếp theo', async () => {
     const { SlotPicker } = await import('../src/components/shared');
     const empty = renderToString(<SlotPicker state={base} value={{ blockCode: '', bay: '', row: '', tier: '' }} onChange={noop} />).replace(/<!-- -->/g, '');
@@ -598,16 +599,13 @@ describe('DEC-125: chọn vị trí từng bước (Block → Bay → Row → Ti
     for (const b of base.yardBlocks) expect(empty).toContain(`</svg>${b.blockCode.replace(/^BLOCK-/, '')}</span></button>`);
     expect(empty).not.toContain('Chọn Bay');
     const bay = renderToString(<SlotPicker state={base} value={{ blockCode: 'BLOCK-A', bay: '', row: '', tier: '' }} onChange={noop} />).replace(/<!-- -->/g, '');
-    expect(bay).toContain('Chọn Bay * (01 → 20)');
+    expect(bay).toContain('Chọn Dãy * (01 → 20)');
     expect(bay).not.toContain('Chọn Block *');
     expect(bay).toMatch(/data-testid="slot-summary"[\s\S]*<\/svg>A<\/span><\/button>/);
     const row = renderToString(<SlotPicker state={base} value={{ blockCode: 'BLOCK-A', bay: '05', row: '', tier: '' }} onChange={noop} />).replace(/<!-- -->/g, '');
     expect(row).toContain('>05</button>');
-    expect(row).toContain('Chọn Row *');
-    expect(row).not.toContain('Chọn Tier');
-    const done = renderToString(<SlotPicker state={base} value={{ blockCode: 'BLOCK-A', bay: '05', row: '02', tier: '01' }} onChange={noop} />).replace(/<!-- -->/g, '');
-    expect(done).toContain('✓ Đủ vị trí');
-    expect(done).not.toContain('Chọn Tier');
+    expect(row).toContain('✓ Đủ vị trí'); // DEC-238: chọn Khu + Dãy là xong (bỏ Row / Tier)
+    expect(row).not.toContain('Chọn Row');
     const rack = renderToString(<SlotPicker state={base} value={{ blockCode: '', bay: '', row: '', tier: '' }} onChange={noop} onlyBlocks={['BLOCK-DAMAGE']} />);
     expect(rack).toContain('</svg>DAMAGE</span></button>');
     expect(rack).not.toContain('</svg>A</span></button>');

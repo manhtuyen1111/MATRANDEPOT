@@ -1904,8 +1904,8 @@ export function addYardBlockCatalogItem(
     return n;
   };
   const maxBay = dim('Bay', input.maxBay);
-  const maxRow = dim('Row', input.maxRow);
-  const maxTier = dim('Tier', input.maxTier);
+  const maxRow = 0; // DEC-238: bỏ Row / Tier — vị trí 2 cấp Khu → Dãy
+  const maxTier = 0;
   const used = [maxBay, maxRow, maxTier].filter((n) => n > 0);
   const capacity = used.length ? used.reduce((a, b) => a * b, 1) : 0; // 0 = chỉ Block, không giới hạn số cont
   const cleanName = input.blockName?.trim() || `Khu ${suffix}`;
@@ -1950,10 +1950,10 @@ export function updateYardBlockCatalogItem(
     return n;
   };
   const maxBay = dim('Bay', input.maxBay);
-  const maxRow = dim('Row', input.maxRow);
-  const maxTier = dim('Tier', input.maxTier);
+  const maxRow = 0; // DEC-238: bỏ Row / Tier — vị trí 2 cấp Khu → Dãy
+  const maxTier = 0;
   const inBlock = state.containers.filter((c) => c.status !== 'GATED_OUT' && c.currentBlock === block.blockCode);
-  for (const [label, max, key] of [['Bay', maxBay, 'currentBay'], ['Row', maxRow, 'currentRow'], ['Tier', maxTier, 'currentTier']] as const) {
+  for (const [label, max, key] of [['Bay', maxBay, 'currentBay']] as const) {
     const used = Math.max(0, ...inBlock.map((c) => Number(c[key]) || 0));
     if (used > 0 && (max === 0 || used > max)) {
       throw new Error(`Không thể đặt ${label} tối đa = ${max || 'không dùng'}: đang có container tồn bãi ở ${label} ${String(used).padStart(2, '0')} trong ${block.blockCode}.`);

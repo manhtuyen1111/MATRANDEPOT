@@ -294,7 +294,7 @@ describe('CR-01/CR-02: ĐẢO CHUYỂN, SỬA VỊ TRÍ, KHÓA CONTAINER', () =>
     const h = s.locationHistory[0];
     expect(h.actionType).toBe('YARD_SHIFT');
     expect(h.fromLocation).toBe('BLOCK-A / 04-02-01');
-    expect(h.toLocation).toBe('BLOCK-DAMAGE / 01-01-01');
+    expect(h.toLocation).toBe('BLOCK-DAMAGE-1'); // DEC-238: Khu - Dãy
     expect(h.performedBy).toBe('Phạm Hoàng Xe Nâng');
     expect(h.performedAt).toBeTruthy();
   });
@@ -302,11 +302,10 @@ describe('CR-01/CR-02: ĐẢO CHUYỂN, SỬA VỊ TRÍ, KHÓA CONTAINER', () =>
   it('YARD-003/004: từ chối ô ngoài cấu hình và ô đã có container', () => {
     const s0 = as(createInitialState(), 'usr-forklift');
     const one = s0.containers.find((x) => x.containerNo === 'ONEU2291045')!;
-    expect(() => shiftContainer(s0, { containerId: one.id, blockCode: 'BLOCK-A', bay: '04', row: '02', tier: '01' })).toThrow(/đang có container/);
-    expect(() => shiftContainer(s0, { containerId: one.id, blockCode: 'BLOCK-A', bay: '99', row: '01', tier: '01' })).toThrow(/ngoài cấu hình/);
-    expect(() => shiftContainer(s0, { containerId: one.id, blockCode: 'BLOCK-A', bay: '01' })).toThrow(/nhập đủ: Row, Tier/);
-    // DEC-082: Block có cấu hình → bắt buộc đủ; Block chỉ có tên Block → bỏ qua Bay/Row/Tier, nhiều cont chung 1 Block
-    expect(() => shiftContainer(s0, { containerId: one.id, blockCode: 'BLOCK-A' })).toThrow(/nhập đủ: Bay, Row, Tier/);
+    // DEC-238: vị trí 2 cấp Khu → Dãy — chung dãy là bình thường; dãy ngoài cấu hình / thiếu dãy bị từ chối
+    expect(() => shiftContainer(s0, { containerId: one.id, blockCode: 'BLOCK-A', bay: '99' })).toThrow(/ngoài cấu hình/);
+    expect(() => shiftContainer(s0, { containerId: one.id, blockCode: 'BLOCK-A' })).toThrow(/nhập đủ: Dãy/);
+    expect(shiftContainer(s0, { containerId: one.id, blockCode: 'BLOCK-A', bay: '04' }).containers.find((x) => x.id === one.id)).toMatchObject({ currentBay: '04', currentRow: null, currentTier: null });
     const a = s0.containers.find((x) => x.containerNo === 'MSKU4089123')!;
     const moved = shiftContainer(s0, { containerId: a.id, blockCode: 'BLOCK-B', bay: '05', row: '01', tier: '01' });
     expect(moved.containers.find((x) => x.id === a.id)).toMatchObject({ currentBlock: 'BLOCK-B', currentBay: null, currentRow: null, currentTier: null });
@@ -1006,12 +1005,12 @@ describe('DEC-082: vị trí theo cấu hình thực tế của Block', () => {
 
     const cont = s.containers.find((x) => x.containerNo === 'MSKU4089123')!;
     const fk = as(s, 'usr-forklift');
-    expect(() => shift(fk, { containerId: cont.id, blockCode: 'BLOCK-D' })).toThrow(/nhập đủ: Bay/);
+    expect(() => shift(fk, { containerId: cont.id, blockCode: 'BLOCK-D' })).toThrow(/nhập đủ: Dãy/);
     expect(() => shift(fk, { containerId: cont.id, blockCode: 'BLOCK-D', bay: '06' })).toThrow(/ngoài cấu hình/);
     const moved = shift(fk, { containerId: cont.id, blockCode: 'BLOCK-D', bay: '03', row: '09', tier: '09' });
     const m = moved.containers.find((x) => x.id === cont.id)!;
     expect(m).toMatchObject({ currentBlock: 'BLOCK-D', currentBay: '03', currentRow: null, currentTier: null });
-    expect(formatLocation(m)).toBe('BLOCK-D / Bay 03');
+    expect(formatLocation(m)).toBe('BLOCK-D-3'); // DEC-238
     // DEC-087: vị trí chưa đủ 4 phần (chỉ Bay) → nhiều cont đặt chung 1 Bay được
     const other = moved.containers.find((x) => x.containerNo === 'ONEU2291045')!;
     const both = shift(as(moved, 'usr-forklift'), { containerId: other.id, blockCode: 'BLOCK-D', bay: '03' });
@@ -1924,17 +1923,10 @@ describe('DEC-185: đổi container khi chờ trả chứng từ cấp vỏ', ()
   const fresh = demo.containers.find(
     (c) => c.status === 'IN_YARD' && !releaseBlocker(c) && c.size === old.size && c.type === old.type && c.shippingLineCode === old.shippingLineCode
   )!;
-  // Ô trống: block thường, đủ Bay / Row / Tier (tìm từ ô cuối)
+  // DEC-238: vị trí 2 cấp Khu → Dãy (nhiều cont chung 1 dãy) — dãy cuối của block thường
   const yard = demo.yardBlocks.find((b) => !b.isInspectionRack)!;
   const pad = (n: number) => String(n).padStart(2, '0');
-  const freeSlot = (() => {
-    for (let bay = yard.maxBay; bay >= 1; bay--)
-      for (let row = yard.maxRow; row >= 1; row--)
-        for (let tier = yard.maxTier; tier >= 1; tier--)
-          if (!demo.containers.some((c) => c.status !== 'GATED_OUT' && c.currentBlock === yard.blockCode && c.currentBay === pad(bay) && c.currentRow === pad(row) && c.currentTier === pad(tier)))
-            return { blockCode: yard.blockCode, bay: pad(bay), row: pad(row), tier: pad(tier) };
-    throw new Error('Hết ô trống');
-  })();
+  const freeSlot = { blockCode: yard.blockCode, bay: pad(yard.maxBay) };
   const office = as(demo, 'usr-office');
   const swap = (reason: 'KEN_VO' | 'DAMAGE', note?: string) =>
     swapGateOutContainer(office, { gateOutOrderId: order.id, reason, newContainerNo: fresh.containerNo, note });
@@ -3361,14 +3353,14 @@ describe('DEC-225: Nhập tàu sửa SIZE thực tế', () => {
 });
 
 describe('2026-12-08: Danh mục Vị trí — sửa cấu hình; Demo dùng vị trí + tài khoản thật', () => {
-  it('Admin sửa tên / Bay / Row / Tier / kệ giám định; mã không đổi; nhân viên khác bị chặn', async () => {
+  it('Admin sửa tên / số dãy / kệ giám định; Row / Tier luôn 0 (DEC-238); mã không đổi; nhân viên khác bị chặn', async () => {
     const { updateYardBlockCatalogItem } = await import('../src/services/depotOperations');
     let s = as(createInitialState(), 'usr-admin');
     expect(() => updateYardBlockCatalogItem(as(s, 'usr-office'), { blockCode: 'BLOCK-B', maxBay: 5 })).toThrow(/ADMIN/);
     expect(() => updateYardBlockCatalogItem(s, { blockCode: 'BLOCK-ZZ' })).toThrow(/Không tìm thấy/);
     expect(() => updateYardBlockCatalogItem(s, { blockCode: 'BLOCK-B', maxBay: 1.5 })).toThrow(/số nguyên/);
     s = updateYardBlockCatalogItem(s, { blockCode: 'BLOCK-B', blockName: 'Khu B mới', maxBay: 5, maxRow: 2, maxTier: 3, isInspectionRack: true });
-    expect(s.yardBlocks.find((b) => b.blockCode === 'BLOCK-B')).toMatchObject({ blockName: 'Khu B mới', maxBay: 5, maxRow: 2, maxTier: 3, capacity: 30, isInspectionRack: true });
+    expect(s.yardBlocks.find((b) => b.blockCode === 'BLOCK-B')).toMatchObject({ blockName: 'Khu B mới', maxBay: 5, maxRow: 0, maxTier: 0, isInspectionRack: true });
     expect(s.auditLogs.some((l) => l.actionCode === 'ADMIN_UPDATE_YARD_BLOCK')).toBe(true);
   });
 
@@ -3377,7 +3369,6 @@ describe('2026-12-08: Danh mục Vị trí — sửa cấu hình; Demo dùng v�
     const d = as(createDemoState(), 'usr-admin');
     const c = d.containers.find((x) => x.status === 'IN_YARD' && x.currentBlock === 'BLOCK-AV' && Number(x.currentBay) >= 2)!;
     expect(() => updateYardBlockCatalogItem(d, { blockCode: 'BLOCK-AV', maxBay: 1, maxRow: 6, maxTier: 5 })).toThrow(/đang có container/);
-    expect(() => updateYardBlockCatalogItem(d, { blockCode: 'BLOCK-AV', maxBay: 20, maxRow: 6, maxTier: 0 })).toThrow(/Tier/);
     expect(c).toBeTruthy();
     expect(updateYardBlockCatalogItem(d, { blockCode: 'BLOCK-AV', maxBay: 25, maxRow: 6, maxTier: 5 }).yardBlocks.find((b) => b.blockCode === 'BLOCK-AV')!.maxBay).toBe(25);
   });
@@ -3711,11 +3702,10 @@ describe('2026-12-12: Xe nâng MNR LIST — hạ sửa chữa nhiều cont 1 l�
     const slot = { blockCode: blk.blockCode, bay: p2(blk.maxBay), row: p2(blk.maxRow), tier: p2(blk.maxTier) };
     expect(() => bulkPlaceRepair(as(demo, 'usr-cleaning'), { containerIds: [a.id], ...slot })).toThrow(/Không đủ quyền/);
     expect(() => bulkPlaceRepair(as(demo, 'usr-forklift'), { containerIds: [], ...slot })).toThrow(/Chưa chọn/);
-    const res = bulkPlaceRepair(as(demo, 'usr-forklift'), { containerIds: [a.id, b.id], ...slot }); // cùng 1 ô đầy đủ → cont thứ 2 trùng ô
-    expect(res.done).toEqual([a.containerNo]);
-    expect(res.skipped.map((x) => x.containerNo)).toEqual([b.containerNo]);
-    expect(pendingRepairPlacement(res.state).some((x) => x.id === a.id)).toBe(false);
-    expect(pendingRepairPlacement(res.state).some((x) => x.id === b.id)).toBe(true);
+    const res = bulkPlaceRepair(as(demo, 'usr-forklift'), { containerIds: [a.id, b.id], ...slot }); // DEC-238: cùng 1 dãy là bình thường → cả 2 hạ được
+    expect(res.done).toEqual([a.containerNo, b.containerNo]);
+    expect(res.skipped).toEqual([]);
+    expect(pendingRepairPlacement(res.state).some((x) => x.id === a.id || x.id === b.id)).toBe(false);
   });
 });
 

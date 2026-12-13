@@ -1527,6 +1527,15 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-238 — Vị trí bãi 2 cấp: KHU → DÃY (📍A-5), bỏ Hàng / Tầng
+
+- Trạng thái: CONFIRMED (2026-12-13, người dùng: "vị trí chỉ cần 2 thôi, ví dụ (icon) A-5 … các cont có thể chung 1 vị trí là bình thường"). Thay phần Row / Tier của DEC-082 / DEC-125.
+- **Khu (Block)** chia theo công dụng (hãng + size AV, DAMAGE / sửa chữa, kệ giám định…); **Dãy (Bay)** đánh số 01 → NN trong khu. Không ghi Hàng / Tầng — xe nâng chọn **2 bước** (Khu → Dãy).
+- Nhiều cont chung 1 Khu - Dãy là bình thường (không chặn trùng). Dãy ngoài cấu hình / thiếu dãy (khu có chia dãy) vẫn bị từ chối.
+- Hiển thị: màn hình **📍A-5** (`LocationText`); lưu / Excel / in **BLOCK-A-5** (`formatLocation`, database `format_location`). Cont cũ đã có Row / Tier giữ nguyên hiển thị cũ.
+- Code: `blockDimensions` chỉ còn Dãy; Danh mục Vị trí chỉ nhập **Số dãy tối đa** (Row / Tier luôn 0). Database: migration `20261213000001_yard_two_level` (đặt max_row = max_tier = 0 mọi khu), pgTAP 0050.
+- **Chưa quyết (đề xuất):** cấp vỏ theo loại (xe nâng lấy cont trên cùng của dãy rồi quét số thật) thay vì chỉ định số cont cụ thể — chờ người dùng.
+
 ### DEC-237 — Ảnh hồ sơ: chỉ remark + PDF (Ảnh giám định / Ảnh sửa chữa / Ảnh cấp cont)
 
 - Trạng thái: CONFIRMED (2026-12-13, người dùng: "Hồ sơ ảnh giám định sửa thành Ảnh giám định… 1 hồ sơ container có thể có Ảnh giám định, Ảnh sửa chữa, Ảnh cấp cont — chỉ cần remark + file ảnh PDF bên cạnh").
