@@ -610,3 +610,6 @@ export function voucherPaymentInfo(state: DepotState, voucher: PaymentVoucher | 
   const receipts = (idx.succeededByVoucher.get(voucher.id) || []).flatMap((t) => idx.receiptsByTx.get(t.id) || []).map((r) => r.receiptNo);
   return { category: 'TTTT', label: PAYMENT_CATEGORY_SHORT_LABELS.TTTT, receipt: receipts.join(', '), receiptTarget: receipts[0] };
 }
+
+// DEC-245: chữ ô THANH TOÁN dùng chung màn hình + Excel (Tồn vỏ, Báo cáo Hạ vỏ / Cấp vỏ) — TTS chỉ ghi "TTS"
+export const paymentText = (info?: ContainerPaymentInfo): string => (!info ? '' : info.category === 'TTS' ? 'TTS' : info.label);

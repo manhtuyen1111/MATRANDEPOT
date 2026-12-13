@@ -74,14 +74,14 @@ describe('UI smoke — render các màn hình với dữ liệu mẫu', () => {
     expect(html).toMatch(/Hãng tàu<\/th><th[^>]*>AGE<\/th><th[^>]*>Thời gian hạ vỏ \/ nhập tàu<\/th><th[^>]*>Trạng thái/);
     // DEC-202: giữ 2 cột Trạng thái (DAMAGE / AV) + Tiến độ (1 tiến độ chờ thực tế); cột Tiến độ nằm ngay bên cạnh cột Trạng thái, sau đó là Phân loại
     expect(html).toMatch(/>Trạng thái<\/th><th[^>]*>Tiến độ<\/th><th[^>]*>Phân loại<\/th>/);
-    expect(html).toMatch(/>Phương thức thanh toán<\/th><th[^>]*>Ghi chú<\/th>/); // 2026-12-06: bỏ cột Mã phiếu thu
+    expect(html).toMatch(/>Thanh toán<\/th><th[^>]*>Ghi chú<\/th>/); // DEC-245
     expect(html).toContain('data-testid="yard-status"');
     expect(html).toContain('data-testid="yard-progress"');
     expect(html).toMatch(/bg-accent-soft text-ink">CHỜ /); // DEC-202: tiến độ CHỜ màu nền nhẹ accent-soft theo DESIGN_SYSTEM
     expect(html).toContain('Tìm hàng loạt');
     expect(html).toContain('Container không khóa');
     // DEC-099: cột thanh toán
-    expect(html).toContain('>Phương thức thanh toán<');
+    expect(html).toContain('>Thanh toán<');
     expect(html).not.toContain('>Mã phiếu thu<');
     expect(html).toContain('>TRẢ TRƯỚC<'); // DEC-127: không kèm ký hiệu
     expect(html).not.toContain('TTR — TRẢ TRƯỚC');

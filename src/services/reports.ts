@@ -17,7 +17,7 @@ import {
 import type { DepotState } from './depotStore';
 import { formatLocation, storageDays } from './core';
 import { enteredByVesselImport, YARD_PROGRESS_LABELS, yardCondition, yardProgress } from './yardStatus';
-import { containerPaymentInfo, masterReceiptUsage, PAYMENT_CATEGORY_FULL_LABELS, receiptOperationOf, voucherPaymentInfo } from './payments';
+import { containerPaymentInfo, masterReceiptUsage, PAYMENT_CATEGORY_FULL_LABELS, paymentText, receiptOperationOf, voucherPaymentInfo } from './payments';
 import { formatDateTime, parseDateTime } from './datetime';
 import { receiptInvoiceLabel, receiptInvoiceStatus } from './invoice';
 import { FEEDBACK_STATUS_LABELS } from './feedback';
@@ -220,8 +220,8 @@ export function gateInSheet(name: string, orders: GateInOrder[], state?: DepotSt
       conditionLabel(o.conditionClass), o.damageRemarks.join('; '), o.stuffingClass || '', o.cleaningItems.join(' + '),
       o.manufactureYear || '', o.fieldStaffName, fmt(o.fieldRecordedAt), o.officeStaffName || '', fmt(o.officeVerifiedAt),
       o.feeAmount || 0,
-      // DEC-126: thanh toán + mã phiếu thu (như Tồn vỏ)
-      ...(() => { const p = state ? voucherPaymentInfo(state, o.voucherId ? voucherById.get(o.voucherId) : undefined) : undefined; return [p?.label || '', p?.receipt || '']; })(),
+      // DEC-126 + DEC-245: THANH TOÁN (chữ như Tồn vỏ) + MÃ PHIẾU THU
+      ...(() => { const p = state ? voucherPaymentInfo(state, o.voucherId ? voucherById.get(o.voucherId) : undefined) : undefined; return [paymentText(p), p?.receipt || '']; })(),
       fmt(o.gateInOkAt), o.gateInOkBy || '', o.cancelReason || '',
     ]),
   };
@@ -245,7 +245,7 @@ export function gateOutSheet(name: string, state: DepotState, orders: GateOutOrd
         o.gateOutCode, o.containerNo, c?.size || '', c?.type || '', c?.shippingLineCode || '',
         o.masterDossierCode, o.gateOutType, o.status, o.bookingNo, conditionLabel(c?.conditionClass), c?.stuffingClass || '', o.receiverRep,
         o.truckNo, o.driverPhone || '', o.feeAmount || 0,
-        ...(() => { const p = voucherPaymentInfo(state, v); return [p.label, p.receipt]; })(), // DEC-126
+        ...(() => { const p = voucherPaymentInfo(state, v); return [paymentText(p), p.receipt]; })(), // DEC-126 + DEC-245
         fmt(o.createdAt), o.createdBy || '', fmt(o.confirmedAt), o.confirmedBy || '', o.cancelReason || '',
       ];
     }),
@@ -614,7 +614,7 @@ export function yardStockSheet(rows: ContainerRecord[], state?: DepotState): She
     columns: [
             // DEC-128: PHÂN LOẠI ngay sau TRẠNG THÁI; DEC-129: AGE sau HÃNG TÀU (cùng thứ tự màn hình); DEC-202: bỏ TIẾN ĐỘ, TRẠNG THÁI = 1 trạng thái hiện tại
       'MÃ HỒ SƠ', 'SỐ CONTAINER', 'SIZE', 'TYPE', 'HÃNG TÀU', 'AGE', 'THỜI GIAN HẠ VỎ / NHẬP TÀU', 'VÀO BÃI BẰNG', 'TRẠNG THÁI', 'TIẾN ĐỘ', 'PHÂN LOẠI', 'LƯU BÃI (NGÀY)', 'VỊ TRÍ',
-      'PHƯƠNG THỨC THANH TOÁN', // 2026-12-06: bỏ cột MÃ PHIẾU THU (màn hình có nút mở chứng từ Tài chính)
+      'THANH TOÁN', // DEC-245 (trước: PHƯƠNG THỨC THANH TOÁN); không có MÃ PHIẾU THU — màn hình có nút mở phiếu thu
       'KHÁCH HÀNG', 'SỐ XE HẠ', 'KHÓA', 'NGƯỜI KHÓA', 'KHÓA LÚC', 'GHI CHÚ', 'GHI CHÚ BỞI', 'GHI CHÚ LÚC',
     ],
     rows: rows.map((c) => {
@@ -622,7 +622,7 @@ export function yardStockSheet(rows: ContainerRecord[], state?: DepotState): She
       return [
         c.masterDossierCode, c.containerNo, c.size, c.type, c.shippingLineCode, c.manufactureYear || '', fmt(c.gateInAt), enteredByVesselImport(c) ? 'NHẬP TÀU' : 'HẠ VỎ',
         yardCondition(c) || '', yardProgress(state, c) ? YARD_PROGRESS_LABELS[yardProgress(state, c)!] : '', c.stuffingClass || '', storageDays(c.gateInAt), formatLocation(c),
-        pay?.label || '',
+        paymentText(pay),
         c.customerRep || '', c.truckNo || '', c.isOnHold ? 'ĐANG KHÓA' : '', c.holdBy || '', fmt(c.holdAt),
         c.officeNote || '', c.officeNoteUpdatedBy || '', fmt(c.officeNoteUpdatedAt),
       ];

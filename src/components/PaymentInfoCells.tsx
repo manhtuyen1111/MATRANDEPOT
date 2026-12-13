@@ -1,9 +1,10 @@
 import React from 'react';
-import type { ContainerPaymentInfo } from '../services/payments';
+import { paymentText, type ContainerPaymentInfo } from '../services/payments';
 import { ExternalLink } from 'lucide-react';
 import { linkCls } from './shared';
 
-// DEC-099, DEC-126: 2 ô THANH TOÁN | MÃ PHIẾU THU dùng chung — Tồn vỏ, Báo cáo Hạ vỏ, Báo cáo Cấp vỏ
+// DEC-099, DEC-126: 2 ô THANH TOÁN | MÃ PHIẾU THU — Báo cáo Hạ vỏ, Báo cáo Cấp vỏ.
+// DEC-245: ô THANH TOÁN hiển thị giống Tồn vỏ (chữ đen thường, TTS ghi "TTS" — paymentText)
 export const PAYMENT_TONE: Record<string, string> = { TTTT: 'text-success-fg', TTT: 'text-navy-700', TTS: 'text-violet-700' };
 
 export const PaymentInfoCells: React.FC<{
@@ -12,7 +13,7 @@ export const PaymentInfoCells: React.FC<{
   cellCls?: string; // khoảng đệm theo bảng đang dùng
 }> = ({ info, onOpenReceipt, cellCls = 'px-2 py-2.5' }) => (
   <>
-    <td className={`whitespace-nowrap ${cellCls} text-[11px] font-bold ${(info.category && PAYMENT_TONE[info.category]) || 'text-ink-muted'}`}>{info.label}</td>
+    <td className={`whitespace-nowrap ${cellCls} text-xs text-ink`}>{paymentText(info)}</td>
     <td className={`whitespace-nowrap ${cellCls} font-mono text-navy-700`}>
       {info.receipt && info.receiptTarget && onOpenReceipt ? (
         <button type="button" onClick={(e) => { e.stopPropagation(); onOpenReceipt(info.receiptTarget!); }} className={linkCls} title="Mở phiếu thu">
@@ -30,7 +31,7 @@ export const PaymentMethodCell: React.FC<{ info: ContainerPaymentInfo; onOpenRec
   <td className={`whitespace-nowrap ${cellCls}`}>
     <span className="inline-flex items-center gap-1.5">
       {/* 2026-12-06 (người dùng): chữ đen thường, không màu; Thanh toán sau chỉ ghi "TTS" */}
-      <span className="text-xs text-ink">{info.category === 'TTS' ? 'TTS' : info.label}</span>
+      <span className="text-xs text-ink">{paymentText(info)}</span>
       {info.receipt && info.receiptTarget && onOpenReceipt && (
         <button type="button" onClick={(e) => { e.stopPropagation(); onOpenReceipt(info.receiptTarget!); }}
           title={`Mở chứng từ Tài chính ${info.receipt}`} aria-label={`Mở chứng từ ${info.receipt}`}

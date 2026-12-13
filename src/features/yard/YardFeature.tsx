@@ -329,7 +329,7 @@ export const YardFeature: React.FC<Props> = ({ state, onUpdateState, onOpenDossi
               <th className="w-16 whitespace-nowrap px-2 py-2.5 text-center">Phân loại</th>{/* DEC-128: phân loại đóng hàng M / K / E */}
               <th className="w-16 whitespace-nowrap px-2 py-2.5 text-right">Lưu bãi</th>
               <th className="w-44 whitespace-nowrap px-2 py-2.5">Vị trí</th>
-              <th className="w-44 whitespace-nowrap px-2 py-2.5">Phương thức thanh toán</th>
+              <th className="w-44 whitespace-nowrap px-2 py-2.5">Thanh toán</th>
               <th className="min-w-[14rem] px-2 py-2.5">Ghi chú</th>
             </tr>
           </thead>
@@ -442,7 +442,7 @@ export const YardFeature: React.FC<Props> = ({ state, onUpdateState, onOpenDossi
                           )}
                         </div>
                       </td>
-                      {/* DEC-099, DEC-126: THANH TOÁN | MÃ PHIẾU THU (thành phần dùng chung) */}
+                      {/* DEC-245: 1 ô THANH TOÁN + nút mở phiếu thu (dùng chung Tồn vỏ / Báo cáo Hạ vỏ / Cấp vỏ) */}
                       <PaymentMethodCell info={containerPaymentInfo(state, c)} onOpenReceipt={onOpenReceipt} />
                       <td className="px-2 py-2.5" onClick={(e) => e.stopPropagation()}>
                         {editingNoteId === c.id ? (

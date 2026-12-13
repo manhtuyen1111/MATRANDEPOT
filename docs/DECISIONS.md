@@ -1527,6 +1527,13 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-245 — Cột THANH TOÁN thống nhất: Tồn vỏ + Báo cáo Hạ vỏ / Cấp vỏ
+
+- Trạng thái: CONFIRMED (2026-12-13, người dùng: "Báo cáo Hạ vỏ + Cấp vỏ — cột Thanh toán cách hiển thị giống cột Phương thức thanh toán ở Tồn vỏ; sửa cột Phương thức thanh toán ở Tồn vỏ thành Thanh toán cho đồng bộ").
+- Tồn vỏ: cột **Phương thức thanh toán → Thanh toán** (màn hình + Excel).
+- Báo cáo Hạ vỏ / Cấp vỏ: ô **Thanh toán** hiển thị như Tồn vỏ (chữ đen thường: TRỰC TIẾP / TRẢ TRƯỚC / **TTS**); **giữ cột Mã phiếu thu** (link mở phiếu thu) — người dùng: "vẫn giữ nguyên cột Mã phiếu thu". Excel cùng chữ.
+- Tồn vỏ: `PaymentMethodCell`; Báo cáo: `PaymentInfoCells` (Thanh toán | Mã phiếu thu) — cả hai lấy chữ bằng `paymentText` (`services/payments.ts`), màn hình và Excel như nhau.
+
 ### DEC-244 — EDI gửi Maersk đủ IN / OUT: lượt bù, 30 ngày, chỉ gửi khi bật, đối chiếu
 
 - Trạng thái: CONFIRMED (2026-12-13, người dùng: đồng ý đề xuất A + B + C (lượt bù tự động) + D + E; Maersk **không** trả file phản hồi, **không** có tin hủy / sửa; "cấp cont mà khách không lấy, lỡ gửi EDI rồi thì gate-in lại và gửi EDI IN"; Maersk nhận 1 file / 1 giờ; ngưỡng cảnh báo 2 giờ; **không** đổi sang tính từ Trả chứng từ — giữ mốc GATE IN OK / Xe nâng nâng cont).
