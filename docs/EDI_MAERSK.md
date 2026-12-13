@@ -194,6 +194,12 @@ Gom sự kiện PENDING của giờ trước (theo giờ thực tế, gate-in tr
 | Q-055 | Lượt nhập muộn (VD hạ 03:50, 04:10 mới nhập): đưa vào file giờ nào; Maersk có chấp nhận gửi trễ / trùng không |
 **Trả lời 2026-12-11 (DEC-232):** Q-048 GRADE = mã Phân loại, DAM+1+2 = AV / DAM+1+6 = DAMAGE ✅ · Q-049 không gửi file rỗng ✅ · Q-050 Nhập tàu gate-in, Xuất tàu + Cấp sale gate-out ✅ (còn chờ: RFF cho Sale code) · Q-051 DTM gate-in = giờ GATE IN OK ✅ · Q-052 đã gửi out rồi đổi cont / hủy lệnh → gửi gate-in lại ✅ · Q-053 SFTP ✅ (chờ thông số, người dùng tự nhập vào secrets) · Q-054 Admin + Văn phòng xem / gửi lại ✅ · Q-055 nhập muộn → file kế tiếp, giữ giờ thật ✅. **Còn chờ tài liệu:** Q-046 đặc tả ITG14, Q-047 bảng mã ISO của Maersk.
 
+**Đối chiếu 40 file CODECO thật 11/12 23:00 → 13/12 15:00 (2026-12-13):**
+- File giờ H chứa sự kiện **H-1:00 → H-1:59** (đúng xx:00 sang file sau); nhập muộn vào file kế tiếp, DTM giữ giờ thật (khớp Q-055). UNT: gate-out 11 segment, gate-in 12 (có DAM). GRADED ↔ DAM+1+2, GRADEK / GRADEM ↔ DAM+1+6. Chỉ gặp mã 2200 / 4200 (chưa có 40HC → Q-047).
+- **RFF+BN gate-out = số booking, có thể chữ + số** (VD `IK0235071`, `IK0232908` — người dùng xác nhận là cấp vỏ thường, **không** phải cấp sale). Quy tắc booking 9–11 ký tự chữ / số (DEC-199) đã nhận dạng này. Q-050 (Sale code) **vẫn chờ** file mẫu cấp sale.
+- Cùng 1 cont hạ rồi cấp trong cùng giờ → 2 message liền nhau (gate-in trước gate-out) trong cùng file.
+- **Lỗi app cũ phải tránh:** file 2000 ngày 12/12 upload lỗi, 4 tin của nó bị chép sang file 2100 rồi file 2000 vẫn upload bù → Maersk nhận trùng. App mới: mỗi lượt chỉ nằm trong 1 file; chỉ đánh dấu đã gửi khi upload thành công; lỗi thì gửi lại chính file đó.
+
 ## 10. API Maersk (người dùng gửi 2026-10-30) — có thay được EDI không?
 
 Tài liệu nhận được: **API License Terms** (sửa 31/08/2026) + OpenAPI **Empty Container Assignment API** (`container-export-steering`, v1.0.0).
