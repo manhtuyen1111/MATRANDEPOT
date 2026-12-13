@@ -1527,6 +1527,12 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-239 — Phiếu EEIR (K80): lộ trình gọn + mã QR to ở cuối
+
+- Trạng thái: CONFIRMED (2026-12-13, người dùng: "bỏ LỘ TRÌNH — QUÉT MÃ TẠI TỪNG BỘ PHẬN; lộ trình thật đơn giản, không tốn diện tích; MÃ QR chuyển xuống cuối, rõ ràng dễ quét").
+- Phiếu EEIR tác nghiệp (Hạ vỏ / Cấp vỏ / Nhập tàu / Xuất tàu): lộ trình là **1 dải bước** `① VỆ SINH → ② XE NÂNG → ③ VĂN PHÒNG` (`RouteBox`) — bước đã xong ✓ gạch mờ, bước kế tiếp khung đậm; không tiêu đề, không ô ☐ từng dòng. Bước lấy từ `getDriverRoute` / `getVesselRoute` như cũ.
+- **Mã QR** bỏ khỏi đầu phiếu, đặt **cuối phiếu cỡ to** (`BigQr`, 150px + mã chữ). Phiếu trả khách hàng (CustomerSlipK80) giữ nguyên. Sửa một phần DEC-052.
+
 ### DEC-238 — Vị trí bãi 2 cấp: KHU → DÃY (📍A-5), bỏ Hàng / Tầng
 
 - Trạng thái: CONFIRMED (2026-12-13, người dùng: "vị trí chỉ cần 2 thôi, ví dụ (icon) A-5 … các cont có thể chung 1 vị trí là bình thường"). Thay phần Row / Tier của DEC-082 / DEC-125.

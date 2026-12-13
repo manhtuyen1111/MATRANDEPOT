@@ -5,6 +5,7 @@ Ghi lại những thay đổi quan trọng của tài liệu, thiết kế, data
 ## [0.5.0-dev] — 2026-10-27 (nhánh `agent/claude/p4-database`)
 
 ### Added
+- DEC-239 (2026-12-13): **Phiếu EEIR (K80)** — bỏ khối "LỘ TRÌNH — QUÉT MÃ TẠI TỪNG BỘ PHẬN", thay bằng 1 dải bước gọn ① VỆ SINH → ② XE NÂNG → ③ VĂN PHÒNG (✓ đã xong, khung đậm bước kế); **mã QR to (150px) ở cuối phiếu**. Áp Hạ vỏ / Cấp vỏ / Nhập tàu / Xuất tàu. Tồn vỏ: nút Tìm hàng loạt sang trái ô tìm.
 - 2026-12-13 (5): Vị trí trên màn hình **ghi liền Khu + Dãy**: 📍A1, A2, KEGD1 (`blockLabel` chung cho mọi chỗ hiển thị); dữ liệu lưu / Excel / in giữ BLOCK-A-1; vị trí cũ 3 chiều giữ dạng cũ.
 - 2026-12-13 (4): Xe nâng → Đảo chuyển → **Lịch sử nâng hạ / đảo chuyển** lưu **mọi tác nghiệp vị trí** (trước chỉ đảo chuyển): hạ vỏ (IN), nhập tàu (NT), hạ kệ giám định (KỆ), hạ sửa chữa (SC), đảo chuyển (ĐC), hạ lại cont đổi (ĐỔI), cấp vỏ (OUT), xuất tàu (XT) — kể cả cont đã ra bãi; ô đầu thẻ ghi loại tác nghiệp. Ô Quét QR gõ 7 số seri lọc ngay danh sách chờ.
 - 2026-12-13 (3): Ô **Quét mã QR** (Xe nâng Chờ hạ vỏ / Chờ cấp vỏ) tìm được theo **7 số seri** như các màn khác (`matchContainerNo`): gõ đến đâu **lọc ngay danh sách chờ** bên dưới đến đó (không mở danh sách mới), Enter khi chỉ còn 1 cont thì mở luôn.

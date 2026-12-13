@@ -27,7 +27,7 @@ const Row: React.FC<{ label: string; value?: React.ReactNode; big?: boolean }> =
 
 // ĐẦU PHIẾU dùng chung PHIẾU EEIR (Hạ vỏ / Cấp vỏ / Nhập tàu / Xuất tàu) và PHIẾU TRẢ KHÁCH HÀNG:
 // thông tin depot → (tên phiếu / Số / TÁC NGHIỆP | mã QR tác nghiệp)
-const SheetHeader: React.FC<{ state?: DepotState; title?: string; number: string; operation: string; qrCode: string }> = ({ state, title, number, operation, qrCode }) => {
+const SheetHeader: React.FC<{ state?: DepotState; title?: string; number: string; operation: string; qrCode: string; qrAtBottom?: boolean }> = ({ state, title, number, operation, qrCode, qrAtBottom }) => {
   const company = state?.companyProfile;
   return (
     <div className="border-b-2 border-ink pb-2">
@@ -47,7 +47,7 @@ const SheetHeader: React.FC<{ state?: DepotState; title?: string; number: string
           <p className="text-xs font-bold">Số: {number}</p>
           <p className="inline-block bg-navy-900 px-2 py-0.5 text-xs font-black text-white">TÁC NGHIỆP: {operation}</p>
         </div>
-        {qrCode && (
+        {qrCode && !qrAtBottom && (
           <div className="shrink-0 border-2 border-ink bg-white p-0.5 text-center">
             <QrImage value={qrCode} size={60} />
             <span className="block text-[8px] font-black tracking-tighter">{qrCode}</span>
@@ -58,38 +58,46 @@ const SheetHeader: React.FC<{ state?: DepotState; title?: string; number: string
   );
 };
 
-const TicketHeader: React.FC<{ ticket: K80InternalTicket; state?: DepotState; title?: string }> = ({ ticket, state, title }) => (
+const TicketHeader: React.FC<{ ticket: K80InternalTicket; state?: DepotState; title?: string; qrAtBottom?: boolean }> = ({ ticket, state, title, qrAtBottom }) => (
   <SheetHeader
     state={state}
     title={title}
     number={ticket.outDossierCode || ticket.masterDossierCode}
     operation={ticket.operationMode === 'CAP_VO' ? 'CẤP VỎ' : 'HẠ VỎ'}
     qrCode={ticket.qrCode}
+    qrAtBottom={qrAtBottom}
   />
 );
 
-// LỘ TRÌNH — đến bộ phận nào thì quét mã, tích ☐ bằng bút (live: tô bước kế tiếp + ✓ bước đã xong)
+// LỘ TRÌNH gọn (người dùng 2026-12-13): 1 dải bước "① VỆ SINH → ② XE NÂNG → ③ VĂN PHÒNG" — ✓ bước đã xong, khung đậm bước kế tiếp.
+//   Không tiêu đề dài; người cầm phiếu nhìn là biết phải đi đâu.
 type RouteItem = { key: string; dept: string; action: string; done: boolean; doneAt?: string };
+const NUM = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨'];
 const RouteBox: React.FC<{ steps: RouteItem[]; live: boolean }> = ({ steps, live }) => {
   const nextStep = steps.find((s) => !s.done);
   return (
-    <div className="border-y-2 border-ink py-2">
-      <p className="mb-1.5 text-center text-xs font-black tracking-wider">LỘ TRÌNH — QUÉT MÃ TẠI TỪNG BỘ PHẬN</p>
-      <ol className="space-y-1.5">
+    <div className="border-t-2 border-ink py-1.5" data-testid="k80-route">
+      <p className="flex flex-wrap items-center gap-x-1 gap-y-1 text-[11px] font-black leading-tight">
         {steps.map((s, i) => (
-          <li key={s.key} className={`flex items-start gap-2 ${live && nextStep?.key === s.key ? 'rounded bg-amber-100 px-1' : ''}`}>
-            <span className="mt-px flex h-5 w-5 shrink-0 items-center justify-center border-2 border-ink text-xs font-black">{live && s.done ? '✓' : ''}</span>
-            <span className="flex-1">
-              <span className="font-black">{i + 1}. {s.dept}</span>
-              <span className="block text-[10px]">{s.action}</span>
+          <React.Fragment key={s.key}>
+            {i > 0 && <span className="text-ink-muted">→</span>}
+            <span className={`whitespace-nowrap px-0.5 ${live && nextStep?.key === s.key ? 'border-2 border-ink' : ''} ${live && s.done ? 'line-through decoration-1 opacity-60' : ''}`} title={s.action}>
+              {live && s.done ? '✓' : NUM[i] || `${i + 1}.`} {s.dept}
             </span>
-            {live && s.done && s.doneAt && <span className="shrink-0 text-[9px] text-ink-muted">{formatDateTime(s.doneAt).slice(11)}</span>}
-          </li>
+          </React.Fragment>
         ))}
-      </ol>
+      </p>
     </div>
   );
 };
+
+// MÃ QR TÁC NGHIỆP to, cuối phiếu (người dùng 2026-12-13): rõ, dễ quét
+const BigQr: React.FC<{ code: string }> = ({ code }) => (
+  <div className="flex flex-col items-center border-t-2 border-ink pt-2" data-testid="k80-qr-bottom">
+    <QrImage value={code} size={150} />
+    <span className="mt-0.5 text-xs font-black tracking-wide">{code}</span>
+  </div>
+);
 
 // VĂN PHÒNG XÁC NHẬN — người lập phiếu / danh sách
 const OfficeConfirm: React.FC<{ by?: string; at?: string }> = ({ by, at }) => (
@@ -160,10 +168,11 @@ export const EeirK80Sheet: React.FC<{ ticket: K80InternalTicket; state?: DepotSt
   return (
     // KHỔ GIẤY IN NHIỆT K80 (80mm)
     <div className="k80-sheet mx-auto border-2 border-dashed border-ink bg-white px-2 py-2 font-mono text-[11px] leading-snug text-ink">
-      <TicketHeader ticket={ticket} state={state} title="PHIẾU EEIR TÁC NGHIỆP" />
+      <TicketHeader ticket={ticket} state={state} title="PHIẾU EEIR TÁC NGHIỆP" qrAtBottom />
       <TicketInfoRows ticket={ticket} />
       <RouteBox steps={steps} live={Boolean(state)} />
       <OfficeConfirm by={ticket.issuedBy} at={ticket.issuedAt} />
+      {ticket.qrCode && <BigQr code={ticket.qrCode} />}
     </div>
   );
 };
@@ -194,7 +203,7 @@ export const VesselEeirPrintSheet: React.FC<{ state: DepotState; list: VesselLis
       };
   return (
     <div className="k80-sheet mx-auto border-2 border-dashed border-ink bg-white px-2 py-2 font-mono text-[11px] leading-snug text-ink">
-      <SheetHeader state={state} title="PHIẾU EEIR TÁC NGHIỆP" number={item.dossierCode || '-'} operation={isImport ? 'NHẬP TÀU' : 'XUẤT TÀU'} qrCode={vesselQrCode(item)} />
+      <SheetHeader state={state} title="PHIẾU EEIR TÁC NGHIỆP" number={item.dossierCode || '-'} operation={isImport ? 'NHẬP TÀU' : 'XUẤT TÀU'} qrCode={vesselQrCode(item)} qrAtBottom />
       <div className="py-2">
         <Row label="SỐ CONT" value={item.containerNo} big />
         <Row label="SIZE / TYPE" value={`${item.size} / ${item.type}${cond.age ? ` • AGE ${cond.age}` : ''}`} />
@@ -213,6 +222,7 @@ export const VesselEeirPrintSheet: React.FC<{ state: DepotState; list: VesselLis
       </div>
       <RouteBox steps={getVesselRoute(state, list, item)} live />
       <OfficeConfirm by={list.createdBy} at={list.createdAt} />
+      {vesselQrCode(item) && <BigQr code={vesselQrCode(item)} />}
     </div>
   );
 };

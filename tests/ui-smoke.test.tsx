@@ -218,7 +218,8 @@ describe('DEC-052: phiếu K80 có lộ trình; màn Trả chứng từ', () => 
   it('K80 hiển thị thông tin chung + LỘ TRÌNH; màn Trả chứng từ render', () => {
     const ticket = base.k80Tickets[0];
     const html = renderToString(<K80TicketModal ticket={ticket} state={base} onClose={noop} />);
-    expect(html).toContain('LỘ TRÌNH');
+    expect(html).toContain('k80-route'); // 2026-12-13: lộ trình gọn 1 dải bước
+    expect(html).toContain('k80-qr-bottom'); // mã QR to ở cuối phiếu
     expect(html).toContain('SĐT LÁI XE');
     expect(html).toContain('nhận EEIR / phiếu thu');
     expect(renderToString(<DocumentReturnWorkspace state={as(base, 'usr-office')} onUpdateState={noop} />)).toContain('Trả chứng từ');
@@ -359,7 +360,7 @@ describe('DEC-161: Phiếu EEIR (K80) + Phiếu thu (K80); in hồ sơ container
     expect(eeir.indexOf('qr-image') < 0 || eeir.indexOf(`Mã QR ${t.qrCode}`) < eeir.indexOf('LỘ TRÌNH')).toBe(true);
     expect(eeir).toContain('k80-sheet');
     expect(eeir).toContain(t.containerNo);
-    expect(eeir).toContain('LỘ TRÌNH');
+    expect(eeir).toContain('k80-route');
     expect(eeir).not.toContain('print-sheet');
     const modal = strip(renderToString(<K80TicketModal ticket={t} state={s} onClose={noop} />));
     expect(modal).toContain('In phiếu EEIR (K80)');
@@ -512,7 +513,8 @@ describe('DEC-081: EEIR cho hồ sơ Nhập tàu / Xuất tàu', () => {
     // DEC-163: cùng mẫu phiếu tác nghiệp Hạ vỏ / Cấp vỏ — mã QR + LỘ TRÌNH
     expect(ntSheet).toContain('PHIẾU EEIR TÁC NGHIỆP');
     expect(ntSheet).toContain(`Mã QR QR-${ntItem.dossierCode}`);
-    expect(ntSheet).toContain('LỘ TRÌNH — QUÉT MÃ TẠI TỪNG BỘ PHẬN');
+    expect(ntSheet).not.toContain('QUÉT MÃ TẠI TỪNG BỘ PHẬN'); // 2026-12-13: bỏ tiêu đề dài
+    expect(ntSheet).toContain('k80-qr-bottom');
     expect(ntSheet).toContain('GIÁM ĐỊNH');
     expect(ntSheet).toContain('Duyệt nhập tàu');
     expect(ntSheet).toContain('Văn phòng xác nhận');
