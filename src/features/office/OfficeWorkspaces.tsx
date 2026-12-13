@@ -618,7 +618,7 @@ export const OfficeCapVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateSta
                       }}
                       className={`${c.isOnHold ? "cursor-not-allowed bg-danger-bg/60 text-ink-muted" : "cursor-pointer"} ${selectedContainerId === c.id ? "bg-navy-50" : c.isOnHold ? "" : "hover:bg-canvas"}`}
                     >
-                      <td className="py-2 pr-2"><ContainerNo no={c.containerNo} locked={c.isOnHold} lockReason={c.officeNote || c.holdReason} /></td>
+                      <td className="py-2 pr-2"><ContainerNo no={c.containerNo} locked={c.isOnHold} lockReason={c.officeNote || c.holdReason} className="text-base" /></td>
                       <td className="py-2 pr-2">{c.size}/{c.type}</td>
                       <td className="py-2 pr-2">{c.shippingLineCode}</td>
                       <td className="py-2 pr-2"><ConditionBadge condition={c.conditionClass} /></td>
