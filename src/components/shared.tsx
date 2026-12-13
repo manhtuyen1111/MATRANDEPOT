@@ -132,7 +132,14 @@ export const clipText = (text: string | undefined | null, max: number): string =
   return s.length > max ? `${s.slice(0, max - 1).trimEnd()}…` : s;
 };
 // DEC-136: hiển thị vị trí — bỏ chữ "BLOCK-" (tốn chỗ), thay bằng icon định vị. Mã lưu / Danh mục / Excel / in vẫn là BLOCK-…
-export const blockLabel = (code: string | null | undefined): string => (code || '').replace(/^BLOCK-/i, '');
+// DEC-238 + người dùng 2026-12-13: hiển thị GHI LIỀN Khu + Dãy — A1, A2, KEGD1 (bỏ "BLOCK-", dấu gạch, số 0 đầu dãy).
+//   Dữ liệu lưu / Excel / in vẫn BLOCK-A-1 (formatLocation). Vị trí cũ 3 chiều ("BLOCK-A / 04-02-01") giữ nguyên dạng cũ.
+export const blockLabel = (code: string | null | undefined): string => {
+  const t = (code || '').replace(/^BLOCK-/i, '');
+  if (t.includes(' / ') || t.includes(' • ')) return t;
+  const m = t.match(/^(.*?)-0*(\d+)$/);
+  return m ? `${m[1].replace(/-/g, '')}${m[2]}` : t.replace(/-/g, '');
+};
 export const BlockIcon: React.FC<{ className?: string }> = ({ className = 'h-3 w-3' }) => (
   <MapPin className={`inline-block shrink-0 text-danger-fg ${className}`} aria-label="Block" data-testid="block-icon" />
 );
@@ -146,7 +153,7 @@ export const LocationText: React.FC<{
   return (
     <span className={`inline-flex items-center gap-0.5 whitespace-nowrap ${className}`} title={text}>
       <BlockIcon className={iconClassName} />
-      {text.replace(/^BLOCK-/i, '')}
+      {blockLabel(text)}
     </span>
   );
 };
@@ -160,7 +167,7 @@ export const LocText: React.FC<{ text?: string }> = ({ text }) =>
   text && /^BLOCK-/i.test(text) ? (
     <span className="inline-flex items-center gap-0.5 whitespace-nowrap" title={text}>
       <BlockIcon />
-      {text.replace(/^BLOCK-/i, '')}
+      {blockLabel(text)}
     </span>
   ) : (
     <>{text || '-'}</>

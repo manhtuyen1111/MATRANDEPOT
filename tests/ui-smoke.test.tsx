@@ -1828,3 +1828,16 @@ describe('2026-12-13: Xe nâng Đảo chuyển — lịch sử lưu mọi tác n
     expect(kinds.has('INITIAL_BLOCK') && kinds.has('YARD_SHIFT')).toBe(true);
   });
 });
+
+describe('2026-12-13: vị trí hiển thị ghi liền Khu + Dãy (A1, KEGD1)', async () => {
+  const { blockLabel, LocationText } = await import('../src/components/shared');
+  it('blockLabel / LocationText', () => {
+    expect(blockLabel('BLOCK-A-1')).toBe('A1');
+    expect(blockLabel('BLOCK-A-03')).toBe('A3');
+    expect(blockLabel('BLOCK-KE-GD-1')).toBe('KEGD1');
+    expect(blockLabel('BLOCK-SUA-CHUA')).toBe('SUACHUA');
+    expect(blockLabel('BLOCK-A / 04-02-01')).toBe('A / 04-02-01'); // dữ liệu cũ 3 chiều giữ nguyên
+    const html = renderToString(<LocationText loc={{ currentBlock: 'BLOCK-KE-GD', currentBay: '02', currentRow: null, currentTier: null }} />).replace(/<!-- -->/g, '');
+    expect(html).toContain('</svg>KEGD2</span>');
+  });
+});
