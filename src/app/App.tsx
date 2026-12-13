@@ -662,7 +662,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
           <div className={mobileHomeGroup && homeGroup === mobileHomeGroup.key ? 'hidden' : 'max-lg:flex max-lg:min-h-0 max-lg:flex-1 max-lg:flex-col'}>
           <Suspense fallback={<ScreenLoading />}>
           <div key={activeMenu} className="screen-enter max-lg:flex max-lg:min-h-0 max-lg:flex-1 max-lg:flex-col max-lg:overflow-y-auto">
-          {activeMenu === 'DIEU_HANH' && <OperationsBoard state={state} onOpenMenu={(id) => { if (HOME_GROUPS.some((k) => MENU.find((g) => g.key === k)?.items.some((i) => i.id === id))) setHomeGroup(null); selectMenu(id); }} onOpenDossier={setActiveDossierCode} />}
+          {activeMenu === 'DIEU_HANH' && <OperationsBoard state={state} onUpdateState={handleUpdateState} onOpenMenu={(id) => { if (HOME_GROUPS.some((k) => MENU.find((g) => g.key === k)?.items.some((i) => i.id === id))) setHomeGroup(null); selectMenu(id); }} onOpenDossier={setActiveDossierCode} />}
           {activeMenu === 'TON_VO' && (
             <YardFeature state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} onOpenK80Ticket={setActiveK80Ticket} onOpenReceipt={openReceipt} />
           )}

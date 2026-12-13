@@ -1862,3 +1862,14 @@ describe('DEC-240: Danh mục chung → EDI hãng tàu — 4 tab', async () => {
     expect(auto).toContain('tự thử lại');
   });
 });
+
+describe('DEC-240: Bảng điều hành cảnh báo EDI gửi lỗi', async () => {
+  const { OperationsBoard } = await import('../src/features/dashboard/OperationsBoard');
+  it('có file LỖI → cảnh báo (người mở được EDI); không có lỗi / không có quyền → không hiện', () => {
+    const demo = createDemoState(); // Demo có 1 file LỖI
+    expect(renderToString(<OperationsBoard state={as(demo, 'usr-office')} onOpenMenu={noop} />)).toContain('board-edi-alert');
+    expect(renderToString(<OperationsBoard state={as(demo, 'usr-forklift')} onOpenMenu={noop} />)).not.toContain('board-edi-alert');
+    const clean = { ...demo, ediFiles: (demo.ediFiles || []).filter((f) => f.status !== 'FAILED') };
+    expect(renderToString(<OperationsBoard state={as(clean, 'usr-office')} onOpenMenu={noop} />)).not.toContain('board-edi-alert');
+  });
+});
