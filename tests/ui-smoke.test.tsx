@@ -1894,5 +1894,6 @@ describe('2026-12-13: Trả chứng từ — tìm 7 số seri, 2 danh sách ch�
     expect(src).toContain('<ScrollTable');
     expect(src).toContain('<Pager');
     expect(src).toContain('7 số seri');
+    expect(src).toContain('truckHit(t.truckNo)'); // tìm theo 4–5 số cuối biển số
   });
 });

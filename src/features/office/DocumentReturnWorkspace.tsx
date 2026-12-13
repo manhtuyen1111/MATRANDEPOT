@@ -39,8 +39,13 @@ export const DocumentReturnWorkspace: React.FC<{
   const [sizeHv, setSizeHv] = usePageSize('doc-return-hv', 20);
   const [sizeCv, setSizeCv] = usePageSize('doc-return-cv', 20);
   const q = normalizeContainerQuery(code);
-  const hit = (t: { containerNo?: string; qrCode: string; masterDossierCode: string; outDossierCode?: string }) =>
-    !q || matchContainerNo(t.containerNo, code) || [t.qrCode, t.masterDossierCode, t.outDossierCode].some((x) => normalizeContainerQuery(x).includes(q));
+  // Số xe: gõ liền 4–5 số cuối (15C-679.89 → 67989) hoặc cả biển số
+  const truckHit = (truckNo?: string) => {
+    const tr = normalizeContainerQuery(truckNo);
+    return q.length >= 4 && Boolean(tr) && (tr.endsWith(q) || (q.length >= 6 && tr.includes(q)));
+  };
+  const hit = (t: { containerNo?: string; truckNo?: string; qrCode: string; masterDossierCode: string; outDossierCode?: string }) =>
+    !q || matchContainerNo(t.containerNo, code) || truckHit(t.truckNo) || [t.qrCode, t.masterDossierCode, t.outDossierCode].some((x) => normalizeContainerQuery(x).includes(q));
   const waitingOf = (m: Mode) => (m === 'CAP_VO' ? releaseRows.map((r) => r.ticket) : allWaiting.filter((t) => t.operationMode === m))
       .filter(hit)
       // 2026-12-13: phiếu đã xong hết thủ tục (tích xanh — chỉ còn trả chứng từ) lên đầu; giữ thứ tự cũ trong từng nhóm
@@ -86,7 +91,7 @@ export const DocumentReturnWorkspace: React.FC<{
       <Feedback error={error} success={success} onClose={() => { setError(null); setSuccess(null); }} />
       <SectionCard title="Trả chứng từ — quét mã QR phiếu EEIR (K80)" icon={<QrCode className="h-4 w-4 text-ink-muted" />}>
         <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="grid grid-cols-[1fr_auto] gap-2 sm:flex">
-          <input value={code} onChange={(e) => { setCode(e.target.value.toUpperCase()); setPages({ HA_VO: 1, CAP_VO: 1 }); }} autoFocus placeholder="Quét mã QR phiếu EEIR (K80) / mã hồ sơ / 7 số seri..." className={`${inputCls} col-span-2 py-2.5 font-mono text-sm uppercase sm:col-span-1`} />
+          <input value={code} onChange={(e) => { setCode(e.target.value.toUpperCase()); setPages({ HA_VO: 1, CAP_VO: 1 }); }} autoFocus placeholder="Quét mã QR phiếu EEIR (K80) / mã hồ sơ / 7 số seri / số xe..." className={`${inputCls} col-span-2 py-2.5 font-mono text-sm uppercase sm:col-span-1`} />
           <button type="button" disabled={!code.trim()} onClick={() => showPreview(code)} className={`${secondaryBtn} shrink-0`}><Eye className="h-3.5 w-3.5" />Xem trước</button>
           <button type="submit" disabled={!code.trim()} className={`${primaryBtn} shrink-0`}>Xác nhận & in</button>
           <CameraScanButton onResult={(c) => { setCode(c); confirm(c); }} />
