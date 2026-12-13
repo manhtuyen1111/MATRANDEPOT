@@ -5,6 +5,7 @@ Ghi lại những thay đổi quan trọng của tài liệu, thiết kế, data
 ## [0.5.0-dev] — 2026-10-27 (nhánh `agent/claude/p4-database`)
 
 ### Added
+- 2026-12-13 (13): **M&R → Báo giá + Tài chính → Phiếu thu & Hóa đơn: chỉ danh sách cuộn** (`ScrollTable`, tiêu đề cột đứng yên, mép dưới = dòng phân trang). Phiếu thu: đổi chỗ ô **Trạng thái hóa đơn** ↔ ô tìm **Mã phiếu thu / Số cont / Mã hồ sơ**; nút Tra cứu / Xuất Excel / Tạo phiếu thu lên cùng dòng ô tìm (bớt 1 dòng).
 - 2026-12-13 (12): **Tồn vỏ + Văn phòng Cấp vỏ (danh sách sẵn sàng): chỉ danh sách cuộn** (máy tính) — bộ lọc + dòng tiêu đề cột đứng yên, khung cuộn tự cao tới đúng mép trên dòng phân trang (`ScrollTable` trong `shared.tsx`, dùng lại được cho bảng khác). Điện thoại giữ nguyên.
 - 2026-12-13 (11): **Cỡ chữ gốc mọi bảng = Tồn vỏ** (12px, 1 dòng không xuống hàng): Danh mục (2 bảng), User - Role, Import tồn đầu kỳ (trước 14px), Tóm tắt báo giá AEMS, Phiếu thu chi tiết lượt (trước 11px), Nhập / Xuất tàu (2 bảng chưa đặt cỡ).
 - 2026-12-13 (10): **Đồng bộ chữ / số bảng toàn app theo Tồn vỏ** — Văn phòng Cấp vỏ (danh sách sẵn sàng): thêm cột **Mã hồ sơ** (link mở hồ sơ) bên trái Số container, tách Size / Type, cùng khoảng cách ô Tồn vỏ. Toàn app: mọi tiêu đề bảng 1 kiểu (`bg-canvas` 11px IN HOA chữ mờ); số container trong bảng 1 kiểu `font-mono text-sm font-bold` (Báo cáo, Phiếu thu, EDI, Import tồn đầu kỳ, Trả chứng từ cấp vỏ).

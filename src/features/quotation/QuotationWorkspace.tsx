@@ -27,6 +27,7 @@ import { linkCls,
   CELL_MAX,
   ConditionBadge,
   useDossierAnchor,
+  ScrollTable,
 } from '../../components/shared';
 import { CONTAINER_SEARCH_HINT, matchContainerNo } from '../../services/containerSearch';
 
@@ -206,7 +207,8 @@ export const QuotationWorkspace: React.FC<{
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-lg border border-line bg-white">
+      <div className="rounded-lg border border-line bg-white">
+        <ScrollTable bottomGap={28} deps={[filtered.length, safePage, pageSize]}>
         <table className="data-table w-full min-w-[1320px] whitespace-nowrap text-left text-xs">{/* DEC-142: mỗi cont 1 dòng như Tồn vỏ */}
           <thead className="border-b border-line bg-canvas text-[11px] uppercase text-ink-muted">
             <tr>
@@ -264,6 +266,7 @@ export const QuotationWorkspace: React.FC<{
             )}
           </tbody>
         </table>
+        </ScrollTable>
         {filtered.length > 0 && <Pager page={safePage} pageCount={pageCount} total={filtered.length} onPage={setPage} pageSize={pageSize} onPageSize={setPageSize} />}
       </div>
 

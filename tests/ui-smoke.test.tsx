@@ -1580,7 +1580,7 @@ describe('DEC-212: Tài chính điện thoại = thẻ gọn', () => {
     // danh sách tải sau (usePagedReport) → kiểm tra mã nguồn
     const src = (await import('node:fs')).readFileSync('src/features/receipts/ReceiptsWorkspace.tsx', 'utf8');
     expect(src).toContain('data-testid="receipt-cards"');
-    expect(src).toContain('<div className="hidden lg:block"><table className="data-table');
+    expect(src).toContain('<ScrollTable className="hidden lg:block"');
   });
 });
 
@@ -1878,7 +1878,7 @@ describe('DEC-240: cảnh báo EDI gửi lỗi trên thanh trên cùng (Điều 
 describe('2026-12-13: Tồn vỏ + Cấp vỏ — chỉ danh sách cuộn, tiêu đề cột đứng yên', () => {
   it('bảng nằm trong ScrollTable (thead dính, mép dưới = dòng phân trang)', async () => {
     const fs = await import('node:fs');
-    for (const f of ['src/features/yard/YardFeature.tsx', 'src/features/office/OfficeWorkspaces.tsx']) {
+    for (const f of ['src/features/yard/YardFeature.tsx', 'src/features/office/OfficeWorkspaces.tsx', 'src/features/quotation/QuotationWorkspace.tsx', 'src/features/receipts/ReceiptsWorkspace.tsx']) {
       expect(fs.readFileSync(f, 'utf8')).toContain('<ScrollTable');
     }
     const demo = createDemoState();

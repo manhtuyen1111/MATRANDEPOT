@@ -25,6 +25,7 @@ import { linkCls,
   DateRangeFilter,
   DetailDrawer,
   ExportExcelButton,
+  ScrollTable,
   FeeLinesEditor,
   Feedback,
   formatViTime,
@@ -152,9 +153,12 @@ export const ReceiptsWorkspace: React.FC<{
           className="grid grid-cols-2 gap-2 sm:grid-cols-6"
         >
           <DateRangeFilter value={draft} onChange={(r) => setDraft({ ...draft, ...r })} />
-          <label className="col-span-2">
-            <span className={labelCls}>Mã phiếu thu / Số cont / Mã hồ sơ</span>
-            <input value={draft.keyword} onChange={(e) => setDraft({ ...draft, keyword: e.target.value })} className={`${inputCls} font-mono uppercase`} />
+          <label>
+            <span className={labelCls}>Trạng thái hóa đơn</span>
+            <select value={draft.invoiceStatus || 'ALL'} onChange={(e) => setDraft({ ...draft, invoiceStatus: e.target.value as ReceiptQueryFilter['invoiceStatus'] })} className={inputCls}>
+              <option value="ALL">Tất cả</option>
+              {(Object.keys(INVOICE_STATUS_LABELS) as InvoiceStatus[]).map((s) => <option key={s} value={s}>{INVOICE_STATUS_LABELS[s]}</option>)}
+            </select>
           </label>
           <label>
             <span className={labelCls}>Hình thức</span>
@@ -182,14 +186,12 @@ export const ReceiptsWorkspace: React.FC<{
               ))}
             </select>
           </label>
-          <label>
-            <span className={labelCls}>Trạng thái hóa đơn</span>
-            <select value={draft.invoiceStatus || 'ALL'} onChange={(e) => setDraft({ ...draft, invoiceStatus: e.target.value as ReceiptQueryFilter['invoiceStatus'] })} className={inputCls}>
-              <option value="ALL">Tất cả</option>
-              {(Object.keys(INVOICE_STATUS_LABELS) as InvoiceStatus[]).map((s) => <option key={s} value={s}>{INVOICE_STATUS_LABELS[s]}</option>)}
-            </select>
+          <label className="col-span-2">
+            <span className={labelCls}>Mã phiếu thu / Số cont / Mã hồ sơ</span>
+            <input value={draft.keyword} onChange={(e) => setDraft({ ...draft, keyword: e.target.value })} className={`${inputCls} font-mono uppercase`} />
           </label>
-          <div className="col-span-2 flex flex-wrap items-center gap-2 sm:col-span-6">
+          {/* 2026-12-13: nút Tra cứu / Excel / Tạo phiếu thu cùng dòng ô tìm */}
+          <div className="col-span-2 flex flex-wrap items-end gap-2 sm:col-span-4">
             <button type="submit" className={primaryBtn} disabled={report.loading}>
               <Search className="h-4 w-4" />
               {report.loading ? 'Đang tải…' : 'Tra cứu'}
@@ -304,7 +306,7 @@ export const ReceiptsWorkspace: React.FC<{
                       );
                     })}
                   </ul>
-                  <div className="hidden lg:block"><table className="data-table w-full min-w-[1180px] whitespace-nowrap text-left text-xs">
+                  <ScrollTable className="hidden lg:block" bottomGap={28} deps={[result.page, result.total, pageSize]}><table className="data-table w-full min-w-[1180px] whitespace-nowrap text-left text-xs">
                     <thead className="border-b border-line bg-canvas text-[11px] uppercase text-ink-muted">
                       <tr>
                         <th className="whitespace-nowrap px-2 py-2.5">Mã phiếu thu</th>
@@ -365,7 +367,7 @@ export const ReceiptsWorkspace: React.FC<{
                         );
                       })}
                     </tbody>
-                  </table></div>
+                  </table></ScrollTable>
                   <Pager page={result.page} pageCount={result.pageCount} total={result.total} onPage={setPage} pageSize={pageSize} onPageSize={setPageSize} />
                 </>
               )
