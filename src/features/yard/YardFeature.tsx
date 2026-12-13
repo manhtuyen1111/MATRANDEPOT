@@ -181,6 +181,11 @@ export const YardFeature: React.FC<Props> = ({ state, onUpdateState, onOpenDossi
             <p className="text-[11px] text-ink-muted">Bấm vào dòng để mở hồ sơ container.</p>
           </div>
           <div className="flex flex-wrap items-end gap-2">
+            {/* 2026-12-13 (người dùng): nút Tìm hàng loạt đứng bên trái ô tìm 7 số seri */}
+            <button type="button" onClick={() => setBulkOpen(!bulkOpen)} className={`${secondaryBtn} ${bulkList.length ? 'border-navy-900 text-navy-700' : ''}`}>
+              <ListChecks className="h-3.5 w-3.5" />
+              Tìm hàng loạt{bulkList.length ? ` (${bulkList.length})` : ''}
+            </button>
             <label>
               <span className={labelCls}>Số container</span>
               <div className="relative">
@@ -216,10 +221,6 @@ export const YardFeature: React.FC<Props> = ({ state, onUpdateState, onOpenDossi
                 {YARD_PROGRESSES.map((p) => <option key={p} value={p}>{YARD_PROGRESS_LABELS[p]}</option>)}
               </select>
             </label>
-            <button type="button" onClick={() => setBulkOpen(!bulkOpen)} className={`${secondaryBtn} ${bulkList.length ? 'border-navy-900 text-navy-700' : ''}`}>
-              <ListChecks className="h-3.5 w-3.5" />
-              Tìm hàng loạt{bulkList.length ? ` (${bulkList.length})` : ''}
-            </button>
             <ExportExcelButton fileName={`MATRAN_TON_VO_${fileStamp(formatDateTime(new Date()))}.xlsx`} disabled={filtered.length === 0} getSheets={() => [yardStockSheet(filtered, state)]} />
           </div>
         </div>
