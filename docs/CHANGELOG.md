@@ -5,6 +5,7 @@ Ghi lại những thay đổi quan trọng của tài liệu, thiết kế, data
 ## [0.5.0-dev] — 2026-10-27 (nhánh `agent/claude/p4-database`)
 
 ### Added
+- 2026-12-13 (24): Trả chứng từ — icon sẵn sàng trả quay lại **hình chứng từ tích xanh** (`FileCheck2`).
 - 2026-12-13 (23): Trả chứng từ — mã hồ sơ chuyển sang **bên phải** số cont; dòng Xe / SĐT cách dòng trên thêm 4px.
 - 2026-12-13 (22): **DEC-241 — Trả chứng từ HẠ VỎ hiện phiếu ngay khi Văn phòng thu phí xong** (như Cấp vỏ DEC-192) — `gateInTicketsInProgress` (`driverRoute.ts`); icon vàng cho biết đang chờ Vệ sinh / Xe nâng; nút Trả chứng từ chỉ mở khi đủ lộ trình (`nextRouteStep` = Văn phòng; service vẫn chặn). Test acceptance thêm.
 - 2026-12-13 (21): Trả chứng từ — ô tìm thêm **số xe**: gõ liền 4–5 số cuối (15C-679.89 → `67989`) hoặc cả biển số.

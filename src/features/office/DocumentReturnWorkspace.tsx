@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { CameraScanButton } from '../../components/Qr';
 import { confirmDocumentsReturn, recordReceiptPrint } from '../../services/api';
-import { Ban, Camera, Droplets, Eye, FileCheck2, CheckCircle2, Forklift, QrCode, Repeat, Wallet, X } from 'lucide-react';
+import { Ban, Camera, Droplets, Eye, FileCheck2, Forklift, QrCode, Repeat, Wallet, X } from 'lucide-react';
 import type { K80InternalTicket } from '../../types/depot';
 import { DepotState } from '../../services/depotStore';
 
@@ -229,7 +229,7 @@ const STEP_ICON: Record<RouteStep['key'], React.ComponentType<{ className?: stri
   FORKLIFT_PLACE: Forklift,
   FORKLIFT_RELEASE: Forklift,
   SURVEY_RELEASE_PHOTO: Camera,
-  OFFICE_RETURN: CheckCircle2,
+  OFFICE_RETURN: FileCheck2,
 };
 const NextStepIcon: React.FC<{ state: DepotState; ticket: K80InternalTicket }> = ({ state, ticket }) => {
   const next = nextRouteStep(state, ticket);
