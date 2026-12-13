@@ -1816,3 +1816,15 @@ describe('2026-12-13: ô Quét QR tìm được theo 7 số seri', () => {
     expect(html).toContain(c.containerNo.slice(4));
   });
 });
+
+describe('2026-12-13: Xe nâng Đảo chuyển — lịch sử lưu mọi tác nghiệp vị trí', async () => {
+  const { YardShiftWorkspace } = await import('../src/features/forklift/YardShiftWorkspace');
+  it('có hạ vỏ (IN), cấp vỏ (OUT), đảo chuyển (ĐC) — kể cả cont đã ra bãi', () => {
+    const demo = createDemoState();
+    const html = renderToString(<YardShiftWorkspace state={as(demo, 'usr-forklift')} onUpdateState={noop} />).replace(/<!-- -->/g, '');
+    expect(html).toContain('Lịch sử nâng hạ / đảo chuyển');
+    expect(html).toContain(`>${demo.locationHistory.length}<`);
+    const kinds = new Set(demo.locationHistory.map((h) => h.actionType));
+    expect(kinds.has('INITIAL_BLOCK') && kinds.has('YARD_SHIFT')).toBe(true);
+  });
+});

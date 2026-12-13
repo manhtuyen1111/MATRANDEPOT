@@ -1,3 +1,4 @@
+import { REPAIR_PLACE_NOTE } from '../../services/repairPlacement';
 import React, { useMemo, useState } from 'react';
 import { shiftContainer } from '../../services/api';
 import { ArrowLeftRight, Check, History, X } from 'lucide-react';
@@ -67,9 +68,10 @@ export const YardShiftWorkspace: React.FC<{
   const selected = state.containers.find((c) => c.id === selectedId);
   // 2026-12-05: LỊCH SỬ ĐẢO CHUYỂN (thẻ, chia trang) — chỉ cont còn trong bãi (đã OUT thì mất khỏi lịch sử)
   const stillIn = new Set(state.containers.filter((c) => c.status !== 'GATED_OUT').map((c) => c.masterDossierCode));
-  const history = state.locationHistory
-    .filter((h) => h.actionType === 'YARD_SHIFT' && stillIn.has(h.masterDossierCode))
-    .sort((a, b) => (b.performedAt || '').localeCompare(a.performedAt || ''));
+  // 2026-12-13 (người dùng): lưu MỌI tác nghiệp vị trí — hạ vỏ / nhập tàu / hạ kệ / hạ sửa chữa / đảo chuyển / đổi cont / cấp vỏ / xuất tàu
+  //   (kể cả cont đã ra bãi); ô đầu thẻ ghi loại tác nghiệp (locationKind)
+  void stillIn;
+  const history = [...state.locationHistory].sort((a, b) => (b.performedAt || '').localeCompare(a.performedAt || ''));
   const [histPage, setHistPage] = useState(1);
   const [histCode, setHistCode] = useState<string | null>(null); // cont đang xem lịch sử vị trí
   const histSize = QUEUE_PAGE_SIZE; // danh sách chờ mobile: tối đa 20 / trang
@@ -223,17 +225,17 @@ export const YardShiftWorkspace: React.FC<{
       {!searching && !selected && (
         <div className={`overflow-hidden rounded-xl border border-line bg-white ${mScreenCls}`} data-testid="shift-history">
           <div className="flex items-center gap-1.5 border-b border-line px-3 py-2.5 text-xs font-bold uppercase text-ink">
-            <History className="h-4 w-4 text-ink-muted" />Lịch sử đảo chuyển
+            <History className="h-4 w-4 text-ink-muted" />Lịch sử nâng hạ / đảo chuyển
             <span className="ml-auto rounded-full bg-navy-900 px-2 py-px text-[11px] text-white">{history.length}</span>
           </div>
           <ul className={`divide-y divide-line ${mScrollCls}`}>
             {histRows.map((h) => {
-              const c = state.containers.find((x) => x.masterDossierCode === h.masterDossierCode && x.status !== 'GATED_OUT');
+              const c = state.containers.find((x) => x.masterDossierCode === h.masterDossierCode && x.containerNo === h.containerNo);
               return (
                 <li key={h.id}>
                   <button type="button" onClick={() => setHistCode(h.masterDossierCode)} className={cardRowCls} data-testid="shift-history-row">
-                    <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-navy-50 text-[11px] font-extrabold text-navy-700">
-                      ĐC
+                    <span className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-[11px] font-extrabold ${locationKind(state, h).cls}`} title={locationKind(state, h).label}>
+                      {locationKind(state, h).code}
                       <span className="absolute -left-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-success-fg text-white ring-2 ring-white"><Check className="h-2.5 w-2.5" strokeWidth={3.5} /></span>
                     </span>
                     <span className="min-w-0 flex-1 space-y-0.5">
@@ -251,7 +253,7 @@ export const YardShiftWorkspace: React.FC<{
                 </li>
               );
             })}
-            {!history.length && <li className="px-3 py-8 text-center text-xs text-ink-muted">Chưa có đảo chuyển. Gõ số cont ở ô trên để đảo chuyển.</li>}
+            {!history.length && <li className="px-3 py-8 text-center text-xs text-ink-muted">Chưa có tác nghiệp vị trí nào.</li>}
           </ul>
           {history.length > 0 && <Pager page={Math.min(histPage, histPages)} pageCount={histPages} total={history.length} onPage={setHistPage} pageSize={histSize} />}
         </div>
@@ -304,3 +306,24 @@ export const YardShiftWorkspace: React.FC<{
     </div>
   );
 };
+
+// Loại tác nghiệp vị trí cho ô đầu thẻ lịch sử (chỉ hiển thị — dữ liệu từ locationHistory)
+function locationKind(state: DepotState, h: DepotState['locationHistory'][number]): { code: string; label: string; cls: string } {
+  const rackBlocks = state.yardBlocks.filter((b) => b.isInspectionRack).map((b) => b.blockCode);
+  const toRack = rackBlocks.some((b) => h.toLocation.startsWith(b));
+  switch (h.actionType) {
+    case 'GATE_OUT_CLEAR':
+      return h.toLocation.startsWith('XUẤT TÀU') ? { code: 'XT', label: 'Xuất tàu', cls: 'bg-op-xuat-tau/15 text-ink' } : { code: 'OUT', label: 'Cấp vỏ', cls: 'bg-op-cap-vo/10 text-op-cap-vo' };
+    case 'SWAP_RETURN':
+      return { code: 'ĐỔI', label: 'Hạ lại cont đổi', cls: 'bg-danger-bg text-danger-fg' };
+    case 'INITIAL_BLOCK':
+      if (toRack) return { code: 'KỆ', label: 'Hạ kệ giám định', cls: 'bg-warn-bg text-ink' };
+      return /NHẬP TÀU/i.test(h.reason) ? { code: 'NT', label: 'Nhập tàu', cls: 'bg-success-bg text-op-nhap-tau' } : { code: 'IN', label: 'Hạ vỏ', cls: 'bg-navy-50 text-op-ha-vo' };
+    case 'YARD_SHIFT':
+      if (h.reason === REPAIR_PLACE_NOTE) return { code: 'SC', label: 'Hạ sửa chữa', cls: 'bg-danger-bg text-danger-fg' };
+      if (toRack) return { code: 'KỆ', label: 'Hạ kệ giám định', cls: 'bg-warn-bg text-ink' };
+      return { code: 'ĐC', label: 'Đảo chuyển', cls: 'bg-navy-50 text-navy-700' };
+    default:
+      return { code: 'VT', label: 'Vị trí', cls: 'bg-canvas text-ink-muted' };
+  }
+}
