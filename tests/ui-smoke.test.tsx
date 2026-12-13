@@ -363,7 +363,7 @@ describe('DEC-161: Phiếu EEIR (K80) + Phiếu thu (K80); in hồ sơ container
     expect(eeir).toContain('k80-route');
     expect(eeir).not.toContain('print-sheet');
     const modal = strip(renderToString(<K80TicketModal ticket={t} state={s} onClose={noop} />));
-    expect(modal).toContain('In phiếu EEIR (K80)');
+    expect(modal).toContain('In phiếu EEIR');
   });
   it('Phiếu thu in khổ K80 (cùng khung EEIR K80), giữ đủ thông tin: công ty, Số, tác nghiệp, chữ ký', () => {
     const s = createDemoState();
@@ -1895,5 +1895,25 @@ describe('2026-12-13: Trả chứng từ — tìm 7 số seri, 2 danh sách ch�
     expect(src).toContain('<Pager');
     expect(src).toContain('7 số seri');
     expect(src).toContain('truckHit(t.truckNo)'); // tìm theo 4–5 số cuối biển số
+  });
+});
+
+describe('DEC-242: Mẫu in — phiếu theo khổ đã chọn', () => {
+  it('EEIR Hạ vỏ chọn A4 → khung paper-a4 (bố cục chứng từ); chưa chọn → k80-sheet', async () => {
+    const { updatePrintFormats } = await import('../src/services/printFormats');
+    const { EeirK80Sheet } = await import('../src/components/K80TicketModal');
+    const demo = createDemoState();
+    const t = demo.k80Tickets.find((x) => x.operationMode === 'HA_VO')!;
+    expect(renderToString(<EeirK80Sheet ticket={t} state={demo} />)).toContain('k80-sheet');
+    const a4 = updatePrintFormats(as(demo, 'usr-admin'), { EEIR_HA_VO: 'A4' });
+    const html = renderToString(<EeirK80Sheet ticket={t} state={a4} />);
+    expect(html).toContain('paper-sheet paper-a4');
+    expect(html).toContain('sheet-info');
+    expect(html).not.toContain('k80-sheet');
+  });
+  it('màn Mẫu in: 6 loại phiếu × 3 khổ', async () => {
+    const { PrintFormatCatalog } = await import('../src/features/catalog/PrintFormatCatalog');
+    const html = renderToString(<PrintFormatCatalog state={as(createDemoState(), 'usr-admin')} onUpdateState={noop} />);
+    expect(html.match(/type="radio"/g)!.length).toBe(18);
   });
 });

@@ -10,7 +10,7 @@ import { CompanyHeader } from '../../components/ReceiptPrint';
 import { TransferQrCard } from '../../components/TransferQr';
 import { VIETQR_BANKS } from '../../services/vietQr';
 
-const FIELDS: { key: keyof CompanyProfile; label: string; placeholder: string; wide?: boolean }[] = [
+const FIELDS: { key: Exclude<keyof CompanyProfile, 'printFormats'>; label: string; placeholder: string; wide?: boolean }[] = [
   { key: 'name', label: 'Tên công ty *', placeholder: 'CÔNG TY CỔ PHẦN ...', wide: true },
   { key: 'shortName', label: 'Tên viết tắt', placeholder: 'MATRAN DEPOT' },
   { key: 'taxCode', label: 'Mã số thuế', placeholder: '0123456789' },

@@ -122,6 +122,7 @@ src/
 │   ├── EeirMoveLine.tsx       Dòng CURRENT MOVE • LOCATION (chỉ đọc)
 │   ├── K80TicketModal.tsx     Phiếu EEIR K80, phiếu trả khách hàng
 │   ├── ReceiptPrint.tsx       Phiếu thu K80, xem trước → in · printNow.ts: lệnh in duy nhất
+│   ├── printSheet.ts          Khung phiếu theo mẫu in K80 / A5 / A4 (sheetCls — DEC-242)
 │   ├── MasterDossierModal.tsx Hồ sơ container (lịch sử từ dossierHistory)
 │   ├── PhotoCamera.tsx · Qr.tsx  Chụp ảnh tác nghiệp · mã QR + quét
 │   ├── AccountMenu.tsx · FeedbackButton.tsx · LoadingScreens.tsx · PaymentInfoCells.tsx
@@ -150,6 +151,7 @@ src/
     ├── vessel.ts              Nhập / Xuất tàu
     ├── driver.ts              Lái xe: gán xe (đầu kéo / rơ moóc), đăng ký / hủy cont Nhập tàu (DEC-236)
     ├── ediTransfer.ts         EDI gửi hãng tàu: file đã tạo, trạng thái gửi, SFTP, tự động gửi (DEC-240)
+    ├── printFormats.ts        Mẫu in: khổ K80 / A5 / A4 từng loại phiếu, chỉ Admin (DEC-242)
     ├── edi/serverEntry.ts     Điểm vào bundle CODECO cho Edge Function edi-send (npm run build:edge)
     ├── inspectionSurvey.ts    Quy tắc Tình trạng eEIR (CEDEX, ảnh, AV/DAMAGE tự suy)
     ├── releasePhoto.ts        Ảnh cấp vỏ (hãng bật releasePhoto)

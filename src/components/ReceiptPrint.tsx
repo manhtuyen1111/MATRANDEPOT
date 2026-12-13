@@ -11,6 +11,8 @@ import { secondaryBtn } from './shared';
 import { QrImage } from './Qr';
 import { invoicePortalUrl } from '../services/invoice';
 import { printNow } from './printNow';
+import { printFormatOf } from '../services/printFormats';
+import { sheetCls } from './printSheet';
 
 // ============================================================================
 // GIẤY TỜ IN DÙNG CHUNG (DEC-062, DEC-063, DEC-072)
@@ -48,16 +50,20 @@ const K80Frame: React.FC<{ state: DepotState; title: string; number: string; ope
 }) => {
   const c = state.companyProfile;
   return (
-    <section className="k80-sheet mx-auto border-2 border-dashed border-ink bg-white px-2 py-2 font-mono text-[11px] leading-snug text-ink">
-      <div className="border-b-2 border-ink pb-2 text-center">
+    <section className={sheetCls(printFormatOf(state, 'RECEIPT'))}>
+      <div className="sheet-head border-b-2 border-ink pb-2 text-center">
+        <div className="sheet-company">
         <p className="text-xs font-black uppercase">{c.name}</p>
         {c.address && <p className="text-[10px]">{c.address}</p>}
         {(c.phone || c.email) && <p className="text-[10px]">{[c.phone && `ĐT: ${c.phone}`, c.email].filter(Boolean).join(' • ')}</p>}
         {c.taxCode && <p className="text-[10px]">MST: {c.taxCode}</p>}
+        </div>
+        <div className="sheet-title">
         <p className="mt-1.5 text-sm font-black tracking-wide">{title}</p>
         <p className="text-xs font-bold">Số: {number}</p>
         <p className="mt-1 inline-block bg-navy-900 px-2 py-0.5 text-xs font-black text-white">TÁC NGHIỆP: {operation}</p>
         {reprintNo && reprintNo > 1 && <p className="mt-1 border-2 border-danger-fg py-0.5 text-[11px] font-black text-danger-fg">BẢN IN LẠI — LẦN {reprintNo}</p>}
+        </div>
       </div>
       {children}
     </section>

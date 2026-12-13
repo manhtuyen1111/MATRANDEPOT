@@ -3,7 +3,7 @@
 // N1: danh mục + nhân viên + công ty. Dữ liệu tác nghiệp (container, hồ sơ, phiếu thu…) nối dần từ N3.
 // ============================================================================
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { AppRole, CedexCode, DepotFeeCatalogItem, Partner, RepairCode, RepairTeam, StaffUser, StuffingClassItem, YardBlock } from '../../types/depot';
+import type { PrintDocKey, PrintFormat, AppRole, CedexCode, DepotFeeCatalogItem, Partner, RepairCode, RepairTeam, StaffUser, StuffingClassItem, YardBlock } from '../../types/depot';
 import { canOpenMenu } from '../permissions';
 import { createCleanState, type DepotState } from '../depotStore';
 import type { StaffSession } from './session';
@@ -65,8 +65,8 @@ export async function loadCatalogState(client: SupabaseClient, me: StaffSession)
     rows<{ id: string; code: string; name: string; is_active: boolean; repair_team_members: { id: string; full_name: string; is_active: boolean; staff_id: string | null; grade_id: string | null }[] }>(
       client.from('repair_teams').select('id, code, name, is_active, repair_team_members(id, full_name, is_active, staff_id, grade_id)').order('code')
     ),
-    rows<{ name: string; short_name: string; address: string; phone: string; email: string; tax_code: string; bank_account: string; bank_bin: string; bank_account_no: string; bank_account_name: string }>(
-      client.from('company_profile').select('name, short_name, address, phone, email, tax_code, bank_account, bank_bin, bank_account_no, bank_account_name')
+    rows<{ name: string; short_name: string; address: string; phone: string; email: string; tax_code: string; bank_account: string; bank_bin: string; bank_account_no: string; bank_account_name: string; print_formats?: Partial<Record<PrintDocKey, PrintFormat>> }>(
+      client.from('company_profile').select('name, short_name, address, phone, email, tax_code, bank_account, bank_bin, bank_account_no, bank_account_name, print_formats')
     ),
     // Admin đọc được toàn bộ nhân viên (RLS); người khác chỉ thấy chính mình
     // DEC-191: + thông tin chi tiết (RLS: Admin đọc mọi người, nhân viên chỉ đọc của mình)
@@ -130,7 +130,7 @@ export async function loadCatalogState(client: SupabaseClient, me: StaffSession)
     repairOvertime: overtime[0] ? { thresholdHours: Number(overtime[0].threshold_hours), hourlyRate: Number(overtime[0].hourly_rate) } : base.repairOvertime,
     companyProfile: company[0]
       ? { name: company[0].name, shortName: company[0].short_name, address: company[0].address, phone: company[0].phone, email: company[0].email, taxCode: company[0].tax_code, bankAccount: company[0].bank_account,
-          bankBin: company[0].bank_bin || undefined, bankAccountNo: company[0].bank_account_no || undefined, bankAccountName: company[0].bank_account_name || undefined }
+          bankBin: company[0].bank_bin || undefined, bankAccountNo: company[0].bank_account_no || undefined, bankAccountName: company[0].bank_account_name || undefined, printFormats: company[0].print_formats || undefined }
       : base.companyProfile,
   };
 }

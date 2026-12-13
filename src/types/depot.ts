@@ -87,6 +87,7 @@ export type WorkspaceMenuId =
   | 'DM_CONG_TY'
   | 'DM_USER'
   | 'DM_DATABASE' // DEC-189: sức khỏe database (chỉ Admin)
+  | 'DM_MAU_IN' // DEC-242: mẫu in K80 / A5 / A4 (chỉ Admin)
   | 'DM_EDI' // DEC-197: EDI CODECO hãng tàu — chạy thử (chỉ Admin)
   | 'DM_TON_DAU_KY' // DEC-227: Import tồn vỏ đầu kỳ (chỉ Admin)
   | 'BC_HA_VO'
@@ -965,7 +966,13 @@ export interface CompanyProfile {
   bankBin?: string;
   bankAccountNo?: string;
   bankAccountName?: string;
+  // DEC-242: mẫu in từng loại phiếu (thiếu = K80)
+  printFormats?: Partial<Record<PrintDocKey, PrintFormat>>;
 }
+
+// DEC-242: MẪU IN — khổ giấy của từng loại phiếu (Danh mục chung → Mẫu in, chỉ Admin, chung cả depot)
+export type PrintFormat = 'K80' | 'A5' | 'A4';
+export type PrintDocKey = 'EEIR_HA_VO' | 'EEIR_CAP_VO' | 'EEIR_NHAP_TAU' | 'EEIR_XUAT_TAU' | 'CUSTOMER_SLIP' | 'RECEIPT';
 
 // ============================================================================
 // NHẬP TÀU / XUẤT TÀU (DEC-069) — danh sách theo tàu, mỗi container 1 hồ sơ NT- / XT-

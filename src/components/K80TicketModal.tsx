@@ -10,6 +10,8 @@ import { getVesselRoute, vesselQrCode } from '../services/vessel';
 import type { DepotState } from '../services/depotStore';
 import { getDriverRoute, isTicketClosed } from '../services/driverRoute';
 import { formatDateTime } from '../services/datetime';
+import { printFormatOf } from '../services/printFormats';
+import { sheetCls } from './printSheet';
 
 interface Props {
   ticket: K80InternalTicket | null;
@@ -30,10 +32,10 @@ const Row: React.FC<{ label: string; value?: React.ReactNode; big?: boolean }> =
 const SheetHeader: React.FC<{ state?: DepotState; title?: string; number: string; operation: string; qrCode?: string; qrAtBottom?: boolean }> = ({ state, title, number, operation }) => {
   const company = state?.companyProfile;
   return (
-    <div className="border-b-2 border-ink pb-2">
+    <div className="sheet-head border-b-2 border-ink pb-2">
       {/* Thông tin depot — cùng mẫu đầu Phiếu thu (K80) */}
       {company && (
-        <div className="text-center">
+        <div className="sheet-company text-center">
           <p className="text-xs font-black uppercase">{company.name}</p>
           {company.address && <p className="text-[10px]">{company.address}</p>}
           {(company.phone || company.email) && <p className="text-[10px]">{[company.phone && `ĐT: ${company.phone}`, company.email].filter(Boolean).join(' • ')}</p>}
@@ -42,7 +44,7 @@ const SheetHeader: React.FC<{ state?: DepotState; title?: string; number: string
       )}
       {/* 2026-12-13 (người dùng): đầu phiếu không còn mã QR (EEIR: QR to ở cuối phiếu; phiếu trả khách: không cần QR) →
           tên phiếu / Số / TÁC NGHIỆP căn giữa */}
-      <div className="mt-2 space-y-1 text-center">
+      <div className="sheet-title mt-2 space-y-1 text-center">
         {title && <p className="text-sm font-black tracking-wide">{title}</p>}
         <p className="text-xs font-bold">Số: {number}</p>
         <p className="inline-block bg-navy-900 px-2 py-0.5 text-xs font-black text-white">TÁC NGHIỆP: {operation}</p>
@@ -104,7 +106,7 @@ const OfficeConfirm: React.FC<{ by?: string; at?: string }> = ({ by, at }) => (
 
 // THÔNG TIN CONTAINER dùng chung 2 phiếu
 const TicketInfoRows: React.FC<{ ticket: K80InternalTicket }> = ({ ticket }) => (
-  <div className="py-2">
+  <div className="sheet-info py-2">
     <Row label="SỐ CONT" value={ticket.containerNo} big />
     <Row label="SIZE / TYPE" value={`${ticket.size} / ${ticket.type}${ticket.manufactureYear ? ` • AGE ${ticket.manufactureYear}` : ''}`} />
     <Row label="SỐ XE" value={ticket.truckNo} big />
@@ -121,7 +123,7 @@ const TicketInfoRows: React.FC<{ ticket: K80InternalTicket }> = ({ ticket }) => 
 // BẢN IN LẠI — LẦN n ghi ngay dưới khối PHIẾU THU.
 // Số lần in = bộ đếm của phiếu thu kèm theo (recordReceiptPrint); không có phiếu thu (TTS / trừ trả trước) → không đếm.
 export const CustomerSlipK80: React.FC<{ ticket: K80InternalTicket; state: DepotState; receipts: PaymentReceipt[]; printNo?: number }> = ({ ticket, state, receipts, printNo }) => (
-  <div className="k80-sheet mx-auto border-2 border-dashed border-ink bg-white px-2 py-2 font-mono text-[11px] leading-snug text-ink">
+  <div className={sheetCls(printFormatOf(state, 'CUSTOMER_SLIP'))}>
     <TicketHeader ticket={ticket} state={state} />
     <TicketInfoRows ticket={ticket} />
     {/* 2026-12-05: bỏ khối PHIẾU THU — chỉ còn YÊU CẦU XUẤT HÓA ĐƠN (QR + link + mã bảo mật) cho phiếu gọn */}
@@ -159,13 +161,15 @@ export const EeirK80Sheet: React.FC<{ ticket: K80InternalTicket; state?: DepotSt
         { key: 'OFFICE_RETURN', dept: 'VĂN PHÒNG', action: 'Quét mã • nhận EEIR / phiếu thu', done: false },
       ];
   return (
-    // KHỔ GIẤY IN NHIỆT K80 (80mm)
-    <div className="k80-sheet mx-auto border-2 border-dashed border-ink bg-white px-2 py-2 font-mono text-[11px] leading-snug text-ink">
+    // DEC-242: khổ theo Cài đặt chung → Mẫu in (mặc định K80)
+    <div className={sheetCls(printFormatOf(state, isOut ? 'EEIR_CAP_VO' : 'EEIR_HA_VO'))}>
       <TicketHeader ticket={ticket} state={state} title="PHIẾU EEIR TÁC NGHIỆP" qrAtBottom />
       <TicketInfoRows ticket={ticket} />
       <RouteBox steps={steps} live={Boolean(state)} />
-      <OfficeConfirm by={ticket.issuedBy} at={ticket.issuedAt} />
-      {ticket.qrCode && <BigQr code={ticket.qrCode} />}
+      <div className="sheet-foot">
+        <OfficeConfirm by={ticket.issuedBy} at={ticket.issuedAt} />
+        {ticket.qrCode && <BigQr code={ticket.qrCode} />}
+      </div>
     </div>
   );
 };
@@ -195,9 +199,9 @@ export const VesselEeirPrintSheet: React.FC<{ state: DepotState; list: VesselLis
         at: origin?.fieldRecordedAt || originVessel?.inspectedAt,
       };
   return (
-    <div className="k80-sheet mx-auto border-2 border-dashed border-ink bg-white px-2 py-2 font-mono text-[11px] leading-snug text-ink">
+    <div className={sheetCls(printFormatOf(state, isImport ? 'EEIR_NHAP_TAU' : 'EEIR_XUAT_TAU'))}>
       <SheetHeader state={state} title="PHIẾU EEIR TÁC NGHIỆP" number={item.dossierCode || '-'} operation={isImport ? 'NHẬP TÀU' : 'XUẤT TÀU'} qrCode={vesselQrCode(item)} qrAtBottom />
-      <div className="py-2">
+      <div className="sheet-info py-2">
         <Row label="SỐ CONT" value={item.containerNo} big />
         <Row label="SIZE / TYPE" value={`${item.size} / ${item.type}${cond.age ? ` • AGE ${cond.age}` : ''}`} />
         <Row label="SỐ XE" value={item.truckNo} big />
@@ -214,8 +218,10 @@ export const VesselEeirPrintSheet: React.FC<{ state: DepotState; list: VesselLis
         <Row label="THANH TOÁN" value="Không thu phí (tác nghiệp tàu)" />
       </div>
       <RouteBox steps={getVesselRoute(state, list, item)} live />
-      <OfficeConfirm by={list.createdBy} at={list.createdAt} />
-      {vesselQrCode(item) && <BigQr code={vesselQrCode(item)} />}
+      <div className="sheet-foot">
+        <OfficeConfirm by={list.createdBy} at={list.createdAt} />
+        {vesselQrCode(item) && <BigQr code={vesselQrCode(item)} />}
+      </div>
     </div>
   );
 };
@@ -262,7 +268,7 @@ export const K80TicketModal: React.FC<Props> = ({ ticket, state, onClose, onSimu
           <div className="grid grid-cols-2 gap-2">
             <button type="button" disabled={closed} onClick={printNow} className="flex items-center justify-center gap-1.5 rounded-xl bg-navy-900 px-3 py-2.5 text-xs font-bold text-white hover:bg-navy-700 disabled:cursor-not-allowed disabled:opacity-40">
               <Printer className="h-4 w-4" />
-              In phiếu EEIR (K80)
+              In phiếu EEIR
             </button>
             <button type="button" onClick={handleCopy} className="flex items-center justify-center gap-1.5 rounded-xl border border-line-strong bg-canvas px-3 py-2.5 text-xs font-bold text-ink hover:bg-navy-50">
               {copied ? <Check className="h-4 w-4 text-success-fg" /> : <Copy className="h-4 w-4" />}

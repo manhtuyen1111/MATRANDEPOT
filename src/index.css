@@ -238,3 +238,27 @@ html, body {
 .scroll-table::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--color-navy-700) 55%, transparent); border-radius: 6px; }
 .scroll-table::-webkit-scrollbar-thumb:hover { background: var(--color-navy-900); }
 .scroll-table::-webkit-scrollbar-track { background: var(--color-canvas); }
+
+/* DEC-242: PHIẾU KHỔ A5 / A4 (Cài đặt chung → Mẫu in) — bố cục chứng từ văn phòng:
+   đầu phiếu 2 cột (công ty trái | tên phiếu / Số / tác nghiệp phải), thông tin 2 cột, chân phiếu (xác nhận | QR) cạnh nhau.
+   Màn hình: rộng theo cửa sổ xem. In: khổ A5 / A4 dọc, mỗi phiếu 1 trang, chữ phóng to (zoom) cho dễ đọc. */
+.paper-sheet { box-sizing: border-box; width: 100%; overflow-wrap: anywhere; }
+.paper-sheet .sheet-head { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 4mm; text-align: left; }
+.paper-sheet .sheet-company { text-align: left; }
+.paper-sheet .sheet-title { text-align: right; margin-top: 0; }
+.paper-sheet .sheet-info { display: grid; grid-template-columns: 1fr 1fr; column-gap: 6mm; }
+.paper-sheet .sheet-foot { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4mm; border-top: 2px solid currentColor; margin-top: 2mm; }
+.paper-sheet .sheet-foot > [data-testid='k80-qr-bottom'] { border-top: 0; padding-top: 0; }
+@page paperA5 { size: A5 portrait; margin: 6mm; }
+@page paperA4 { size: A4 portrait; margin: 10mm; }
+@media print {
+  .paper-sheet { max-width: none; margin: 0 auto !important; break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .paper-a5 { page: paperA5; width: 113mm; zoom: 1.2; }  /* 113 × 1.2 ≈ 136mm = A5 trừ lề */
+  .paper-a4 { page: paperA4; width: 146mm; zoom: 1.3; }  /* 146 × 1.3 ≈ 190mm = A4 trừ lề */
+  .paper-sheet + .paper-sheet, .paper-sheet + .k80-sheet, .k80-sheet + .paper-sheet { break-before: page; margin-top: 0 !important; }
+  html:has(body > .print-job .paper-sheet),
+  body:has(> .print-job .paper-sheet) { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+  body:has(> .print-job .paper-sheet) > *:not(.print-job) { display: none !important; }
+  body > .print-job:has(.paper-sheet) { position: static !important; width: auto !important; }
+  .print-area:has(.paper-sheet) { width: auto; }
+}

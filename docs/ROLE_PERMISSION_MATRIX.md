@@ -75,6 +75,7 @@ Nguồn duy nhất trong code: `src/services/permissions.ts` (`PERMISSIONS`, `ME
 | Thông tin chi tiết nhân viên (giới tính, CCCD, năm sinh, quê quán, phòng ban) — sửa | ADMIN | DEC-191 |
 | Thông tin chi tiết nhân viên — xem | ADMIN (mọi người) + chính nhân viên (của mình) | DEC-191 |
 | Danh mục chung → Database (sức khỏe database, giới hạn dung lượng) | ADMIN | DEC-189 |
+| Cài đặt chung → **Mẫu in** (`DM_MAU_IN`) — khổ K80 / A5 / A4 từng loại phiếu | ADMIN | DEC-242 |
 | Danh mục chung → EDI hãng tàu (chạy thử CODECO) | ADMIN | DEC-197 |
 | Gửi góp ý, xem góp ý của chính mình | Mọi người dùng đang hoạt động | DEC-120 |
 | Báo cáo → Góp ý: xem, lọc, Excel, cập nhật trạng thái + phản hồi | ADMIN (`FEEDBACK_MANAGE`) | DEC-120 |

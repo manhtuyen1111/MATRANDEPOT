@@ -3949,3 +3949,22 @@ describe('2026-12-13: Trả chứng từ HẠ VỎ hiện ngay khi Văn phòng t
     expect(() => confirmDocumentsReturn(as(demo, 'usr-office'), { scannedQrCode: pending!.qrCode })).toThrow(/VỆ SINH|XE NÂNG|chưa|Chưa/);
   });
 });
+
+describe('DEC-242: Mẫu in K80 / A5 / A4 — chỉ Admin, chung cả depot', () => {
+  it('Admin lưu được; Văn phòng bị chặn; khổ / loại phiếu lạ bị chặn; mặc định K80; lưu Công ty không mất mẫu in', async () => {
+    const { updatePrintFormats, printFormatOf } = await import('../src/services/printFormats');
+    const { updateCompanyProfile } = await import('../src/services/depotOperations');
+    const base = createInitialState();
+    expect(printFormatOf(base, 'EEIR_HA_VO')).toBe('K80');
+    expect(() => updatePrintFormats(as(base, 'usr-office'), { EEIR_HA_VO: 'A4' })).toThrow(/ADMIN/);
+    const admin = as(base, 'usr-admin');
+    expect(() => updatePrintFormats(admin, { EEIR_HA_VO: 'A3' as never })).toThrow(/không hợp lệ/);
+    expect(() => updatePrintFormats(admin, { PHIEU_LA: 'A4' } as never)).toThrow(/không hợp lệ/);
+    const s = updatePrintFormats(admin, { EEIR_HA_VO: 'A4', RECEIPT: 'A5' });
+    expect(printFormatOf(s, 'EEIR_HA_VO')).toBe('A4');
+    expect(printFormatOf(s, 'RECEIPT')).toBe('A5');
+    expect(printFormatOf(s, 'CUSTOMER_SLIP')).toBe('K80');
+    const s2 = updateCompanyProfile(s, { ...s.companyProfile, name: 'CTY MỚI' });
+    expect(printFormatOf(s2, 'EEIR_HA_VO')).toBe('A4');
+  });
+});

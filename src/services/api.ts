@@ -23,6 +23,7 @@ import * as fix from './correction';
 import * as drv from './driver';
 import * as ediT from './ediTransfer';
 import * as rplace from './repairPlacement';
+import * as pfmt from './printFormats';
 import type { DepotState } from './depotStore';
 import { enqueue, isRemoteMode, mapId, realId, requestId, rpc, uploadDoorPhoto, uploadReleasePhotos, uploadRepairPhotos, uploadSurveyPhotos, type RemoteOp } from './remote/sync';
 import { callEdgeFunction } from './remote/edge';
@@ -393,6 +394,10 @@ export const updateCompanyProfile = wrap(ops.updateCompanyProfile, ([, p]) => as
   });
   // DEC-210: tài khoản nhận QR VietQR
   await rpc(c, 'catalog_update_company_bank', { p_bank_bin: p.bankBin || '', p_account_no: p.bankAccountNo || '', p_account_name: p.bankAccountName || '' });
+});
+// DEC-242: mẫu in K80 / A5 / A4 từng loại phiếu (chỉ Admin)
+export const updatePrintFormats = wrap(pfmt.updatePrintFormats, ([, f]) => async (c) => {
+  await rpc(c, 'catalog_update_print_formats', { p_formats: f });
 });
 export const addRepairTeam = wrap(ops.addRepairTeam, ([, i]) => async (c) => {
   await rpc(c, 'catalog_upsert_repair_team', { p_code: i.code, p_name: i.name, p_active: true });

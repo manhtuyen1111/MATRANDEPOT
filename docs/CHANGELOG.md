@@ -5,6 +5,7 @@ Ghi lại những thay đổi quan trọng của tài liệu, thiết kế, data
 ## [0.5.0-dev] — 2026-10-27 (nhánh `agent/claude/p4-database`)
 
 ### Added
+- 2026-12-13 (25): **DEC-242 — Mẫu in K80 / A5 / A4** (Cài đặt chung → **Mẫu in**, chỉ Admin, chung cả depot): chọn khổ cho 6 loại phiếu (EEIR Hạ / Cấp vỏ, EEIR Nhập / Xuất tàu, Phiếu trả khách hàng, Phiếu thu). A5 / A4 = bố cục chứng từ (đầu 2 cột, thông tin 2 cột, xác nhận | QR cạnh nhau), in đúng khổ + xuất PDF đúng khổ. Migration `20261213000003_print_formats.sql` + pgTAP 0052 (**người dùng tự chạy**). Bundle `edi-send` build lại (cần deploy lại).
 - 2026-12-13 (24): Trả chứng từ — icon sẵn sàng trả quay lại **hình chứng từ tích xanh** (`FileCheck2`).
 - 2026-12-13 (23): Trả chứng từ — mã hồ sơ chuyển sang **bên phải** số cont; dòng Xe / SĐT cách dòng trên thêm 4px.
 - 2026-12-13 (22): **DEC-241 — Trả chứng từ HẠ VỎ hiện phiếu ngay khi Văn phòng thu phí xong** (như Cấp vỏ DEC-192) — `gateInTicketsInProgress` (`driverRoute.ts`); icon vàng cho biết đang chờ Vệ sinh / Xe nâng; nút Trả chứng từ chỉ mở khi đủ lộ trình (`nextRouteStep` = Văn phòng; service vẫn chặn). Test acceptance thêm.

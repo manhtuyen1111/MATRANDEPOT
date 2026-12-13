@@ -1527,6 +1527,13 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-242 — Mẫu in: khổ K80 / A5 / A4 cho từng loại phiếu
+
+- Trạng thái: CONFIRMED (2026-12-13, người dùng: bổ sung cài đặt Mẫu in trong Cài đặt chung — tùy chọn K80 / A5 / A4 cho tất cả phiếu; trả lời: **tất cả phiếu**, **bố cục riêng A5/A4**, **chỉ Admin**, **chung cả depot**).
+- 6 loại phiếu: EEIR Hạ vỏ / Cấp vỏ / Nhập tàu / Xuất tàu, Phiếu trả khách hàng, Phiếu thu. Chưa chọn = **K80** (như cũ, DEC-161).
+- Lưu `company_profile.print_formats` (migration `20261213000003`, RPC `catalog_update_print_formats` — chỉ Admin). Nghiệp vụ: `src/services/printFormats.ts` (`printFormatOf`, `updatePrintFormats`); khung phiếu `sheetCls` (`src/components/printSheet.ts`).
+- **A5 / A4 — bố cục chứng từ văn phòng (bản đầu, chờ mẫu của người dùng để chỉnh):** đầu phiếu 2 cột (công ty | tên phiếu / Số / tác nghiệp), thông tin 2 cột, chân phiếu (Văn phòng xác nhận | mã QR) cạnh nhau; in khổ A5 / A4 dọc, mỗi phiếu 1 trang. Nội dung phiếu giữ nguyên như K80.
+
 ### DEC-241 — Văn phòng → Trả chứng từ: hiện phiếu ngay khi Văn phòng xong, 1 icon việc đang chờ
 
 - Trạng thái: CONFIRMED (2026-12-13, người dùng: "Khi hoàn thành tác nghiệp văn phòng là đã hiển thị thông tin ở màn Trả chứng từ rồi — công việc pending đến bộ phận nào thì xem ở đây cũng biết").

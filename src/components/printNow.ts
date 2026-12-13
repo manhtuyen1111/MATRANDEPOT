@@ -48,7 +48,7 @@ export function printNow(): void {
 export async function exportPdf(fileName: string): Promise<void> {
   const dialogs = document.querySelectorAll<HTMLElement>('[role="dialog"]');
   const scope: ParentNode = dialogs[dialogs.length - 1] || document;
-  const k80 = Array.from(scope.querySelectorAll<HTMLElement>('.k80-sheet'));
+  const k80 = Array.from(scope.querySelectorAll<HTMLElement>('.k80-sheet, .paper-sheet')); // DEC-242: + phiếu A5 / A4
   const a4 = scope.querySelector<HTMLElement>('.dossier-a4');
   if (!k80.length && !a4) throw new Error('Không tìm thấy giấy tờ để xuất PDF');
   const [{ jsPDF }, { default: html2canvas }] = await Promise.all([import('jspdf'), import('html2canvas-pro')]);
@@ -74,6 +74,17 @@ export async function exportPdf(fileName: string): Promise<void> {
   } else {
     for (const sheet of k80) {
       const canvas = await shot(sheet);
+      // DEC-242: phiếu A5 / A4 → trang đúng khổ, phiếu vừa bề ngang (trừ lề)
+      const paper = sheet.classList.contains('paper-a4') ? 'a4' : sheet.classList.contains('paper-a5') ? 'a5' : '';
+      if (paper) {
+        const [pw, ph, m] = paper === 'a4' ? [210, 297, 10] : [148, 210, 6];
+        const pw2 = pw - m * 2;
+        const ph2 = Math.min((canvas.height / canvas.width) * pw2, ph - m * 2);
+        if (!pdf) pdf = new jsPDF({ unit: 'mm', format: paper, orientation: 'portrait' });
+        else pdf.addPage(paper, 'portrait');
+        pdf.addImage(canvas.toDataURL('image/png'), 'PNG', m, m, pw2, ph2);
+        continue;
+      }
       const w = 76; // khung phiếu 76mm giữa giấy 80mm như bản in
       const h = (canvas.height / canvas.width) * w;
       const size: [number, number] = [80, Math.ceil(h) + 4];

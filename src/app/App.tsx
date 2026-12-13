@@ -96,6 +96,7 @@ const RepairTeamCatalog = named(() => import('../features/catalog/RepairTeamCata
 const StuffingClassCatalog = named(() => import('../features/catalog/StuffingClassCatalog'), 'StuffingClassCatalog');
 const UserRoleCatalog = named(() => import('../features/catalog/UserRoleCatalog'), 'UserRoleCatalog');
 const CompanyCatalog = named(() => import('../features/catalog/CompanyCatalog'), 'CompanyCatalog');
+const PrintFormatCatalog = named(() => import('../features/catalog/PrintFormatCatalog'), 'PrintFormatCatalog'); // DEC-242
 const EdiWorkspace = named(() => import('../features/catalog/EdiWorkspace'), 'EdiWorkspace');
 const DatabaseHealthWorkspace = named(() => import('../features/catalog/DatabaseHealthWorkspace'), 'DatabaseHealthWorkspace');
 const OpeningStockImport = named(() => import('../features/catalog/OpeningStockImport'), 'OpeningStockImport');
@@ -186,6 +187,7 @@ const MENU: MenuGroup[] = [
       { id: 'DM_CONG_TY', label: 'Công ty' },
       { id: 'DM_SUA_CHUA', label: 'Sửa chữa' },
       { id: 'DM_USER', label: 'User - Role' }, // DEC-144: đổi tên menu (giữ lại)
+      { id: 'DM_MAU_IN', label: 'Mẫu in' }, // DEC-242: K80 / A5 / A4 cho từng phiếu (chỉ Admin)
       { id: 'DM_DATABASE', label: 'Database' }, // DEC-189: sức khỏe database (chỉ Admin)
       { id: 'DM_EDI', label: 'EDI hãng tàu' }, // DEC-197: CODECO chạy thử (chỉ Admin)
       { id: 'DM_TON_DAU_KY', label: 'Import tồn đầu kỳ' }, // DEC-227: chỉ Admin
@@ -731,6 +733,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
           {activeMenu === 'DM_PHAN_LOAI' && <StuffingClassCatalog state={state} onUpdateState={handleUpdateState} />}
           {activeMenu === 'DM_USER' && <UserRoleCatalog state={state} onUpdateState={handleUpdateState} />}
           {activeMenu === 'DM_CONG_TY' && <CompanyCatalog state={state} onUpdateState={handleUpdateState} />}
+          {activeMenu === 'DM_MAU_IN' && <PrintFormatCatalog state={state} onUpdateState={handleUpdateState} />}
           {activeMenu === 'DM_DATABASE' && <DatabaseHealthWorkspace onAlertCount={setDbAlerts} />}
           {activeMenu === 'DM_EDI' && <EdiWorkspace state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />}
           {activeMenu === 'DM_TON_DAU_KY' && <OpeningStockImport state={state} onUpdateState={handleUpdateState} />}

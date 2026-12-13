@@ -2663,6 +2663,7 @@ export function updateCompanyProfile(state: DepotState, input: CompanyProfile): 
     bankBin: (input.bankBin || '').trim() || undefined,
     bankAccountNo: (input.bankAccountNo || '').replace(/\s+/g, '').toUpperCase() || undefined,
     bankAccountName: accountHolderName(input.bankAccountName || '') || undefined,
+    printFormats: state.companyProfile.printFormats, // DEC-242: mẫu in chỉ đổi ở Mẫu in
   };
   if (profile.bankBin && !BANK_BIN_RE.test(profile.bankBin)) throw new Error('Mã ngân hàng (BIN NAPAS) gồm 6 chữ số.');
   if (profile.bankAccountNo && !BANK_ACCOUNT_RE.test(profile.bankAccountNo)) throw new Error('Số tài khoản gồm 4–19 chữ số / chữ.');

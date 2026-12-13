@@ -105,6 +105,7 @@ export const MENU_ACCESS: Record<WorkspaceMenuId, AppRole[]> = {
   DM_PHAN_LOAI: OFFICE_BLOCK, // DEC-166
   DM_BIEU_GIA: OFFICE_BLOCK,
   DM_USER: [],
+  DM_MAU_IN: [], // DEC-242: chỉ Admin
   DM_DATABASE: [], // DEC-189: chỉ Admin (Admin thấy mọi menu — DEC-045)
   DM_EDI: ['OFFICE', 'MANAGER'], // DEC-197; DEC-232 (Q-054): Admin + Văn phòng xem / gửi lại EDI
   DM_TON_DAU_KY: [], // DEC-227: Import tồn đầu kỳ — chỉ Admin

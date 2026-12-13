@@ -96,6 +96,8 @@ var MENU_ACCESS = {
   // DEC-166
   DM_BIEU_GIA: OFFICE_BLOCK,
   DM_USER: [],
+  DM_MAU_IN: [],
+  // DEC-242: chỉ Admin
   DM_DATABASE: [],
   // DEC-189: chỉ Admin (Admin thấy mọi menu — DEC-045)
   DM_EDI: ["OFFICE", "MANAGER"],
@@ -962,7 +964,7 @@ async function loadCatalogState(client, me) {
       client.from("repair_teams").select("id, code, name, is_active, repair_team_members(id, full_name, is_active, staff_id, grade_id)").order("code")
     ),
     rows(
-      client.from("company_profile").select("name, short_name, address, phone, email, tax_code, bank_account, bank_bin, bank_account_no, bank_account_name")
+      client.from("company_profile").select("name, short_name, address, phone, email, tax_code, bank_account, bank_bin, bank_account_no, bank_account_name, print_formats")
     ),
     // Admin đọc được toàn bộ nhân viên (RLS); người khác chỉ thấy chính mình
     // DEC-191: + thông tin chi tiết (RLS: Admin đọc mọi người, nhân viên chỉ đọc của mình)
@@ -1062,7 +1064,8 @@ async function loadCatalogState(client, me) {
       bankAccount: company[0].bank_account,
       bankBin: company[0].bank_bin || void 0,
       bankAccountNo: company[0].bank_account_no || void 0,
-      bankAccountName: company[0].bank_account_name || void 0
+      bankAccountName: company[0].bank_account_name || void 0,
+      printFormats: company[0].print_formats || void 0
     } : base.companyProfile
   };
 }
