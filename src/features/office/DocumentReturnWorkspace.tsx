@@ -5,7 +5,8 @@ import { Ban, Camera, Eye, FileCheck2, Forklift, QrCode, Repeat, X } from 'lucid
 import { DepotState } from '../../services/depotStore';
 
 import { DocumentPack, previewDocumentPack, releaseTicketsInProgress, ticketsAwaitingReturn } from '../../services/driverRoute';
-import { linkCls, ContainerNo, Feedback, inputCls, primaryBtn, secondaryBtn, SectionCard } from '../../components/shared';
+import { linkCls, ContainerNo, Feedback, inputCls, Pager, primaryBtn, ScrollTable, secondaryBtn, SectionCard, usePageSize } from '../../components/shared';
+import { matchContainerNo, normalizeContainerQuery } from '../../services/containerSearch';
 import { PrintPortal } from '../../components/ReceiptPrint';
 import { CustomerSlipK80, slipPrintCount } from '../../components/K80TicketModal';
 import { printNow } from '../../components/printNow';
@@ -32,6 +33,22 @@ export const DocumentReturnWorkspace: React.FC<{
   const [cancelTarget, setCancelTarget] = useState<{ kind: 'GATE_OUT' | 'GATE_IN'; id: string } | null>(null); // DEC-229
   const allWaiting = ticketsAwaitingReturn(state);
   const releaseRows = releaseTicketsInProgress(state); // DEC-192
+  // 2026-12-13: ô tìm lọc luôn 2 danh sách chờ — 7 số seri / số cont / mã hồ sơ / mã QR; mỗi danh sách phân trang + chỉ danh sách cuộn
+  const [pages, setPages] = useState<Record<Mode, number>>({ HA_VO: 1, CAP_VO: 1 });
+  const [sizeHv, setSizeHv] = usePageSize('doc-return-hv', 20);
+  const [sizeCv, setSizeCv] = usePageSize('doc-return-cv', 20);
+  const q = normalizeContainerQuery(code);
+  const hit = (t: { containerNo?: string; qrCode: string; masterDossierCode: string; outDossierCode?: string }) =>
+    !q || matchContainerNo(t.containerNo, code) || [t.qrCode, t.masterDossierCode, t.outDossierCode].some((x) => normalizeContainerQuery(x).includes(q));
+  const waitingOf = (m: Mode) => (m === 'CAP_VO' ? releaseRows.map((r) => r.ticket) : allWaiting.filter((t) => t.operationMode === m)).filter(hit);
+  const submit = () => {
+    // Gõ 7 số seri / số cont khớp đúng 1 phiếu đang chờ → trả chứng từ phiếu đó; mã QR / mã hồ sơ → như cũ
+    const hits = [...waitingOf('HA_VO'), ...waitingOf('CAP_VO')];
+    const isCode = /^(QR-)?[A-Z]{2}-/.test(code.trim().toUpperCase());
+    if (!isCode && hits.length === 1) return confirm(hits[0].qrCode);
+    if (!isCode && hits.length > 1) { setError(`Có ${hits.length} phiếu khớp "${code}" — chọn Trả chứng từ trong danh sách bên dưới.`); return; }
+    confirm(code);
+  };
 
   const confirm = (raw: string) => {
     setError(null);
@@ -62,8 +79,8 @@ export const DocumentReturnWorkspace: React.FC<{
     <div className="space-y-4">
       <Feedback error={error} success={success} onClose={() => { setError(null); setSuccess(null); }} />
       <SectionCard title="Trả chứng từ — quét mã QR phiếu EEIR (K80)" icon={<QrCode className="h-4 w-4 text-ink-muted" />}>
-        <form onSubmit={(e) => { e.preventDefault(); confirm(code); }} className="grid grid-cols-[1fr_auto] gap-2 sm:flex">
-          <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} autoFocus placeholder="Quét mã QR phiếu EEIR (K80) / mã hồ sơ..." className={`${inputCls} col-span-2 py-2.5 font-mono text-sm uppercase sm:col-span-1`} />
+        <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="grid grid-cols-[1fr_auto] gap-2 sm:flex">
+          <input value={code} onChange={(e) => { setCode(e.target.value.toUpperCase()); setPages({ HA_VO: 1, CAP_VO: 1 }); }} autoFocus placeholder="Quét mã QR phiếu EEIR (K80) / mã hồ sơ / 7 số seri..." className={`${inputCls} col-span-2 py-2.5 font-mono text-sm uppercase sm:col-span-1`} />
           <button type="button" disabled={!code.trim()} onClick={() => showPreview(code)} className={`${secondaryBtn} shrink-0`}><Eye className="h-3.5 w-3.5" />Xem trước</button>
           <button type="submit" disabled={!code.trim()} className={`${primaryBtn} shrink-0`}>Xác nhận & in</button>
           <CameraScanButton onResult={(c) => { setCode(c); confirm(c); }} />
@@ -74,7 +91,10 @@ export const DocumentReturnWorkspace: React.FC<{
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {(['HA_VO', 'CAP_VO'] as Mode[]).map((m) => {
           // DEC-192: CẤP VỎ hiện đủ lệnh đã thu tiền chưa trả chứng từ (kể cả chưa nâng hạ); HẠ VỎ giữ như cũ
-          const waiting = m === 'CAP_VO' ? releaseRows.map((r) => r.ticket) : allWaiting.filter((t) => t.operationMode === m);
+          const waiting = waitingOf(m);
+          const size = m === 'HA_VO' ? sizeHv : sizeCv;
+          const pageCount = Math.max(1, Math.ceil(waiting.length / size));
+          const cur = Math.min(pages[m], pageCount);
           return (
             <SectionCard
               key={m}
@@ -83,10 +103,12 @@ export const DocumentReturnWorkspace: React.FC<{
               right={<span className="rounded bg-navy-900 px-2 py-0.5 text-[11px] font-bold text-white">{waiting.length}</span>}
             >
               {waiting.length === 0 ? (
-                <p className="text-xs text-ink-muted">Không có lái xe nào đang chờ.</p>
+                <p className="text-xs text-ink-muted">{q ? 'Không có phiếu khớp ô tìm.' : 'Không có lái xe nào đang chờ.'}</p>
               ) : (
+                <>
+                <ScrollTable bottomGap={32} deps={[waiting.length, cur, size]}>
                 <ul className="divide-y divide-line text-xs">
-                  {waiting.map((t) => {
+                  {waiting.slice((cur - 1) * size, cur * size).map((t) => {
                     // DEC-185 / DEC-192: đổi container được cả khi chưa / đã nâng hạ; chưa nâng hạ thì chưa trả chứng từ. Icon nâng hạ: màu token success / trung tính (DEC-193)
                     const rel = m === 'CAP_VO' ? releaseRows.find((r) => r.ticket.ticketCode === t.ticketCode) : undefined;
                     const outOrder = rel?.order;
@@ -136,6 +158,9 @@ export const DocumentReturnWorkspace: React.FC<{
                     );
                   })}
                 </ul>
+                </ScrollTable>
+                <div className="-mx-4 -mb-4 mt-2"><Pager page={cur} pageCount={pageCount} total={waiting.length} onPage={(p) => setPages({ ...pages, [m]: p })} pageSize={size} onPageSize={m === 'HA_VO' ? setSizeHv : setSizeCv} /></div>
+                </>
               )}
             </SectionCard>
           );

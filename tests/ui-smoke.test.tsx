@@ -1886,3 +1886,13 @@ describe('2026-12-13: Tồn vỏ + Cấp vỏ — chỉ danh sách cuộn, tiêu
     expect(html).toContain('lg:[&amp;_thead]:sticky');
   });
 });
+
+describe('2026-12-13: Trả chứng từ — tìm 7 số seri, 2 danh sách chờ phân trang + cuộn', () => {
+  it('ô tìm dùng matchContainerNo, mỗi danh sách có ScrollTable + Pager', async () => {
+    const src = (await import('node:fs')).readFileSync('src/features/office/DocumentReturnWorkspace.tsx', 'utf8');
+    expect(src).toContain('matchContainerNo(t.containerNo, code)');
+    expect(src).toContain('<ScrollTable');
+    expect(src).toContain('<Pager');
+    expect(src).toContain('7 số seri');
+  });
+});
