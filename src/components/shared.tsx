@@ -1168,3 +1168,33 @@ export const cardLeadCls = 'relative flex h-9 w-9 shrink-0 items-center justify-
 export const mScreenCls = 'max-lg:flex max-lg:min-h-0 max-lg:flex-1 max-lg:flex-col max-lg:!pb-0';
 export const mPickPadCls = 'max-lg:!pb-20';
 export const mScrollCls = 'max-lg:min-h-0 max-lg:flex-1 max-lg:overflow-y-auto max-lg:overscroll-contain';
+
+// 2026-12-13: KHUNG CUỘN BẢNG (máy tính) — chỉ danh sách cuộn; bộ lọc + tiêu đề cột đứng yên (thead dính trên),
+// mép dưới khung = mép trên dòng phân trang (phần tử ngay sau khung) → trang không cuộn. Điện thoại giữ nguyên (bảng → thẻ).
+export const ScrollTable: React.FC<{ children: React.ReactNode; className?: string; bottomGap?: number; deps?: unknown[] }> = ({
+  children,
+  className = '',
+  bottomGap = 24,
+  deps = [],
+}) => {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const [maxH, setMaxH] = React.useState<number | undefined>(undefined);
+  React.useLayoutEffect(() => {
+    const fit = () => {
+      const el = ref.current;
+      if (!el || window.innerWidth < 1024) { setMaxH(undefined); return; }
+      const next = el.nextElementSibling as HTMLElement | null;
+      const below = (next?.offsetHeight || 0) + bottomGap;
+      setMaxH(Math.max(240, Math.floor(window.innerHeight - el.getBoundingClientRect().top - below)));
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
+  return (
+    <div ref={ref} className={`overflow-auto lg:[&_thead]:sticky lg:[&_thead]:top-0 lg:[&_thead]:z-10 ${className}`} style={{ maxHeight: maxH }}>
+      {children}
+    </div>
+  );
+};

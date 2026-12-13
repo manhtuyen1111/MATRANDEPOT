@@ -1571,7 +1571,7 @@ describe('DEC-212: Tồn vỏ điện thoại = thẻ gọn, máy tính = bảng
     const demo = createDemoState();
     const html = renderToString(<YardFeature state={as(demo, 'usr-office')} onUpdateState={noop} />);
     expect(html).toContain('data-testid="yard-cards"');
-    expect(html).toContain('hidden overflow-x-auto rounded-lg border border-line bg-white lg:block');
+    expect(html).toContain('hidden rounded-lg border border-line bg-white lg:block');
   });
 });
 
@@ -1872,5 +1872,17 @@ describe('DEC-240: cảnh báo EDI gửi lỗi trên thanh trên cùng (Điều 
     const app = fs.readFileSync('src/app/App.tsx', 'utf8');
     expect(app).toMatch(/activeGroup?.key === 'DH' || activeGroup?.key === 'VP'/);
     expect(app).toContain('<EdiAlertBadge');
+  });
+});
+
+describe('2026-12-13: Tồn vỏ + Cấp vỏ — chỉ danh sách cuộn, tiêu đề cột đứng yên', () => {
+  it('bảng nằm trong ScrollTable (thead dính, mép dưới = dòng phân trang)', async () => {
+    const fs = await import('node:fs');
+    for (const f of ['src/features/yard/YardFeature.tsx', 'src/features/office/OfficeWorkspaces.tsx']) {
+      expect(fs.readFileSync(f, 'utf8')).toContain('<ScrollTable');
+    }
+    const demo = createDemoState();
+    const html = renderToString(<YardFeature state={as(demo, 'usr-office')} onUpdateState={noop} />);
+    expect(html).toContain('lg:[&amp;_thead]:sticky');
   });
 });

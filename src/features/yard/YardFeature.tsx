@@ -40,6 +40,7 @@ import {
   LocationText,
   yardStatusTone,
   useDossierAnchor,
+  ScrollTable,
 } from '../../components/shared';
 import { CONTAINER_SEARCH_HINT, matchContainerNo } from '../../services/containerSearch';
 
@@ -301,7 +302,8 @@ export const YardFeature: React.FC<Props> = ({ state, onUpdateState, onOpenDossi
         })}
       </ul>
 
-      <div className="hidden overflow-x-auto rounded-lg border border-line bg-white lg:block">
+      <div className="hidden rounded-lg border border-line bg-white lg:block">
+        <ScrollTable bottomGap={28} deps={[filtered.length, safePage, PAGE_SIZE]}>
         <table className="data-table w-full min-w-[1640px] text-left text-xs">
           <thead className="border-b border-line bg-canvas text-[11px] uppercase text-ink-muted">
             <tr>
@@ -543,6 +545,7 @@ export const YardFeature: React.FC<Props> = ({ state, onUpdateState, onOpenDossi
             )}
           </tbody>
         </table>
+        </ScrollTable>
         {filtered.length > 0 && <Pager page={safePage} pageCount={pageCount} total={filtered.length} onPage={setPage} pageSize={PAGE_SIZE} onPageSize={setPageSize} />}
       </div>
     </div>

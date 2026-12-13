@@ -16,7 +16,7 @@ import { DepotState, formatVnd } from '../../services/depotStore';
 import { gateInContainerConflict, getBookingSummary, blockedOnlyByHold, releaseBlocker } from '../../services/depotOperations';
 import { pendingTransactionOf } from '../../services/payments';
 import { stuffingOptions } from '../../services/stuffing';
-import { linkCls,
+import { linkCls, ScrollTable,
   ContainerNo,
   CustomerInput,
   EMPTY_PAYMENT,
@@ -590,7 +590,7 @@ export const OfficeCapVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateSta
             </label>
           </div>
 
-          <div className="overflow-x-auto">
+          <ScrollTable bottomGap={32} deps={[ready.length, readyCur, readySize]}>
             <table className="data-table w-full whitespace-nowrap text-left text-xs">
               <thead className="border-b border-line bg-canvas text-[11px] uppercase text-ink-muted">
                 <tr>
@@ -634,7 +634,7 @@ export const OfficeCapVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateSta
                 )}
               </tbody>
             </table>
-          </div>
+          </ScrollTable>
           {/* 2026-12-06: phân trang gọn (Pager chung) */}
           {ready.length > 0 && <div className="-mx-4 -mb-4 mt-2"><Pager page={readyCur} pageCount={readyPages} total={ready.length} onPage={setReadyPage} pageSize={readySize} onPageSize={setReadySize} /></div>}
         </SectionCard>
