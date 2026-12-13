@@ -229,3 +229,12 @@ html, body {
   ::-webkit-scrollbar-thumb { background: var(--color-line-strong); border-radius: 3px; }
   ::-webkit-scrollbar-track { background: transparent; }
 }
+
+/* 2026-12-13: thanh cuộn khung bảng (ScrollTable) — mảnh 6px, màu navy, track nhạt */
+@supports not selector(::-webkit-scrollbar) {
+  .scroll-table { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--color-navy-700) 55%, transparent) var(--color-canvas); }
+}
+.scroll-table::-webkit-scrollbar { width: 6px; height: 6px; }
+.scroll-table::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--color-navy-700) 55%, transparent); border-radius: 6px; }
+.scroll-table::-webkit-scrollbar-thumb:hover { background: var(--color-navy-900); }
+.scroll-table::-webkit-scrollbar-track { background: var(--color-canvas); }

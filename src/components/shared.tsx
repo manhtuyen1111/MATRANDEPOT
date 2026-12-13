@@ -1193,7 +1193,7 @@ export const ScrollTable: React.FC<{ children: React.ReactNode; className?: stri
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
   return (
-    <div ref={ref} className={`overflow-auto lg:[&_thead]:sticky lg:[&_thead]:top-0 lg:[&_thead]:z-10 ${className}`} style={{ maxHeight: maxH }}>
+    <div ref={ref} className={`scroll-table overflow-auto lg:[&_thead]:sticky lg:[&_thead]:top-0 lg:[&_thead]:z-10 ${className}`} style={{ maxHeight: maxH }}>
       {children}
     </div>
   );
