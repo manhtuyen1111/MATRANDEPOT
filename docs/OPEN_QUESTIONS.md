@@ -110,10 +110,10 @@ Cập nhật lần cuối: 2026-10-22.
 ## EDI hãng tàu MAERSK (OPEN-009 — chi tiết `docs/EDI_MAERSK.md`, mở 2026-10-30)
 
 - [ ] Q-046: Tài liệu **ITG14 (CODECO D.95B) của Maersk**, hoặc tài liệu / mã nguồn module EDI của ERPVINASHIP (`D:\ERPVINASHIP\…\EDI_MSK`).
-- [x] Q-047: Bảng mã size/type app cũ dùng — 2026-10-30: **20DC = 2200, 40DC = 4200, 40HC = 4200, 45HC = 4500** (người dùng xác nhận bằng file mẫu). RF / OT / FR thêm khi gặp.
+- [x] Q-047: Bảng mã size/type app cũ dùng — 2026-10-30: **20DC = 2200, 40DC = 4200, 40HC = 4200, 45HC = 4500** (người dùng xác nhận bằng file mẫu). RF / OT / FR thêm khi gặp. — 2026-12-13: kiểm lại trên file thật — 40DC = 4200 (MRKU0247442, `202612100600.txt`), 40HC = 4200 ✅; 45HC = 4500 chưa có file thật.
 - [ ] Q-048: Ý nghĩa `RFF+BN:GRADED / GRADEK / GRADEM` (có E?) và `DAM+1+2` / `DAM+1+6`; có khớp Phân loại M / K / E (DEC-166) + AV / DAMAGE không.
 - [ ] Q-049: Giờ không có cont có gửi file rỗng không; xin file mẫu 00:00 → 03:00.
-- [ ] Q-050: Release for sale (Sale code), Xuất tàu, Nhập tàu gửi loại tin gì, `RFF` gì — xin file mẫu từng loại. — 2026-10-30: **Release for sale đã có mẫu** (`EQD …++8+4`, `RFF+BN:<Sale code>` — `docs/EDI_MAERSK.md` 3.3). **Xuất tàu đã có mẫu** (`EQD …++8+4`, `RFF+BN:VNHPHTM` — 3.4). **Còn Nhập tàu** (có gửi không).
+- [x] Q-050: Release for sale (Sale code), Xuất tàu, Nhập tàu gửi loại tin gì, `RFF` gì — xin file mẫu từng loại. — 2026-10-30: **Release for sale đã có mẫu** (`EQD …++8+4`, `RFF+BN:<Sale code>` — `docs/EDI_MAERSK.md` 3.3). **Xuất tàu đã có mẫu** (`EQD …++8+4`, `RFF+BN:VNHPHTM` — 3.4). **Còn Nhập tàu** (có gửi không). — 2026-12-11 (DEC-232): Nhập tàu gửi gate-in. — **2026-12-13: ĐÃ XONG** — file thật `202612101600.txt` xác nhận cấp sale `EQD ++8+4` + `RFF+BN:SALE0053065` (PONU8241695), khớp code.
 - [ ] Q-051: Giờ ghi `DTM+7`: giờ xe vào / ra cổng, giờ Văn phòng GATE IN OK hay giờ Xe nâng — app cũ lấy giờ nào. — 2026-10-30: **Xuất tàu lấy giờ thực tế từng cont ra bãi** (DEC-196). Gate-in / cấp vỏ: tạm lấy giờ GATE IN OK / giờ Xe nâng cấp (dữ liệu thực tế) — đối chiếu khi chạy song song.
 - [ ] Q-052: Tin hủy / sửa (đổi container sau khi đã gửi gate-out, nhập sai số cont): app cũ làm thế nào; file mẫu.
 - [ ] Q-053: Kênh gửi — SFTP (máy chủ, cổng, thư mục, mật khẩu hay khóa) hay Gmail (gửi tới đâu, tiêu đề, đính kèm); Maersk có trả xác nhận / báo lỗi không. **Không gửi mật khẩu cho agent.** — 2026-10-30: người dùng muốn **tự động mỗi giờ tạo + gửi**; danh sách 14 thông số cần có ở `docs/EDI_MAERSK.md` mục 14 (quan trọng: giao thức FTP / SFTP, giới hạn IP).

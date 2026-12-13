@@ -3796,3 +3796,34 @@ describe('DEC-236: Lái xe đăng ký cont Nhập tàu', () => {
     expect(() => cancelVesselImportTruck(as(s2, lxId), { listId: l.id, itemId: l.items[0].id })).toThrow(/đã giám định/);
   });
 });
+
+// Đối chiếu file CODECO thật 202612101600.txt (2026-12-13): cấp sale PONU8241695 — EQD ++8+4, RFF+BN:<Sale code>
+describe('EDI CODECO: cấp sale khớp file thật (Q-050)', () => {
+  it('message cấp sale = EQD ++8+4 + RFF+BN:SALE…; cấp thường = ++2+4 + booking', async () => {
+    const { buildCodecoFile } = await import('../src/services/carriers/standards/codeco');
+    const { MAERSK_CODECO } = await import('../src/services/carriers/maersk/config');
+    const base = { gateIn: false, size: '40', type: 'DC', isoCode: '4200', dossierCode: 'CV-1' } as const;
+    const f = buildCodecoFile([
+      { ...base, key: 'a', source: 'CAP_SALE', containerNo: 'PONU8241695', at: '2026-12-10T08:57:00.000Z', ref: 'SALE0053065', eqdStatus: '8' },
+      { ...base, key: 'b', source: 'CAP_VO', containerNo: 'MRSU3738020', at: '2026-12-10T08:46:00.000Z', ref: 'IK0234751', eqdStatus: '2' },
+    ], new Date('2026-12-10T09:00:00.000Z'), MAERSK_CODECO);
+    expect(f.fileName).toBe('202612101600.txt');
+    expect(f.content).toContain("EQD+CN+PONU8241695+4200:102:5++8+4'");
+    expect(f.content).toContain("RFF+BN:SALE0053065'");
+    expect(f.content).toContain("DTM+7:202612101557:203'");
+    expect(f.content).toContain("EQD+CN+MRSU3738020+4200:102:5++2+4'");
+    expect(f.content).toContain("RFF+BN:IK0234751'");
+    expect(f.content).toContain("UNT+11+1'");
+  });
+});
+
+// File thật 202612100600.txt (người dùng xác nhận 2026-12-13): MRKU0247442 là 40DC → 4200; các file khác 40HC → 4200
+describe('EDI CODECO: mã size / type 40DC và 40HC đều 4200 (Q-047)', () => {
+  it('bảng mã Maersk: 20DC 2200, 40DC 4200, 40HC 4200', async () => {
+    const { codecoSizeType } = await import('../src/services/carriers/standards/codeco');
+    const { MAERSK_CODECO } = await import('../src/services/carriers/maersk/config');
+    expect(codecoSizeType({ size: '20', type: 'DC', isoCode: '' }, MAERSK_CODECO)).toBe('2200');
+    expect(codecoSizeType({ size: '40', type: 'DC', isoCode: '' }, MAERSK_CODECO)).toBe('4200');
+    expect(codecoSizeType({ size: '40', type: 'HC', isoCode: '' }, MAERSK_CODECO)).toBe('4200');
+  });
+});
