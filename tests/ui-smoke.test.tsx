@@ -1804,3 +1804,15 @@ describe('2026-12-12: Vệ sinh màn ngoài (VỆ SINH | BÁO CÁO) + tìm nhanh
     expect(html).toContain('BÁO CÁO');
   });
 });
+
+describe('2026-12-13: ô Quét QR tìm được theo 7 số seri', () => {
+  it('gõ 7 số seri ở Xe nâng Chờ hạ vỏ → gợi ý đúng cont trong hàng chờ', () => {
+    const demo = createDemoState();
+    const c = getFieldQueue(demo, 'XN_CHO_HA_VO')[0];
+    expect(c).toBeTruthy();
+    const serial = c.containerNo.slice(4);
+    const html = renderToString(<FieldQueueWorkspaces mode="XN_CHO_HA_VO" state={as(demo, 'usr-forklift')} onUpdateState={noop} initialScannedQr={serial} />).replace(/<!-- -->/g, '');
+    expect(html).toContain('scan-serial-hits');
+    expect(html).toContain(c.containerNo.slice(4));
+  });
+});

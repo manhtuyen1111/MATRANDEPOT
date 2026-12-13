@@ -19,7 +19,7 @@ import { CleaningHome } from './CleaningHome';
 import { ArrowLeft } from 'lucide-react';
 import { formatDateTime } from '../../services/datetime';
 import { storageDays } from '../../services/core';
-import { ContSearch, linkCls, ContainerNo, EMPTY_SLOT, Feedback, inputCls, isSlotComplete, labelCls, primaryBtn, SlotPicker, SlotValue, LocationText, ConditionBadge, useQueuePage, cardRowCls, cardLine1Cls, cardLine2Cls, mScreenCls, mScrollCls, mPickPadCls } from '../../components/shared';
+import { cardListCls, ContSearch, linkCls, ContainerNo, EMPTY_SLOT, Feedback, inputCls, isSlotComplete, labelCls, primaryBtn, SlotPicker, SlotValue, LocationText, ConditionBadge, useQueuePage, cardRowCls, cardLine1Cls, cardLine2Cls, mScreenCls, mScrollCls, mPickPadCls } from '../../components/shared';
 import { matchContainerNo } from '../../services/containerSearch';
 
 export type FieldQueueMode = 'VS_CHO_VE_SINH' | 'XN_CHO_HA_VO' | 'XN_CHO_CAP_VO' | 'BG_CHO_BAO_GIA' | 'SC_CHO_SUA_CHUA';
@@ -130,6 +130,10 @@ export const FieldQueueWorkspaces: React.FC<Props> = ({ mode, state, onUpdateSta
         c.outDossierCode?.toUpperCase() === code ||
         c.containerNo === code
     );
+    // 2026-12-13 (người dùng): ô Quét QR cũng tìm được theo 7 số seri (matchContainerNo — như các màn khác)
+    const bySerial = !found && /^[A-Z]{0,4}\d+$/.test(code.replace(/[\s-]/g, '')) ? queue.filter((c) => matchContainerNo(c.containerNo, code)) : [];
+    if (bySerial.length === 1) return lookup(bySerial[0].activeQrCode);
+    if (bySerial.length > 1) return setError(`Có ${bySerial.length} cont khớp "${code}" — chọn trong danh sách gợi ý.`);
     if (!found) {
       setScanned(null);
       const t = findTicketByQr(state, code);
@@ -268,7 +272,21 @@ ${conts.map((c) => c.containerNo).join(', ')}`)) return;
             <QrCode className="h-4 w-4 text-ink-muted" />
             Quét mã QR trên phiếu EEIR (K80)
           </span>
-          <ScanField value={scannedQr} onChange={setScannedQr} onSubmit={lookup} placeholder="Mã QR phiếu EEIR (K80) / Mã hồ sơ / Số cont..." />
+          <ScanField value={scannedQr} onChange={setScannedQr} onSubmit={lookup} placeholder="Quét QR phiếu EEIR (K80) / 7 số seri…" />
+          {/* gợi ý theo 7 số seri khi gõ tay (không phải mã QR / mã hồ sơ) */}
+          {(() => {
+            const q = scannedQr.trim().toUpperCase().replace(/[\s-]/g, '');
+            if (!q || !/^[A-Z]{0,4}\d+$/.test(q)) return null;
+            const hits = queue.filter((c) => matchContainerNo(c.containerNo, q)).slice(0, 8);
+            return (
+              <ul className={cardListCls} data-testid="scan-serial-hits">
+                {hits.map((c) => (
+                  <li key={c.id}><QueueListRow state={state} container={c} hideOp={mode === 'XN_CHO_CAP_VO'} onClick={() => lookup(c.activeQrCode)} /></li>
+                ))}
+                {!hits.length && <li className="px-3 py-4 text-center text-xs text-ink-muted">Không có cont "{q}" trong danh sách {title.name.toLowerCase()}.</li>}
+              </ul>
+            );
+          })()}
         </div>
       )}
 
