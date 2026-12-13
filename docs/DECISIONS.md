@@ -1529,7 +1529,7 @@ Quy ước trạng thái:
 
 ### DEC-240 — EDI hãng tàu: danh sách file, theo dõi gửi, thiết lập SFTP, tự động gửi
 
-- Trạng thái: CONFIRMED (2026-12-13, người dùng: danh sách file đã tạo có phân trang + thời gian tạo; theo dõi chưa gửi / đang gửi / hoàn thành; tab thiết lập SFTP; tab cài đặt tự động gửi). Giai đoạn 1 xong (giao diện + nghiệp vụ `src/services/ediTransfer.ts`); **giai đoạn 2** = Edge Function upload SFTP + lịch mỗi giờ + bảng database.
+- Trạng thái: CONFIRMED (2026-12-13, người dùng: danh sách file đã tạo có phân trang + thời gian tạo; theo dõi chưa gửi / đang gửi / hoàn thành; tab thiết lập SFTP; tab cài đặt tự động gửi). Giai đoạn 1 (giao diện + nghiệp vụ `src/services/ediTransfer.ts`) + **giai đoạn 2** (2026-12-13: bảng `edi_settings` / `edi_files` + RPC — migration `20261213000002`, pgTAP 0051; Edge Function `edi-send` chạy mỗi 5 phút: lúc xx:00 tạo file, gửi SFTP bằng `npm:ssh2-sftp-client`, tự thử lại; bộ dựng CODECO **dùng lại code app** qua bundle `npm run build:edge` → `supabase/functions/edi-send/codeco.bundle.js`, test chặn bundle cũ; nút Thử kết nối). Đặt lịch: `supabase/README.md`.
 - **Mật khẩu / khóa SFTP chỉ ở `supabase secrets`** — tab SFTP chỉ máy chủ, cổng, tài khoản, thư mục đích (chỉ Admin sửa).
 - **Giờ gửi đúng xx:00 như app cũ** (không chỉnh). File giờ HH:00 = lượt (HH-1):00 → HH:59 giờ trước; **mỗi lượt chỉ nằm trong 1 file** (`eventKeys`), lượt muộn vào file kế tiếp (tối đa 48 giờ), giờ trống không tạo file.
 - Trạng thái **CHỜ GỬI → ĐANG GỬI → ĐÃ GỬI / LỖI**. Lỗi: **tự thử lại 3 lần, cách 5 phút** (Admin chỉnh 0–10 lần, 1–60 phút); hết lượt → LỖI, menu EDI hiện số đếm, Admin / Văn phòng bấm **Gửi lại**.

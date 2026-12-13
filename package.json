@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "build:edge": "esbuild src/services/edi/serverEntry.ts --bundle --format=esm --platform=neutral --target=es2022 --main-fields=module,main --external:@supabase/supabase-js --outfile=supabase/functions/edi-send/codeco.bundle.js --banner:js=\"// TỰ SINH bởi npm run build:edge (src/services/edi/serverEntry.ts) — KHÔNG SỬA TAY\""
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.1",

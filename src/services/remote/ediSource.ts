@@ -14,3 +14,14 @@ export function setEdiLoader(fn: EdiLoader | null): void {
 export async function ediStateFor(state: DepotState, range: { from: Date; to: Date }): Promise<DepotState> {
   return loader ? loader(state, { from: range.from.toISOString(), to: range.to.toISOString() }) : state;
 }
+
+// DEC-240: danh sách file EDI + thiết lập gửi — database tải khi mở màn EDI (Demo: dữ liệu đang có)
+type EdiTransferLoader = (state: DepotState) => Promise<DepotState>;
+let transferLoader: EdiTransferLoader | null = null;
+export function setEdiTransferLoader(fn: EdiTransferLoader | null): void {
+  transferLoader = fn;
+}
+export const ediTransferRemote = () => Boolean(transferLoader);
+export async function loadEdiTransfer(state: DepotState): Promise<DepotState> {
+  return transferLoader ? transferLoader(state) : state;
+}

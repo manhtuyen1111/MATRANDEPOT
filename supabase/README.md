@@ -105,6 +105,26 @@ Edge Function `purge-expired-photos` cần được gọi mỗi đêm. Khóa `se
    $$);
    ```
 
+## EDI gửi hãng tàu — tự động mỗi giờ (DEC-240)
+
+Edge Function `edi-send` tạo file CODECO lúc xx:00 (khi Admin bật **Tự động gửi**) và upload SFTP, tự thử lại khi lỗi.
+
+1. **Build + deploy:** `npm run build:edge` (tạo `supabase/functions/edi-send/codeco.bundle.js` từ code app — test sẽ báo nếu quên), rồi `npx supabase functions deploy edi-send`.
+2. **Mật khẩu SFTP** (không bao giờ vào app / database), 1 trong 2:
+   `npx supabase secrets set EDI_MSK_SFTP_PASSWORD=…` hoặc `npx supabase secrets set EDI_MSK_SFTP_KEY="$(cat khoa_rieng)"`.
+3. Trong app: Danh mục chung → EDI hãng tàu → **Thiết lập SFTP** (máy chủ, cổng, tài khoản, thư mục) → **Thử kết nối** → tab **Tự động gửi** bật.
+4. **SQL Editor**, chạy 1 lần (dùng 2 secret Vault `project_url` / `service_role_key` như lịch xóa ảnh ở trên) — chạy mỗi 5 phút (lúc xx:00 tạo file; các lần sau gửi lại file lỗi theo thời gian chờ):
+
+   ```sql
+   select cron.schedule('matran-edi-send', '*/5 * * * *', $$
+     select net.http_post(
+       url := (select decrypted_secret from vault.decrypted_secrets where name = 'project_url') || '/functions/v1/edi-send',
+       headers := jsonb_build_object('Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'service_role_key'), 'Content-Type', 'application/json'),
+       body := jsonb_build_object('action', 'tick')
+     );
+   $$);
+   ```
+
 ## Mật khẩu (DEC-153)
 
 - App **luôn ghép `::matran`** vào cuối mật khẩu người dùng gõ trước khi gửi Supabase. Áp dụng cho đăng nhập, đổi mật khẩu, đặt lại.

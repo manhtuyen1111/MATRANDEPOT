@@ -30,7 +30,19 @@ export const ediSettingsOf = (state: DepotState, carrier: string): EdiCarrierSet
 // Thiết lập SFTP đủ để gửi chưa (mật khẩu kiểm ở máy chủ)
 export const sftpReady = (s: EdiCarrierSettings) => Boolean(s.sftp.host && s.sftp.username && s.sftp.remoteDir);
 
-// TẠO FILE của giờ `stamp` (làm tròn về đầu giờ): các lượt trước giờ file, chưa nằm trong file nào, không quá EDI_LOOKBACK_HOURS
+// DỰNG NỘI DUNG FILE giờ `stamp` (hàm thuần — app + máy chủ Edge Function dùng chung, DEC-240):
+//   các lượt trước giờ file, chưa nằm trong file nào (usedKeys), không quá EDI_LOOKBACK_HOURS; xếp theo giờ thật
+export function buildEdiFileForHour(state: DepotState, cfg: CodecoConfig, stamp: Date, usedKeys: Iterable<string>) {
+  const used = new Set(usedKeys);
+  const events = codecoEvents(state, { from: new Date(stamp.getTime() - EDI_LOOKBACK_HOURS * HOUR), to: stamp }, cfg)
+    .filter((e) => !used.has(e.key))
+    .sort((a, b) => a.at.localeCompare(b.at));
+  const file = buildCodecoFile(events, stamp, cfg);
+  const skippedKeys = new Set(file.skipped.map((x) => x.event.key));
+  return { ...file, eventKeys: events.filter((e) => !skippedKeys.has(e.key)).map((e) => e.key) };
+}
+
+// TẠO FILE của giờ `stamp` (làm tròn về đầu giờ) — bấm tay ở app; máy chủ tự tạo lúc xx:00 khi bật tự động gửi
 export function createEdiFile(state: DepotState, input: { cfg: CodecoConfig; stamp: Date }): DepotState {
   assertPermission(state, 'EDI_MANAGE', 'chỉ Admin / Văn phòng / Quản lý được tạo file EDI.');
   const stamp = hourStart(input.stamp);
@@ -38,13 +50,8 @@ export function createEdiFile(state: DepotState, input: { cfg: CodecoConfig; sta
   const files = (state.ediFiles || []).filter((f) => f.carrier === input.cfg.partnerCode);
   const name = buildCodecoFile([], stamp, input.cfg).fileName;
   if (files.some((f) => f.fileName === name)) throw new Error(`File ${name} đã tạo rồi.`);
-  const used = new Set(files.flatMap((f) => f.eventKeys));
-  const events = codecoEvents(state, { from: new Date(stamp.getTime() - EDI_LOOKBACK_HOURS * HOUR), to: stamp }, input.cfg)
-    .filter((e) => !used.has(e.key))
-    .sort((a, b) => a.at.localeCompare(b.at));
-  const file = buildCodecoFile(events, stamp, input.cfg);
+  const file = buildEdiFileForHour(state, input.cfg, stamp, files.flatMap((f) => f.eventKeys));
   if (file.empty) throw new Error(`Giờ ${name.replace('.txt', '')} không có lượt nào cần gửi — không tạo file (DEC-232).`);
-  const skippedKeys = new Set(file.skipped.map((x) => x.event.key));
   const row: EdiFile = {
     id: newId('edi'),
     carrier: input.cfg.partnerCode,
@@ -54,7 +61,7 @@ export function createEdiFile(state: DepotState, input: { cfg: CodecoConfig; sta
     createdBy: state.currentUser.fullName,
     content: file.content,
     count: file.count,
-    eventKeys: events.filter((e) => !skippedKeys.has(e.key)).map((e) => e.key),
+    eventKeys: file.eventKeys,
     status: 'PENDING',
     attempts: [],
   };

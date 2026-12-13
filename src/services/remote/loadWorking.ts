@@ -798,3 +798,23 @@ export async function loadRepairOutputState(client: SupabaseClient, me: StaffSes
   ]);
   return buildState(base, { ...emptyRaw(), works, members, containers });
 }
+
+// DEC-240: EDI gửi hãng tàu — thiết lập + file đã tạo 90 ngày gần nhất (bảng edi_settings / edi_files, migration 20261213000002)
+export async function loadEdiTransferState(client: SupabaseClient, base: DepotState): Promise<DepotState> {
+  const since = new Date(Date.now() - 90 * 86400e3).toISOString();
+  const [settings, files] = await Promise.all([
+    all((a, b) => client.from('edi_settings').select('*').range(a, b)),
+    all((a, b) => client.from('edi_files').select('*').gte('created_at', since).order('stamp', { ascending: false }).range(a, b)),
+  ]);
+  return {
+    ...base,
+    ediSettings: settings.map((s) => ({
+      carrier: s.carrier, sftp: { host: s.sftp_host || '', port: s.sftp_port || 22, username: s.sftp_username || '', remoteDir: s.sftp_remote_dir || '/' },
+      autoSend: Boolean(s.auto_send), retryCount: s.retry_count ?? 3, retryMinutes: s.retry_minutes ?? 5, updatedBy: s.updated_by_name || undefined, updatedAt: s.updated_at || undefined,
+    })),
+    ediFiles: files.map((f) => ({
+      id: f.id, carrier: f.carrier, fileName: f.file_name, stamp: f.stamp, createdAt: f.created_at, createdBy: f.created_by_name, content: f.content,
+      count: f.msg_count, eventKeys: f.event_keys || [], status: f.status, attempts: f.attempts || [], sentAt: f.sent_at || undefined,
+    })),
+  };
+}

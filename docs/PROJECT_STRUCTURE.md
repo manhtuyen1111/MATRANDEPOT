@@ -148,6 +148,7 @@ src/
     ├── vessel.ts              Nhập / Xuất tàu
     ├── driver.ts              Lái xe: gán xe (đầu kéo / rơ moóc), đăng ký / hủy cont Nhập tàu (DEC-236)
     ├── ediTransfer.ts         EDI gửi hãng tàu: file đã tạo, trạng thái gửi, SFTP, tự động gửi (DEC-240)
+    ├── edi/serverEntry.ts     Điểm vào bundle CODECO cho Edge Function edi-send (npm run build:edge)
     ├── inspectionSurvey.ts    Quy tắc Tình trạng eEIR (CEDEX, ảnh, AV/DAMAGE tự suy)
     ├── releasePhoto.ts        Ảnh cấp vỏ (hãng bật releasePhoto)
     ├── cedexCatalog.ts        Danh mục CODE CEDEX + mã sửa chữa, đọc / xuất Excel (DEC-206)
@@ -176,7 +177,7 @@ src/
 supabase/
 ├── migrations/                Migration theo thứ tự thời gian (bảng tiến độ ở supabase/README.md) — người dùng tự db push
 ├── tests/                     pgTAP 00xx_*.test.sql (+ edge-functions.local.cjs)
-├── functions/                 Edge Function: admin-create-staff, admin-reset-password, purge-expired-photos, _shared
+├── functions/                 Edge Function: admin-create-staff, admin-reset-password, purge-expired-photos, edi-send (DEC-240 — codeco.bundle.js tự sinh), _shared
 ├── scripts/                   Script chạy tay (reset_operational_data.sql — người dùng tự chạy)
 └── test-data/                 Dữ liệu danh mục test + Admin đầu tiên
 tests/                         acceptance (nghiệp vụ) · ui-smoke (màn hình) · edi-codeco · vessel · invoice · feedback · auth ·

@@ -3895,3 +3895,18 @@ describe('DEC-240: EDI — tạo file, gửi lại, thiết lập SFTP / tự đ
     expect(() => m.updateEdiAutoSend(s, { carrier: 'MSK', autoSend: true, retryCount: 11, retryMinutes: 5 })).toThrow(/0 → 10/);
   });
 });
+
+// DEC-240: bundle CODECO của Edge Function edi-send phải khớp code src (quên chạy npm run build:edge → test báo)
+describe('DEC-240: supabase/functions/edi-send/codeco.bundle.js cập nhật theo src', () => {
+  it('build lại bundle = file đang có', async () => {
+    const fs = await import('node:fs');
+    const esbuild = await import('esbuild');
+    const r = await esbuild.build({
+      entryPoints: ['src/services/edi/serverEntry.ts'], bundle: true, format: 'esm', platform: 'neutral', target: 'es2022', mainFields: ['module', 'main'],
+      external: ['@supabase/supabase-js'], write: false, banner: { js: '// TỰ SINH bởi npm run build:edge (src/services/edi/serverEntry.ts) — KHÔNG SỬA TAY' },
+    });
+    const fresh = r.outputFiles[0].text.replace(/\r\n/g, '\n');
+    const onDisk = fs.readFileSync('supabase/functions/edi-send/codeco.bundle.js', 'utf8').replace(/\r\n/g, '\n');
+    expect(onDisk, 'Chạy npm run build:edge rồi commit lại bundle').toBe(fresh);
+  });
+});

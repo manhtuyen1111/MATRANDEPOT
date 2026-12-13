@@ -5,6 +5,7 @@ Ghi lại những thay đổi quan trọng của tài liệu, thiết kế, data
 ## [0.5.0-dev] — 2026-10-27 (nhánh `agent/claude/p4-database`)
 
 ### Added
+- DEC-240 giai đoạn 2 (2026-12-13): **EDI gửi thật** — migration `20261213000002_edi_transfer` (bảng `edi_settings` / `edi_files`, RPC tạo / gửi lại / SFTP / tự động; máy chủ: `edi_system_create_file` / `edi_claim_due` / `edi_record_result`; mỗi lượt chỉ 1 file kiểm ở database), pgTAP 0051; Edge Function **`edi-send`** (mỗi 5 phút — xx:00 tạo file, upload SFTP `npm:ssh2-sftp-client`, thử lại, action `test` = Thử kết nối); `npm run build:edge` đóng gói bộ CODECO của app cho máy chủ (test chặn bundle cũ). App: tải file / thiết lập từ database, Làm mới, Thử kết nối. Script reset thêm `edi_files`.
 - DEC-240 (2026-12-13): **EDI hãng tàu — giai đoạn 1**: Danh mục chung → EDI 4 tab **Danh sách file** (lọc thời gian tạo + trạng thái, phân trang, mở chi tiết: theo dõi từng lần gửi, nội dung, tải file, Gửi lại) | Chạy thử | **Thiết lập SFTP** (không ô mật khẩu — supabase secrets) | **Tự động gửi** (bật / tắt, thử lại 3 lần cách 5 phút). Nghiệp vụ `ediTransfer.ts` (mỗi lượt chỉ 1 file, gửi lại file đã gửi phải xác nhận + lý do). Giai đoạn 2 (chưa làm): Edge Function upload SFTP + lịch mỗi giờ + bảng database.
 - 2026-12-13 (6): Phiếu trả khách hàng (K80) bỏ mã QR tác nghiệp; đầu Phiếu EEIR + Phiếu trả khách hàng: Số / TÁC NGHIỆP căn giữa.
 - DEC-239 (2026-12-13): **Phiếu EEIR (K80)** — bỏ khối "LỘ TRÌNH — QUÉT MÃ TẠI TỪNG BỘ PHẬN", thay bằng 1 dải bước gọn ① VỆ SINH → ② XE NÂNG → ③ VĂN PHÒNG (✓ đã xong, khung đậm bước kế); **mã QR to (150px) ở cuối phiếu**. Áp Hạ vỏ / Cấp vỏ / Nhập tàu / Xuất tàu. Tồn vỏ: nút Tìm hàng loạt sang trái ô tìm.
@@ -174,6 +175,7 @@ Ghi lại những thay đổi quan trọng của tài liệu, thiết kế, data
 - Block bãi do Admin cấu hình, không gán cứng trong database — DEC-050.
 
 ### Added
+- DEC-240 giai đoạn 2 (2026-12-13): **EDI gửi thật** — migration `20261213000002_edi_transfer` (bảng `edi_settings` / `edi_files`, RPC tạo / gửi lại / SFTP / tự động; máy chủ: `edi_system_create_file` / `edi_claim_due` / `edi_record_result`; mỗi lượt chỉ 1 file kiểm ở database), pgTAP 0051; Edge Function **`edi-send`** (mỗi 5 phút — xx:00 tạo file, upload SFTP `npm:ssh2-sftp-client`, thử lại, action `test` = Thử kết nối); `npm run build:edge` đóng gói bộ CODECO của app cho máy chủ (test chặn bundle cũ). App: tải file / thiết lập từ database, Làm mới, Thử kết nối. Script reset thêm `edi_files`.
 - Test đọc lại file .xlsx (5 sheet, tiêu đề cột). Kiểm thử: 43/43 pass, build PASS.
 
 ### Added (2026-10-23)
@@ -413,6 +415,7 @@ Ghi lại những thay đổi quan trọng của tài liệu, thiết kế, data
 Phạm vi: frontend + tầng nghiệp vụ chế độ Demo (localStorage). **Chưa thay đổi database / Supabase.**
 
 ### Added
+- DEC-240 giai đoạn 2 (2026-12-13): **EDI gửi thật** — migration `20261213000002_edi_transfer` (bảng `edi_settings` / `edi_files`, RPC tạo / gửi lại / SFTP / tự động; máy chủ: `edi_system_create_file` / `edi_claim_due` / `edi_record_result`; mỗi lượt chỉ 1 file kiểm ở database), pgTAP 0051; Edge Function **`edi-send`** (mỗi 5 phút — xx:00 tạo file, upload SFTP `npm:ssh2-sftp-client`, thử lại, action `test` = Thử kết nối); `npm run build:edge` đóng gói bộ CODECO của app cho máy chủ (test chặn bundle cũ). App: tải file / thiết lập từ database, Làm mới, Thử kết nối. Script reset thêm `edi_files`.
 - Vai trò `QUOTATION` (Bộ phận Báo giá) và nhân sự mẫu.
 - Menu **Xe nâng → Đảo chuyển** (CR-01): tìm / lọc SIZE, TIẾN ĐỘ; lưu lịch sử ĐẢO CHUYỂN.
 - **Tồn vỏ**: SỬA VỊ TRÍ hành chính, KHÓA / MỞ KHÓA container có ghi chú bắt buộc, biểu tượng khóa, vị trí chưa chính thức hiển thị `-` (CR-02).
@@ -473,6 +476,7 @@ Phạm vi: frontend + tầng nghiệp vụ chế độ Demo (localStorage). **Ch
 ## [0.3.0] — 2026-10-21
 
 ### Added
+- DEC-240 giai đoạn 2 (2026-12-13): **EDI gửi thật** — migration `20261213000002_edi_transfer` (bảng `edi_settings` / `edi_files`, RPC tạo / gửi lại / SFTP / tự động; máy chủ: `edi_system_create_file` / `edi_claim_due` / `edi_record_result`; mỗi lượt chỉ 1 file kiểm ở database), pgTAP 0051; Edge Function **`edi-send`** (mỗi 5 phút — xx:00 tạo file, upload SFTP `npm:ssh2-sftp-client`, thử lại, action `test` = Thử kết nối); `npm run build:edge` đóng gói bộ CODECO của app cho máy chủ (test chặn bundle cũ). App: tải file / thiết lập từ database, Làm mới, Thử kết nối. Script reset thêm `edi_files`.
 - Khởi tạo cấu trúc mã nguồn ứng dụng ERP MATRAN DEPOT (`React + TypeScript + Vite + Tailwind CSS`) theo `PROJECT_STRUCTURE.md`.
 - Tạo SQL migration `supabase/migrations/20261021000001_init_matran_depot_schema.sql` định nghĩa toàn bộ bảng, ràng buộc toàn vẹn, Row Level Security (RLS) và các hàm RPC nguyên tử.
 - Xây dựng đầy đủ các phân hệ nghiệp vụ: Gate In (Cổng/Hiện trường & Văn phòng), Quản lý Tồn bãi & Xe nâng (cấp `Block` và chi tiết `Bay/Row/Tier`, Tạm giữ/Khóa xuất), Dịch vụ kỹ thuật (Vệ sinh, Giám định, Sửa chữa M&R), Booking & Cấp container (khóa phân bổ chống cấp trùng), Gate Out (kiểm tra 5 điều kiện bắt buộc), Tài chính & Thanh toán (`TTT` Phiếu thu mẹ + QR code trừ dần, `TTS` ghi chú chứng từ, `TTTT` Chuyển khoản API & Tiền mặt), Báo cáo & Nhật ký kiểm toán.
@@ -508,6 +512,7 @@ Phạm vi: frontend + tầng nghiệp vụ chế độ Demo (localStorage). **Ch
 ## [0.1.0] — 2026-10-20
 
 ### Added
+- DEC-240 giai đoạn 2 (2026-12-13): **EDI gửi thật** — migration `20261213000002_edi_transfer` (bảng `edi_settings` / `edi_files`, RPC tạo / gửi lại / SFTP / tự động; máy chủ: `edi_system_create_file` / `edi_claim_due` / `edi_record_result`; mỗi lượt chỉ 1 file kiểm ở database), pgTAP 0051; Edge Function **`edi-send`** (mỗi 5 phút — xx:00 tạo file, upload SFTP `npm:ssh2-sftp-client`, thử lại, action `test` = Thử kết nối); `npm run build:edge` đóng gói bộ CODECO của app cho máy chủ (test chặn bundle cũ). App: tải file / thiết lập từ database, Làm mới, Thử kết nối. Script reset thêm `edi_files`.
 - Tạo tài liệu đặc tả tổng thể dự án trong `MASTER_SPEC.md`.
 - Xây dựng tài liệu quy trình nghiệp vụ trong `BUSINESS_WORKFLOWS.md`.
 - Xây dựng ma trận vai trò và quyền dự kiến trong `ROLE_PERMISSION_MATRIX.md`.

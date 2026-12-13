@@ -21,6 +21,7 @@ import * as opening from './openingStock';
 import * as cancel from './cancellation';
 import * as fix from './correction';
 import * as drv from './driver';
+import * as ediT from './ediTransfer';
 import * as rplace from './repairPlacement';
 import type { DepotState } from './depotStore';
 import { enqueue, isRemoteMode, mapId, realId, requestId, rpc, uploadDoorPhoto, uploadReleasePhotos, uploadRepairPhotos, uploadSurveyPhotos, type RemoteOp } from './remote/sync';
@@ -532,4 +533,21 @@ export const registerVesselImportTruck = wrap(drv.registerVesselImportTruck, ([,
 });
 export const cancelVesselImportTruck = wrap(drv.cancelVesselImportTruck, ([, i]) => async (c) => {
   await rpc(c, 'cancel_vessel_import_truck', { p_list_id: realId(i.listId), p_item_id: realId(i.itemId) });
+});
+
+// DEC-240: EDI gửi hãng tàu — tạo file (app dựng nội dung bằng bộ CODECO), gửi lại, thiết lập SFTP / tự động gửi
+export const createEdiFile = wrap(ediT.createEdiFile, ([s], next) => async (c) => {
+  const f = (next.ediFiles || []).find((x) => !(s.ediFiles || []).some((o) => o.id === x.id));
+  if (!f) return;
+  const id = await rpc<string>(c, 'edi_create_file', { p_carrier: f.carrier, p_file_name: f.fileName, p_stamp: f.stamp, p_content: f.content, p_count: f.count, p_event_keys: f.eventKeys });
+  if (id) mapId(f.id, id);
+});
+export const requestEdiResend = wrap(ediT.requestEdiResend, ([, i]) => async (c) => {
+  await rpc(c, 'edi_request_resend', { p_id: realId(i.fileId), p_reason: i.reason || null, p_confirm: Boolean(i.confirmDuplicate) });
+});
+export const updateEdiSftp = wrap(ediT.updateEdiSftp, ([, i]) => async (c) => {
+  await rpc(c, 'edi_save_sftp', { p_carrier: i.carrier, p_host: i.host, p_port: i.port, p_username: i.username, p_remote_dir: i.remoteDir });
+});
+export const updateEdiAutoSend = wrap(ediT.updateEdiAutoSend, ([, i]) => async (c) => {
+  await rpc(c, 'edi_save_auto', { p_carrier: i.carrier, p_auto: i.autoSend, p_retry_count: i.retryCount, p_retry_minutes: i.retryMinutes });
 });

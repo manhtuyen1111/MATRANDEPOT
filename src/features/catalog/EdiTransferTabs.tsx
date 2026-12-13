@@ -1,13 +1,14 @@
-import React, { useMemo, useState } from 'react';
-import { CheckCircle2, Clock, Download, Loader2, RotateCcw, Send, TriangleAlert, XCircle } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { CheckCircle2, Clock, Download, Loader2, PlugZap, RefreshCw, RotateCcw, Send, TriangleAlert, XCircle } from 'lucide-react';
 import type { DepotState } from '../../services/depotStore';
 import type { EdiFile, EdiFileStatus } from '../../types/depot';
 import { can } from '../../services/permissions';
 import { formatDateTime, parseDateTime, quickRange } from '../../services/datetime';
 import { MAERSK_CODECO } from '../../services/carriers/maersk/config';
-import {
-  createEdiFile, EDI_STATUS_LABELS, ediSettingsOf, hourStart, recordEdiSendResult, requestEdiResend, sftpReady, updateEdiAutoSend, updateEdiSftp,
-} from '../../services/ediTransfer';
+import { EDI_STATUS_LABELS, ediSettingsOf, hourStart, recordEdiSendResult, sftpReady } from '../../services/ediTransfer';
+import { createEdiFile, requestEdiResend, updateEdiAutoSend, updateEdiSftp } from '../../services/api';
+import { ediTransferRemote, loadEdiTransfer } from '../../services/remote/ediSource';
+import { callEdgeFunction } from '../../services/remote/edge';
 import { isSupabaseConfigured } from '../../lib/env';
 import { DateRangeFilter, DetailDrawer, Feedback, inputCls, labelCls, Pager, primaryBtn, secondaryBtn, usePageSize } from '../../components/shared';
 
@@ -51,6 +52,15 @@ export const EdiFilesTab: React.FC<{ state: DepotState; onUpdateState: (s: Depot
   const [success, setSuccess] = useState<string | null>(null);
   const settings = ediSettingsOf(state, CFG.partnerCode);
   const canManage = can(state.currentUser, 'EDI_MANAGE');
+  // Database: tải danh sách file + thiết lập khi mở màn / bấm Làm mới (Demo: dữ liệu đang có)
+  const [loading, setLoading] = useState(false);
+  const refresh = () => {
+    if (!ediTransferRemote()) return;
+    setLoading(true);
+    loadEdiTransfer(state).then(onUpdateState).catch((e) => setError(e instanceof Error ? e.message : 'Không tải được')).finally(() => setLoading(false));
+  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(refresh, []);
 
   const rows = useMemo(() => {
     const from = parseDateTime(range.dateFrom)?.getTime() ?? 0;
@@ -84,11 +94,6 @@ export const EdiFilesTab: React.FC<{ state: DepotState; onUpdateState: (s: Depot
   return (
     <div className="space-y-3" data-testid="edi-files">
       <Feedback error={error} success={success} onClose={() => (setError(null), setSuccess(null))} />
-      {isSupabaseConfigured && (
-        <p className="rounded-lg border border-line bg-warn-bg px-3 py-2 text-xs text-ink" data-testid="edi-phase2">
-          Bản database: danh sách file, thiết lập SFTP và tự động gửi sẽ lưu ở máy chủ khi xong <b>giai đoạn 2</b> (Edge Function gửi SFTP). Hiện chỉ xem / thử trên máy này.
-        </p>
-      )}
       {/* Tóm tắt trạng thái + tình trạng tự động gửi */}
       <div className="flex flex-wrap items-center gap-2 text-xs">
         {(['PENDING', 'SENDING', 'SENT', 'FAILED'] as EdiFileStatus[]).map((s) => (
@@ -109,7 +114,8 @@ export const EdiFilesTab: React.FC<{ state: DepotState; onUpdateState: (s: Depot
             {(Object.keys(EDI_STATUS_LABELS) as EdiFileStatus[]).map((s) => <option key={s} value={s}>{EDI_STATUS_LABELS[s]}</option>)}
           </select>
         </label>
-        {canManage && <button type="button" onClick={createNow} className={`${primaryBtn} ml-auto`}><Send className="h-3.5 w-3.5" />Tạo file giờ {formatDateTime(hourStart(new Date())).slice(11, 16)}</button>}
+        {ediTransferRemote() && <button type="button" onClick={refresh} disabled={loading} className={`${secondaryBtn} ml-auto`}><RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />Làm mới</button>}
+        {canManage && <button type="button" onClick={createNow} className={`${primaryBtn} ${ediTransferRemote() ? '' : 'ml-auto'}`}><Send className="h-3.5 w-3.5" />Tạo file giờ {formatDateTime(hourStart(new Date())).slice(11, 16)}</button>}
       </div>
       <div className="overflow-x-auto rounded-lg border border-line bg-white">
         <table className="data-table w-full whitespace-nowrap text-left text-xs">
@@ -207,6 +213,14 @@ export const EdiSftpTab: React.FC<{ state: DepotState; onUpdateState: (s: DepotS
   const [f, setF] = useState({ host: cur.sftp.host, port: String(cur.sftp.port), username: cur.sftp.username, remoteDir: cur.sftp.remoteDir });
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [testing, setTesting] = useState(false);
+  const test = () => {
+    setError(null); setSuccess(null); setTesting(true);
+    callEdgeFunction<{ ok: boolean; error?: string; files?: number }>('edi-send', { action: 'test' })
+      .then((r) => (r.ok ? setSuccess(`Kết nối SFTP thành công — thư mục đích có ${r.files} file.`) : setError(`Không kết nối được SFTP: ${r.error}`)))
+      .catch((e) => setError(e instanceof Error ? e.message : 'Không thử được kết nối'))
+      .finally(() => setTesting(false));
+  };
   const save = () => {
     setError(null); setSuccess(null);
     try {
@@ -232,8 +246,17 @@ export const EdiSftpTab: React.FC<{ state: DepotState; onUpdateState: (s: DepotS
             <code className="mt-1 block font-mono">npx supabase secrets set EDI_MSK_SFTP_PASSWORD=…</code>
           </span>
         </div>
-        <p className="mt-2 text-ink-muted">Trạng thái: {sftpReady(cur) ? <b className="text-success-fg">Đã nhập thông số ✓</b> : <b>Chưa đủ thông số</b>}{cur.updatedAt ? ` • cập nhật ${formatDateTime(cur.updatedAt)} bởi ${cur.updatedBy}` : ''}. Kiểm tra mật khẩu + kết nối: nút Thử kết nối (có ở bản database — giai đoạn 2).</p>
-        {isAdmin ? <button type="button" onClick={save} className={`${primaryBtn} mt-3`}>Lưu thiết lập</button> : <p className="mt-3 text-ink-muted">Chỉ Admin sửa thiết lập SFTP.</p>}
+        <p className="mt-2 text-ink-muted">Trạng thái: {sftpReady(cur) ? <b className="text-success-fg">Đã nhập thông số ✓</b> : <b>Chưa đủ thông số</b>}{cur.updatedAt ? ` • cập nhật ${formatDateTime(cur.updatedAt)} bởi ${cur.updatedBy}` : ''}.</p>
+        {isAdmin ? (
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" onClick={save} className={primaryBtn}>Lưu thiết lập</button>
+            {/* Thử kết nối: máy chủ dùng mật khẩu trong secrets, kết nối + đọc thư mục đích, không ghi gì */}
+            <button type="button" onClick={test} disabled={!isSupabaseConfigured || !sftpReady(cur) || testing} className={secondaryBtn} data-testid="edi-sftp-test">
+              <PlugZap className="h-3.5 w-3.5" />{testing ? 'Đang thử…' : 'Thử kết nối'}
+            </button>
+            {!isSupabaseConfigured && <span className="self-center text-ink-muted">Thử kết nối chỉ có ở bản database.</span>}
+          </div>
+        ) : <p className="mt-3 text-ink-muted">Chỉ Admin sửa thiết lập SFTP.</p>}
       </div>
     </div>
   );
