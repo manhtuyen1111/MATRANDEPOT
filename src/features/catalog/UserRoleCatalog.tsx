@@ -253,7 +253,7 @@ const StaffListTab: React.FC<{ state: DepotState; onUpdateState: (next: DepotSta
 
       <div className="overflow-x-auto rounded-lg border border-line bg-white">
         <table className="data-table w-full whitespace-nowrap text-left text-xs" data-testid="staff-list">
-          <thead className="border-b border-line bg-canvas text-[11px] text-ink-muted">
+          <thead className="border-b border-line bg-canvas text-[11px] uppercase text-ink-muted">
             <tr>
               <th className="px-3 py-2">Mã NV</th>
               <th className="px-3 py-2">Họ và tên</th>

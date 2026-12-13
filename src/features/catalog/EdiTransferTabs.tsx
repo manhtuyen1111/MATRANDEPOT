@@ -119,7 +119,7 @@ export const EdiFilesTab: React.FC<{ state: DepotState; onUpdateState: (s: Depot
       </div>
       <div className="overflow-x-auto rounded-lg border border-line bg-white">
         <table className="data-table w-full whitespace-nowrap text-left text-xs">
-          <thead className="bg-canvas text-[11px] uppercase text-ink-muted">
+          <thead className="border-b border-line bg-canvas text-[11px] uppercase text-ink-muted">
             <tr>
               <th className="px-3 py-2">Tên file</th>
               <th className="px-3 py-2">Giờ file</th>

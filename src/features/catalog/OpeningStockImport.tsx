@@ -89,7 +89,7 @@ export const OpeningStockImport: React.FC<{ state: DepotState; onUpdateState: (n
                 <tbody>
                   {preview.rows.slice(0, 100).map((r) => (
                     <tr key={r.line} className="border-t border-line">
-                      <td className="px-3">{r.line}</td><td className="px-3 font-bold">{r.containerNo}</td><td className="px-3">{r.size}</td><td className="px-3">{r.type}</td>
+                      <td className="px-3">{r.line}</td><td className="px-3 font-mono text-sm font-bold text-ink">{r.containerNo}</td><td className="px-3">{r.size}</td><td className="px-3">{r.type}</td>
                       <td className="px-3">{r.shippingLineCode}</td><td className="px-3">{formatDateTime(r.gateInAt)}</td><td className="px-3">{conditionLabel(r.conditionClass)}</td>
                       <td className="px-3">{r.manufactureYear ?? ''}</td><td className="px-3">{r.stuffingClass ?? ''}</td>
                       <td className="px-3"><CellText text={r.bookingNo || ''} max={CELL_MAX.SHORT} /></td><td className="px-3"><CellText text={r.inspectionNote || ''} max={CELL_MAX.MEDIUM} /></td>

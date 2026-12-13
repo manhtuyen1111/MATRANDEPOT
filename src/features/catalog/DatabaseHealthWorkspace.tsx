@@ -164,7 +164,7 @@ export const DatabaseHealthWorkspace: React.FC<{ onAlertCount?: (n: number) => v
           <SectionCard title="Chỉ số sức khỏe" icon={<CheckCircle2 className="h-4 w-4 text-ink-muted" />}>
             <div className="overflow-x-auto">
               <table className="data-table w-full whitespace-nowrap text-left text-xs" data-testid="db-health-checks">
-                <thead className="bg-canvas text-[11px] font-semibold text-ink-muted">
+                <thead className="border-b border-line bg-canvas text-[11px] uppercase text-ink-muted">
                   <tr>
                     <th className="px-3 py-2">Nhóm</th>
                     <th className="px-3 py-2">Chỉ số</th>
@@ -193,7 +193,7 @@ export const DatabaseHealthWorkspace: React.FC<{ onAlertCount?: (n: number) => v
             <SectionCard title={`Bảng dữ liệu lớn nhất (${Math.min(TABLE_TOP, s.tables.length)})`} icon={<Table2 className="h-4 w-4 text-ink-muted" />}>
               <div className="overflow-x-auto">
                 <table className="data-table w-full whitespace-nowrap text-left text-xs" data-testid="db-health-tables">
-                  <thead className="bg-canvas text-[11px] font-semibold text-ink-muted">
+                  <thead className="border-b border-line bg-canvas text-[11px] uppercase text-ink-muted">
                     <tr>
                       <th className="px-3 py-2">Bảng</th>
                       <th className="px-3 py-2 text-right">Số dòng</th>
@@ -222,7 +222,7 @@ export const DatabaseHealthWorkspace: React.FC<{ onAlertCount?: (n: number) => v
               <SectionCard title="Kho ảnh" icon={<HardDrive className="h-4 w-4 text-ink-muted" />}>
                 <div className="overflow-x-auto">
                   <table className="data-table w-full whitespace-nowrap text-left text-xs">
-                    <thead className="bg-canvas text-[11px] font-semibold text-ink-muted">
+                    <thead className="border-b border-line bg-canvas text-[11px] uppercase text-ink-muted">
                       <tr>
                         <th className="px-3 py-2">Kho</th>
                         <th className="px-3 py-2 text-right">Số ảnh</th>
@@ -250,7 +250,7 @@ export const DatabaseHealthWorkspace: React.FC<{ onAlertCount?: (n: number) => v
               <SectionCard title="Tác vụ định kỳ" icon={<Timer className="h-4 w-4 text-ink-muted" />}>
                 <div className="overflow-x-auto">
                   <table className="data-table w-full whitespace-nowrap text-left text-xs" data-testid="db-health-cron">
-                    <thead className="bg-canvas text-[11px] font-semibold text-ink-muted">
+                    <thead className="border-b border-line bg-canvas text-[11px] uppercase text-ink-muted">
                       <tr>
                         <th className="px-3 py-2">Tác vụ</th>
                         <th className="px-3 py-2">Lịch</th>

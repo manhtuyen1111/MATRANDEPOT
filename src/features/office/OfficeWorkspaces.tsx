@@ -592,21 +592,23 @@ export const OfficeCapVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateSta
 
           <div className="overflow-x-auto">
             <table className="data-table w-full whitespace-nowrap text-left text-xs">
-              <thead className="border-b border-line text-[11px] uppercase text-ink-muted">
+              <thead className="border-b border-line bg-canvas text-[11px] uppercase text-ink-muted">
                 <tr>
-                  <th className="py-2 pr-2">Số container</th>
-                  <th className="py-2 pr-2">Size/Type</th>
-                  <th className="py-2 pr-2">Hãng tàu</th>
-                  <th className="py-2 pr-2">Trạng thái</th>
-                  <th className="py-2 pr-2">Đóng hàng</th>
-                  <th className="py-2 pr-2">Vị trí</th>
-                  <th className="py-2">Ghi chú</th>
+                  <th className="whitespace-nowrap px-2 py-2.5">Mã hồ sơ</th>
+                  <th className="whitespace-nowrap px-2 py-2.5">Số container</th>
+                  <th className="whitespace-nowrap px-2 py-2.5 text-center">Size</th>
+                  <th className="whitespace-nowrap px-2 py-2.5 text-center">Type</th>
+                  <th className="whitespace-nowrap px-2 py-2.5">Hãng tàu</th>
+                  <th className="whitespace-nowrap px-2 py-2.5">Trạng thái</th>
+                  <th className="whitespace-nowrap px-2 py-2.5">Đóng hàng</th>
+                  <th className="whitespace-nowrap px-2 py-2.5">Vị trí</th>
+                  <th className="whitespace-nowrap px-2 py-2.5">Ghi chú</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
                 {ready.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-6 text-center text-ink-muted">Không có container phù hợp bộ lọc.</td>
+                    <td colSpan={9} className="py-6 text-center text-ink-muted">Không có container phù hợp bộ lọc.</td>
                   </tr>
                 ) : (
                   ready.slice((readyCur - 1) * readySize, readyCur * readySize).map((c) => (
@@ -618,13 +620,15 @@ export const OfficeCapVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateSta
                       }}
                       className={`${c.isOnHold ? "cursor-not-allowed bg-danger-bg/60 text-ink-muted" : "cursor-pointer"} ${selectedContainerId === c.id ? "bg-navy-50" : c.isOnHold ? "" : "hover:bg-canvas"}`}
                     >
-                      <td className="py-2 pr-2"><ContainerNo no={c.containerNo} locked={c.isOnHold} lockReason={c.officeNote || c.holdReason} className="text-base" /></td>
-                      <td className="py-2 pr-2">{c.size}/{c.type}</td>
-                      <td className="py-2 pr-2">{c.shippingLineCode}</td>
-                      <td className="py-2 pr-2"><ConditionBadge condition={c.conditionClass} /></td>
-                      <td className="py-2 pr-2">{c.stuffingClass}</td>
-                      <td className="py-2 pr-2 font-mono"><LocationText loc={c} /></td>
-                      <td className="py-2 text-[11px] uppercase text-danger-fg"><CellText text={c.officeNote || '-'} max={CELL_MAX.SHORT} /></td>
+                      <td className="whitespace-nowrap px-2 py-2.5"><button type="button" onClick={(e) => { e.stopPropagation(); onOpenDossier?.(c.masterDossierCode); }} className={linkCls}>{c.masterDossierCode}</button></td>
+                      <td className="px-2 py-2.5"><ContainerNo no={c.containerNo} locked={c.isOnHold} lockReason={c.officeNote || c.holdReason} className="gap-1.5 text-sm" /></td>
+                      <td className="px-2 py-2.5 text-center">{c.size}</td>
+                      <td className="px-2 py-2.5 text-center">{c.type}</td>
+                      <td className="px-2 py-2.5">{c.shippingLineCode}</td>
+                      <td className="px-2 py-2.5"><ConditionBadge condition={c.conditionClass} /></td>
+                      <td className="px-2 py-2.5">{c.stuffingClass}</td>
+                      <td className="px-2 py-2.5 font-mono"><LocationText loc={c} /></td>
+                      <td className="px-2 py-2.5 text-[11px] uppercase text-danger-fg"><CellText text={c.officeNote || '-'} max={CELL_MAX.SHORT} /></td>
                     </tr>
                   ))
                 )}
@@ -691,7 +695,7 @@ export const OfficeCapVoWorkspace: React.FC<OfficeProps> = ({ state, onUpdateSta
                           <td className="py-1 pr-2 font-mono">
                             <button type="button" onClick={() => onOpenDossier?.(o.gateOutCode)} className={linkCls}>{o.gateOutCode}</button>
                           </td>
-                          <td className="py-1 pr-2 font-mono">{o.containerNo}</td>
+                          <td className="py-1 pr-2 font-mono text-sm font-bold text-ink">{o.containerNo}</td>
                           <td className="py-1 pr-2">{statusLabel[o.status]}</td>
                           <td className="py-1">{formatViTime(o.confirmedAt || o.createdAt)}</td>
                         </tr>

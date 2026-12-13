@@ -164,7 +164,7 @@ export const OfficeVesselWorkspace: React.FC<Props> = ({ mode, state, onUpdateSt
           </ul>
           <div className="hidden overflow-x-auto lg:block">
             <table className="data-table w-full whitespace-nowrap text-left text-xs">
-              <thead className="border-b border-line text-[11px] uppercase text-ink-muted">
+              <thead className="border-b border-line bg-canvas text-[11px] uppercase text-ink-muted">
                 <tr>
                   <th className="py-2 pr-2">Tên tàu</th>
                   <th className="py-2 pr-2">Thời gian {modeLabel.toLowerCase()}</th>
@@ -208,7 +208,7 @@ export const OfficeVesselWorkspace: React.FC<Props> = ({ mode, state, onUpdateSt
         >
           <div className="overflow-x-auto">
             <table className="data-table w-full whitespace-nowrap text-left text-xs">
-              <thead className="border-b border-line text-[11px] uppercase text-ink-muted">
+              <thead className="border-b border-line bg-canvas text-[11px] uppercase text-ink-muted">
                 <tr>
                   <th className="py-2 pr-2">Tên tàu</th>
                   <th className="py-2 pr-2">Hãng tàu</th>

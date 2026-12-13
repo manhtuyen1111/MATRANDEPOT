@@ -558,7 +558,7 @@ export const MasterUsagePanel: React.FC<{
       ) : (
         <div className="overflow-x-auto">
           <table className="data-table w-full whitespace-nowrap text-left text-[11px]">
-            <thead className="border-b border-line text-[11px] uppercase text-ink-muted">
+            <thead className="border-b border-line bg-canvas text-[11px] uppercase text-ink-muted">
               <tr>
                 <th className="py-1.5 pr-2">#</th>
                 <th className="py-1.5 pr-2">Thời gian thanh toán</th>
@@ -585,7 +585,7 @@ export const MasterUsagePanel: React.FC<{
                       <button type="button" onClick={() => onOpenDossier?.(u.dossierCode)} className={linkCls}>{u.dossierCode}</button>
                     ) : '-'}
                   </td>
-                  <td className="py-1.5 pr-2 font-mono">{u.containerNo}</td>
+                  <td className="py-1.5 pr-2 font-mono text-sm font-bold text-ink">{u.containerNo}</td>
                   <td className="py-1.5 pr-2 text-right font-mono font-bold">{formatVnd(u.amount)}</td>
                   <td className="py-1.5 pr-2 text-right font-mono">{formatVnd(u.balanceAfter)}</td>
                   <td className="py-1.5 pr-2"><CellText text={u.performedBy} max={CELL_MAX.SHORT} /></td>

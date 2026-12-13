@@ -117,7 +117,7 @@ export const HistoryTable: React.FC<{ history: DossierHistory; onOpenReceipt?: (
       </div>
       <div className="overflow-x-auto rounded-md border border-line">
         <table className="dossier-history w-full whitespace-nowrap text-left text-xs" data-testid="dossier-history">
-          <thead className="bg-canvas text-[10px] font-bold uppercase text-ink-muted">
+          <thead className="border-b border-line bg-canvas text-[11px] uppercase text-ink-muted">
             <tr>
               <th className="px-2.5 py-2">Thời gian tác nghiệp</th>
               <th className="px-2.5 py-2">Bộ phận</th>

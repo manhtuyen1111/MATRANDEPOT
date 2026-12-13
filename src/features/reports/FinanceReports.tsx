@@ -55,12 +55,12 @@ export const DebtReportView: React.FC<{ state: DepotState; onOpenDossier: (code:
           </div>
           <div className="overflow-x-auto">
             <table className="data-table w-full whitespace-nowrap text-left text-xs">
-              <thead className="border-b border-line text-[11px] uppercase text-ink-muted"><tr>{DEBT_COLUMNS.map((c) => <th key={c} className={`px-3 py-2 ${c === 'Số tiền' ? 'text-right' : ''}`}>{c}</th>)}</tr></thead>
+              <thead className="border-b border-line bg-canvas text-[11px] uppercase text-ink-muted"><tr>{DEBT_COLUMNS.map((c) => <th key={c} className={`px-3 py-2 ${c === 'Số tiền' ? 'text-right' : ''}`}>{c}</th>)}</tr></thead>
               <tbody className="divide-y divide-line">
                 {shown.length === 0 ? <tr><td colSpan={8} className="px-3 py-6 text-center text-ink-muted">Không có công nợ TTS trong khoảng thời gian này.</td></tr> : shown.map((r) => (
                   <tr key={`${r.dossierCode}-${r.at}`} className="hover:bg-canvas">
                     <td className="px-3 py-2"><button type="button" onClick={() => onOpenDossier(r.dossierCode)} className={linkCls}>{r.dossierCode}</button></td>
-                    <td className="px-3 py-2 font-mono font-bold">{r.containerNo}</td>
+                    <td className="px-3 py-2 font-mono text-sm font-bold text-ink">{r.containerNo}</td>
                     <td className="px-3 py-2">{r.shippingLineCode || '-'}</td>
                     <td className="px-3 py-2"><CellText text={r.payerName} max={CELL_MAX.MEDIUM} /></td>
                     <td className="px-3 py-2">{r.operation}</td>
@@ -114,7 +114,7 @@ export const ReconReportView: React.FC<{ state: DepotState }> = ({ state: live }
         <SectionCard title={`Thực thu ${formatVnd(result.total.net)}`} right={<ExportExcelButton getSheets={() => reconSheets(result)} fileName={`MATRAN_DOI_SOAT_${fileStamp(range.dateFrom)}_${fileStamp(range.dateTo)}.xlsx`} />}>
           <div className="overflow-x-auto">
             <table className="data-table w-full whitespace-nowrap text-left text-xs">
-              <thead className="border-b border-line text-[11px] uppercase text-ink-muted"><tr>{RECON_COLUMNS.map((c, i) => <th key={c} className={`px-3 py-2 ${i >= 2 ? 'text-right' : ''}`}>{c}</th>)}</tr></thead>
+              <thead className="border-b border-line bg-canvas text-[11px] uppercase text-ink-muted"><tr>{RECON_COLUMNS.map((c, i) => <th key={c} className={`px-3 py-2 ${i >= 2 ? 'text-right' : ''}`}>{c}</th>)}</tr></thead>
               <tbody className="divide-y divide-line">
                 {result.rows.length === 0 ? <tr><td colSpan={9} className="px-3 py-6 text-center text-ink-muted">Không có phiếu thu / phiếu hoàn trong khoảng thời gian này.</td></tr> : [...result.rows.map((r) => line(r)), line(result.total, true)]}
               </tbody>

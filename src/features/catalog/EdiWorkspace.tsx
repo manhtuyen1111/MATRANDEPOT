@@ -124,7 +124,7 @@ export const EdiDryRun: React.FC<{ state: DepotState; onOpenDossier?: (code: str
           <SectionCard title={`Danh sách tin (${events.length})`} icon={<FileText className="h-4 w-4 text-ink-muted" />}>
             <div className="overflow-x-auto">
               <table className="data-table w-full whitespace-nowrap text-left text-xs" data-testid="edi-events">
-                <thead className="bg-canvas text-[11px] font-semibold text-ink-muted">
+                <thead className="border-b border-line bg-canvas text-[11px] uppercase text-ink-muted">
                   <tr>
                     <th className="px-3 py-2">Mã hồ sơ</th>
                     <th className="px-3 py-2">Số container</th>
@@ -145,7 +145,7 @@ export const EdiDryRun: React.FC<{ state: DepotState; onOpenDossier?: (code: str
                         <td className="px-3 py-2">
                           {onOpenDossier ? <button type="button" onClick={() => onOpenDossier(e.dossierCode)} className={linkCls}>{e.dossierCode}</button> : <span className="font-mono">{e.dossierCode}</span>}
                         </td>
-                        <td className="px-3 py-2 font-mono font-bold">{e.containerNo}</td>
+                        <td className="px-3 py-2 font-mono text-sm font-bold text-ink">{e.containerNo}</td>
                         <td className="px-3 py-2">{e.size}{e.type}</td>
                         <td className="px-3 py-2 font-mono">{codecoSizeType(e, cfg) || '-'}</td>
                         <td className="px-3 py-2">{CODECO_SOURCE_LABELS[e.source]}</td>

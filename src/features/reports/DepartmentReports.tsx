@@ -263,7 +263,7 @@ export const CleaningReport: React.FC<Props> = ({ state: live, onOpenDossier }) 
               {result.rows.map(({ workOrder: w, container: c }) => (
                 <tr key={w.id} className="hover:bg-canvas">
                   <td className="px-3 py-2"><button type="button" onClick={() => onOpenDossier(w.masterDossierCode)} className={linkCls}>{w.masterDossierCode}</button></td>
-                  <td className="px-3 py-2 font-mono font-bold">{w.containerNo}</td>
+                  <td className="px-3 py-2 font-mono text-sm font-bold text-ink">{w.containerNo}</td>
                   <td className="px-3 py-2 text-center">{c?.size || '-'}</td>
                   <td className="px-3 py-2 text-center">{c?.type || '-'}</td>
                   <td className="px-3 py-2">{c?.shippingLineCode || '-'}</td>
@@ -339,7 +339,7 @@ export const ForkliftReport: React.FC<Props> = ({ state: live, onOpenDossier }) 
               {result.rows.map(({ item: h, container: c }) => (
                 <tr key={h.id} className="hover:bg-canvas">
                   <td className="px-3 py-2"><button type="button" onClick={() => onOpenDossier(h.masterDossierCode)} className={linkCls}>{h.masterDossierCode}</button></td>
-                  <td className="px-3 py-2 font-mono font-bold">{h.containerNo}</td>
+                  <td className="px-3 py-2 font-mono text-sm font-bold text-ink">{h.containerNo}</td>
                   <td className="px-3 py-2 text-center">{c?.size || '-'}</td>
                   <td className="px-3 py-2 text-center">{c?.type || '-'}</td>
                   <td className="px-3 py-2">{c?.shippingLineCode || '-'}</td>
