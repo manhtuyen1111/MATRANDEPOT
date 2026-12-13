@@ -1168,7 +1168,7 @@ describe('DEC-185: ĐỔI CONTAINER khi chờ trả chứng từ cấp vỏ', ()
     const { swapCandidates, swapGateOutContainer } = await import('../src/services/depotOperations');
     const demo = as(createDemoState(), 'usr-office');
     const order = demo.gateOutOrders.find((o) => o.status === 'GATE_OUT_OK' && !o.documentsReturnedAt)!;
-    expect(strip(renderToString(<DocumentReturnWorkspace state={demo} onUpdateState={noop} />))).toContain('ĐỔI CONTAINER');
+    expect(strip(renderToString(<DocumentReturnWorkspace state={demo} onUpdateState={noop} />))).toContain('title="Đổi container"');
 
     const modal = strip(renderToString(<SwapContainerModal state={demo} gateOutOrderId={order.id} onClose={noop} onDone={noop} />));
     expect(modal).toContain('Khách kén vỏ, yêu cầu đổi cont khác'); // 2026-12-06: thẻ lý do (không đánh số)
@@ -1228,7 +1228,7 @@ describe('DEC-192: Trả chứng từ CẤP VỎ hiện đủ lệnh + icon nân
     expect(html.match(/data-testid="lift-wait"/g)!.length).toBe(rows.filter((r) => !r.lifted).length);
     expect(html.match(/data-testid="lift-done"/g)?.length || 0).toBe(rows.filter((r) => r.lifted).length);
     expect(html).toContain('title="Chưa nâng hạ — chờ Xe nâng cấp cont"');
-    expect(html.match(/ĐỔI CONTAINER/g)!.length).toBeGreaterThanOrEqual(rows.length);
+    expect(html.match(/title="Đổi container"/g)!.length).toBeGreaterThanOrEqual(rows.length);
     const { SwapContainerModal } = await import('../src/features/office/SwapContainerModal');
     const wait = rows.find((r) => !r.lifted)!;
     expect(strip(renderToString(<SwapContainerModal state={demo} gateOutOrderId={wait.order.id} onClose={noop} onDone={noop} />))).toContain('CHƯA NÂNG HẠ');

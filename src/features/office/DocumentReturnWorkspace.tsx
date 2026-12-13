@@ -5,7 +5,7 @@ import { Ban, Camera, Eye, FileCheck2, Forklift, QrCode, Repeat, X } from 'lucid
 import { DepotState } from '../../services/depotStore';
 
 import { DocumentPack, previewDocumentPack, releaseTicketsInProgress, ticketsAwaitingReturn } from '../../services/driverRoute';
-import { linkCls, ContainerNo, Feedback, inputCls, Pager, primaryBtn, ScrollTable, secondaryBtn, SectionCard, usePageSize } from '../../components/shared';
+import { linkCls, Feedback, miniBtn, inputCls, Pager, primaryBtn, ScrollTable, secondaryBtn, SectionCard, usePageSize } from '../../components/shared';
 import { matchContainerNo, normalizeContainerQuery } from '../../services/containerSearch';
 import { PrintPortal } from '../../components/ReceiptPrint';
 import { CustomerSlipK80, slipPrintCount } from '../../components/K80TicketModal';
@@ -114,8 +114,8 @@ export const DocumentReturnWorkspace: React.FC<{
                     const outOrder = rel?.order;
                     const canReturn = !rel || (rel.lifted && !rel.photoWait); // DEC-198: cont MSK chờ Giám định chụp ảnh cấp vỏ
                     return (
-                    <li key={t.ticketCode} className="flex flex-col gap-2 py-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-                      <span className="flex flex-wrap items-center gap-2">
+                    <li key={t.ticketCode} className="flex items-center gap-2 py-2">
+                      <span className="flex shrink-0 items-center gap-1">
                         {rel && (
                           <span
                             title={rel.lifted ? 'ĐÃ NÂNG HẠ lên xe' : 'CHƯA NÂNG HẠ — Xe nâng chưa cấp cont'}
@@ -136,22 +136,27 @@ export const DocumentReturnWorkspace: React.FC<{
                             <Camera className="h-4 w-4" />
                           </span>
                         )}
-                        <ContainerNo no={t.containerNo} />
-                        <button type="button" onClick={() => onOpenDossier?.(t.outDossierCode || t.masterDossierCode)} className={linkCls}>{t.outDossierCode || t.masterDossierCode}</button>
-                        <span className="text-ink-muted">Xe {t.truckNo || '-'} • {t.driverPhone || '-'}</span>
                       </span>
-                      <span className="grid grid-cols-2 gap-2 sm:flex [&>button]:justify-center">
-                        <button type="button" onClick={() => showPreview(t.qrCode)} className={secondaryBtn}><Eye className="h-3.5 w-3.5" />Xem trước</button>
-                        <button type="button" onClick={() => confirm(t.qrCode)} disabled={!canReturn} title={canReturn ? undefined : rel?.lifted ? 'Chờ Giám định chụp ảnh cấp vỏ' : 'Chưa nâng hạ — chờ Xe nâng cấp cont'} className={`${secondaryBtn} disabled:cursor-not-allowed disabled:opacity-40`}>Trả chứng từ</button>
+                      {/* 2026-12-13: 2 dòng — số cont như Tồn vỏ; dòng dưới mã hồ sơ (link) + xe / SĐT chữ mờ */}
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-mono text-sm font-bold text-ink">{t.containerNo}</span>
+                        <span className="block truncate text-[11px] text-ink-muted">
+                          <button type="button" onClick={() => onOpenDossier?.(t.outDossierCode || t.masterDossierCode)} className={linkCls}>{t.outDossierCode || t.masterDossierCode}</button>
+                          <span className="ml-2">Xe {t.truckNo || '-'} • {t.driverPhone || '-'}</span>
+                        </span>
+                      </span>
+                      <span className="flex shrink-0 items-center gap-1">
+                        <button type="button" onClick={() => showPreview(t.qrCode)} title="Xem trước" aria-label="Xem trước" className={miniBtn.neutral}><Eye className="h-3.5 w-3.5" /></button>
+                        <button type="button" onClick={() => confirm(t.qrCode)} disabled={!canReturn} title={canReturn ? undefined : rel?.lifted ? 'Chờ Giám định chụp ảnh cấp vỏ' : 'Chưa nâng hạ — chờ Xe nâng cấp cont'} className={miniBtn.primary}><FileCheck2 className="h-3.5 w-3.5" />Trả chứng từ</button>
                         {outOrder && canSwapGateOut(outOrder) && (
-                          <button type="button" onClick={() => setSwapOrderId(outOrder.id)} className={secondaryBtn}><Repeat className="h-3.5 w-3.5" />ĐỔI CONTAINER</button>
+                          <button type="button" onClick={() => setSwapOrderId(outOrder.id)} title="Đổi container" className={miniBtn.accent}><Repeat className="h-3.5 w-3.5" />Đổi</button>
                         )}
                         {/* DEC-229: hủy lệnh / hồ sơ đã thu tiền (hoàn PHT- / cộng lại TTR / hủy công nợ) */}
                         {outOrder && canCancelReleaseOrder(outOrder) && (
-                          <button type="button" onClick={() => setCancelTarget({ kind: 'GATE_OUT', id: outOrder.id })} className={`${secondaryBtn} text-danger-fg`}><Ban className="h-3.5 w-3.5" />HỦY LỆNH</button>
+                          <button type="button" onClick={() => setCancelTarget({ kind: 'GATE_OUT', id: outOrder.id })} title="Hủy lệnh" className={miniBtn.danger}><Ban className="h-3.5 w-3.5" />Hủy</button>
                         )}
                         {m === 'HA_VO' && (() => { const gi = state.gateInOrders.find((g) => g.masterDossierCode === t.masterDossierCode); return gi && canCancelGateIn(state, gi) ? (
-                          <button type="button" onClick={() => setCancelTarget({ kind: 'GATE_IN', id: gi.id })} className={`${secondaryBtn} text-danger-fg`}><Ban className="h-3.5 w-3.5" />HỦY HỒ SƠ</button>
+                          <button type="button" onClick={() => setCancelTarget({ kind: 'GATE_IN', id: gi.id })} title="Hủy hồ sơ" className={miniBtn.danger}><Ban className="h-3.5 w-3.5" />Hủy</button>
                         ) : null; })()}
                       </span>
                     </li>

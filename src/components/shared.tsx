@@ -1198,3 +1198,12 @@ export const ScrollTable: React.FC<{ children: React.ReactNode; className?: stri
     </div>
   );
 };
+
+// 2026-12-13: NÚT NHỎ TÁC NGHIỆP trong dòng danh sách (cao 32px, chữ 12px) — màu theo sắc thái
+const miniBase = 'inline-flex h-8 shrink-0 items-center justify-center gap-1 rounded-md border px-2.5 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40';
+export const miniBtn = {
+  primary: `${miniBase} border-navy-900 bg-navy-900 text-white hover:bg-navy-700`, // việc chính
+  neutral: `${miniBase} border-line-strong bg-surface text-ink-muted hover:bg-canvas hover:text-ink`, // xem
+  accent: `${miniBase} border-accent/50 bg-accent-soft text-navy-700 hover:border-accent`, // đổi / sửa
+  danger: `${miniBase} border-danger-fg/30 bg-danger-bg text-danger-fg hover:border-danger-fg/60`, // hủy
+};
