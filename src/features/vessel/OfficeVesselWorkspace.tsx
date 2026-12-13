@@ -310,7 +310,7 @@ const ImportPaste: React.FC<{ state: DepotState; text: string; onChange: (t: str
           </ul>
         )}
         <div className="max-h-48 overflow-y-auto">
-          <table className="data-table w-full text-left">
+          <table className="data-table w-full whitespace-nowrap text-left text-xs">
             <tbody className="divide-y divide-line">
               {sortVesselItems(parsed.rows).map((r, i) => (
                 <tr key={r.containerNo}>
@@ -648,7 +648,7 @@ export const ListDetail: React.FC<{
 
         <div className="overflow-x-auto">
           {/* DEC-146: mỗi cột 1 thông tin, mỗi cont 1 dòng (DEC-134) — không gộp Size/Type, Trạng thái • Phân loại, Người / giờ */}
-          <table className="data-table w-full whitespace-nowrap text-left" data-testid="vessel-detail-table">
+          <table className="data-table w-full whitespace-nowrap text-left text-xs" data-testid="vessel-detail-table">
             <thead className="border-b border-line bg-canvas text-[11px] uppercase text-ink-muted">
               <tr>
                 <th className="px-2 py-1.5">#</th>

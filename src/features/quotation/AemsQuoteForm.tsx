@@ -190,7 +190,7 @@ export const AemsQuoteForm: React.FC<{
         ))}
       </div>
 
-      <table className="data-table w-full whitespace-nowrap text-xs" data-testid="aems-summary">
+      <table className="data-table w-full whitespace-nowrap text-left text-xs" data-testid="aems-summary">
         <tbody className="divide-y divide-line rounded-md border border-line">
           {([
             ['Total Labor Cost', preview?.laborCost, preview ? `${preview.totalHours} giờ × ${num.format(preview.laborRate)}` : ''],

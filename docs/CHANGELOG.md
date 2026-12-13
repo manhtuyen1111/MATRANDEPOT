@@ -5,6 +5,7 @@ Ghi lại những thay đổi quan trọng của tài liệu, thiết kế, data
 ## [0.5.0-dev] — 2026-10-27 (nhánh `agent/claude/p4-database`)
 
 ### Added
+- 2026-12-13 (11): **Cỡ chữ gốc mọi bảng = Tồn vỏ** (12px, 1 dòng không xuống hàng): Danh mục (2 bảng), User - Role, Import tồn đầu kỳ (trước 14px), Tóm tắt báo giá AEMS, Phiếu thu chi tiết lượt (trước 11px), Nhập / Xuất tàu (2 bảng chưa đặt cỡ).
 - 2026-12-13 (10): **Đồng bộ chữ / số bảng toàn app theo Tồn vỏ** — Văn phòng Cấp vỏ (danh sách sẵn sàng): thêm cột **Mã hồ sơ** (link mở hồ sơ) bên trái Số container, tách Size / Type, cùng khoảng cách ô Tồn vỏ. Toàn app: mọi tiêu đề bảng 1 kiểu (`bg-canvas` 11px IN HOA chữ mờ); số container trong bảng 1 kiểu `font-mono text-sm font-bold` (Báo cáo, Phiếu thu, EDI, Import tồn đầu kỳ, Trả chứng từ cấp vỏ).
 - 2026-12-13 (9): **Cảnh báo EDI gửi LỖI** — ô đỏ **giữa thanh trên cùng của app** (bên trái nút Web / Mobile), ở **mọi màn Điều hành + Văn phòng** (`EdiAlertBadge`): "EDI gửi Maersk LỖI: n file" (bấm mở màn EDI để gửi lại); chỉ người mở được màn EDI thấy; bản database tự tải trạng thái file khi mở Điều hành.
 - 2026-12-13 (8): Tài liệu — **`docs/PRODUCTION_CHECKLIST.md`** (chuyển Supabase production: tạo project, bảo mật Auth / CAPTCHA / tắt tự đăng ký / PITR, database, Edge Function + secrets + Vault + lịch, Vercel `main` + `VITE_APP_ENV=production`, dữ liệu thật, ngày chốt sổ, vận hành định kỳ); **`docs/EDI_SEND_SETUP.md`** (vận hành EDI gửi Maersk); rà bảo mật SEC-012 / SEC-013 (`docs/SECURITY/04`).

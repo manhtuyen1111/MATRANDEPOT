@@ -68,7 +68,7 @@ export const OpeningStockImport: React.FC<{ state: DepotState; onUpdateState: (n
           </div>
           {preview.errors.length > 0 && (
             <div className="overflow-x-auto rounded-lg border border-line bg-white">
-              <table className="data-table w-full whitespace-nowrap text-sm">
+              <table className="data-table w-full whitespace-nowrap text-left text-xs">
                 <thead><tr className="bg-canvas text-left"><th className="px-3">Dòng Excel</th><th className="px-3">Lỗi</th></tr></thead>
                 <tbody>
                   {preview.errors.map((e) => (
@@ -80,7 +80,7 @@ export const OpeningStockImport: React.FC<{ state: DepotState; onUpdateState: (n
           )}
           {preview.rows.length > 0 && (
             <div className="overflow-x-auto rounded-lg border border-line bg-white">
-              <table className="data-table w-full whitespace-nowrap text-sm">
+              <table className="data-table w-full whitespace-nowrap text-left text-xs">
                 <thead>
                   <tr className="bg-canvas text-left">
                     {['Dòng', 'Số container', 'Size', 'Type', 'Hãng tàu', 'Ngày vào bãi', 'Trạng thái', 'AGE', 'Phân loại', 'Booking', 'Ghi chú giám định'].map((h) => <th key={h} className="px-3">{h}</th>)}

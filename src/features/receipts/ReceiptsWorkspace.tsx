@@ -557,7 +557,7 @@ export const MasterUsagePanel: React.FC<{
         <p className="text-ink-muted">{usage.master.status === 'PENDING_PAYMENT' ? 'Chưa thu tiền nạp — chưa dùng được để trừ.' : 'Chưa có lượt tác nghiệp nào trừ vào phiếu thu trả trước này.'}</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="data-table w-full whitespace-nowrap text-left text-[11px]">
+          <table className="data-table w-full whitespace-nowrap text-left text-xs">
             <thead className="border-b border-line bg-canvas text-[11px] uppercase text-ink-muted">
               <tr>
                 <th className="py-1.5 pr-2">#</th>

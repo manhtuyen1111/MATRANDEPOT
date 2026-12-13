@@ -95,7 +95,7 @@ export const UserRoleCatalog: React.FC<{ state: DepotState; onUpdateState: (next
 // ---------------------------------------------------------------------------
 const RolesTab: React.FC = () => (
   <SectionCard title="Vai trò & màn hình được truy cập" icon={<ShieldCheck className="h-4 w-4 text-ink-muted" />}>
-    <table className="data-table w-full text-left text-xs">
+    <table className="data-table w-full whitespace-nowrap text-left text-xs">
       <tbody className="divide-y divide-line">
         {ASSIGNABLE_ROLES.map((r) => (
           <tr key={r}>
