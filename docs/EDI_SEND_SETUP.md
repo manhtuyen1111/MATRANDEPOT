@@ -10,7 +10,7 @@
   2. Upload các file **CHỜ GỬI** lên SFTP của Maersk.
   3. Gửi lỗi → **tự thử lại 3 lần, cách 5 phút** (chỉnh được); vẫn lỗi → trạng thái **LỖI**, menu *EDI hãng tàu* hiện số đếm.
 - **Mỗi lượt hạ / cấp chỉ nằm trong đúng 1 file** (database chặn) — lượt nhập muộn tự vào file giờ kế tiếp, giữ giờ thật. Tránh lỗi gửi trùng của app cũ (ngày 12/12/2026).
-- File lưu **trong database** (không có thư mục trên ổ đĩa) — xem / tải ở app: *Điều hành → EDI MAERSK → bấm file → Tải file* (cài đặt SFTP / tự động gửi / chạy thử: *Cài đặt chung → EDI hãng tàu* — DEC-243).
+- File lưu **trong database** (không có thư mục trên ổ đĩa) — xem / tải ở app: *Điều hành → EDI Maersk → bấm file → Tải file* (cài đặt SFTP / tự động gửi / chạy thử: *Cài đặt chung → EDI hãng tàu* — DEC-243).
 
 ## 2. Nội dung file — đã đối chiếu với file thật của app cũ
 
@@ -40,7 +40,7 @@
 | 2 | Nhập mật khẩu (hoặc khóa) SFTP — **không** đưa ai, không ghi vào app | Người dùng | `npx supabase secrets set EDI_MSK_SFTP_PASSWORD=…` (hoặc `EDI_MSK_SFTP_KEY`) |
 | 3 | **Thử kết nối** | Admin | App → Cài đặt chung → EDI hãng tàu → Thiết lập SFTP → *Thử kết nối*. Lỗi → gửi nguyên câu lỗi cho agent |
 | 4 | Đặt lịch 5 phút (1 lần) | Người dùng | SQL Editor: câu `cron.schedule('matran-edi-send', '*/5 * * * *', …)` trong `supabase/README.md` (cần 2 secret Vault `project_url`, `service_role_key` — đã có nếu đã đặt lịch xóa ảnh) |
-| 5 | Chạy song song 1–2 ngày (chưa bật tự động) | Người dùng | Mỗi giờ: Cài đặt chung → EDI hãng tàu → *Chạy thử* (hoặc Điều hành → EDI MAERSK → *Tạo file giờ*) → tải file → so với file app cũ |
+| 5 | Chạy song song 1–2 ngày (chưa bật tự động) | Người dùng | Mỗi giờ: Cài đặt chung → EDI hãng tàu → *Chạy thử* (hoặc Điều hành → EDI Maersk → *Tạo file giờ*) → tải file → so với file app cũ |
 | 6 | **Chuyển hẳn**: bật *Tự động gửi* ở app mới **và tắt gửi EDI ở app cũ cùng lúc** | Admin | App → Cài đặt chung → EDI hãng tàu → Tự động gửi |
 | 7 | Theo dõi tuần đầu | Admin / Văn phòng | Danh sách file: không còn file LỖI; Maersk không báo thiếu / trùng |
 

@@ -101,7 +101,7 @@ var MENU_ACCESS = {
   DM_DATABASE: [],
   // DEC-189: chỉ Admin (Admin thấy mọi menu — DEC-045)
   DH_EDI: ["OFFICE", "MANAGER"],
-  // DEC-243: Điều hành → EDI MAERSK — theo dõi / gửi lại file (như DEC-232)
+  // DEC-243: Điều hành → EDI Maersk — theo dõi / gửi lại file (như DEC-232)
   DM_EDI: [],
   // DEC-243: Cài đặt chung → EDI hãng tàu (chạy thử, SFTP, tự động gửi) — chỉ Admin
   DM_TON_DAU_KY: [],

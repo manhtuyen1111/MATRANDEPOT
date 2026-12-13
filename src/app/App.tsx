@@ -123,7 +123,7 @@ const MENU: MenuGroup[] = [
   { key: 'DH', label: 'Điều hành', icon: LayoutDashboard, items: [
     { id: 'DIEU_HANH', label: 'Bảng điều hành' },
     { id: 'VP_TRA_CHUNG_TU', label: 'Trả chứng từ' },
-    { id: 'DH_EDI', label: 'EDI MAERSK' },
+    { id: 'DH_EDI', label: 'EDI Maersk' },
   ] },
   { key: 'TON_VO', label: 'Tồn vỏ', icon: Boxes, items: [{ id: 'TON_VO', label: 'Danh sách tồn vỏ' }] },
   { key: 'GD', label: 'Giám định', icon: ClipboardCheck, items: [
@@ -444,7 +444,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
         const Icon = g.icon;
         const containsActive = g.items.some((i) => i.id === activeMenu);
         const single = g.key === 'TON_VO'; // DEC-243: Điều hành nay có 3 mục con
-        const collapsed = openGroup !== g.key;
+        const collapsed = openGroup !== g.key && g.key !== 'DH'; // DEC-243: Điều hành luôn mở các mục con
         const groupBadge = g.items.reduce((s, i) => s + (badges[i.id] || 0), 0);
         const groupUrgent = g.items.some((i) => urgent(i.id));
 

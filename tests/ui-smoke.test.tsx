@@ -55,8 +55,8 @@ describe('UI smoke — render các màn hình với dữ liệu mẫu', () => {
     expect(html).toContain('Có việc đang chờ');
     // DEC-078: biểu tượng mobile nằm trong cột cố định → thẳng hàng
     expect(html.match(/flex w-6 shrink-0 justify-center"><span title="Tác nghiệp mobile"/g)?.length).toBe(8);
-    // DEC-190: chỉ mở 1 bộ phận một lúc — các nhóm khác thu gọn (danh sách ẩn)
-    expect(html.match(/aria-expanded="true"/g)).toHaveLength(1);
+    // DEC-190: chỉ mở 1 bộ phận một lúc — các nhóm khác thu gọn; DEC-243: Điều hành luôn mở (+1)
+    expect(html.match(/aria-expanded="true"/g)).toHaveLength(2);
     expect(html.match(/<ul hidden=""/g)!.length).toBeGreaterThanOrEqual(5); // các bộ phận còn lại đều thu gọn
   });
 
@@ -1928,7 +1928,7 @@ describe('DEC-243: menu — Cài đặt chung; Điều hành có Trả chứng t
     expect(src).not.toContain("label: 'Danh mục chung'");
     const dh = src.slice(src.indexOf("{ key: 'DH'"), src.indexOf("{ key: 'TON_VO'"));
     expect(dh).toContain("'VP_TRA_CHUNG_TU'");
-    expect(dh).toContain("{ id: 'DH_EDI', label: 'EDI MAERSK' }");
+    expect(dh).toContain("{ id: 'DH_EDI', label: 'EDI Maersk' }");
     const vp = src.slice(src.indexOf("key: 'VP'"), src.indexOf("key: 'VS'"));
     expect(vp).not.toContain('VP_TRA_CHUNG_TU');
     const { canOpenMenu } = await import('../src/services/permissions');

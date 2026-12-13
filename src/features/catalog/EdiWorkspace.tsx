@@ -14,7 +14,7 @@ const hourStart = (d: Date) => new Date(Math.floor(d.getTime() / HOUR) * HOUR);
 // DANH MỤC CHUNG → EDI (DEC-197; DEC-232: Admin + Văn phòng xem / gửi lại): CHẠY THỬ EDI CODECO Maersk — tạo file của 1 giờ để so với app cũ. CHƯA GỬI hãng tàu.
 // File giờ HH:00 gồm các lượt từ (HH-1):00 đến trước HH:00 (như app cũ). Nghiệp vụ ở services/edi/codeco.ts.
 // DEC-240: 4 tab — DANH SÁCH FILE | CHẠY THỬ | THIẾT LẬP SFTP | TỰ ĐỘNG GỬI
-// DEC-243: tách 2 nơi — Điều hành → EDI MAERSK = chỉ DANH SÁCH FILE (theo dõi gửi, gửi lại); Cài đặt chung → EDI hãng tàu = CHẠY THỬ | SFTP | TỰ ĐỘNG GỬI
+// DEC-243: tách 2 nơi — Điều hành → EDI Maersk = chỉ DANH SÁCH FILE (theo dõi gửi, gửi lại); Cài đặt chung → EDI hãng tàu = CHẠY THỬ | SFTP | TỰ ĐỘNG GỬI
 type EdiTab = 'FILES' | 'DRY' | 'SFTP' | 'AUTO';
 const SETTING_TABS: [EdiTab, string][] = [['DRY', 'Chạy thử (xem trước)'], ['SFTP', 'Thiết lập SFTP'], ['AUTO', 'Tự động gửi']];
 export const EdiFilesWorkspace: React.FC<{ state: DepotState; onUpdateState?: (s: DepotState) => void }> = ({ state, onUpdateState }) => (

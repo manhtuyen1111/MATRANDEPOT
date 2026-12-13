@@ -87,7 +87,7 @@ export type WorkspaceMenuId =
   | 'DM_CONG_TY'
   | 'DM_USER'
   | 'DM_DATABASE' // DEC-189: sức khỏe database (chỉ Admin)
-  | 'DH_EDI' // DEC-243: Điều hành → EDI MAERSK (danh sách file gửi)
+  | 'DH_EDI' // DEC-243: Điều hành → EDI Maersk (danh sách file gửi)
   | 'DM_MAU_IN' // DEC-242: mẫu in K80 / A5 / A4 (chỉ Admin)
   | 'DM_EDI' // DEC-197: EDI CODECO hãng tàu — chạy thử (chỉ Admin)
   | 'DM_TON_DAU_KY' // DEC-227: Import tồn vỏ đầu kỳ (chỉ Admin)
