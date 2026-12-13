@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { CameraScanButton } from '../../components/Qr';
 import { confirmDocumentsReturn, recordReceiptPrint } from '../../services/api';
-import { Ban, Camera, Droplets, Eye, FileCheck2, Forklift, Hourglass, QrCode, Repeat, Wallet, X } from 'lucide-react';
+import { Ban, Camera, Droplets, Eye, FileCheck2, CheckCircle2, Forklift, QrCode, Repeat, Wallet, X } from 'lucide-react';
 import type { K80InternalTicket } from '../../types/depot';
 import { DepotState } from '../../services/depotStore';
 
@@ -211,14 +211,14 @@ const DocumentPackPrint: React.FC<{ state: DepotState; pack: DocumentPack; previ
 };
 
 // 2026-12-13: đầu dòng chờ trả chứng từ — ĐÚNG 1 icon = việc cần làm tiếp theo của phiếu (bước đầu tiên chưa xong trong getDriverRoute).
-// Còn chờ bộ phận khác → icon bộ phận + đồng hồ cát (nền trung tính); tới lượt Văn phòng trả chứng từ → icon xanh.
+// Còn chờ bộ phận khác → icon bộ phận đó màu VÀNG; xong hết, chỉ còn trả chứng từ → TÍCH XANH.
 const STEP_ICON: Record<RouteStep['key'], React.ComponentType<{ className?: string }>> = {
   OFFICE_PAY: Wallet,
   CLEANING: Droplets,
   FORKLIFT_PLACE: Forklift,
   FORKLIFT_RELEASE: Forklift,
   SURVEY_RELEASE_PHOTO: Camera,
-  OFFICE_RETURN: FileCheck2,
+  OFFICE_RETURN: CheckCircle2,
 };
 const NextStepIcon: React.FC<{ state: DepotState; ticket: K80InternalTicket }> = ({ state, ticket }) => {
   const next = getDriverRoute(state, ticket).find((s) => !s.done);
@@ -231,10 +231,9 @@ const NextStepIcon: React.FC<{ state: DepotState; ticket: K80InternalTicket }> =
       title={title}
       aria-label={title}
       data-testid={`next-${next.key}`}
-      className={`relative inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border ${ready ? 'border-success-fg/30 bg-success-bg text-success-fg' : 'border-line-strong bg-canvas text-ink-muted'}`}
+      className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border ${ready ? 'border-success-fg/30 bg-success-bg text-success-fg' : 'border-amber-300 bg-amber-50 text-amber-700'}`}
     >
       <Icon className="h-4 w-4" />
-      {!ready && <Hourglass className="absolute -bottom-1 -right-1 h-3 w-3 rounded-full bg-surface text-ink-muted" />}
     </span>
   );
 };
