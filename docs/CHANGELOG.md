@@ -5,6 +5,7 @@ Ghi lại những thay đổi quan trọng của tài liệu, thiết kế, data
 ## [0.5.0-dev] — 2026-10-27 (nhánh `agent/claude/p4-database`)
 
 ### Added
+- 2026-12-13 (18): Trả chứng từ — đầu mỗi dòng **đúng 1 icon việc cần làm tiếp** (bước đầu tiên chưa xong của `getDriverRoute`): Vệ sinh 💧 / Xe nâng / Giám định chụp ảnh 📷 / Thu phí + đồng hồ cát (nền xám = đang chờ bộ phận đó); tới lượt Văn phòng → icon xanh SẴN SÀNG TRẢ CHỨNG TỪ. Rê chuột xem bộ phận + việc. Thay 2 icon nâng hạ / chụp ảnh cũ.
 - 2026-12-13 (17): Trả chứng từ — nút tác nghiệp xếp **2 hàng × 2** (👁 | Trả chứng từ / Đổi | Hủy), khớp 2 dòng thông tin → chừa chỗ cho Xe / SĐT khi 2 danh sách đặt cạnh nhau.
 - 2026-12-13 (16): **Trả chứng từ — dòng chờ 2 dòng**: số cont như Tồn vỏ; dòng dưới mã hồ sơ (link) + Xe / SĐT chữ mờ. Nút tác nghiệp nhỏ cùng 1 dòng, màu theo sắc thái (`miniBtn` trong `shared.tsx`): 👁 Xem trước (chỉ icon) · Trả chứng từ (navy) · Đổi (xanh nhạt) · Hủy (đỏ).
 - 2026-12-13 (15): **Văn phòng → Trả chứng từ**: ô tìm lọc luôn 2 danh sách chờ theo **7 số seri** / số cont / mã hồ sơ / mã QR (`matchContainerNo`); gõ seri khớp đúng 1 phiếu + Enter → trả chứng từ phiếu đó (khớp nhiều → báo chọn trong danh sách). 2 danh sách chờ có **phân trang** (20 / 50 / 100) + chỉ danh sách cuộn (`ScrollTable`).

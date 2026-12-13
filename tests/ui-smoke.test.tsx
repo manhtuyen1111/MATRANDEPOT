@@ -1225,8 +1225,8 @@ describe('DEC-192: Trả chứng từ CẤP VỎ hiện đủ lệnh + icon nân
     const { releaseTicketsInProgress } = await import('../src/services/driverRoute');
     const rows = releaseTicketsInProgress(demo);
     expect(rows.some((r) => !r.lifted)).toBe(true);
-    expect(html.match(/data-testid="lift-wait"/g)!.length).toBe(rows.filter((r) => !r.lifted).length);
-    expect(html.match(/data-testid="lift-done"/g)?.length || 0).toBe(rows.filter((r) => r.lifted).length);
+    expect(html.match(/data-testid="next-FORKLIFT_RELEASE"/g)!.length).toBe(rows.filter((r) => !r.lifted).length); // 2026-12-13: 1 icon việc kế tiếp
+    expect(html).toMatch(/data-testid="next-(OFFICE_RETURN|SURVEY_RELEASE_PHOTO|CLEANING|FORKLIFT_PLACE)"/);
     expect(html).toContain('title="Chưa nâng hạ — chờ Xe nâng cấp cont"');
     expect(html.match(/title="Đổi container"/g)!.length).toBeGreaterThanOrEqual(rows.length);
     const { SwapContainerModal } = await import('../src/features/office/SwapContainerModal');

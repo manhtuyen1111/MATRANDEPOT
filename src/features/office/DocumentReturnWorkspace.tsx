@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { CameraScanButton } from '../../components/Qr';
 import { confirmDocumentsReturn, recordReceiptPrint } from '../../services/api';
-import { Ban, Camera, Eye, FileCheck2, Forklift, QrCode, Repeat, X } from 'lucide-react';
+import { Ban, Camera, Droplets, Eye, FileCheck2, Forklift, Hourglass, QrCode, Repeat, Wallet, X } from 'lucide-react';
+import type { K80InternalTicket } from '../../types/depot';
 import { DepotState } from '../../services/depotStore';
 
-import { DocumentPack, previewDocumentPack, releaseTicketsInProgress, ticketsAwaitingReturn } from '../../services/driverRoute';
+import { DocumentPack, getDriverRoute, RouteStep, previewDocumentPack, releaseTicketsInProgress, ticketsAwaitingReturn } from '../../services/driverRoute';
 import { linkCls, Feedback, miniBtn, inputCls, Pager, primaryBtn, ScrollTable, secondaryBtn, SectionCard, usePageSize } from '../../components/shared';
 import { matchContainerNo, normalizeContainerQuery } from '../../services/containerSearch';
 import { PrintPortal } from '../../components/ReceiptPrint';
@@ -115,28 +116,7 @@ export const DocumentReturnWorkspace: React.FC<{
                     const canReturn = !rel || (rel.lifted && !rel.photoWait); // DEC-198: cont MSK chờ Giám định chụp ảnh cấp vỏ
                     return (
                     <li key={t.ticketCode} className="flex items-center gap-2 py-1.5">
-                      <span className="flex shrink-0 items-center gap-1">
-                        {rel && (
-                          <span
-                            title={rel.lifted ? 'ĐÃ NÂNG HẠ lên xe' : 'CHƯA NÂNG HẠ — Xe nâng chưa cấp cont'}
-                            aria-label={rel.lifted ? 'Đã nâng hạ' : 'Chưa nâng hạ'}
-                            data-testid={rel.lifted ? 'lift-done' : 'lift-wait'}
-                            className={`inline-flex h-6 w-6 items-center justify-center rounded-md border ${rel.lifted ? 'border-success-fg/30 bg-success-bg text-success-fg' : 'border-line-strong bg-canvas text-ink-muted'}`}
-                          >
-                            <Forklift className="h-4 w-4" />
-                          </span>
-                        )}
-                        {rel?.photoWait && (
-                          <span
-                            title="CHỜ GIÁM ĐỊNH CHỤP ẢNH CẤP VỎ"
-                            aria-label="Chờ chụp ảnh cấp vỏ"
-                            data-testid="release-photo-wait"
-                            className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-line-strong bg-canvas text-ink-muted"
-                          >
-                            <Camera className="h-4 w-4" />
-                          </span>
-                        )}
-                      </span>
+                      <NextStepIcon state={state} ticket={t} />
                       {/* 2026-12-13: 2 dòng — số cont như Tồn vỏ; dòng dưới mã hồ sơ (link) + xe / SĐT chữ mờ */}
                       <span className="min-w-0 flex-1">
                         <span className="block font-mono text-sm font-bold text-ink">{t.containerNo}</span>
@@ -227,5 +207,34 @@ const DocumentPackPrint: React.FC<{ state: DepotState; pack: DocumentPack; previ
         </p>
       </div>
     </div>
+  );
+};
+
+// 2026-12-13: đầu dòng chờ trả chứng từ — ĐÚNG 1 icon = việc cần làm tiếp theo của phiếu (bước đầu tiên chưa xong trong getDriverRoute).
+// Còn chờ bộ phận khác → icon bộ phận + đồng hồ cát (nền trung tính); tới lượt Văn phòng trả chứng từ → icon xanh.
+const STEP_ICON: Record<RouteStep['key'], React.ComponentType<{ className?: string }>> = {
+  OFFICE_PAY: Wallet,
+  CLEANING: Droplets,
+  FORKLIFT_PLACE: Forklift,
+  FORKLIFT_RELEASE: Forklift,
+  SURVEY_RELEASE_PHOTO: Camera,
+  OFFICE_RETURN: FileCheck2,
+};
+const NextStepIcon: React.FC<{ state: DepotState; ticket: K80InternalTicket }> = ({ state, ticket }) => {
+  const next = getDriverRoute(state, ticket).find((s) => !s.done);
+  if (!next) return null;
+  const Icon = STEP_ICON[next.key];
+  const ready = next.key === 'OFFICE_RETURN';
+  const title = ready ? 'SẴN SÀNG TRẢ CHỨNG TỪ' : `CHỜ ${next.dept} — ${next.action}`;
+  return (
+    <span
+      title={title}
+      aria-label={title}
+      data-testid={`next-${next.key}`}
+      className={`relative inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border ${ready ? 'border-success-fg/30 bg-success-bg text-success-fg' : 'border-line-strong bg-canvas text-ink-muted'}`}
+    >
+      <Icon className="h-4 w-4" />
+      {!ready && <Hourglass className="absolute -bottom-1 -right-1 h-3 w-3 rounded-full bg-surface text-ink-muted" />}
+    </span>
   );
 };
