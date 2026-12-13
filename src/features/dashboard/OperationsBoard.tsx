@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, TriangleAlert, ArrowDownToLine, ArrowUpFromLine, Calculator, ClipboardCheck, FileCheck2, Forklift, Droplets, Wrench } from 'lucide-react';
+import { ArrowRight, ArrowDownToLine, ArrowUpFromLine, Calculator, ClipboardCheck, FileCheck2, Forklift, Droplets, Wrench } from 'lucide-react';
 import type { DepotState } from '../../services/depotStore';
 import type { WorkspaceMenuId } from '../../types/depot';
 import { canOpenMenu } from '../../services/permissions';
@@ -7,8 +7,6 @@ import { getFieldQueue } from '../field-queues/FieldQueueWorkspaces';
 import { pendingRackInspections } from '../../services/depotOperations';
 import { pendingReleasePhotos } from '../../services/releasePhoto';
 import { ticketsAwaitingReturn } from '../../services/driverRoute';
-import { ediFailedCount } from '../../services/ediTransfer';
-import { ediTransferRemote, loadEdiTransfer } from '../../services/remote/ediSource';
 
 // ============================================================================
 // ĐIỀU HÀNH (người dùng 2026-12-05): 1 màn nhìn toàn bộ lượt đang mở theo TỪNG BƯỚC CHỜ của luồng bãi —
@@ -61,19 +59,10 @@ export const OperationsBoard: React.FC<{
   state: DepotState;
   onOpenMenu: (id: WorkspaceMenuId) => void;
   onOpenDossier?: (code: string) => void;
-  onUpdateState?: (s: DepotState) => void;
-}> = ({ state, onOpenMenu, onOpenDossier, onUpdateState }) => {
-  // Database: danh sách file EDI chỉ tải khi cần → mở Điều hành thì tải 1 lần để biết có file LỖI không
-  React.useEffect(() => {
-    if (!onUpdateState || !ediTransferRemote() || !canOpenMenu(state.currentUser, 'DM_EDI')) return;
-    loadEdiTransfer(state).then(onUpdateState).catch(() => undefined);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+}> = ({ state, onOpenMenu, onOpenDossier }) => {
   const stages = operationStages(state).filter((s) => canOpenMenu(state.currentUser, s.menu));
   const total = stages.reduce((s, x) => s + x.items.length, 0);
   const inYard = state.containers.filter((c) => c.status !== 'GATED_OUT').length;
-  // DEC-240 (người dùng 2026-12-13): EDI tự động gửi bị LỖI → cảnh báo trên thanh Điều hành (người mở được màn EDI)
-  const ediFailed = canOpenMenu(state.currentUser, 'DM_EDI') ? ediFailedCount(state) : 0;
   return (
     <div className="space-y-3" data-testid="operations-board">
       {/* Dải tổng: tồn bãi · tổng việc chờ */}
@@ -82,15 +71,7 @@ export const OperationsBoard: React.FC<{
           <p className="text-sm font-bold text-ink">Điều hành bãi</p>
           <p className="text-[11px] text-ink-muted">Các lượt đang mở theo bước chờ</p>
         </div>
-        {ediFailed > 0 && (
-          <button type="button" onClick={() => onOpenMenu('DM_EDI')} data-testid="board-edi-alert"
-            className="ml-auto flex min-w-0 items-center gap-1.5 rounded-lg border border-danger-fg/30 bg-danger-bg px-2.5 py-1.5 text-left text-xs font-bold text-danger-fg hover:opacity-90">
-            <TriangleAlert className="h-4 w-4 shrink-0 animate-pulse" />
-            <span className="min-w-0 truncate">EDI gửi Maersk LỖI: {ediFailed} file — bấm để xem, gửi lại</span>
-            <ArrowRight className="h-3.5 w-3.5 shrink-0" />
-          </button>
-        )}
-        <div className={`${ediFailed > 0 ? '' : 'ml-auto '}flex gap-2`}>
+        <div className="ml-auto flex gap-2">
           <span className="rounded-lg bg-canvas px-2.5 py-1 text-center leading-tight"><span className="block font-mono text-base font-black text-ink">{inYard}</span><span className="text-[10px] font-semibold uppercase text-ink-muted">Tồn bãi</span></span>
           <span className={`rounded-lg px-2.5 py-1 text-center leading-tight ${total ? 'bg-amber-50' : 'bg-canvas'}`}><span className={`block font-mono text-base font-black ${total ? 'text-amber-700' : 'text-ink'}`}>{total}</span><span className="text-[10px] font-semibold uppercase text-ink-muted">Việc chờ</span></span>
         </div>

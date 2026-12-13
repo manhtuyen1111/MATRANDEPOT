@@ -25,6 +25,8 @@ import { RepairMobile } from '../features/field-queues/RepairMobile';
 import { DriverVesselMobile } from '../features/driver/DriverVesselMobile';
 import { driverOpenItems } from '../services/driver';
 import { ediFailedCount } from '../services/ediTransfer';
+import { ediTransferRemote, loadEdiTransfer } from '../services/remote/ediSource';
+import { EdiAlertBadge } from '../components/EdiAlertBadge';
 import { RepairPlacementList } from '../features/forklift/RepairPlacementList';
 import { ForkliftQuickPanel } from '../features/forklift/ForkliftQuickPanel';
 import { InspectorQuickPanel, type InspectorIntent } from '../features/inspector/InspectorQuickPanel';
@@ -403,6 +405,15 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
   // 2026-12-05: thanh tab đáy theo BỘ PHẬN — Giám định | Văn phòng | Xe nâng | Vệ sinh | Sửa chữa (theo quyền)
   const MOBILE_TABS: Record<string, string> = { GD: 'Giám định', VP: 'Văn phòng', XN: 'Xe nâng', VS: 'Vệ sinh', SC: 'M&R', TC: 'Tài chính' };
   const activeGroup = MENU.find((g) => g.items.some((i) => i.id === activeMenu));
+  // DEC-240 (người dùng 2026-12-13): EDI gửi LỖI → cảnh báo giữa thanh trên cùng ở mọi màn Điều hành + Văn phòng
+  const ediAlertScreen = (activeGroup?.key === 'DH' || activeGroup?.key === 'VP') && canOpenMenu(state.currentUser, 'DM_EDI');
+  const ediFailed = ediAlertScreen ? ediFailedCount(state) : 0;
+  useEffect(() => {
+    // Database: trạng thái file EDI chỉ tải khi cần → vào nhóm màn có cảnh báo thì tải 1 lần
+    if (!ediAlertScreen || !ediTransferRemote()) return;
+    loadEdiTransfer(state).then(handleUpdateState).catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ediAlertScreen]);
   const activeItem = activeGroup?.items.find((i) => i.id === activeMenu);
   const mobileItems: MobileNavItem[] = ['GD', 'XN', 'VS', 'SC'].flatMap((key) => {
     const g = visibleMenu.find((x) => x.key === key);
@@ -601,6 +612,10 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
               </span>
             )}
           </div>
+          {/* Cảnh báo EDI: căn giữa khoảng trống, bên trái nút Web / Mobile */}
+          <div className="flex min-w-0 flex-1 justify-center">
+            <EdiAlertBadge count={ediFailed} onOpen={() => selectMenu('DM_EDI')} />
+          </div>
           <div className="flex shrink-0 items-center gap-1.5 text-xs">
             {!inFrame && (
               <div className="hidden items-center rounded-lg border border-line p-0.5 lg:flex" role="group" aria-label="Chế độ xem">
@@ -662,7 +677,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
           <div className={mobileHomeGroup && homeGroup === mobileHomeGroup.key ? 'hidden' : 'max-lg:flex max-lg:min-h-0 max-lg:flex-1 max-lg:flex-col'}>
           <Suspense fallback={<ScreenLoading />}>
           <div key={activeMenu} className="screen-enter max-lg:flex max-lg:min-h-0 max-lg:flex-1 max-lg:flex-col max-lg:overflow-y-auto">
-          {activeMenu === 'DIEU_HANH' && <OperationsBoard state={state} onUpdateState={handleUpdateState} onOpenMenu={(id) => { if (HOME_GROUPS.some((k) => MENU.find((g) => g.key === k)?.items.some((i) => i.id === id))) setHomeGroup(null); selectMenu(id); }} onOpenDossier={setActiveDossierCode} />}
+          {activeMenu === 'DIEU_HANH' && <OperationsBoard state={state} onOpenMenu={(id) => { if (HOME_GROUPS.some((k) => MENU.find((g) => g.key === k)?.items.some((i) => i.id === id))) setHomeGroup(null); selectMenu(id); }} onOpenDossier={setActiveDossierCode} />}
           {activeMenu === 'TON_VO' && (
             <YardFeature state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} onOpenK80Ticket={setActiveK80Ticket} onOpenReceipt={openReceipt} />
           )}

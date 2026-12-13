@@ -1863,13 +1863,14 @@ describe('DEC-240: Danh mục chung → EDI hãng tàu — 4 tab', async () => {
   });
 });
 
-describe('DEC-240: Bảng điều hành cảnh báo EDI gửi lỗi', async () => {
-  const { OperationsBoard } = await import('../src/features/dashboard/OperationsBoard');
-  it('có file LỖI → cảnh báo (người mở được EDI); không có lỗi / không có quyền → không hiện', () => {
-    const demo = createDemoState(); // Demo có 1 file LỖI
-    expect(renderToString(<OperationsBoard state={as(demo, 'usr-office')} onOpenMenu={noop} />)).toContain('board-edi-alert');
-    expect(renderToString(<OperationsBoard state={as(demo, 'usr-forklift')} onOpenMenu={noop} />)).not.toContain('board-edi-alert');
-    const clean = { ...demo, ediFiles: (demo.ediFiles || []).filter((f) => f.status !== 'FAILED') };
-    expect(renderToString(<OperationsBoard state={as(clean, 'usr-office')} onOpenMenu={noop} />)).not.toContain('board-edi-alert');
+describe('DEC-240: cảnh báo EDI gửi lỗi trên thanh trên cùng (Điều hành + Văn phòng)', async () => {
+  const { EdiAlertBadge } = await import('../src/components/EdiAlertBadge');
+  const fs = await import('node:fs');
+  it('có file LỖI → ô cảnh báo; 0 → không hiện; App đặt ô giữa header cho nhóm DH / VP', () => {
+    expect(renderToString(<EdiAlertBadge count={2} onOpen={noop} />).replace(/<!-- -->/g, '')).toContain('LỖI: 2 file');
+    expect(renderToString(<EdiAlertBadge count={0} onOpen={noop} />)).toBe('');
+    const app = fs.readFileSync('src/app/App.tsx', 'utf8');
+    expect(app).toMatch(/activeGroup?.key === 'DH' || activeGroup?.key === 'VP'/);
+    expect(app).toContain('<EdiAlertBadge');
   });
 });
