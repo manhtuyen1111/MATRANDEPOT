@@ -3,8 +3,7 @@ import { Camera, Clock } from 'lucide-react';
 import type { DepotState } from '../../services/depotStore';
 import { pendingReleasePhotos, releaseContainerOf } from '../../services/releasePhoto';
 import { matchContainerNo, normalizeContainerQuery } from '../../services/containerSearch';
-import { formatDateTime } from '../../services/datetime';
-import { LocationText, Pager, ConditionBadge, QUEUE_PAGE_SIZE, ContSearch, cardRowCls, cardLine1Cls, cardLine2Cls, mScreenCls, mScrollCls } from '../../components/shared';
+import { Pager, ConditionBadge, QUEUE_PAGE_SIZE, ContSearch, cardRowCls, cardLine1Cls, cardLine2Cls, mScreenCls, mScrollCls } from '../../components/shared';
 
 // ============================================================================
 // GIÁM ĐỊNH — CẤP VỎ (người dùng 2026-12-05: giao diện như màn Đảo chuyển của Xe nâng)
@@ -56,14 +55,10 @@ export const ReleasePhotoQueue: React.FC<{ state: DepotState; onPick: (container
                       {c?.shippingLineCode && <span className="text-[10px] font-bold text-ink-muted">{c.shippingLineCode}</span>}
                       {c ? <ConditionBadge condition={c.conditionClass} className="ml-auto" /> : <span className="ml-auto text-[11px] font-bold text-ink-muted">CHỜ CHỤP</span>}
                     </span>
+                    {/* 2026-12-13 (người dùng): bỏ Mã hồ sơ + Thời gian — thay bằng SỐ XE (trái) + LỆNH CẤP VỎ (booking, phải) */}
                     <span className={cardLine2Cls}>
-                      <span className="font-mono font-semibold text-navy-700">{o.gateOutCode}</span>
-                      <span className="ml-auto shrink-0 font-mono">{formatDateTime(o.confirmedAt || o.createdAt)}</span>
-                    </span>
-                    <span className={cardLine2Cls}>
-                      <span>Xe <b className="font-semibold">{o.truckNo || '-'}</b></span>
-                      {o.bookingNo && <span className="min-w-0 truncate">· BK {o.bookingNo}</span>}
-                      {c?.currentBlock && <span className="ml-auto shrink-0 font-mono"><LocationText loc={c} /></span>}
+                      <span>Xe <b className="font-mono font-semibold">{o.truckNo || '-'}</b></span>
+                      <span className="ml-auto min-w-0 truncate">Lệnh <b className="font-mono font-semibold">{o.bookingNo || '-'}</b></span>
                     </span>
                   </span>
                 </button>
