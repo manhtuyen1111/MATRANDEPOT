@@ -1,5 +1,7 @@
 # EDI hãng tàu — MAERSK (CODECO)
 
+> **Cài đặt & vận hành gửi thật (DEC-240): `docs/EDI_SEND_SETUP.md`** — checklist việc còn lại, xử lý sự cố.
+
 > Trạng thái: **ĐANG THU THẬP DỮ LIỆU** (OPEN-009). Chưa viết code gửi EDI. Tài liệu này ghi những gì đã biết từ file mẫu của app cũ (ERPVINASHIP) + thiết kế đề xuất. Khi đủ thông tin ở mục 9 → chốt DEC, rồi mới làm.
 >
 > Liên quan: `DECISIONS.md` (DEC-027 / 033 / 034 cấp vỏ, DEC-069 nhập / xuất tàu, DEC-166 phân loại đóng hàng, DEC-185 / 192 đổi container, **DEC-194 Release for sale**), `BUSINESS_WORKFLOWS.md`, `DATABASE_SCHEMA.md`, `DATABASE_PLATFORM_ADVICE.md`, `OPEN_QUESTIONS.md` (Q-046 → Q-055).

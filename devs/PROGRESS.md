@@ -2,6 +2,14 @@
 
 > Agent cập nhật file này sau mỗi việc (skill `matran-docs-sync`). Bạn chỉ cần đọc mục A, B và F.
 
+**▶ ĐIỂM DỪNG 2026-12-13 — BÀN GIAO PHIÊN SAU** (Claude Code)
+
+- **Trạng thái:** `develop` = GitHub, Vercel tự deploy. `npm test` 414 đạt, build đạt. **Staging đủ migration đến `20261213000002`** (đã kiểm `migration list`).
+- **Đã xong hôm nay:** DEC-238 vị trí 2 cấp Khu → Dãy (hiển thị ghi liền 📍A1 / KEGD1) · DEC-237 ảnh hồ sơ chỉ nhãn + PDF · DEC-239 phiếu EEIR K80 lộ trình gọn + QR to cuối phiếu (phiếu trả khách không QR) · Đã hạ vỏ chỉ cont chờ Văn phòng · Lịch sử nâng hạ lưu mọi tác nghiệp vị trí · Quét QR lọc 7 số seri · **EDI: đối chiếu xong file thật** (cấp sale `++8+4` + SALE…, 40DC/40HC = 4200, 45HC = 4500; Q-047 / Q-050 đóng) · **DEC-240 EDI gửi Maersk** giai đoạn 1 + 2 (màn 4 tab, bảng + RPC, Edge Function `edi-send`, bundle CODECO `npm run build:edge`) · Demo rải hạ / cấp 3 ngày + file EDI thử (khóa lưu v17).
+- **Việc tiếp theo — EDI (checklist đầy đủ: `docs/EDI_SEND_SETUP.md` mục 4):** người dùng đã nhập thiết lập SFTP MSK ở app → còn: deploy `edi-send` · `secrets set EDI_MSK_SFTP_PASSWORD` · **Thử kết nối** (thư viện `ssh2-sftp-client` CHƯA kiểm trên Edge Function — lỗi thì đổi cách upload) · đặt lịch `cron.schedule('matran-edi-send', '*/5 * * * *', …)` · chạy song song 1–2 ngày · bật Tự động gửi + tắt EDI app cũ cùng lúc.
+- **Khác:** khai báo khu / dãy thật ở Danh mục → Vị trí (staging); chờ người dùng quyết: cấp vỏ theo loại (lấy cont trên cùng) hay theo số cont; hồ sơ Lái xe mở rộng; import tồn đầu kỳ thật.
+- **Lưu ý:** build Windows chạy từ `D:/…`; agent bị chặn lệnh Supabase ghi; file `supabase/test-data/05_…sql` của người dùng — không commit.
+
 **▶ ĐIỂM DỪNG 2026-12-12 — BÀN GIAO PHIÊN SAU** (Claude Code)
 
 - **Trạng thái:** `develop` = GitHub, Vercel tự deploy. `npm test` 403 đạt, build đạt. **Staging CHƯA có 4 migration mới** — người dùng chạy theo thứ tự: `migration up` local → `test db` (pgTAP 0047–0049) → `npx supabase db push --remote`:
