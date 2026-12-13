@@ -147,6 +147,7 @@ src/
     ├── payments.ts · invoice.ts · codes.ts      Chứng từ → giao dịch → phiếu thu · xuất hóa đơn · cấp mã hồ sơ / phiếu
     ├── vessel.ts              Nhập / Xuất tàu
     ├── driver.ts              Lái xe: gán xe (đầu kéo / rơ moóc), đăng ký / hủy cont Nhập tàu (DEC-236)
+    ├── ediTransfer.ts         EDI gửi hãng tàu: file đã tạo, trạng thái gửi, SFTP, tự động gửi (DEC-240)
     ├── inspectionSurvey.ts    Quy tắc Tình trạng eEIR (CEDEX, ảnh, AV/DAMAGE tự suy)
     ├── releasePhoto.ts        Ảnh cấp vỏ (hãng bật releasePhoto)
     ├── cedexCatalog.ts        Danh mục CODE CEDEX + mã sửa chữa, đọc / xuất Excel (DEC-206)

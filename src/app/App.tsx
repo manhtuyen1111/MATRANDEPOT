@@ -24,6 +24,7 @@ import { OperationsBoard } from '../features/dashboard/OperationsBoard';
 import { RepairMobile } from '../features/field-queues/RepairMobile';
 import { DriverVesselMobile } from '../features/driver/DriverVesselMobile';
 import { driverOpenItems } from '../services/driver';
+import { ediFailedCount } from '../services/ediTransfer';
 import { RepairPlacementList } from '../features/forklift/RepairPlacementList';
 import { ForkliftQuickPanel } from '../features/forklift/ForkliftQuickPanel';
 import { InspectorQuickPanel, type InspectorIntent } from '../features/inspector/InspectorQuickPanel';
@@ -376,6 +377,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
   badges.GD_XUAT_TAU = badges.XN_XUAT_TAU = vesselTodo("XUAT_TAU", "XT_EXPORT");
   badges.VP_NHAP_TAU = openVesselLists(state, "NHAP_TAU").length;
   badges.LX_NHAP_TAU = driverOpenItems(state).length; // DEC-236
+  badges.DM_EDI = ediFailedCount(state) || undefined; // DEC-240: số file gửi LỖI
   badges.VP_XUAT_TAU = openVesselLists(state, "XUAT_TAU").length;
   if (dbAlerts !== undefined) badges.DM_DATABASE = dbAlerts; // DEC-189
   // Màn Nâng hạ cần số chờ TỪNG việc; menu / nút nổi hiện TỔNG các việc xe nâng ở mục Nâng hạ
@@ -715,7 +717,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
           {activeMenu === 'DM_USER' && <UserRoleCatalog state={state} onUpdateState={handleUpdateState} />}
           {activeMenu === 'DM_CONG_TY' && <CompanyCatalog state={state} onUpdateState={handleUpdateState} />}
           {activeMenu === 'DM_DATABASE' && <DatabaseHealthWorkspace onAlertCount={setDbAlerts} />}
-          {activeMenu === 'DM_EDI' && <EdiWorkspace state={state} onOpenDossier={setActiveDossierCode} />}
+          {activeMenu === 'DM_EDI' && <EdiWorkspace state={state} onUpdateState={handleUpdateState} onOpenDossier={setActiveDossierCode} />}
           {activeMenu === 'DM_TON_DAU_KY' && <OpeningStockImport state={state} onUpdateState={handleUpdateState} />}
           {CATALOG_TABS[activeMenu] &&<MasterCatalogWorkspace state={state} onUpdateState={handleUpdateState} tab={CATALOG_TABS[activeMenu]} />}
           </div>

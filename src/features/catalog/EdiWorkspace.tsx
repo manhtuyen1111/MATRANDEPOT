@@ -5,6 +5,7 @@ import { formatDateTime, parseDateTime } from '../../services/datetime';
 import { buildCodecoFile, CODECO_SOURCE_LABELS, CodecoCodeSet, codecoEvents, codecoSizeType, CodecoSource } from '../../services/carriers/standards/codeco';
 import { MAERSK_CODECO } from '../../services/carriers/maersk/config';
 import { ediStateFor } from '../../services/remote/ediSource';
+import { EdiAutoTab, EdiFilesTab, EdiSftpTab } from './EdiTransferTabs';
 import { DateTimeField, Feedback, inputCls, labelCls, linkCls, primaryBtn, secondaryBtn, SectionCard } from '../../components/shared';
 
 const HOUR = 3600 * 1000;
@@ -12,7 +13,28 @@ const hourStart = (d: Date) => new Date(Math.floor(d.getTime() / HOUR) * HOUR);
 
 // DANH MỤC CHUNG → EDI (DEC-197; DEC-232: Admin + Văn phòng xem / gửi lại): CHẠY THỬ EDI CODECO Maersk — tạo file của 1 giờ để so với app cũ. CHƯA GỬI hãng tàu.
 // File giờ HH:00 gồm các lượt từ (HH-1):00 đến trước HH:00 (như app cũ). Nghiệp vụ ở services/edi/codeco.ts.
-export const EdiWorkspace: React.FC<{ state: DepotState; onOpenDossier?: (code: string) => void }> = ({ state, onOpenDossier }) => {
+// DEC-240: 4 tab — DANH SÁCH FILE | CHẠY THỬ | THIẾT LẬP SFTP | TỰ ĐỘNG GỬI
+type EdiTab = 'FILES' | 'DRY' | 'SFTP' | 'AUTO';
+export const EdiWorkspace: React.FC<{ state: DepotState; onUpdateState?: (s: DepotState) => void; onOpenDossier?: (code: string) => void }> = ({ state, onUpdateState, onOpenDossier }) => {
+  const [tab, setTab] = useState<EdiTab>('FILES');
+  const upd = onUpdateState || (() => undefined);
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap gap-1 border-b border-line" role="tablist">
+        {([['FILES', 'Danh sách file'], ['DRY', 'Chạy thử (xem trước)'], ['SFTP', 'Thiết lập SFTP'], ['AUTO', 'Tự động gửi']] as [EdiTab, string][]).map(([k, label]) => (
+          <button key={k} type="button" role="tab" aria-selected={tab === k} data-testid={`edi-tab-${k}`} onClick={() => setTab(k)}
+            className={`-mb-px border-b-2 px-3 py-2 text-xs font-bold ${tab === k ? 'border-navy-900 text-navy-900' : 'border-transparent text-ink-muted hover:text-ink'}`}>{label}</button>
+        ))}
+      </div>
+      {tab === 'FILES' && <EdiFilesTab state={state} onUpdateState={upd} />}
+      {tab === 'DRY' && <EdiDryRun state={state} onOpenDossier={onOpenDossier} />}
+      {tab === 'SFTP' && <EdiSftpTab state={state} onUpdateState={upd} />}
+      {tab === 'AUTO' && <EdiAutoTab state={state} onUpdateState={upd} />}
+    </div>
+  );
+};
+
+export const EdiDryRun: React.FC<{ state: DepotState; onOpenDossier?: (code: string) => void }> = ({ state, onOpenDossier }) => {
   const [stampText, setStampText] = useState(() => formatDateTime(hourStart(new Date())));
   const [codeSet, setCodeSet] = useState<CodecoCodeSet>('LEGACY');
   const [result, setResult] = useState<{ stamp: Date; data: DepotState } | null>(null);

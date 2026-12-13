@@ -5,6 +5,7 @@ Ghi lại những thay đổi quan trọng của tài liệu, thiết kế, data
 ## [0.5.0-dev] — 2026-10-27 (nhánh `agent/claude/p4-database`)
 
 ### Added
+- DEC-240 (2026-12-13): **EDI hãng tàu — giai đoạn 1**: Danh mục chung → EDI 4 tab **Danh sách file** (lọc thời gian tạo + trạng thái, phân trang, mở chi tiết: theo dõi từng lần gửi, nội dung, tải file, Gửi lại) | Chạy thử | **Thiết lập SFTP** (không ô mật khẩu — supabase secrets) | **Tự động gửi** (bật / tắt, thử lại 3 lần cách 5 phút). Nghiệp vụ `ediTransfer.ts` (mỗi lượt chỉ 1 file, gửi lại file đã gửi phải xác nhận + lý do). Giai đoạn 2 (chưa làm): Edge Function upload SFTP + lịch mỗi giờ + bảng database.
 - 2026-12-13 (6): Phiếu trả khách hàng (K80) bỏ mã QR tác nghiệp; đầu Phiếu EEIR + Phiếu trả khách hàng: Số / TÁC NGHIỆP căn giữa.
 - DEC-239 (2026-12-13): **Phiếu EEIR (K80)** — bỏ khối "LỘ TRÌNH — QUÉT MÃ TẠI TỪNG BỘ PHẬN", thay bằng 1 dải bước gọn ① VỆ SINH → ② XE NÂNG → ③ VĂN PHÒNG (✓ đã xong, khung đậm bước kế); **mã QR to (150px) ở cuối phiếu**. Áp Hạ vỏ / Cấp vỏ / Nhập tàu / Xuất tàu. Tồn vỏ: nút Tìm hàng loạt sang trái ô tìm.
 - 2026-12-13 (5): Vị trí trên màn hình **ghi liền Khu + Dãy**: 📍A1, A2, KEGD1 (`blockLabel` chung cho mọi chỗ hiển thị); dữ liệu lưu / Excel / in giữ BLOCK-A-1; vị trí cũ 3 chiều giữ dạng cũ.

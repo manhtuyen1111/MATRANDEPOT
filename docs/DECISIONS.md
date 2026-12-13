@@ -1527,6 +1527,15 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-240 — EDI hãng tàu: danh sách file, theo dõi gửi, thiết lập SFTP, tự động gửi
+
+- Trạng thái: CONFIRMED (2026-12-13, người dùng: danh sách file đã tạo có phân trang + thời gian tạo; theo dõi chưa gửi / đang gửi / hoàn thành; tab thiết lập SFTP; tab cài đặt tự động gửi). Giai đoạn 1 xong (giao diện + nghiệp vụ `src/services/ediTransfer.ts`); **giai đoạn 2** = Edge Function upload SFTP + lịch mỗi giờ + bảng database.
+- **Mật khẩu / khóa SFTP chỉ ở `supabase secrets`** — tab SFTP chỉ máy chủ, cổng, tài khoản, thư mục đích (chỉ Admin sửa).
+- **Giờ gửi đúng xx:00 như app cũ** (không chỉnh). File giờ HH:00 = lượt (HH-1):00 → HH:59 giờ trước; **mỗi lượt chỉ nằm trong 1 file** (`eventKeys`), lượt muộn vào file kế tiếp (tối đa 48 giờ), giờ trống không tạo file.
+- Trạng thái **CHỜ GỬI → ĐANG GỬI → ĐÃ GỬI / LỖI**. Lỗi: **tự thử lại 3 lần, cách 5 phút** (Admin chỉnh 0–10 lần, 1–60 phút); hết lượt → LỖI, menu EDI hiện số đếm, Admin / Văn phòng bấm **Gửi lại**.
+- **Gửi lại file ĐÃ GỬI** được, nhưng phải **xác nhận** (Maersk nhận trùng) + **nhập lý do**, ghi nhật ký.
+- Quyền: xem / tạo / gửi lại = `EDI_MANAGE` (Văn phòng, Quản lý, Admin); thiết lập SFTP + tự động gửi = Admin. Demo có nút giả lập kết quả gửi (chỉ khi chưa nối database).
+
 ### DEC-239 — Phiếu EEIR (K80): lộ trình gọn + mã QR to ở cuối
 
 - Trạng thái: CONFIRMED (2026-12-13, người dùng: "bỏ LỘ TRÌNH — QUÉT MÃ TẠI TỪNG BỘ PHẬN; lộ trình thật đơn giản, không tốn diện tích; MÃ QR chuyển xuống cuối, rõ ràng dễ quét").

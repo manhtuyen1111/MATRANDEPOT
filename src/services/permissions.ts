@@ -33,6 +33,8 @@ export const PERMISSIONS = {
   VESSEL_EXPORT_EXECUTE: ['INSPECTOR', 'FORKLIFT', 'MANAGER'],
   // DEC-236: Lái xe tự đăng ký số xe cho cont Nhập tàu
   VESSEL_TRUCK_REGISTER: ['DRIVER'],
+  // DEC-240 (DEC-232 Q-054): EDI — xem / tạo / gửi lại file; thiết lập SFTP + tự động gửi chỉ Admin
+  EDI_MANAGE: ['OFFICE', 'MANAGER'],
   CATALOG_EDIT: [] as AppRole[],
   // DEC-120: chỉ ADMIN xem / xử lý góp ý
   FEEDBACK_MANAGE: [] as AppRole[],

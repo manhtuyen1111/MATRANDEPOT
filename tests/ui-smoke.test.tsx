@@ -1258,8 +1258,8 @@ describe('DEC-195: Danh mục Container có mã ISO 6346', () => {
 
 describe('DEC-197: Danh mục chung → EDI hãng tàu (chạy thử)', () => {
   it('màn có nhãn CHẠY THỬ, ô giờ file, bộ mã; chưa tạo thì chưa có file', async () => {
-    const { EdiWorkspace } = await import('../src/features/catalog/EdiWorkspace');
-    const html = renderToString(<EdiWorkspace state={as(base, 'usr-admin')} />).replace(/<!-- -->/g, '');
+    const { EdiDryRun } = await import('../src/features/catalog/EdiWorkspace');
+    const html = renderToString(<EdiDryRun state={as(base, 'usr-admin')} />).replace(/<!-- -->/g, '');
     expect(html).toContain('data-testid="edi-dry-run"');
     expect(html).toContain('Chưa gửi Maersk');
     expect(html).toContain('Giờ file (HH:00)');
@@ -1842,5 +1842,23 @@ describe('2026-12-13: vị trí hiển thị ghi liền Khu + Dãy (A1, KEGD1)',
     expect(blockLabel('BLOCK-A / 04-02-01')).toBe('A / 04-02-01'); // dữ liệu cũ 3 chiều giữ nguyên
     const html = renderToString(<LocationText loc={{ currentBlock: 'BLOCK-KE-GD', currentBay: '02', currentRow: null, currentTier: null }} />).replace(/<!-- -->/g, '');
     expect(html).toContain('</svg>KEGD2</span>');
+  });
+});
+
+describe('DEC-240: Danh mục chung → EDI hãng tàu — 4 tab', async () => {
+  const { EdiWorkspace } = await import('../src/features/catalog/EdiWorkspace');
+  const { EdiFilesTab, EdiSftpTab, EdiAutoTab } = await import('../src/features/catalog/EdiTransferTabs');
+  it('tab Danh sách file mặc định; SFTP không có ô mật khẩu; Tự động gửi có bật / tắt + thử lại', () => {
+    const ad = as(base, 'usr-admin');
+    const html = renderToString(<EdiWorkspace state={ad} onUpdateState={noop} />);
+    for (const k of ['FILES', 'DRY', 'SFTP', 'AUTO']) expect(html).toContain(`edi-tab-${k}`);
+    expect(html).toContain('edi-files');
+    expect(renderToString(<EdiFilesTab state={ad} onUpdateState={noop} />)).toContain('Thời gian tạo');
+    const sftp = renderToString(<EdiSftpTab state={ad} onUpdateState={noop} />);
+    expect(sftp).not.toMatch(/type="password"/);
+    expect(sftp).toContain('supabase secrets set');
+    const auto = renderToString(<EdiAutoTab state={ad} onUpdateState={noop} />);
+    expect(auto).toContain('xx:00');
+    expect(auto).toContain('tự thử lại');
   });
 });

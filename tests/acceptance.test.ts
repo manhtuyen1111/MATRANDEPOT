@@ -3828,3 +3828,70 @@ describe('EDI CODECO: mã size / type theo file thật — 20DC 2200, 40DC / 40H
     expect(codecoSizeType({ size: '45', type: 'HC', isoCode: '' }, MAERSK_CODECO)).toBe('4500'); // CAIU5861699, file 202610141100.txt
   });
 });
+
+// DEC-240: EDI gửi hãng tàu — file đã tạo, trạng thái gửi, SFTP (không mật khẩu), tự động gửi
+describe('DEC-240: EDI — tạo file, gửi lại, thiết lập SFTP / tự động gửi', () => {
+  const setup = async () => {
+    const m = await import('../src/services/ediTransfer');
+    const { MAERSK_CODECO } = await import('../src/services/carriers/maersk/config');
+    const { codecoEvents } = await import('../src/services/carriers/standards/codeco');
+    const { vi } = await import('vitest');
+    const demo = createDemoState();
+    // Dữ liệu Demo vừa tạo nằm trong giờ hiện tại → chạy như đã sang giờ sau (file giờ đó đã tới hạn)
+    const now = new Date(Date.now() + 3600e3);
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(now);
+    const evs = codecoEvents(demo, { from: new Date(now.getTime() - 40 * 3600e3), to: m.hourStart(now) }, MAERSK_CODECO);
+    return { m, cfg: MAERSK_CODECO, demo, evs, now, done: () => vi.useRealTimers() };
+  };
+  it('tạo file: đúng quyền, mỗi lượt chỉ 1 file, không trùng tên, giờ trống không tạo', async () => {
+    const { m, cfg, demo, evs, now, done } = await setup();
+    try {
+    expect(evs.length).toBeGreaterThan(0);
+    const stamp = m.hourStart(now);
+    expect(() => m.createEdiFile(as(demo, 'usr-forklift'), { cfg, stamp })).toThrow(/Không đủ quyền/);
+    const s1 = m.createEdiFile(as(demo, 'usr-office'), { cfg, stamp });
+    const f = s1.ediFiles![0];
+    expect(f).toMatchObject({ status: 'PENDING', carrier: 'MSK' });
+    expect(f.count).toBeGreaterThan(0);
+    expect(() => m.createEdiFile(s1, { cfg, stamp })).toThrow(/đã tạo rồi/);
+    // giờ kế tiếp: các lượt đã nằm trong file trước không được lặp lại → không còn lượt → không tạo
+    expect(() => m.createEdiFile(s1, { cfg, stamp: new Date(stamp.getTime() - 3600e3) })).toThrow(/không có lượt/);
+    } finally { done(); }
+  });
+  it('kết quả gửi: lỗi tự thử lại rồi LỖI; gửi lại file ĐÃ GỬI phải xác nhận + lý do', async () => {
+    const { m, cfg, demo, now, done } = await setup();
+    try {
+    let s = m.createEdiFile(as(demo, 'usr-office'), { cfg, stamp: m.hourStart(now) });
+    const id = s.ediFiles![0].id;
+    for (let i = 0; i < 3; i++) s = m.recordEdiSendResult(s, { fileId: id, ok: false, error: 'timeout' });
+    expect(s.ediFiles![0].status).toBe('PENDING'); // còn lượt thử lại (mặc định 3)
+    s = m.recordEdiSendResult(s, { fileId: id, ok: false, error: 'timeout' });
+    expect(s.ediFiles![0].status).toBe('FAILED');
+    expect(m.ediFailedCount(s)).toBe(1);
+    s = m.requestEdiResend(s, { fileId: id });
+    expect(s.ediFiles![0].status).toBe('PENDING');
+    s = m.recordEdiSendResult(s, { fileId: id, ok: true });
+    expect(s.ediFiles![0].status).toBe('SENT');
+    expect(() => m.requestEdiResend(s, { fileId: id })).toThrow(/xác nhận/);
+    expect(() => m.requestEdiResend(s, { fileId: id, confirmDuplicate: true })).toThrow(/lý do/);
+    expect(m.requestEdiResend(s, { fileId: id, confirmDuplicate: true, reason: 'Maersk báo thiếu' }).ediFiles![0].status).toBe('PENDING');
+    expect(() => m.requestEdiResend(as(s, 'usr-cleaning'), { fileId: id, confirmDuplicate: true, reason: 'x' })).toThrow(/Không đủ quyền/);
+    } finally { done(); }
+  });
+  it('SFTP + tự động gửi: chỉ Admin, kiểm dữ liệu, chưa có SFTP thì không bật tự động', async () => {
+    const { m, demo, done } = await setup();
+    done();
+    const ad = as(demo, 'usr-admin');
+    expect(() => m.updateEdiSftp(as(demo, 'usr-office'), { carrier: 'MSK', host: 'h', port: 22, username: 'u', remoteDir: '/' })).toThrow(/Admin|quyền/i);
+    expect(() => m.updateEdiAutoSend(ad, { carrier: 'MSK', autoSend: true, retryCount: 3, retryMinutes: 5 })).toThrow(/Chưa thiết lập SFTP/);
+    expect(() => m.updateEdiSftp(ad, { carrier: 'MSK', host: 'sftp://x', port: 22, username: 'u', remoteDir: '/' })).toThrow(/sftp:\/\//);
+    expect(() => m.updateEdiSftp(ad, { carrier: 'MSK', host: 'x.com', port: 70000, username: 'u', remoteDir: '/' })).toThrow(/Cổng/);
+    let s = m.updateEdiSftp(ad, { carrier: 'MSK', host: 'sftp.maersk.com', port: 22, username: 'vnhphvi', remoteDir: '/in' });
+    expect(m.sftpReady(m.ediSettingsOf(s, 'MSK'))).toBe(true);
+    expect(JSON.stringify(s.ediSettings)).not.toMatch(/password|pass|key/i); // không lưu mật khẩu
+    s = m.updateEdiAutoSend(s, { carrier: 'MSK', autoSend: true, retryCount: 3, retryMinutes: 5 });
+    expect(m.ediSettingsOf(s, 'MSK')).toMatchObject({ autoSend: true, retryCount: 3, retryMinutes: 5 });
+    expect(() => m.updateEdiAutoSend(s, { carrier: 'MSK', autoSend: true, retryCount: 11, retryMinutes: 5 })).toThrow(/0 → 10/);
+  });
+});

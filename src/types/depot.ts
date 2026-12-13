@@ -639,6 +639,40 @@ export const RECEIPT_OPERATION_LABELS: Record<ReceiptOperation, string> = {
 };
 
 // DEC-229: PHIẾU HOÀN TIỀN khi hủy lệnh / hồ sơ đã thu TT (tiền mặt / chuyển khoản) — hoàn toàn bộ, Văn phòng trả tiền ngoài app
+// DEC-240: EDI gửi hãng tàu — file đã tạo + trạng thái gửi (SFTP); thiết lập SFTP / tự động gửi (mật khẩu chỉ ở supabase secrets)
+export type EdiFileStatus = 'PENDING' | 'SENDING' | 'SENT' | 'FAILED';
+export interface EdiSendAttempt {
+  at: string;
+  by: string;          // nhân viên / "Tự động"
+  ok: boolean;
+  error?: string;
+  manual?: boolean;    // bấm gửi lại bằng tay
+  reason?: string;     // lý do gửi lại file đã gửi thành công
+}
+export interface EdiFile {
+  id: string;
+  carrier: string;     // mã hãng (MSK)
+  fileName: string;    // yyyyMMddHH00.txt
+  stamp: string;       // giờ file (ISO)
+  createdAt: string;
+  createdBy: string;
+  content: string;
+  count: number;       // số message
+  eventKeys: string[]; // các lượt đã nằm trong file — mỗi lượt chỉ 1 file
+  status: EdiFileStatus;
+  attempts: EdiSendAttempt[];
+  sentAt?: string;
+}
+export interface EdiCarrierSettings {
+  carrier: string;
+  sftp: { host: string; port: number; username: string; remoteDir: string };
+  autoSend: boolean;    // tự tạo + gửi mỗi giờ đúng xx:00
+  retryCount: number;   // tự thử lại khi lỗi (mặc định 3)
+  retryMinutes: number; // cách nhau (mặc định 5 phút)
+  updatedBy?: string;
+  updatedAt?: string;
+}
+
 export interface RefundSlip {
   id: string;
   refundNo: string; // PHT-YYMMDD-NNNN (codes.ts)

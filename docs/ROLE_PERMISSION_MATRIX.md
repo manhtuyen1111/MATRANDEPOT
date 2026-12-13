@@ -67,6 +67,8 @@ Nguồn duy nhất trong code: `src/services/permissions.ts` (`PERMISSIONS`, `ME
 | Tác nghiệp XUẤT TÀU (gán xe, OUT) | INSPECTOR, FORKLIFT, MANAGER (`VESSEL_EXPORT_EXECUTE`) | DEC-069 |
 | Lái xe đăng ký / hủy đăng ký xe nhận cont NHẬP TÀU (chỉ xe Admin gán) — menu Lái xe → Nhập tàu | DRIVER (`VESSEL_TRUCK_REGISTER`) | DEC-236 |
 | Gán xe (đầu kéo / rơ moóc) cho Lái xe — User - Role | ADMIN | DEC-236 |
+| EDI hãng tàu: xem / tạo file / gửi lại | OFFICE, MANAGER (`EDI_MANAGE`) | DEC-240 |
+| EDI: thiết lập SFTP + tự động gửi | ADMIN | DEC-240 |
 | Vệ sinh / Xe nâng hạ cont NHẬP TÀU | như Chờ vệ sinh / Chờ hạ vỏ (`CLEANING_COMPLETE`, `FORKLIFT_OPS`) | DEC-069 |
 | Menu: Giám định → Nhập tàu, Xuất tàu; Xe nâng → Nhập tàu, Xuất tàu (mobile). Vệ sinh không có menu Nhập tàu (dùng Chờ vệ sinh) | theo `MENU_ACCESS` | DEC-069, DEC-070 |
 | Quản lý User - Role | ADMIN | DEC-045, DEC-144 |
