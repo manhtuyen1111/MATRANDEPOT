@@ -1527,6 +1527,13 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-246 — Thanh menu: nền đậm hơn vùng làm việc, menu con dạng cây
+
+- Trạng thái: CONFIRMED (2026-12-13, người dùng: "menu nền đậm hơn 1 chút so với body; từ menu chính đến menu con có thanh chạy kiểu cây to xuống cây nhỏ; UI / UX chuyên nghiệp").
+- Nền thanh menu token **`nav`** (#e8edf4 — đậm hơn `canvas` 1 bậc); nhánh cây token **`nav-line`**. Cả máy tính, thu gọn (rail) và menu điện thoại.
+- Menu chính: ô biểu tượng vuông bo góc (`NavIconTile` — nhóm đang mở nền navy). Menu con nối bằng **nhánh cây** ├ / └ (CSS `.nav-tree`), nhánh tới mục đang mở tô navy.
+- Mục đang mở: thẻ trắng nổi (shadow + viền) chữ navy đậm; rê chuột: nền trắng mờ. Giữ 3 cột tên | mobile | số đếm (DEC-078), chỉ 1 nhóm mở (DEC-190), Điều hành luôn mở (DEC-243).
+
 ### DEC-245 — Cột THANH TOÁN thống nhất: Tồn vỏ + Báo cáo Hạ vỏ / Cấp vỏ
 
 - Trạng thái: CONFIRMED (2026-12-13, người dùng: "Báo cáo Hạ vỏ + Cấp vỏ — cột Thanh toán cách hiển thị giống cột Phương thức thanh toán ở Tồn vỏ; sửa cột Phương thức thanh toán ở Tồn vỏ thành Thanh toán cho đồng bộ").

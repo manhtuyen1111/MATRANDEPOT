@@ -254,6 +254,12 @@ export interface RemoteSessionProps {
   onReload?: () => void;
 }
 
+// DEC-246: ô biểu tượng menu chính — ô vuông bo góc; nhóm đang mở = nền navy
+const NavIconTile: React.FC<{ icon: React.ComponentType<{ className?: string }>; active: boolean }> = ({ icon: Icon, active }) => (
+  <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md ${active ? 'bg-navy-900 text-white shadow-sm' : 'bg-white text-navy-700 ring-1 ring-line'}`}>
+    <Icon className="h-4 w-4" />
+  </span>
+);
 export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionProps }> = ({ initialState, remote }) => {
   const [state, setState] = useState<DepotState>(() => initialState || loadDepotState(createDemoState));
   // Chế độ database: dữ liệu thật vừa tải lại → thay dữ liệu đang hiển thị (giữ menu / bộ lọc đang mở)
@@ -439,7 +445,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
   const subTabs = (visibleMenu.find((g) => g.key === activeGroup?.key)?.items || []).filter((i) => i.mobile).map((i) => ({ id: i.id, label: i.label, badge: badges[i.id], urgent: urgent(i.id) }));
 
   const renderNav = (rail: boolean) => (
-    <nav aria-label="Menu tác nghiệp" className="space-y-1 text-xs">
+    <nav aria-label="Menu tác nghiệp" className="space-y-1 text-xs">{/* DEC-246: nền nav, menu dạng cây */}
       {visibleMenu.map((g) => {
         const Icon = g.icon;
         const containsActive = g.items.some((i) => i.id === activeMenu);
@@ -457,7 +463,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
               aria-label={g.label}
               onClick={() => selectMenu(g.items[0].id)}
               className={`relative flex h-10 w-10 items-center justify-center rounded-md ${
-                containsActive ? 'bg-navy-900 text-white' : 'text-ink-muted hover:bg-navy-50'
+                containsActive ? 'bg-navy-900 text-white shadow-sm' : 'text-ink-muted hover:bg-white/80 hover:text-ink'
               }`}
             >
               <Icon className="h-[18px] w-[18px]" />
@@ -476,11 +482,11 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
               type="button"
               onClick={() => selectMenu(item.id)}
               aria-current={activeMenu === item.id ? 'page' : undefined}
-              className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 font-semibold ${
-                activeMenu === item.id ? 'bg-navy-900 text-white' : 'text-ink hover:bg-navy-50'
+              className={`flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 font-semibold ${
+                activeMenu === item.id ? 'bg-white text-navy-900 shadow-sm ring-1 ring-line' : 'text-ink hover:bg-white/70'
               }`}
             >
-              <Icon className="h-[18px] w-[18px] shrink-0" />
+              <NavIconTile icon={Icon} active={activeMenu === item.id} />
               <span className="flex-1 text-left">{g.label}</span>
               {badges[item.id] !== undefined && <span className="font-mono text-[11px] opacity-70">{badges[item.id]}</span>}
             </button>
@@ -497,27 +503,27 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
                 if (HOME_GROUPS.includes(g.key)) { setHomeGroup(g.key); if (!containsActive) selectMenu(g.items[0].id); setDrawerOpen(false); }
               }}
               aria-expanded={!collapsed}
-              className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 font-semibold ${
-                containsActive ? 'text-navy-700' : 'text-ink'
-              } hover:bg-navy-50`}
+              className={`flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 font-semibold ${
+                containsActive ? 'text-navy-900' : 'text-ink'
+              } hover:bg-white/70`}
             >
-              <Icon className="h-[18px] w-[18px] shrink-0" />
+              <NavIconTile icon={Icon} active={containsActive} />
               <span className="flex-1 text-left">{g.label}</span>
               {collapsed && groupBadge > 0 && <span className={`font-mono text-[11px] ${groupUrgent ? "rounded bg-amber-500 px-1.5 font-bold text-white" : "text-ink-muted"}`}>{groupBadge}</span>}
               <ChevronDown className={`h-3.5 w-3.5 text-ink-muted transition-transform ${collapsed ? '-rotate-90' : ''}`} />
             </button>
             {/* DEC-190: nhóm thu gọn vẫn giữ trong trang nhưng ẩn (hidden) — chỉ 1 nhóm hiện */}
-              <ul hidden={collapsed} className="ml-[18px] mt-0.5 space-y-0.5 border-l border-line pl-3">
+              <ul hidden={collapsed} className="nav-tree space-y-0.5">{/* DEC-246: nhánh cây ├ / └ (CSS .nav-tree) */}
                 {g.items.map((item) => {
                   const active = activeMenu === item.id;
                   return (
-                    <li key={item.id}>
+                    <li key={item.id} data-active={active || undefined}>
                       <button
                         type="button"
                         onClick={() => { setHomeGroup(null); selectMenu(item.id); }}
                         aria-current={active ? 'page' : undefined}
                         className={`flex w-full items-center gap-1.5 rounded-md px-2.5 py-1.5 text-left ${
-                          active ? 'bg-navy-900 font-semibold text-white' : 'text-ink-muted hover:bg-navy-50 hover:text-ink'
+                          active ? 'bg-white font-semibold text-navy-900 shadow-sm ring-1 ring-line' : 'text-ink-muted hover:bg-white/70 hover:text-ink'
                         }`}
                       >
                         {/* DEC-078: 3 cột cố định — tên | biểu tượng mobile | số đếm — để biểu tượng mobile thẳng hàng */}
@@ -527,7 +533,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
                             <span
                               title="Tác nghiệp mobile"
                               aria-label="Tác nghiệp mobile"
-                              className={`inline-flex items-center rounded px-1 py-0.5 ${active ? 'bg-white/20 text-white' : 'bg-success-bg text-success-fg'}`}
+                              className={`inline-flex items-center rounded px-1 py-0.5 bg-success-bg text-success-fg`}
                             >
                               <Smartphone className="h-3 w-3" />
                             </span>
@@ -540,7 +546,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
                               className={`inline-flex items-center gap-1 rounded px-1.5 font-mono text-[10px] font-bold ${
                                 item.id === "DM_DATABASE" && badges[item.id]! > 0
                                   ? "bg-danger-fg text-white" // DEC-189: database có cảnh báo
-                                  : urgent(item.id) ? "bg-amber-500 text-white" : active ? "bg-white/20" : "bg-navy-50 text-ink"
+                                  : urgent(item.id) ? "bg-amber-500 text-white" : active ? "bg-navy-900 text-white" : "bg-white/80 text-ink"
                               }`}
                             >
                               {urgent(item.id) && !active && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" aria-label="Có việc đang chờ" />}
@@ -572,10 +578,10 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
   return (
     <div className="flex min-h-screen bg-canvas text-ink">
       {/* Menu máy tính */}
-      <aside className={`sticky top-0 hidden h-screen shrink-0 flex-col border-r border-line bg-white lg:flex ${prefs.railMode ? 'w-16 items-center' : 'w-60'}`}>
+      <aside className={`sticky top-0 hidden h-screen shrink-0 flex-col border-r border-line-strong/60 bg-nav lg:flex ${prefs.railMode ? 'w-16 items-center' : 'w-60'}`}>
         <div className={`flex items-center border-b border-line py-3 ${prefs.railMode ? 'justify-center' : 'justify-between px-3'}`}>
           {!prefs.railMode && brand}
-          <button type="button" onClick={toggleRail} aria-label={prefs.railMode ? 'Mở rộng menu' : 'Thu gọn menu'} className="rounded-md p-1.5 text-ink-muted hover:bg-navy-50">
+          <button type="button" onClick={toggleRail} aria-label={prefs.railMode ? 'Mở rộng menu' : 'Thu gọn menu'} className="rounded-md p-1.5 text-ink-muted hover:bg-white/70">
             <PanelLeft className="h-4 w-4" />
           </button>
         </div>
@@ -586,10 +592,10 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
       {drawerOpen && (
         <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <button type="button" aria-label="Đóng menu" className="absolute inset-0 bg-black/40" onClick={() => setDrawerOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-white shadow-xl">
+          <aside className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-nav shadow-xl">
             <div className="flex items-center justify-between border-b border-line px-3 py-3">
               {brand}
-              <button type="button" onClick={() => setDrawerOpen(false)} aria-label="Đóng menu" className="rounded-md p-1.5 text-ink-muted hover:bg-navy-50">
+              <button type="button" onClick={() => setDrawerOpen(false)} aria-label="Đóng menu" className="rounded-md p-1.5 text-ink-muted hover:bg-white/70">
                 <X className="h-4 w-4" />
               </button>
             </div>

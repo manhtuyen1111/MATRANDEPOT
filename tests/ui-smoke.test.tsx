@@ -1952,3 +1952,15 @@ describe('DEC-244: Điều hành → EDI Maersk — tab Danh sách file | Đối
     expect(rec).toContain('Tra cứu');
   });
 });
+
+describe('DEC-246: thanh menu — nền nav đậm hơn, menu con dạng cây', () => {
+  it('aside bg-nav; menu con trong ul.nav-tree; mục đang mở có data-active', async () => {
+    const src = (await import('node:fs')).readFileSync('src/app/App.tsx', 'utf8');
+    expect(src).toContain('bg-nav lg:flex');
+    expect(src).toContain('className="nav-tree');
+    expect(src).toContain('data-active={active || undefined}');
+    const css = (await import('node:fs')).readFileSync('src/index.css', 'utf8');
+    expect(css).toContain('--color-nav:');
+    expect(css).toContain('.nav-tree > li:last-child::after');
+  });
+});

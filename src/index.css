@@ -9,6 +9,8 @@
   /* Như app MNR-V3: chữ đậm nhất 800 (không 900), đỡ nặng với Be Vietnam Pro */
   --font-weight-black: 800;
   --color-canvas: #f5f7fa;
+  --color-nav: #e8edf4; /* tokens.json: nền thanh menu — đậm hơn canvas 1 bậc (2026-12-13) */
+  --color-nav-line: #b9c5d3; /* tokens.json: nhánh cây menu */
   --color-surface: #ffffff;
   --color-line: #e4e9ef;
   --color-line-strong: #c8d1dc;
@@ -262,3 +264,17 @@ html, body {
   body > .print-job:has(.paper-sheet) { position: static !important; width: auto !important; }
   .print-area:has(.paper-sheet) { width: auto; }
 }
+
+/* 2026-12-13 (DEC-246): THANH MENU dạng CÂY — menu chính → nhánh dọc → từng menu con có nhánh ngang (├ / └).
+   Nhánh tới mục đang mở tô navy. Chỉ dùng token (--color-nav-line, --color-navy-700). */
+.nav-tree { position: relative; margin: 2px 0 6px 21px; padding-left: 14px; }
+.nav-tree > li { position: relative; }
+.nav-tree > li::before { /* nhánh ngang */
+  content: ''; position: absolute; left: -14px; top: 50%; width: 11px; border-top: 1.5px solid var(--color-nav-line);
+}
+.nav-tree > li::after { /* thân dọc */
+  content: ''; position: absolute; left: -14px; top: -2px; bottom: -2px; border-left: 1.5px solid var(--color-nav-line);
+}
+.nav-tree > li:first-child::after { top: -6px; }
+.nav-tree > li:last-child::after { bottom: 50%; border-bottom-left-radius: 4px; }
+.nav-tree > li[data-active]::before { border-color: var(--color-navy-700); border-top-width: 2px; }
