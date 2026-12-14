@@ -226,13 +226,16 @@ export const VesselEeirPrintSheet: React.FC<{ state: DepotState; list: VesselLis
   );
 };
 
-// Cửa sổ xem / in PHIẾU EEIR (K80)
+// Cửa sổ xem / in PHIẾU EEIR (khổ theo Mẫu in — K80 / A5 / A4)
 export const K80TicketModal: React.FC<Props> = ({ ticket, state, onClose, onSimulateScanQr }) => {
   const [copied, setCopied] = React.useState(false);
   if (!ticket) return null;
 
   const nextStep = state ? getDriverRoute(state, ticket).find((s) => !s.done) : undefined;
   const closed = state ? isTicketClosed(state, ticket) : false;
+  // DEC-242: cửa sổ xem rộng theo khổ đã cài ở Cài đặt chung → Mẫu in (trước cố định 350px → phiếu A5 / A4 bị bóp méo)
+  const format = printFormatOf(state, ticket.operationMode === 'CAP_VO' ? 'EEIR_CAP_VO' : 'EEIR_HA_VO');
+  const boxW = format === 'A4' ? 'max-w-[820px]' : format === 'A5' ? 'max-w-[620px]' : 'max-w-[350px]';
 
   const handleCopy = () => {
     navigator.clipboard?.writeText(ticket.qrCode);
@@ -241,8 +244,8 @@ export const K80TicketModal: React.FC<Props> = ({ ticket, state, onClose, onSimu
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-navy-900/60 p-4" role="dialog" aria-modal="true" aria-label="Phiếu EEIR (K80)">
-      <div className="relative my-auto w-full max-w-[350px] rounded-2xl border border-line-strong bg-white p-4 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-navy-900/60 p-4" role="dialog" aria-modal="true" aria-label={`Phiếu EEIR (${format})`}>
+      <div className={`relative my-auto w-full ${boxW} rounded-2xl border border-line-strong bg-white p-4 shadow-2xl`} data-print-format={format}>
         <button type="button" onClick={onClose} aria-label="Đóng" className="absolute right-3 top-3 rounded-lg p-1.5 text-ink-muted hover:bg-navy-50 hover:text-ink">
           <X className="h-5 w-5" />
         </button>

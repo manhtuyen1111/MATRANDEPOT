@@ -1915,6 +1915,17 @@ describe('DEC-242: Mẫu in — phiếu theo khổ đã chọn', () => {
     expect(html).toContain('sheet-info');
     expect(html).not.toContain('k80-sheet');
   });
+  it('cửa sổ phiếu EEIR sau khi Văn phòng hoàn thiện: rộng theo khổ A5 (không bóp 350px)', async () => {
+    const { updatePrintFormats } = await import('../src/services/printFormats');
+    const demo = createDemoState();
+    const t = demo.k80Tickets.find((x) => x.operationMode === 'CAP_VO')!;
+    expect(renderToString(<K80TicketModal ticket={t} state={demo} onClose={noop} />)).toContain('max-w-[350px]');
+    const a5 = updatePrintFormats(as(demo, 'usr-admin'), { EEIR_CAP_VO: 'A5' });
+    const html = renderToString(<K80TicketModal ticket={t} state={a5} onClose={noop} />);
+    expect(html).toContain('max-w-[620px]');
+    expect(html).toContain('paper-sheet paper-a5');
+    expect(html).not.toContain('k80-sheet');
+  });
   it('màn Mẫu in: 6 loại phiếu × 3 khổ', async () => {
     const { PrintFormatCatalog } = await import('../src/features/catalog/PrintFormatCatalog');
     const html = renderToString(<PrintFormatCatalog state={as(createDemoState(), 'usr-admin')} onUpdateState={noop} />);
