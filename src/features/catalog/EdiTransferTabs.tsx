@@ -110,7 +110,7 @@ export const EdiFilesTab: React.FC<{ state: DepotState; onUpdateState: (s: Depot
     <div className="space-y-3" data-testid="edi-files">
       <Feedback error={error} success={success} onClose={() => (setError(null), setSuccess(null))} />
       {/* 2026-12-14 (v2): 1 hàng chip lọc trạng thái (bấm = lọc) + nhãn Tự động gửi bên phải */}
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Lọc theo trạng thái gửi" data-testid="edi-summary">
+      <div className="flex flex-wrap items-end gap-2" role="group" aria-label="Lọc theo trạng thái gửi" data-testid="edi-summary">{/* 2026-12-14: chip trạng thái | bên phải: lọc thời gian + Làm mới + Tạo file — 1 dòng */}
         <button type="button" onClick={() => { setStatus('ALL'); setPage(1); }} aria-pressed={status === 'ALL'}
           className={`inline-flex h-10 items-center gap-2 rounded-lg border px-3 text-xs font-semibold transition ${status === 'ALL' ? 'border-navy-900 bg-navy-900 text-white' : 'border-line bg-white text-ink hover:border-line-strong'}`}>
           Tất cả
@@ -129,15 +129,15 @@ export const EdiFilesTab: React.FC<{ state: DepotState; onUpdateState: (s: Depot
             </button>
           );
         })}
-        <span className={`ml-auto inline-flex h-10 items-center gap-2 rounded-lg border px-3 text-xs font-semibold ${settings.autoSend ? 'border-success-fg/30 bg-success-bg text-success-fg' : 'border-line bg-canvas text-ink-muted'}`} data-testid="edi-auto-state">
+        <span className={`inline-flex h-10 items-center gap-2 rounded-lg border px-3 text-xs font-semibold ${settings.autoSend ? 'border-success-fg/30 bg-success-bg text-success-fg' : 'border-line bg-canvas text-ink-muted'}`} data-testid="edi-auto-state">
           <span className={`h-2.5 w-2.5 rounded-full ${settings.autoSend ? 'bg-success-fg' : 'bg-line-strong'}`} />
           Tự động gửi: {settings.autoSend ? 'BẬT · mỗi giờ xx:00' : 'TẮT · bấm Gửi từng file'}
         </span>
-      </div>
-      <div className="flex flex-wrap items-end gap-2 rounded-lg border border-line bg-white p-3">
-        <DateRangeFilter label="Thời gian tạo" value={range} onChange={(r) => { setRange(r); setPage(1); }} />
-        {ediTransferRemote() && <button type="button" onClick={refresh} disabled={loading} className={`${secondaryBtn} ml-auto`}><RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />Làm mới</button>}
-        {canManage && <button type="button" onClick={createNow} className={`${primaryBtn} ${ediTransferRemote() ? '' : 'ml-auto'}`}><Send className="h-3.5 w-3.5" />Tạo file giờ {formatDateTime(hourStart(new Date())).slice(11, 16)}</button>}
+        <div className="ml-auto flex flex-wrap items-end gap-2">
+          <DateRangeFilter label="Thời gian tạo" value={range} onChange={(r) => { setRange(r); setPage(1); }} />
+          {ediTransferRemote() && <button type="button" onClick={refresh} disabled={loading} className={secondaryBtn}><RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />Làm mới</button>}
+          {canManage && <button type="button" onClick={createNow} className={primaryBtn}><Send className="h-3.5 w-3.5" />Tạo file giờ {formatDateTime(hourStart(new Date())).slice(11, 16)}</button>}
+        </div>
       </div>
       <div className="overflow-x-auto rounded-lg border border-line bg-white">
         <table className="data-table w-full whitespace-nowrap text-left text-xs">
