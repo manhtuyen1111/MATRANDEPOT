@@ -2088,3 +2088,15 @@ describe('Khung hướng dẫn sau khi quét QR (không phải việc của bộ
     expect(renderToString(<QrGuideBox guide={{ containerNo: 'MSKU1234565', code: 'HV-1' }} myDept="Xe nâng" />)).toContain('Đã hoàn tất lộ trình');
   });
 });
+
+describe('Giám định + → cont đang tồn bãi: Thời gian + Ghi chú (Khóa) mỗi cái 1 dòng (2026-12-14)', () => {
+  it('2 ô trải hết bề ngang, thời gian đủ dd/MM/yyyy HH:mm:ss (không cắt), ghi chú không bị cắt', async () => {
+    const src = (await import('node:fs')).readFileSync('src/features/inspector/InspectorHaVoMobile.tsx', 'utf8');
+    const block = src.slice(src.indexOf('data-testid="inspector-stock-merge"'), src.indexOf('data-testid="stock-note"') + 400);
+    expect(block).toMatch(/col-span-3[^\n]*data-testid="stock-gate-in-at"/);
+    expect(block).toContain('{formatDateTime(stockCont.gateInAt)}');
+    expect(block).not.toContain('formatDateTime(stockCont.gateInAt).slice');
+    expect(block).toMatch(/col-span-3[^\n]*data-testid="stock-note"/);
+    expect(block).toContain('break-words');
+  });
+});

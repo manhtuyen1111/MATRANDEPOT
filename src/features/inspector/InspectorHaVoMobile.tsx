@@ -784,17 +784,26 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
                         ['Vị trí', stockCont.currentBlock ? <LocationText loc={stockCont} /> : '-'],
                         ['AGE', stockCont.manufactureYear || '-'],
                         ['Phân loại', stockCont.stuffingClass || '-'],
-                        ['Thời gian hạ vỏ / nhập tàu', <span className="font-mono">{formatDateTime(stockCont.gateInAt).slice(0, 16)}</span>],
                         ['Hư hỏng', stockCont.damageRemarks?.length ? stockCont.damageRemarks.join(', ') : '-'],
-                        ['Khóa', stockCont.isOnHold ? 'ĐANG KHÓA' : '-'],
                       ] as [string, React.ReactNode][]).map(([k, v]) => (
                         <div key={k} className="min-w-0 rounded-md bg-canvas px-2 py-1.5">
                           <dt className="text-ink-muted">{k}</dt>
                           <dd className="truncate font-semibold text-ink">{v}</dd>
                         </div>
                       ))}
+                      {/* 2026-12-14 (người dùng): Thời gian + Ghi chú (Khóa) mỗi cái 1 DÒNG RIÊNG trải hết bề ngang — đủ thông tin, không cắt */}
+                      <div className="col-span-3 flex items-baseline justify-between gap-2 rounded-md bg-canvas px-2 py-1.5" data-testid="stock-gate-in-at">
+                        <dt className="shrink-0 text-ink-muted">{stockCont.masterDossierCode.startsWith('NT-') ? 'Thời gian nhập tàu' : 'Thời gian hạ vỏ'}</dt>
+                        <dd className="font-mono font-semibold tabular-nums text-ink">{formatDateTime(stockCont.gateInAt)}</dd>
+                      </div>
+                      <div className={`col-span-3 rounded-md px-2 py-1.5 ${stockCont.isOnHold || stockCont.officeNote?.trim() ? 'bg-amber-50' : 'bg-canvas'}`} data-testid="stock-note">
+                        <dt className="text-ink-muted">Ghi chú (Khóa)</dt>
+                        <dd className="whitespace-pre-wrap break-words font-semibold uppercase text-ink">
+                          {stockCont.isOnHold && <span className="mr-1.5 rounded bg-danger-fg px-1.5 py-px text-[10px] font-black text-white">ĐANG KHÓA</span>}
+                          {stockCont.officeNote?.trim() ? <span className={stockCont.isOnHold ? 'text-danger-fg' : ''}>{stockCont.officeNote}</span> : !stockCont.isOnHold && '-'}
+                        </dd>
+                      </div>
                     </dl>
-                    {stockCont.officeNote?.trim() && <p className="rounded bg-amber-50 px-2 py-1 text-[11px] uppercase text-danger-fg">Ghi chú: {stockCont.officeNote}</p>}
                     <p className="text-[11px] text-ink-muted">
                       {stockCont.conditionClass === 'W-SURVEY'
                         ? 'Lần chụp này tính là GIÁM ĐỊNH SAU cho cont.'
