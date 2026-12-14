@@ -89,15 +89,19 @@ export const DocumentReturnWorkspace: React.FC<{
   return (
     <div className="space-y-4">
       <Feedback error={error} success={success} onClose={() => { setError(null); setSuccess(null); }} />
-      <SectionCard title="Trả chứng từ — quét mã QR phiếu EEIR (K80)" icon={<QrCode className="h-4 w-4 text-ink-muted" />}>
-        <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="grid grid-cols-[1fr_auto] gap-2 sm:flex">
-          <input value={code} onChange={(e) => { setCode(e.target.value.toUpperCase()); setPages({ HA_VO: 1, CAP_VO: 1 }); }} autoFocus placeholder="Quét mã QR phiếu EEIR (K80) / mã hồ sơ / 7 số seri / số xe..." className={`${inputCls} col-span-2 py-2.5 font-mono text-sm uppercase sm:col-span-1`} />
+      {/* 2026-12-14: 1 thanh gọn — tiêu đề "Trả chứng từ" + ô quét / tìm + nút cùng 1 dòng (dành chiều cao cho danh sách) */}
+      <section className="flex flex-col gap-2 rounded-xl border border-line bg-surface px-4 py-2.5 sm:flex-row sm:items-center sm:gap-3" data-testid="doc-return-bar">
+        <h2 className="flex shrink-0 items-center gap-2 text-base font-semibold text-ink"><QrCode className="h-4 w-4 text-ink-muted" />Trả chứng từ</h2>
+        <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="grid flex-1 grid-cols-[1fr_auto] gap-2 sm:flex">
+          <input value={code} onChange={(e) => { setCode(e.target.value.toUpperCase()); setPages({ HA_VO: 1, CAP_VO: 1 }); }} autoFocus
+            placeholder="Quét mã QR phiếu EEIR (K80) / mã hồ sơ / 7 số seri / số xe..."
+            title="Quét được cả phiếu Hạ vỏ và Cấp vỏ. Chỉ trả được khi lái xe đã đi đủ các bộ phận trên lộ trình — hệ thống tự in PHIẾU TRẢ KHÁCH HÀNG (K80)."
+            className={`${inputCls} col-span-2 font-mono text-sm uppercase sm:col-span-1 sm:min-w-0 sm:flex-1`} />
           <button type="button" disabled={!code.trim()} onClick={() => showPreview(code)} className={`${secondaryBtn} shrink-0`}><Eye className="h-3.5 w-3.5" />Xem trước</button>
           <button type="submit" disabled={!code.trim()} className={`${primaryBtn} shrink-0`}>Xác nhận & in</button>
           <CameraScanButton onResult={(c) => { setCode(c); confirm(c); }} />
         </form>
-        <p className="mt-2 hidden text-[11px] text-ink-muted sm:block">Quét được cả phiếu Hạ vỏ và Cấp vỏ. Chỉ trả được khi lái xe đã đi đủ các bộ phận trên lộ trình. Hệ thống tự in PHIẾU TRẢ KHÁCH HÀNG (K80): EEIR + số phiếu thu, các khoản đã thanh toán, tổng tiền và mã yêu cầu xuất hóa đơn.</p>
-      </SectionCard>
+      </section>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {(['HA_VO', 'CAP_VO'] as Mode[]).map((m) => {
