@@ -6,7 +6,7 @@
 //   - File /assets/* có mã băm trong tên → lưu lâu, giữ tối đa ASSET_MAX file (bản cũ vẫn mở được — DEC-172).
 // Đổi VERSION khi cần xóa sạch bộ nhớ đệm cũ trên máy người dùng.
 // ============================================================================
-const VERSION = 'matran-v1';
+const VERSION = 'matran-v2'; // 2026-12-14: bàn phím Giám định + / quét QR — buộc máy đã cài app lấy bản mới
 const SHELL_CACHE = `${VERSION}-shell`;
 const ASSET_CACHE = `${VERSION}-assets`;
 const ASSET_MAX = 200;
