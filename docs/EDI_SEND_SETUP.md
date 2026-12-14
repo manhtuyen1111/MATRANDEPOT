@@ -6,7 +6,7 @@
 
 - **Chạy hoàn toàn trên máy chủ Supabase** — không cần mở app / bật máy tính nào (khác app cũ phải để 1 máy chạy liên tục).
 - Lịch `pg_cron` gọi Edge Function **`edi-send` mỗi 5 phút**:
-  1. **Đúng xx:00** (khi bật *Tự động gửi*): tạo file `yyyyMMddHH00.txt` gồm các lượt hạ / cấp của giờ vừa qua. Giờ không có lượt → không tạo file.
+  1. **Đúng xx:00** (khi bật *Tự động TẠO file* hoặc *Tự động gửi* — DEC-247): tạo file `yyyyMMddHH00.txt` gồm các lượt hạ / cấp của giờ vừa qua. Giờ không có lượt → không tạo file.
   2. Upload các file **CHỜ GỬI** lên SFTP của Maersk.
   3. Gửi lỗi → **tự thử lại 3 lần, cách 5 phút** (chỉnh được); vẫn lỗi → trạng thái **LỖI**, menu *EDI hãng tàu* hiện số đếm.
 - **Mỗi lượt hạ / cấp chỉ nằm trong đúng 1 file** (database chặn) — lượt nhập muộn tự vào file giờ kế tiếp, giữ giờ thật, **tối đa 30 ngày**. Tránh lỗi gửi trùng của app cũ (ngày 12/12/2026).
@@ -43,7 +43,8 @@
 | 3 | **Thử kết nối** | Admin | App → Cài đặt chung → EDI Maersk → Thiết lập SFTP → *Thử kết nối*. Lỗi → gửi nguyên câu lỗi cho agent |
 | 4 | Đặt lịch 5 phút (1 lần) | Người dùng | SQL Editor: câu `cron.schedule('matran-edi-send', '*/5 * * * *', …)` trong `supabase/README.md` (cần 2 secret Vault `project_url`, `service_role_key` — đã có nếu đã đặt lịch xóa ảnh) |
 | 4b | Chạy migration `20261213000004_edi_send_gate.sql` (DEC-244 D) + deploy lại `edi-send` | Người dùng | `npx supabase db push --remote` · `npx supabase functions deploy edi-send` |
-| 5 | Chạy song song 1–2 ngày (chưa bật tự động — file tạo tay **không tự gửi**) | Người dùng | Mỗi giờ: Cài đặt chung → EDI Maersk → *Chạy thử* (hoặc Điều hành → EDI Maersk → *Tạo file giờ*) → tải file → so với file app cũ |
+| 4c | Chạy migration `20261214000001_edi_auto_create.sql` (DEC-247) + deploy lại `edi-send` | Người dùng | `npx supabase db push --remote` · `npx supabase functions deploy edi-send` |
+| 5 | Chạy song song 1–2 ngày: **bật *Tự động TẠO file*** (không gửi) ở Cài đặt chung → EDI Maersk → Tự động gửi — file tự có mỗi giờ, tải về so với app cũ | Người dùng | Mỗi giờ: Cài đặt chung → EDI Maersk → *Chạy thử* (hoặc Điều hành → EDI Maersk → *Tạo file giờ*) → tải file → so với file app cũ |
 | 6 | **Chuyển hẳn**: bật *Tự động gửi* ở app mới **và tắt gửi EDI ở app cũ cùng lúc** | Admin | App → Cài đặt chung → EDI Maersk → Tự động gửi |
 | 7 | Theo dõi tuần đầu | Admin / Văn phòng | Danh sách file: không còn file LỖI; Maersk không báo thiếu / trùng |
 

@@ -1527,6 +1527,15 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-247 — EDI: tách Tự động TẠO file khỏi Tự động GỬI
+
+- Trạng thái: CONFIRMED (2026-12-14, người dùng: "ok làm nhé, thêm vào phần EDI trong Cài đặt chung" — đề xuất tách 2 công tắc để chạy song song app cũ).
+- Cài đặt chung → EDI Maersk → tab Tự động gửi có **2 công tắc** (chỉ Admin):
+  - **Tự động TẠO file** (không gửi, không cần SFTP): máy chủ tạo file mỗi giờ xx:00; file nằm "chờ bấm Gửi" (DEC-244 D) — để tải về so với app cũ.
+  - **Tự động tạo + GỬI**: chỉ bật ngày chuyển hẳn (cùng lúc tắt EDI app cũ); bật thì luôn tạo file.
+- Máy chủ `edi-send`: tạo file khi `auto_create` **hoặc** `auto_send`; **chỉ dựng trong 15 phút đầu giờ và khi file giờ đó chưa có** (không tải dữ liệu 30 ngày mỗi 5 phút). Gửi vẫn theo `edi_claim_due` (bật gửi / bấm Gửi).
+- Migration `20261214000001_edi_auto_create` (`edi_settings.auto_create`, RPC `edi_save_auto_create`), pgTAP 0054. Nghiệp vụ `updateEdiAutoCreate`, `ediCreatesHourly` (`ediTransfer.ts`).
+
 ### DEC-246 — Thanh menu: nền đậm hơn vùng làm việc, menu con dạng cây
 
 - Trạng thái: CONFIRMED (2026-12-13, người dùng: "menu nền đậm hơn 1 chút so với body; từ menu chính đến menu con có thanh chạy kiểu cây to xuống cây nhỏ; UI / UX chuyên nghiệp").

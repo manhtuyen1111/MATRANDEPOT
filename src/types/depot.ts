@@ -669,6 +669,7 @@ export interface EdiCarrierSettings {
   carrier: string;
   sftp: { host: string; port: number; username: string; remoteDir: string };
   autoSend: boolean;    // tự tạo + gửi mỗi giờ đúng xx:00
+  autoCreate?: boolean; // DEC-247: chỉ TỰ TẠO file mỗi giờ (không gửi) — chạy song song app cũ
   retryCount: number;   // tự thử lại khi lỗi (mặc định 3)
   retryMinutes: number; // cách nhau (mặc định 5 phút)
   updatedBy?: string;

@@ -5,6 +5,7 @@ Ghi lại những thay đổi quan trọng của tài liệu, thiết kế, data
 ## [0.5.0-dev] — 2026-10-27 (nhánh `agent/claude/p4-database`)
 
 ### Added
+- 2026-12-14: **DEC-247 — EDI tách Tự động TẠO file / Tự động GỬI** (Cài đặt chung → EDI Maersk → Tự động gửi, chỉ Admin): bật Tự động TẠO thì máy chủ tạo file mỗi giờ nhưng không gửi (chạy song song app cũ). Máy chủ chỉ dựng file trong 15 phút đầu giờ + khi file giờ đó chưa có (đỡ tải database). Migration `20261214000001_edi_auto_create` + pgTAP 0054 (người dùng tự chạy) + deploy lại `edi-send`.
 - 2026-12-14: Menu **Cài đặt chung → EDI hãng tàu** đổi tên thành **EDI Maersk** (cùng tên với Điều hành → EDI Maersk).
 - 2026-12-14: Trả chứng từ — thanh quét bỏ nút **Xem trước** và **Xác nhận & in** (xem / trả chứng từ ngay trên từng dòng danh sách); quét súng / gõ + Enter vẫn trả chứng từ như cũ; còn nút camera.
 - 2026-12-14: Trả chứng từ — thanh cuộn danh sách dời sát mép thẻ (cách viền 4px, trước 16px) và cách các nút 8px (trước sát nút).

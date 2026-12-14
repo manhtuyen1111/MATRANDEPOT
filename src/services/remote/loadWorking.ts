@@ -818,7 +818,7 @@ export async function loadEdiTransferState(client: SupabaseClient, base: DepotSt
     ...base,
     ediSettings: settings.map((s) => ({
       carrier: s.carrier, sftp: { host: s.sftp_host || '', port: s.sftp_port || 22, username: s.sftp_username || '', remoteDir: s.sftp_remote_dir || '/' },
-      autoSend: Boolean(s.auto_send), retryCount: s.retry_count ?? 3, retryMinutes: s.retry_minutes ?? 5, updatedBy: s.updated_by_name || undefined, updatedAt: s.updated_at || undefined,
+      autoSend: Boolean(s.auto_send), autoCreate: Boolean(s.auto_create), retryCount: s.retry_count ?? 3, retryMinutes: s.retry_minutes ?? 5, updatedBy: s.updated_by_name || undefined, updatedAt: s.updated_at || undefined,
     })),
     ediFiles: files.map((f) => ({
       id: f.id, carrier: f.carrier, fileName: f.file_name, stamp: f.stamp, createdAt: f.created_at, createdBy: f.created_by_name, content: f.content,

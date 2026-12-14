@@ -23,6 +23,7 @@ export const defaultEdiSettings = (carrier: string): EdiCarrierSettings => ({
   carrier,
   sftp: { host: '', port: 22, username: '', remoteDir: '/' },
   autoSend: false,
+  autoCreate: false,
   retryCount: 3,
   retryMinutes: 5,
 });
@@ -151,6 +152,16 @@ export function updateEdiAutoSend(state: DepotState, input: { carrier: string; a
   return saveSettings(state, input.carrier, { autoSend: input.autoSend, retryCount, retryMinutes },
     `${input.autoSend ? 'BẬT' : 'TẮT'} tự động gửi EDI hãng ${input.carrier} (thử lại ${retryCount} lần, cách ${retryMinutes} phút)`);
 }
+
+// DEC-247: TỰ ĐỘNG TẠO FILE (không gửi) — chỉ Admin. Máy chủ tạo file mỗi giờ khi Tự động tạo HOẶC Tự động gửi bật;
+//   file tạo khi Tự động gửi TẮT nằm ở "chờ bấm Gửi" (DEC-244 D). Không cần SFTP.
+export function updateEdiAutoCreate(state: DepotState, input: { carrier: string; autoCreate: boolean }): DepotState {
+  assertAdmin(state);
+  return saveSettings(state, input.carrier, { autoCreate: Boolean(input.autoCreate) },
+    `${input.autoCreate ? 'BẬT' : 'TẮT'} tự động tạo file EDI hãng ${input.carrier} (không gửi)`);
+}
+// Máy chủ có tự tạo file mỗi giờ không
+export const ediCreatesHourly = (s: EdiCarrierSettings) => Boolean(s.autoSend || s.autoCreate);
 
 function saveSettings(state: DepotState, carrier: string, p: Partial<EdiCarrierSettings>, text: string): DepotState {
   const cur = ediSettingsOf(state, carrier);

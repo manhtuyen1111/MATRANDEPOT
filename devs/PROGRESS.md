@@ -2,6 +2,8 @@
 
 > Agent cập nhật file này sau mỗi việc (skill `matran-docs-sync`). Bạn chỉ cần đọc mục A, B và F.
 
+**▶ CẬP NHẬT 2026-12-14** — staging: 2 migration 2026-12-13 + `edi-send` đã deploy (người dùng). **Mới: DEC-247** tách Tự động TẠO file / Tự động GỬI → người dùng chạy migration `20261214000001_edi_auto_create` (pgTAP 0054) + deploy lại `edi-send`, rồi đặt lịch `matran-edi-send` + bật *Tự động TẠO file* để chạy song song. Giao diện 2026-12-14: EDI Maersk chip lọc + lọc thời gian cùng dòng, bỏ cảnh báo 2 giờ; Trả chứng từ thanh quét 1 dòng, dòng 48px, nút nền trắng; menu Cài đặt chung → EDI Maersk.
+
 **▶ ĐIỂM DỪNG 2026-12-13 (tối) — BÀN GIAO PHIÊN SAU** (Claude Code)
 
 - **Trạng thái:** `develop` = GitHub, Vercel tự deploy. `npm test` 430 đạt, build đạt. **Staging CHƯA có 2 migration mới** — người dùng chạy: `migration up` local → `test db` (pgTAP **0052**, **0053**) → `npx supabase db push --remote`:

@@ -14,7 +14,7 @@ import { json, serviceClient } from '../_shared/auth.ts';
 import { buildHourlyFile, hourStart, MAERSK_CODECO } from './codeco.bundle.js';
 
 const CARRIER = MAERSK_CODECO.partnerCode;
-type Settings = { sftp_host: string; sftp_port: number; sftp_username: string; sftp_remote_dir: string; auto_send: boolean };
+type Settings = { sftp_host: string; sftp_port: number; sftp_username: string; sftp_remote_dir: string; auto_send: boolean; auto_create?: boolean };
 
 async function connect(s: Settings) {
   const password = Deno.env.get(`EDI_${CARRIER}_SFTP_PASSWORD`) || undefined;
@@ -57,9 +57,12 @@ Deno.serve(async (req) => {
   if (!isService) return json({ error: 'Không đủ quyền.' }, 403);
   const report: Record<string, unknown> = {};
 
-  // 1. Tự tạo file giờ vừa qua (đúng xx:00)
-  if (settings?.auto_send) {
-    const stamp = hourStart(new Date());
+  // 1. Tự tạo file giờ vừa qua (đúng xx:00) — DEC-247: khi Tự động TẠO hoặc Tự động GỬI bật.
+  //    File giờ này đã có → bỏ qua; chỉ dựng trong 15 phút đầu giờ (3 lượt chạy — đủ thử lại khi lỗi mạng). Lượt nhập muộn vào file giờ sau.
+  const stamp = hourStart(new Date());
+  const { count: haveFile } = await admin.from('edi_files').select('id', { count: 'exact', head: true }).eq('carrier', CARRIER).eq('stamp', stamp.toISOString());
+  const early = Date.now() - stamp.getTime() < 15 * 60e3;
+  if ((settings?.auto_send || settings?.auto_create) && !haveFile && early) {
     const { data: used } = await admin.from('edi_files').select('event_keys').eq('carrier', CARRIER).gte('stamp', new Date(stamp.getTime() - 31 * 24 * 3600e3).toISOString()) // DEC-244 B: phủ hết 30 ngày gom lượt chưa gửi
       .limit(100000);
     const file = await buildHourlyFile(admin, stamp, (used || []).flatMap((r: { event_keys: string[] }) => r.event_keys));

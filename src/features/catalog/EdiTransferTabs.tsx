@@ -6,7 +6,7 @@ import { can } from '../../services/permissions';
 import { formatDateTime, parseDateTime, quickRange } from '../../services/datetime';
 import { MAERSK_CODECO } from '../../services/carriers/maersk/config';
 import { EDI_LOOKBACK_HOURS, EDI_STATUS_LABELS, ediSettingsOf, ediWaitsForClick, hourStart, recordEdiSendResult, sftpReady } from '../../services/ediTransfer';
-import { createEdiFile, requestEdiResend, updateEdiAutoSend, updateEdiSftp } from '../../services/api';
+import { createEdiFile, requestEdiResend, updateEdiAutoCreate, updateEdiAutoSend, updateEdiSftp } from '../../services/api';
 import { ediStateFor, ediTransferRemote, loadEdiTransfer } from '../../services/remote/ediSource';
 import { callEdgeFunction } from '../../services/remote/edge';
 import { isSupabaseConfigured } from '../../lib/env';
@@ -129,9 +129,9 @@ export const EdiFilesTab: React.FC<{ state: DepotState; onUpdateState: (s: Depot
             </button>
           );
         })}
-        <span className={`inline-flex h-10 items-center gap-2 rounded-lg border px-3 text-xs font-semibold ${settings.autoSend ? 'border-success-fg/30 bg-success-bg text-success-fg' : 'border-line bg-canvas text-ink-muted'}`} data-testid="edi-auto-state">
-          <span className={`h-2.5 w-2.5 rounded-full ${settings.autoSend ? 'bg-success-fg' : 'bg-line-strong'}`} />
-          Tự động gửi: {settings.autoSend ? 'BẬT · mỗi giờ xx:00' : 'TẮT · bấm Gửi từng file'}
+        <span className={`inline-flex h-10 items-center gap-2 rounded-lg border px-3 text-xs font-semibold ${settings.autoSend ? 'border-success-fg/30 bg-success-bg text-success-fg' : settings.autoCreate ? 'border-navy-700/30 bg-navy-50 text-navy-700' : 'border-line bg-canvas text-ink-muted'}`} data-testid="edi-auto-state">
+          <span className={`h-2.5 w-2.5 rounded-full ${settings.autoSend ? 'bg-success-fg' : settings.autoCreate ? 'bg-navy-700' : 'bg-line-strong'}`} />
+          {settings.autoSend ? 'Tự động tạo + gửi: BẬT · mỗi giờ xx:00' : settings.autoCreate ? 'Tự động tạo file: BẬT · gửi: bấm tay' : 'Tự động: TẮT · bấm Tạo / Gửi tay'}
         </span>
         <div className="ml-auto flex flex-wrap items-end gap-2">
           <DateRangeFilter label="Thời gian tạo" value={range} onChange={(r) => { setRange(r); setPage(1); }} />
@@ -288,23 +288,37 @@ export const EdiSftpTab: React.FC<{ state: DepotState; onUpdateState: (s: DepotS
 export const EdiAutoTab: React.FC<{ state: DepotState; onUpdateState: (s: DepotState) => void }> = ({ state, onUpdateState }) => {
   const cur = ediSettingsOf(state, CFG.partnerCode);
   const isAdmin = state.currentUser.roles.includes('ADMIN');
-  const [f, setF] = useState({ autoSend: cur.autoSend, retryCount: String(cur.retryCount), retryMinutes: String(cur.retryMinutes) });
+  const [f, setF] = useState({ autoSend: cur.autoSend, autoCreate: Boolean(cur.autoCreate), retryCount: String(cur.retryCount), retryMinutes: String(cur.retryMinutes) });
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const save = () => {
     setError(null); setSuccess(null);
     try {
-      onUpdateState(updateEdiAutoSend(state, { carrier: CFG.partnerCode, autoSend: f.autoSend, retryCount: Number(f.retryCount), retryMinutes: Number(f.retryMinutes) }));
-      setSuccess('Đã lưu cài đặt tự động gửi.');
+      let next = state;
+      if (f.autoCreate !== Boolean(cur.autoCreate)) next = updateEdiAutoCreate(next, { carrier: CFG.partnerCode, autoCreate: f.autoCreate }); // DEC-247
+      next = updateEdiAutoSend(next, { carrier: CFG.partnerCode, autoSend: f.autoSend, retryCount: Number(f.retryCount), retryMinutes: Number(f.retryMinutes) });
+      onUpdateState(next);
+      setSuccess('Đã lưu cài đặt tự động tạo / gửi.');
     } catch (e) { setError(e instanceof Error ? e.message : 'Không lưu được'); }
   };
   return (
     <div className="max-w-2xl space-y-3 text-xs" data-testid="edi-auto">
       <Feedback error={error} success={success} onClose={() => (setError(null), setSuccess(null))} />
       <div className="space-y-3 rounded-lg border border-line bg-white p-4">
-        <label className="flex items-center gap-2 text-sm font-bold text-ink">
-          <input type="checkbox" checked={f.autoSend} disabled={!isAdmin} onChange={(e) => setF({ ...f, autoSend: e.target.checked })} className="h-5 w-5" />
-          Tự động tạo + gửi file EDI mỗi giờ (đúng xx:00 như app cũ)
+        {/* DEC-247: 2 công tắc — TỰ ĐỘNG TẠO FILE (không gửi, chạy song song app cũ) | TỰ ĐỘNG GỬI (chuyển hẳn) */}
+        <label className="flex items-start gap-2 text-sm font-bold text-ink" data-testid="edi-auto-create">
+          <input type="checkbox" checked={f.autoCreate || f.autoSend} disabled={!isAdmin || f.autoSend} onChange={(e) => setF({ ...f, autoCreate: e.target.checked })} className="mt-0.5 h-5 w-5" />
+          <span>
+            Tự động TẠO file EDI mỗi giờ (đúng xx:00) — KHÔNG gửi
+            <span className="block text-xs font-normal text-ink-muted">Dùng khi chạy song song app cũ: file tự có ở Điều hành → EDI Maersk để tải về so sánh; muốn gửi file nào thì mở file bấm Gửi.{f.autoSend ? ' (Đang bật Tự động gửi → luôn tạo file.)' : ''}</span>
+          </span>
+        </label>
+        <label className="flex items-start gap-2 text-sm font-bold text-ink">
+          <input type="checkbox" checked={f.autoSend} disabled={!isAdmin} onChange={(e) => setF({ ...f, autoSend: e.target.checked })} className="mt-0.5 h-5 w-5" />
+          <span>
+            Tự động tạo + GỬI file EDI mỗi giờ cho Maersk
+            <span className="block text-xs font-normal text-ink-muted">Chỉ bật vào ngày chuyển hẳn — cùng lúc tắt EDI ở app cũ (tránh Maersk nhận trùng).</span>
+          </span>
         </label>
         <p className="text-ink-muted">File giờ HH:00 gồm các lượt từ (HH-1):00 đến HH:59 của giờ trước; lượt nhập muộn vào file kế tiếp, giữ giờ thật. Giờ không có lượt thì không tạo file.</p>
         <div className="grid grid-cols-2 gap-3">

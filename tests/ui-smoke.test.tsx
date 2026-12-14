@@ -1975,3 +1975,13 @@ describe('2026-12-14: EDI Maersk — 4 thẻ tổng hợp trạng thái, bỏ c�
     expect(html).not.toContain('edi-stuck');
   });
 });
+
+describe('DEC-247: Cài đặt chung → EDI Maersk → Tự động gửi có 2 công tắc', () => {
+  it('Tự động TẠO file (không gửi) + Tự động tạo + GỬI', async () => {
+    const { EdiAutoTab } = await import('../src/features/catalog/EdiTransferTabs');
+    const html = renderToString(<EdiAutoTab state={as(createDemoState(), 'usr-admin')} onUpdateState={noop} />);
+    expect(html).toContain('edi-auto-create');
+    expect(html).toContain('Tự động TẠO file EDI mỗi giờ');
+    expect(html).toContain('Tự động tạo + GỬI file EDI');
+  });
+});

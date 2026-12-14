@@ -112,6 +112,7 @@ Edge Function `purge-expired-photos` cần được gọi mỗi đêm. Khóa `se
 Edge Function `edi-send` tạo file CODECO lúc xx:00 (khi Admin bật **Tự động gửi**) và upload SFTP, tự thử lại khi lỗi.
 
 - **DEC-244:** chỉ gửi file khi *Tự động gửi* BẬT hoặc người dùng đã bấm **Gửi** file đó (`edi_claim_due`, migration `20261213000004`, pgTAP 0053). Lượt chưa gửi gom tối đa **30 ngày**; mỗi lần nâng cont = 1 tin OUT; hủy hồ sơ Hạ vỏ đã gửi IN → OUT bù. Chỉ cont hãng **MSK**.
+- **DEC-247:** công tắc **Tự động TẠO file** (`edi_settings.auto_create`, RPC `edi_save_auto_create`, migration `20261214000001`, pgTAP 0054) — máy chủ tạo file mỗi giờ nhưng không gửi; chỉ dựng trong 15 phút đầu giờ khi file giờ đó chưa có.
 - **Mẫu in (DEC-242):** `company_profile.print_formats` + RPC `catalog_update_print_formats` (migration `20261213000003`, pgTAP 0052).
 
 1. **Build + deploy:** `npm run build:edge` (tạo `supabase/functions/edi-send/codeco.bundle.js` từ code app — test sẽ báo nếu quên), rồi `npx supabase functions deploy edi-send`.

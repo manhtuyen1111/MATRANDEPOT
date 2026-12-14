@@ -553,6 +553,10 @@ export const requestEdiResend = wrap(ediT.requestEdiResend, ([, i]) => async (c)
 export const updateEdiSftp = wrap(ediT.updateEdiSftp, ([, i]) => async (c) => {
   await rpc(c, 'edi_save_sftp', { p_carrier: i.carrier, p_host: i.host, p_port: i.port, p_username: i.username, p_remote_dir: i.remoteDir });
 });
+// DEC-247: tự động tạo file (không gửi)
+export const updateEdiAutoCreate = wrap(ediT.updateEdiAutoCreate, ([, i]) => async (c) => {
+  await rpc(c, 'edi_save_auto_create', { p_carrier: i.carrier, p_on: i.autoCreate });
+});
 export const updateEdiAutoSend = wrap(ediT.updateEdiAutoSend, ([, i]) => async (c) => {
   await rpc(c, 'edi_save_auto', { p_carrier: i.carrier, p_auto: i.autoSend, p_retry_count: i.retryCount, p_retry_minutes: i.retryMinutes });
 });

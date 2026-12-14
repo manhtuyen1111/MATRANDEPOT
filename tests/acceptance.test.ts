@@ -4060,3 +4060,21 @@ describe('DEC-244: EDI đủ IN / OUT — đổi cont, hủy lệnh, hủy hồ 
     expect(r.filter((x) => x.status === 'NOT_IN_FILE').length).toBe(evs.length - 2);
   });
 });
+
+describe('DEC-247: EDI — Tự động TẠO file tách khỏi Tự động GỬI', async () => {
+  const { updateEdiAutoCreate, updateEdiAutoSend, ediSettingsOf, ediCreatesHourly, ediWaitsForClick } = await import('../src/services/ediTransfer');
+  it('chỉ Admin; không cần SFTP; tạo khi autoCreate hoặc autoSend; file vẫn chờ bấm Gửi khi chỉ autoCreate', () => {
+    const base = createInitialState();
+    expect(() => updateEdiAutoCreate(as(base, 'usr-office'), { carrier: 'MSK', autoCreate: true })).toThrow(/ADMIN/);
+    const s = updateEdiAutoCreate(as(base, 'usr-admin'), { carrier: 'MSK', autoCreate: true });
+    const set = ediSettingsOf(s, 'MSK');
+    expect(set.autoCreate).toBe(true);
+    expect(set.autoSend).toBe(false);
+    expect(ediCreatesHourly(set)).toBe(true);
+    expect(ediCreatesHourly(ediSettingsOf(base, 'MSK'))).toBe(false);
+    const f = { id: 'f', carrier: 'MSK', fileName: 'x', stamp: '', createdAt: '', createdBy: '', content: '', count: 1, eventKeys: [], status: 'PENDING' as const, attempts: [] };
+    expect(ediWaitsForClick(f, set)).toBe(true); // tạo tự động nhưng không tự gửi
+    // Tự động gửi vẫn cần SFTP
+    expect(() => updateEdiAutoSend(as(base, 'usr-admin'), { carrier: 'MSK', autoSend: true, retryCount: 3, retryMinutes: 5 })).toThrow(/SFTP/);
+  });
+});
