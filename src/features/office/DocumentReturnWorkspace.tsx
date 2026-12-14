@@ -121,7 +121,7 @@ export const DocumentReturnWorkspace: React.FC<{
                 <p className="text-xs text-ink-muted">{q ? 'Không có phiếu khớp ô tìm.' : 'Không có lái xe nào đang chờ.'}</p>
               ) : (
                 <>
-                <ScrollTable bottomGap={32} deps={[waiting.length, cur, size]}>
+                <ScrollTable bottomGap={32} deps={[waiting.length, cur, size]} className="lg:-mr-3 lg:pr-2">{/* 2026-12-14: thanh cuộn sát mép thẻ (cách viền 4px), cách nút 8px */}
                 <ul className="divide-y divide-line-strong text-xs">
                   {waiting.slice((cur - 1) * size, cur * size).map((t) => {
                     // DEC-185 / DEC-192: đổi container được cả khi chưa / đã nâng hạ; chưa nâng hạ thì chưa trả chứng từ. Icon nâng hạ: màu token success / trung tính (DEC-193)
