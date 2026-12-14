@@ -812,7 +812,8 @@ export async function loadEdiTransferState(client: SupabaseClient, base: DepotSt
   const since = new Date(Date.now() - 90 * 86400e3).toISOString();
   const [settings, files] = await Promise.all([
     all((a, b) => client.from('edi_settings').select('*').range(a, b)),
-    all((a, b) => client.from('edi_files').select('*').gte('created_at', since).order('stamp', { ascending: false }).range(a, b)),
+    // 2026-12-14: danh sách NHẸ — không tải nội dung file / danh sách lượt (tải khi cần: loadEdiFileContent / loadEdiFileKeys)
+    all((a, b) => client.from('edi_files').select('id, carrier, file_name, stamp, created_at, created_by_name, msg_count, status, attempts, sent_at').gte('created_at', since).order('stamp', { ascending: false }).range(a, b)),
   ]);
   return {
     ...base,
@@ -821,8 +822,24 @@ export async function loadEdiTransferState(client: SupabaseClient, base: DepotSt
       autoSend: Boolean(s.auto_send), autoCreate: Boolean(s.auto_create), retryCount: s.retry_count ?? 3, retryMinutes: s.retry_minutes ?? 5, updatedBy: s.updated_by_name || undefined, updatedAt: s.updated_at || undefined,
     })),
     ediFiles: files.map((f) => ({
-      id: f.id, carrier: f.carrier, fileName: f.file_name, stamp: f.stamp, createdAt: f.created_at, createdBy: f.created_by_name, content: f.content,
+      id: f.id, carrier: f.carrier, fileName: f.file_name, stamp: f.stamp, createdAt: f.created_at, createdBy: f.created_by_name, content: f.content || '',
       count: f.msg_count, eventKeys: f.event_keys || [], status: f.status, attempts: f.attempts || [], sentAt: f.sent_at || undefined,
     })),
   };
+}
+
+// 2026-12-14: TẢI KHI CẦN — nội dung 1 file (bấm mở / Tải file); danh sách lượt các file từ mốc (Tạo file giờ, Đối chiếu); số file LỖI (ô cảnh báo)
+export async function loadEdiFileContent(client: SupabaseClient, id: string): Promise<string> {
+  const { data, error } = await client.from('edi_files').select('content').eq('id', id).maybeSingle();
+  if (error) throw new Error(error.message);
+  return (data?.content as string) || '';
+}
+export async function loadEdiFileKeys(client: SupabaseClient, carrier: string, since: string): Promise<{ id: string; fileName: string; stamp: string; status: string; eventKeys: string[] }[]> {
+  const rows = await all((a, b) => client.from('edi_files').select('id, file_name, stamp, status, event_keys').eq('carrier', carrier).gte('stamp', since).range(a, b));
+  return rows.map((r) => ({ id: r.id, fileName: r.file_name, stamp: r.stamp, status: r.status, eventKeys: r.event_keys || [] }));
+}
+export async function countEdiFailed(client: SupabaseClient): Promise<number> {
+  const { count, error } = await client.from('edi_files').select('id', { count: 'exact', head: true }).eq('status', 'FAILED');
+  if (error) throw new Error(error.message);
+  return count || 0;
 }

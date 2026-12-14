@@ -4,7 +4,7 @@ import type { DepotState } from '../../services/depotStore';
 import { MAERSK_CODECO } from '../../services/carriers/maersk/config';
 import { CODECO_SOURCE_LABELS } from '../../services/carriers/standards/codeco';
 import { EDI_RECONCILE_LABELS, ediReconcile, type EdiReconcileStatus } from '../../services/ediTransfer';
-import { ediStateFor } from '../../services/remote/ediSource';
+import { ediStateFor, withEdiKeys } from '../../services/remote/ediSource';
 import { formatDateTime, parseDateTime, quickRange } from '../../services/datetime';
 import { CELL_MAX, CellText, DateRangeFilter, ExportExcelButton, Feedback, inputCls, labelCls, linkCls, Pager, primaryBtn, ScrollTable, usePageSize } from '../../components/shared';
 
@@ -36,8 +36,9 @@ export const EdiReconcileTab: React.FC<{ state: DepotState; onOpenDossier?: (cod
     setError(null);
     setLoading(true);
     const end = new Date(to.getTime() + 1000);
-    ediStateFor(state, { from, to: end })
-      .then((d) => { setRows(ediReconcile({ ...d, ediFiles: state.ediFiles }, CFG, { from, to: end }).sort((a, b) => b.event.at.localeCompare(a.event.at))); setPage(1); })
+    // 2026-12-14: danh sách lượt của các file tải riêng (database) — từ 1 ngày trước khoảng tra cứu
+    Promise.all([ediStateFor(state, { from, to: end }), withEdiKeys(state, CFG.partnerCode, new Date(from.getTime() - 86400e3))])
+      .then(([d, k]) => { setRows(ediReconcile({ ...d, ediFiles: k.ediFiles }, CFG, { from, to: end }).sort((a, b) => b.event.at.localeCompare(a.event.at))); setPage(1); })
       .catch((e) => setError(e instanceof Error ? e.message : 'Không tải được dữ liệu'))
       .finally(() => setLoading(false));
   };

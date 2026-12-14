@@ -25,7 +25,7 @@ import { RepairMobile } from '../features/field-queues/RepairMobile';
 import { DriverVesselMobile } from '../features/driver/DriverVesselMobile';
 import { driverOpenItems } from '../services/driver';
 import { ediFailedCount } from '../services/ediTransfer';
-import { ediTransferRemote, loadEdiTransfer } from '../services/remote/ediSource';
+import { ediFailedRemote } from '../services/remote/ediSource';
 import { EdiAlertBadge } from '../components/EdiAlertBadge';
 import { RepairPlacementList } from '../features/forklift/RepairPlacementList';
 import { ForkliftQuickPanel } from '../features/forklift/ForkliftQuickPanel';
@@ -373,6 +373,9 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
     }
   }, [state.currentUser, activeMenu, visibleMenu]);
 
+  // 2026-12-14: số file EDI LỖI — đã mở màn EDI (có danh sách) thì đếm từ danh sách, chưa thì database đếm riêng
+  const [ediFailedDb, setEdiFailedDb] = useState<number | null>(null);
+  const ediFailedNow = (state.ediFiles || []).length || ediFailedDb === null ? ediFailedCount(state) : ediFailedDb;
   const badges: Partial<Record<WorkspaceMenuId, number>> = {
     TON_VO: state.containers.filter((c) => c.status !== 'GATED_OUT').length,
     // DEC-147: + phiếu chờ giám định trên kệ (cont đã hạ lên kệ)
@@ -392,7 +395,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
   badges.GD_XUAT_TAU = badges.XN_XUAT_TAU = vesselTodo("XUAT_TAU", "XT_EXPORT");
   badges.VP_NHAP_TAU = openVesselLists(state, "NHAP_TAU").length;
   badges.LX_NHAP_TAU = driverOpenItems(state).length; // DEC-236
-  badges.DH_EDI = ediFailedCount(state) || undefined; // DEC-240: số file gửi LỖI
+  badges.DH_EDI = ediFailedNow || undefined; // DEC-240: số file gửi LỖI (database: đếm riêng — 2026-12-14)
   badges.VP_XUAT_TAU = openVesselLists(state, "XUAT_TAU").length;
   if (dbAlerts !== undefined) badges.DM_DATABASE = dbAlerts; // DEC-189
   // Màn Nâng hạ cần số chờ TỪNG việc; menu / nút nổi hiện TỔNG các việc xe nâng ở mục Nâng hạ
@@ -420,12 +423,11 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
   const activeGroup = MENU.find((g) => g.items.some((i) => i.id === activeMenu));
   // DEC-240 (người dùng 2026-12-13): EDI gửi LỖI → cảnh báo giữa thanh trên cùng ở mọi màn Điều hành + Văn phòng
   const ediAlertScreen = (activeGroup?.key === 'DH' || activeGroup?.key === 'VP') && canOpenMenu(state.currentUser, 'DH_EDI');
-  const ediFailed = ediAlertScreen ? ediFailedCount(state) : 0;
+  // 2026-12-14: database — ô cảnh báo chỉ ĐẾM file LỖI (không tải danh sách); đã mở màn EDI (có danh sách) thì đếm từ danh sách
+  const ediFailed = ediAlertScreen ? ediFailedNow : 0;
   useEffect(() => {
-    // Database: trạng thái file EDI chỉ tải khi cần → vào nhóm màn có cảnh báo thì tải 1 lần
-    if (!ediAlertScreen || !ediTransferRemote()) return;
-    loadEdiTransfer(state).then(handleUpdateState).catch(() => undefined);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (!ediAlertScreen) return;
+    ediFailedRemote().then(setEdiFailedDb).catch(() => undefined);
   }, [ediAlertScreen]);
   const activeItem = activeGroup?.items.find((i) => i.id === activeMenu);
   const mobileItems: MobileNavItem[] = ['GD', 'XN', 'VS', 'SC'].flatMap((key) => {

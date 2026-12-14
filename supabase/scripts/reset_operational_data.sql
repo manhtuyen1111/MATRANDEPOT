@@ -8,9 +8,11 @@
 -- XÓA: Hạ vỏ, Cấp vỏ (lệnh + booking), lượt lưu bãi + lịch sử vị trí, phiếu K80, chứng từ / chi phí,
 --      giao dịch, phiếu thu (trực tiếp + trả trước + trừ trả trước + lần in), yêu cầu xuất hóa đơn,
 --      Nhập / Xuất tàu, Báo giá / Sửa chữa / Vệ sinh (work orders), nhật ký, góp ý, chống bấm lặp, đồng bộ xóa,
+--      phiếu hoàn PHT-, sự kiện cont, file EDI (2026-12-14),
 --      bộ đếm mã (HV- / CV- / NT- / XT- / PT- / GY- đánh số lại từ 0001).
 -- GIỮ: nhân viên + vai trò + quyền, công ty, hãng tàu / khách hàng, biểu giá, Size / Type / ISO, Block,
---      Phân loại, tổ / bậc thợ sửa chữa, cài đặt giờ công, ngưỡng database.
+--      Phân loại, tổ / bậc thợ sửa chữa, cài đặt giờ công, ngưỡng database, CODE CEDEX / mã sửa chữa,
+--      cài đặt EDI (SFTP, tự động tạo / gửi), mẫu in, xe của lái xe.
 -- ẢNH: script này không xóa file ảnh — làm ở Dashboard → Storage (xem cuối file).
 --
 -- Không dùng CASCADE: nếu một bảng giữ lại còn trỏ tới bảng bị xóa, lệnh sẽ báo lỗi và KHÔNG xóa gì (an toàn).
@@ -18,6 +20,9 @@
 begin;
 
 truncate table
+  public.refunds,            -- phiếu hoàn PHT- (DEC-229)
+  public.container_events,   -- sự kiện cont / lịch sử (DEC-221)
+  public.edi_files,          -- file EDI đã tạo / gửi (DEC-240) — giữ edi_settings (SFTP, tự động)
   public.receipt_prints,
   public.invoice_group_items,
   public.invoice_groups,
@@ -52,6 +57,8 @@ union all select 'Lượt lưu bãi', count(*) from public.containers
 union all select 'Cấp vỏ', count(*) from public.gate_out_orders
 union all select 'Phiếu thu', count(*) from public.payment_receipts
 union all select 'Nhật ký', count(*) from public.audit_logs
+union all select 'File EDI', count(*) from public.edi_files
+union all select 'Phiếu hoàn', count(*) from public.refunds
 union all select '(giữ) Nhân viên', count(*) from public.staff
 union all select '(giữ) Hãng tàu / khách', count(*) from public.partners;
 

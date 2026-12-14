@@ -7,7 +7,7 @@ import { formatDateTime, parseDateTime, quickRange } from '../../services/dateti
 import { MAERSK_CODECO } from '../../services/carriers/maersk/config';
 import { EDI_LOOKBACK_HOURS, EDI_STATUS_LABELS, ediSettingsOf, ediWaitsForClick, hourStart, recordEdiSendResult, sftpReady } from '../../services/ediTransfer';
 import { createEdiFile, requestEdiResend, updateEdiAutoCreate, updateEdiAutoSend, updateEdiSftp } from '../../services/api';
-import { ediStateFor, ediTransferRemote, loadEdiTransfer } from '../../services/remote/ediSource';
+import { ediFileContent, ediStateFor, ediTransferRemote, loadEdiTransfer, withEdiKeys } from '../../services/remote/ediSource';
 import { callEdgeFunction } from '../../services/remote/edge';
 import { isSupabaseConfigured } from '../../lib/env';
 import { DateRangeFilter, DetailDrawer, Feedback, inputCls, labelCls, Pager, primaryBtn, secondaryBtn, usePageSize } from '../../components/shared';
@@ -39,8 +39,10 @@ export const EdiStatusBadge: React.FC<{ s: EdiFileStatus }> = ({ s }) => (
   </span>
 );
 
-const download = (f: EdiFile) => {
-  const url = URL.createObjectURL(new Blob([f.content], { type: 'text/plain;charset=utf-8' }));
+// 2026-12-14: database — nội dung file chỉ tải khi bấm Tải file / mở file (danh sách không mang nội dung)
+const download = async (f: EdiFile) => {
+  const content = await ediFileContent(f);
+  const url = URL.createObjectURL(new Blob([content], { type: 'text/plain;charset=utf-8' }));
   const a = document.createElement('a');
   a.href = url;
   a.download = f.fileName;
@@ -82,6 +84,12 @@ export const EdiFilesTab: React.FC<{ state: DepotState; onUpdateState: (s: Depot
   const pages = Math.max(1, Math.ceil(rows.length / pageSize));
   const cur = Math.min(page, pages);
   const opened = (state.ediFiles || []).find((f) => f.id === openId);
+  const [openedContent, setOpenedContent] = useState<string | null>(null);
+  useEffect(() => {
+    setOpenedContent(null);
+    if (opened) ediFileContent(opened).then(setOpenedContent).catch(() => setOpenedContent('(Không tải được nội dung file)'));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openId]);
   const counts = (state.ediFiles || []).reduce((m, f) => ({ ...m, [f.status]: (m[f.status] || 0) + 1 }), {} as Partial<Record<EdiFileStatus, number>>);
 
   const run = (fn: () => DepotState, msg: string) => {
@@ -94,8 +102,15 @@ export const EdiFilesTab: React.FC<{ state: DepotState; onUpdateState: (s: Depot
     setError(null); setSuccess(null);
     try {
       const data = await ediStateFor(state, { from: new Date(stamp.getTime() - EDI_LOOKBACK_HOURS * 3600e3), to: stamp });
-      const src = data === state ? state : { ...data, ediFiles: state.ediFiles, ediSettings: state.ediSettings, currentUser: state.currentUser };
-      run(() => { const next = createEdiFile(src, { cfg: CFG, stamp }); return data === state ? next : { ...state, ediFiles: next.ediFiles }; },
+      // lượt đã nằm trong file (31 ngày) — database tải riêng; chỉ ghi thêm file mới vào danh sách đang có
+      const withKeys = await withEdiKeys(state, CFG.partnerCode, new Date(stamp.getTime() - (EDI_LOOKBACK_HOURS + 24) * 3600e3));
+      const src = data === state ? withKeys : { ...data, ediFiles: withKeys.ediFiles, ediSettings: state.ediSettings, currentUser: state.currentUser };
+      run(() => {
+        const next = createEdiFile(src, { cfg: CFG, stamp });
+        if (data === state && withKeys === state) return next;
+        const added = (next.ediFiles || []).filter((f) => !(src.ediFiles || []).some((o) => o.id === f.id));
+        return { ...state, ediFiles: [...added, ...(state.ediFiles || [])] };
+      },
         `Đã tạo file ${formatDateTime(stamp).slice(0, 16).replace(/[/: ]/g, '')}…${settings.autoSend ? '' : ' — Tự động gửi đang TẮT: mở file, bấm Gửi để gửi Maersk.'}`);
     } catch (e) { setError(e instanceof Error ? e.message : 'Không tải được dữ liệu'); }
   };
@@ -219,7 +234,7 @@ export const EdiFilesTab: React.FC<{ state: DepotState; onUpdateState: (s: Depot
             )}
             <div>
               <p className="mb-1 font-bold text-ink">Nội dung file</p>
-              <pre className="max-h-80 overflow-auto rounded-md border border-line bg-canvas p-2 font-mono text-[11px] leading-snug">{opened.content}</pre>
+              <pre className="max-h-80 overflow-auto rounded-md border border-line bg-canvas p-2 font-mono text-[11px] leading-snug">{openedContent ?? 'Đang tải nội dung…'}</pre>
             </div>
           </div>
         )}
