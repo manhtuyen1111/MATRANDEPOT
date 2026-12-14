@@ -378,7 +378,7 @@ export const YardFeature: React.FC<Props> = ({ state, onUpdateState, onOpenDossi
                       <td className="px-2 py-2.5 text-center font-mono" onClick={(e) => e.stopPropagation()}>
                         {ageEditId === c.id ? (
                           <div className="flex items-center gap-1">
-                            <input value={ageDraft} onChange={(e) => setAgeDraft(e.target.value.replace(/D/g, '').slice(0, 4))} autoFocus inputMode="numeric" placeholder="Năm" aria-label="AGE" className={`${inputCls} w-20`} />
+                            <input value={ageDraft} onChange={(e) => setAgeDraft(e.target.value.replace(/\D/g, '').slice(0, 4))} autoFocus inputMode="numeric" placeholder="Năm" aria-label="AGE" className={`${inputCls} w-20`} />
                             <button type="button" aria-label="Lưu AGE"
                               onClick={() => { if (run(() => updateOpeningStockAge(state, { containerId: c.id, manufactureYear: ageDraft ? Number(ageDraft) : null }), `Đã lưu AGE ${c.containerNo}.`)) setAgeEditId(null); }}
                               className="rounded bg-navy-900 p-1.5 text-white"><Check className="h-3.5 w-3.5" /></button>

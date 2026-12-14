@@ -2312,10 +2312,16 @@ export function setRepairTeamMemberActive(
 // DEC-173: tạo tổ theo SỐ LƯỢNG — đánh số tiếp theo tổ đã có: TỔ SỬA CHỮA n (mã TO-SC-0n)
 export function repairTeamsToCreate(state: DepotState, count: number): { code: string; name: string }[] {
   if (!Number.isInteger(count) || count < 1 || count > 50) throw new Error('Số lượng tổ phải từ 1 đến 50.');
+  // 2026-12-14 (người dùng): mã tổ tự sinh dạng SC001 — nối tiếp số lớn nhất đã có (tính cả mã cũ TO-SC-NN → không trùng tên tổ)
   const used = new Set(state.repairTeams.map((t) => t.code));
+  let n = state.repairTeams.reduce((max, t) => {
+    const m = /^(?:SC|TO-SC-)(\d+)$/.exec(t.code);
+    return m ? Math.max(max, Number(m[1])) : max;
+  }, 0);
   const out: { code: string; name: string }[] = [];
-  for (let n = 1; out.length < count; n++) {
-    const code = `TO-SC-${String(n).padStart(2, '0')}`;
+  while (out.length < count) {
+    n++;
+    const code = `SC${String(n).padStart(3, '0')}`;
     if (!used.has(code)) out.push({ code, name: `TỔ SỬA CHỮA ${n}` });
   }
   return out;

@@ -32,7 +32,7 @@ import {
 import { gateInSheet as gateInSheetOf } from '../src/services/reports';
 import { buildSummaryReport, queryGateInReport, queryGateOutReport, queryReceipts, queryRepairReport, toSpreadsheetXml, toXlsxBuffer } from '../src/services/reports';
 import { allocateCode } from '../src/services/codes';
-import { addDepotFeeCatalogItem, deleteDepotFeeCatalogItem, feeStatus, isFeeUsed, requireUsableFee, setFeeCatalogActive, updateFeeCatalogItem, usableFees } from '../src/services/feeCatalog';
+import { addDepotFeeCatalogItem, deleteDepotFeeCatalogItem, nextFeeCode, feeStatus, isFeeUsed, requireUsableFee, setFeeCatalogActive, updateFeeCatalogItem, usableFees } from '../src/services/feeCatalog';
 import { canOpenMenu } from '../src/services/permissions';
 
 const as = (state: DepotState, userId: string): DepotState => ({
@@ -4115,6 +4115,9 @@ describe('DEC-248: biểu giá BG0001, thời gian sử dụng, dừng / xóa', 
     s = add(s);
     expect(s.feeCatalog.some((f) => f.code === 'BG0001')).toBe(false);
     expect(fee(s, 'BG0002')).toBeTruthy();
+    // dữ liệu có sẵn mã BG (VD nạp từ database) nhưng chưa có bộ đếm → vẫn nối tiếp, không trùng
+    const loaded = { ...s, codeCounters: {}, feeCatalog: [...s.feeCatalog, { ...s.feeCatalog[0], id: 'x', code: 'BG0007' }] };
+    expect(nextFeeCode(loaded).code).toBe('BG0008');
   });
 
   it('chỉ Admin; chặn trùng thời gian cùng phạm vi; Đến phải sau Từ', () => {
@@ -4199,5 +4202,19 @@ describe('qrNextStep: quét phiếu không phải việc của bộ phận → c
     s = confirmDocumentsReturn(s, { scannedQrCode: r.qrCode }).state;
     expect(qrNextStep(s, r.qrCode)!.next).toBeUndefined();
     expect(qrNextStep(s, 'QR-KHONG-CO')).toBeUndefined();
+  });
+});
+
+describe('Tổ sửa chữa: mã tự sinh SC001 (2026-12-14)', () => {
+  it('nối tiếp số lớn nhất (kể cả mã cũ TO-SC-NN), không trùng; chỉ Admin; số lượng 1–50', async () => {
+    const { addRepairTeamsByCount, repairTeamsToCreate } = await import('../src/services/depotOperations');
+    const s0 = createInitialState(); // có sẵn TO-SC-01
+    expect(repairTeamsToCreate(s0, 2)).toEqual([{ code: 'SC002', name: 'TỔ SỬA CHỮA 2' }, { code: 'SC003', name: 'TỔ SỬA CHỮA 3' }]);
+    const s1 = addRepairTeamsByCount(as(s0, 'usr-admin'), { count: 2 });
+    expect(repairTeamsToCreate(s1, 1)[0].code).toBe('SC004');
+    const empty = { ...s0, repairTeams: [] };
+    expect(repairTeamsToCreate(empty, 1)[0].code).toBe('SC001');
+    expect(() => addRepairTeamsByCount(as(s0, 'usr-office'), { count: 1 })).toThrow(/ADMIN/);
+    expect(() => repairTeamsToCreate(s0, 0)).toThrow(/1 đến 50/);
   });
 });

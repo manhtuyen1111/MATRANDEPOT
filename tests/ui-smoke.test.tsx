@@ -2110,3 +2110,13 @@ describe('User - Role: Đổi mật khẩu của chính mình + Đặt lại 123
     expect(fs.readFileSync('src/app/App.tsx', 'utf8')).toContain('onChangeOwnPassword={remote?.onChangePassword}');
   });
 });
+
+describe('Biểu thức lọc chữ số không bị mất dấu \ (2026-12-14)', () => {
+  it('không còn /D/g, (d+) thay cho \D, \d+ trong src', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const walk = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : /\.tsx?$/.test(e.name) ? [path.join(d, e.name)] : []));
+    const bad = walk('src').filter((f) => /replace\(\/D\/g|\(d\+\)\$\//.test(fs.readFileSync(f, 'utf8')));
+    expect(bad).toEqual([]);
+  });
+});

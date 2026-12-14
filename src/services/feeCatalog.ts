@@ -100,7 +100,7 @@ function checkPeriod(validFrom?: string, validTo?: string): void {
 export function nextFeeCode(state: DepotState): { code: string; seq: number } {
   let seq = state.codeCounters?.[FEE_COUNTER_KEY] ?? 0;
   for (const f of state.feeCatalog || []) {
-    const m = /^BG(d+)$/.exec(f.code || '');
+    const m = /^BG(\d+)$/.exec(f.code || '');
     if (m) {
       const n = Number(m[1]);
       if (Number.isFinite(n) && n > seq) seq = n;
