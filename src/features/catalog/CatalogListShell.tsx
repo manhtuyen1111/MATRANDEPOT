@@ -1,11 +1,11 @@
 import React from 'react';
 import { Plus, Search } from 'lucide-react';
-import { inputCls, Pager, ScrollTable, usePageSize } from '../../components/shared';
+import { inputCls, Pager, primaryBtn, ScrollTable, usePageSize } from '../../components/shared';
 
 // ============================================================================
 // KHUNG DANH SÁCH CÀI ĐẶT CHUNG (2026-12-14 — người dùng: các màn Khách hàng / Hãng tàu / Vị trí bãi / Container / Biểu giá
 //   cùng 1 cấu trúc để vào trang là biết dùng):
-//   [🔍 tìm] [+]  [chip lọc + số] …………… ghi chú
+//   [🔍 tìm] [+ Thêm]  [chip lọc + số] …………… ghi chú
 //   bảng data-table trong ScrollTable (tiêu đề đứng yên, chỉ danh sách cuộn) + Pager 20 / 50 / 100
 //   Thêm / sửa: DetailDrawer bên phải (mỗi màn tự làm form).
 // ============================================================================
@@ -29,9 +29,10 @@ export const CatalogToolbar: React.FC<{
         <input value={search} onChange={(e) => onSearch(e.target.value)} placeholder={placeholder} aria-label="Tìm" className={`${inputCls} pl-8`} />
       </div>
       {onAdd && (
-        <button type="button" onClick={onAdd} title={addLabel} aria-label={addLabel} data-testid="catalog-add"
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-navy-900 text-white hover:bg-navy-700">
-          <Plus className="h-5 w-5" />
+        // 2026-12-14: nút "+ Thêm" giống màn Phân loại (primaryBtn)
+        <button type="button" onClick={onAdd} title={addLabel} data-testid="catalog-add" className={`${primaryBtn} shrink-0`}>
+          <Plus className="h-4 w-4" />
+          Thêm
         </button>
       )}
     </div>
