@@ -10,7 +10,7 @@
   2. Upload các file **CHỜ GỬI** lên SFTP của Maersk.
   3. Gửi lỗi → **tự thử lại 3 lần, cách 5 phút** (chỉnh được); vẫn lỗi → trạng thái **LỖI**, menu *EDI hãng tàu* hiện số đếm.
 - **Mỗi lượt hạ / cấp chỉ nằm trong đúng 1 file** (database chặn) — lượt nhập muộn tự vào file giờ kế tiếp, giữ giờ thật, **tối đa 30 ngày**. Tránh lỗi gửi trùng của app cũ (ngày 12/12/2026).
-- **DEC-244 — đủ IN / OUT:** mỗi lần nâng cont lên xe = 1 tin OUT (kể cả cont bị đổi / lệnh bị hủy sau khi nâng); hạ lại = IN; hủy hồ sơ Hạ vỏ đã gửi IN → **OUT bù**. Maersk không có tin hủy / sửa, không trả phản hồi → kiểm bằng *Điều hành → EDI Maersk → **Đối chiếu***; lượt quá 2 giờ chưa vào file hiện cảnh báo đỏ ở Danh sách file.
+- **DEC-244 — đủ IN / OUT:** mỗi lần nâng cont lên xe = 1 tin OUT (kể cả cont bị đổi / lệnh bị hủy sau khi nâng); hạ lại = IN; hủy hồ sơ Hạ vỏ đã gửi IN → **OUT bù**. Maersk không có tin hủy / sửa, không trả phản hồi → kiểm bằng *Điều hành → EDI Maersk → **Đối chiếu***. (Bỏ khung cảnh báo "quá 2 giờ" ở Danh sách file — 2026-12-14, kiểm bằng Đối chiếu.)
 - **Chỉ gửi khi *Tự động gửi* BẬT**; file bấm *Tạo file giờ* lúc đang tắt nằm ở "chờ bấm Gửi" (chạy song song app cũ an toàn).
 - File lưu **trong database** (không có thư mục trên ổ đĩa) — xem / tải ở app: *Điều hành → EDI Maersk → bấm file → Tải file* (cài đặt SFTP / tự động gửi / chạy thử: *Cài đặt chung → EDI hãng tàu* — DEC-243).
 

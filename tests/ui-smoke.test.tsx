@@ -1964,3 +1964,13 @@ describe('DEC-246: thanh menu — nền nav đậm hơn, menu con dạng cây', 
     expect(css).toContain('.nav-tree > li:last-child::after');
   });
 });
+
+describe('2026-12-14: EDI Maersk — 4 thẻ tổng hợp trạng thái, bỏ cảnh báo "quá 2 giờ"', () => {
+  it('có 4 thẻ CHỜ GỬI / ĐANG GỬI / ĐÃ GỬI / LỖI + ô Tự động gửi; không còn khung edi-stuck', async () => {
+    const { EdiFilesTab } = await import('../src/features/catalog/EdiTransferTabs');
+    const html = renderToString(<EdiFilesTab state={as(createDemoState(), 'usr-office')} onUpdateState={noop} />);
+    for (const s of ['PENDING', 'SENDING', 'SENT', 'FAILED']) expect(html).toContain(`edi-card-${s}`);
+    expect(html).toContain('edi-auto-state');
+    expect(html).not.toContain('edi-stuck');
+  });
+});

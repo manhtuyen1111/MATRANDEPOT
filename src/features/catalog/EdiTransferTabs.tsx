@@ -5,8 +5,7 @@ import type { EdiFile, EdiFileStatus } from '../../types/depot';
 import { can } from '../../services/permissions';
 import { formatDateTime, parseDateTime, quickRange } from '../../services/datetime';
 import { MAERSK_CODECO } from '../../services/carriers/maersk/config';
-import { EDI_LOOKBACK_HOURS, EDI_STATUS_LABELS, EDI_STUCK_HOURS, ediSettingsOf, ediWaitsForClick, hourStart, recordEdiSendResult, sftpReady, stuckEdiEvents } from '../../services/ediTransfer';
-import { CODECO_SOURCE_LABELS } from '../../services/carriers/standards/codeco';
+import { EDI_LOOKBACK_HOURS, EDI_STATUS_LABELS, ediSettingsOf, ediWaitsForClick, hourStart, recordEdiSendResult, sftpReady } from '../../services/ediTransfer';
 import { createEdiFile, requestEdiResend, updateEdiAutoSend, updateEdiSftp } from '../../services/api';
 import { ediStateFor, ediTransferRemote, loadEdiTransfer } from '../../services/remote/ediSource';
 import { callEdgeFunction } from '../../services/remote/edge';
@@ -23,6 +22,13 @@ const STATUS_TONE: Record<EdiFileStatus, string> = {
   SENDING: 'bg-navy-50 text-navy-700',
   SENT: 'bg-success-bg text-success-fg',
   FAILED: 'bg-danger-bg text-danger-fg',
+};
+// 2026-12-14: thẻ tổng hợp — vạch trái + ô biểu tượng + số theo màu trạng thái (token)
+const STATUS_CARD: Record<EdiFileStatus, { bar: string; tile: string; num: string; ring: string }> = {
+  PENDING: { bar: 'bg-pending', tile: 'bg-warn-bg text-ink', num: 'text-ink', ring: 'border-pending ring-pending/40' },
+  SENDING: { bar: 'bg-navy-700', tile: 'bg-navy-50 text-navy-700', num: 'text-navy-700', ring: 'border-navy-700 ring-navy-700/30' },
+  SENT: { bar: 'bg-success-fg', tile: 'bg-success-bg text-success-fg', num: 'text-success-fg', ring: 'border-success-fg ring-success-fg/30' },
+  FAILED: { bar: 'bg-danger-fg', tile: 'bg-danger-bg text-danger-fg', num: 'text-danger-fg', ring: 'border-danger-fg ring-danger-fg/30' },
 };
 const StatusIcon: React.FC<{ s: EdiFileStatus }> = ({ s }) =>
   s === 'SENT' ? <CheckCircle2 className="h-3.5 w-3.5" /> : s === 'FAILED' ? <XCircle className="h-3.5 w-3.5" /> : s === 'SENDING' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Clock className="h-3.5 w-3.5" />;
@@ -92,47 +98,45 @@ export const EdiFilesTab: React.FC<{ state: DepotState; onUpdateState: (s: Depot
         `Đã tạo file ${formatDateTime(stamp).slice(0, 16).replace(/[/: ]/g, '')}…${settings.autoSend ? '' : ' — Tự động gửi đang TẮT: mở file, bấm Gửi để gửi Maersk.'}`);
     } catch (e) { setError(e instanceof Error ? e.message : 'Không tải được dữ liệu'); }
   };
-  // DEC-244 B: lượt quá 2 giờ chưa vào file nào (kèm lý do)
-  const [stuck, setStuck] = useState<ReturnType<typeof stuckEdiEvents>>([]);
-  useEffect(() => {
-    const now = new Date();
-    ediStateFor(state, { from: new Date(now.getTime() - EDI_LOOKBACK_HOURS * 3600e3), to: now })
-      .then((d) => setStuck(stuckEdiEvents({ ...d, ediFiles: state.ediFiles }, CFG, now)))
-      .catch(() => setStuck([]));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.ediFiles]);
+
   const resend = (f: EdiFile) => {
     if (f.status === 'SENT') {
       if (!window.confirm(`File ${f.fileName} ĐÃ GỬI thành công. Gửi lại thì Maersk sẽ nhận TRÙNG tin. Tiếp tục?`)) return;
       if (run(() => requestEdiResend(state, { fileId: f.id, confirmDuplicate: true, reason }), `Đã đưa ${f.fileName} vào hàng chờ gửi lại.`)) setReason('');
     } else run(() => requestEdiResend(state, { fileId: f.id }), `Đã đưa ${f.fileName} vào hàng chờ gửi lại.`);
   };
-
   return (
     <div className="space-y-3" data-testid="edi-files">
       <Feedback error={error} success={success} onClose={() => (setError(null), setSuccess(null))} />
-      {/* Tóm tắt trạng thái + tình trạng tự động gửi */}
-      <div className="flex flex-wrap items-center gap-2 text-xs">
-        {(['PENDING', 'SENDING', 'SENT', 'FAILED'] as EdiFileStatus[]).map((s) => (
-          <button key={s} type="button" onClick={() => { setStatus(status === s ? 'ALL' : s); setPage(1); }} className={`rounded-lg border px-2.5 py-1.5 ${status === s ? 'border-navy-900' : 'border-line'} bg-white`}>
-            <EdiStatusBadge s={s} /> <b className="ml-1 font-mono">{counts[s] || 0}</b>
-          </button>
-        ))}
-        <span className={`ml-auto rounded-md px-2 py-1 font-bold ${settings.autoSend ? 'bg-success-bg text-success-fg' : 'bg-canvas text-ink-muted'}`}>
-          Tự động gửi: {settings.autoSend ? 'ĐANG BẬT (mỗi giờ xx:00)' : 'TẮT'}
-        </span>
-      </div>
-      {stuck.length > 0 && (
-        <div className="rounded-lg border border-danger-fg/30 bg-danger-bg px-3 py-2 text-xs text-danger-fg" data-testid="edi-stuck">
-          <p className="flex items-center gap-1.5 font-bold"><TriangleAlert className="h-4 w-4" />{stuck.length} lượt ra / vào cổng quá {EDI_STUCK_HOURS} giờ chưa vào file EDI — xử lý để Maersk nhận đủ</p>
-          <ul className="mt-1 space-y-0.5 text-ink">
-            {stuck.slice(0, 8).map(({ event: e, reason: r }) => (
-              <li key={e.key}><b className="font-mono">{e.containerNo}</b> · {CODECO_SOURCE_LABELS[e.source]} · {formatDateTime(e.at)} · <span className="font-mono">{e.dossierCode}</span> — <span className="text-danger-fg">{r}</span></li>
-            ))}
-            {stuck.length > 8 && <li className="text-ink-muted">… và {stuck.length - 8} lượt khác (xem tab Đối chiếu)</li>}
-          </ul>
+      {/* 2026-12-14: 4 thẻ tổng hợp trạng thái (bấm = lọc) + tình trạng tự động gửi. Cảnh báo "quá 2 giờ" bỏ — kiểm ở tab Đối chiếu */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5" data-testid="edi-summary">
+        {(['PENDING', 'SENDING', 'SENT', 'FAILED'] as EdiFileStatus[]).map((s) => {
+          const t = STATUS_CARD[s];
+          const on = status === s;
+          return (
+            <button key={s} type="button" onClick={() => { setStatus(on ? 'ALL' : s); setPage(1); }} aria-pressed={on} data-testid={`edi-card-${s}`}
+              className={`group relative flex items-center gap-3 overflow-hidden rounded-xl border bg-white px-4 py-3 text-left transition hover:shadow-sm ${on ? `${t.ring} ring-2` : 'border-line hover:border-line-strong'}`}>
+              <span className={`absolute inset-y-0 left-0 w-1 ${t.bar}`} aria-hidden />
+              <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${t.tile}`}><StatusIcon s={s} /></span>
+              <span className="min-w-0">
+                <span className="block text-[11px] font-semibold uppercase tracking-wide text-ink-muted">{EDI_STATUS_LABELS[s]}</span>
+                <span className={`block font-mono text-2xl font-bold leading-tight ${(counts[s] || 0) > 0 ? t.num : 'text-ink-muted'}`}>{counts[s] || 0}</span>
+              </span>
+              {on && <span className="ml-auto text-[10px] font-semibold uppercase text-ink-muted">đang lọc</span>}
+            </button>
+          );
+        })}
+        <div className={`col-span-2 flex items-center gap-3 rounded-xl border px-4 py-3 lg:col-span-1 ${settings.autoSend ? 'border-success-fg/30 bg-success-bg' : 'border-line bg-canvas'}`} data-testid="edi-auto-state">
+          <span className="relative flex h-3 w-3 shrink-0">
+            {settings.autoSend && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success-fg/40" />}
+            <span className={`relative inline-flex h-3 w-3 rounded-full ${settings.autoSend ? 'bg-success-fg' : 'bg-line-strong'}`} />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-[11px] font-semibold uppercase tracking-wide text-ink-muted">Tự động gửi</span>
+            <span className={`block text-sm font-bold ${settings.autoSend ? 'text-success-fg' : 'text-ink-muted'}`}>{settings.autoSend ? 'Đang bật · mỗi giờ xx:00' : 'Tắt · bấm Gửi từng file'}</span>
+          </span>
         </div>
-      )}
+      </div>
       <div className="flex flex-wrap items-end gap-2 rounded-lg border border-line bg-white p-3">
         <DateRangeFilter label="Thời gian tạo" value={range} onChange={(r) => { setRange(r); setPage(1); }} />
         <label>

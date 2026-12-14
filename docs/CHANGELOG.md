@@ -5,6 +5,7 @@ Ghi lại những thay đổi quan trọng của tài liệu, thiết kế, data
 ## [0.5.0-dev] — 2026-10-27 (nhánh `agent/claude/p4-database`)
 
 ### Added
+- 2026-12-14: **EDI Maersk — Danh sách file**: bỏ khung cảnh báo "lượt quá 2 giờ chưa vào file" (đã có tab Đối chiếu); thiết kế lại 4 nút trạng thái thành **4 thẻ tổng hợp** CHỜ GỬI / ĐANG GỬI / ĐÃ GỬI / LỖI (vạch màu trái, ô biểu tượng màu, số lớn, bấm = lọc, viền màu khi đang lọc) + thẻ **Tự động gửi** (chấm xanh nhấp nháy khi bật).
 - 2026-12-13 (32): Tài liệu đồng bộ — bàn giao `devs/PROGRESS.md` (2 migration chờ chạy, việc tiếp theo), `supabase/README.md` (EDI DEC-244, Mẫu in), `DESIGN_SYSTEM.md` (token `nav` / `nav-line`, `ScrollTable`, `miniBtn`, `sheetCls`), `UI_DATA_LIST_STANDARD.md` (chỉ danh sách cuộn), `SO_TAY_VAN_HANH.md` (kiểm EDI hằng ngày), `PRODUCTION_CHECKLIST.md`, đổi "Danh mục chung" → "Cài đặt chung" trong tài liệu đang dùng.
 - 2026-12-13 (31): **Tồn vỏ — căn lại cột** sau khi vị trí còn 2 cấp (DEC-238): Vị trí 176 → 112px, Thanh toán 176 → 128px, bảng tối thiểu 1640 → 1340px (ít phải kéo ngang), Ghi chú rộng ra (tối thiểu 256px).
 - 2026-12-13 (30): **DEC-246 — thanh menu**: nền `nav` đậm hơn vùng làm việc 1 bậc; menu con nối **nhánh cây** ├ / └ từ menu chính (nhánh tới mục đang mở tô navy); ô biểu tượng menu chính vuông bo góc (nhóm đang mở nền navy); mục đang mở = thẻ trắng nổi chữ navy. Token mới `nav`, `nav-line` (`docs/design/tokens.json`).
