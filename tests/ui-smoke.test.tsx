@@ -2026,3 +2026,20 @@ describe('2026-12-14: Cài đặt chung — 5 màn cùng 1 khung (tìm + [+] + c
     }
   });
 });
+
+describe('EDI Maersk (Cài đặt chung): tải thiết lập đã lưu trước khi hiện form', () => {
+  it('database: chưa tải xong → không hiện form (tránh hiện TẮT rồi Lưu ghi đè); Demo: hiện ngay', async () => {
+    const { EdiWorkspace } = await import('../src/features/catalog/EdiWorkspace');
+    const { setEdiTransferLoader } = await import('../src/services/remote/ediSource');
+    const demo = as(createDemoState(), 'usr-admin');
+    expect(renderToString(<EdiWorkspace state={demo} onUpdateState={noop} />)).not.toContain('edi-settings-loading');
+    setEdiTransferLoader(async (s) => s);
+    try {
+      const html = renderToString(<EdiWorkspace state={demo} onUpdateState={noop} />);
+      expect(html).toContain('edi-settings-loading');
+      expect(html).not.toContain('data-testid="edi-sftp"');
+    } finally {
+      setEdiTransferLoader(null);
+    }
+  });
+});

@@ -5,6 +5,7 @@ Ghi lại những thay đổi quan trọng của tài liệu, thiết kế, data
 ## [0.5.0-dev] — 2026-10-27 (nhánh `agent/claude/p4-database`)
 
 ### Added
+- 2026-12-14: **Sửa lỗi** Cài đặt chung → EDI Maersk không tải thiết lập đã lưu (database) → vào lại luôn thấy Tự động TẠO file / SFTP ở mặc định, bấm Lưu còn ghi đè TẮT. Nay tải thiết lập trước khi hiện form.
 - 2026-12-14: **Sửa lỗi** cửa sổ Phiếu EEIR tác nghiệp (Văn phòng hoàn thiện Hạ vỏ / Cấp vỏ) cố định 350px → phiếu A5 / A4 bị bóp méo; nay rộng theo khổ Mẫu in (K80 350px / A5 620px / A4 820px).
 - 2026-12-14: **Sửa lỗi** Hồ sơ container (database) vẫn hiện "Chờ trả chứng từ" dù đã trả: bản hồ sơ tải lúc mở đè lên thay đổi mới. `mergeDossier` giữ dòng đã đổi sau lúc tải.
 - 2026-12-14: **Biểu giá (DEC-248)** — mã tự nhảy **BG0001**; sửa tên + thời gian sử dụng (không sửa giá — nút *Tạo biểu giá thay thế*); **Dừng sử dụng / Dùng lại**; xóa chỉ khi chưa dùng trong chứng từ; **thời gian sử dụng Từ → Đến**, chặn trùng thời gian; biểu giá đã dừng / ngoài thời gian không chọn được khi lập chi phí. Migration `20261214000003_fee_catalog_validity`, pgTAP 0055.

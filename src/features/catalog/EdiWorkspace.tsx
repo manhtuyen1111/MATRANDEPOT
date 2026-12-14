@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Download, FileText, Search, TriangleAlert } from 'lucide-react';
 import { DepotState } from '../../services/depotStore';
 import { formatDateTime, parseDateTime } from '../../services/datetime';
 import { buildCodecoFile, CODECO_SOURCE_LABELS, CodecoCodeSet, codecoEvents, codecoSizeType, CodecoSource } from '../../services/carriers/standards/codeco';
 import { MAERSK_CODECO } from '../../services/carriers/maersk/config';
-import { ediStateFor } from '../../services/remote/ediSource';
+import { ediStateFor, ediTransferRemote, loadEdiTransfer } from '../../services/remote/ediSource';
 import { EdiAutoTab, EdiFilesTab, EdiSftpTab } from './EdiTransferTabs';
 import { EdiReconcileTab } from './EdiReconcileTab';
 import { DateTimeField, Feedback, inputCls, labelCls, linkCls, primaryBtn, secondaryBtn, SectionCard } from '../../components/shared';
@@ -37,6 +37,15 @@ export const EdiFilesWorkspace: React.FC<{ state: DepotState; onUpdateState?: (s
 export const EdiWorkspace: React.FC<{ state: DepotState; onUpdateState?: (s: DepotState) => void; onOpenDossier?: (code: string) => void }> = ({ state, onUpdateState, onOpenDossier }) => {
   const [tab, setTab] = useState<EdiTab>('SFTP');
   const upd = onUpdateState || (() => undefined);
+  // 2026-12-14 (lỗi: bật Tự động TẠO file, thoát ra vào lại thấy TẮT): database — tải thiết lập đã lưu TRƯỚC khi hiện form
+  //   (form SFTP / Tự động lấy giá trị ban đầu lúc mở; trước đây màn này không tải → luôn hiện mặc định, bấm Lưu còn ghi đè TẮT).
+  const [ready, setReady] = useState(() => !ediTransferRemote());
+  const [loadError, setLoadError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!ediTransferRemote()) return;
+    loadEdiTransfer(state).then((s) => { upd(s); setReady(true); }).catch((e) => setLoadError(e instanceof Error ? e.message : 'Không tải được thiết lập EDI'));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap gap-1 border-b border-line" role="tablist">
@@ -46,8 +55,10 @@ export const EdiWorkspace: React.FC<{ state: DepotState; onUpdateState?: (s: Dep
         ))}
       </div>
       {tab === 'DRY' && <EdiDryRun state={state} onOpenDossier={onOpenDossier} />}
-      {tab === 'SFTP' && <EdiSftpTab state={state} onUpdateState={upd} />}
-      {tab === 'AUTO' && <EdiAutoTab state={state} onUpdateState={upd} />}
+      {loadError && <Feedback error={loadError} onClose={() => setLoadError(null)} />}
+      {!ready && tab !== 'DRY' && !loadError && <p className="py-6 text-center text-xs text-ink-muted" data-testid="edi-settings-loading">Đang tải thiết lập đã lưu…</p>}
+      {ready && tab === 'SFTP' && <EdiSftpTab state={state} onUpdateState={upd} />}
+      {ready && tab === 'AUTO' && <EdiAutoTab state={state} onUpdateState={upd} />}
     </div>
   );
 };
