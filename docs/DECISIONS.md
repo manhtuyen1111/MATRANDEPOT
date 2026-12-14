@@ -1556,7 +1556,7 @@ Quy ước trạng thái:
 - Trạng thái: CONFIRMED (2026-12-13, người dùng: "Danh mục chung sửa thành Cài đặt chung"; "EDI Maersk … chỉ có Danh sách file để theo dõi tiến trình gửi, không có cài đặt — cài đặt phải vào Cài đặt chung"; "cho vào làm mục con của Điều hành"; "Trả chứng từ gom vào mục con của Điều hành").
 - Nhóm menu **Danh mục chung → Cài đặt chung** (mã menu `DM_*` giữ nguyên; chữ hướng dẫn trên màn đổi theo).
 - **Điều hành** = Bảng điều hành · **Trả chứng từ** (chuyển từ Văn phòng, mã `VP_TRA_CHUNG_TU` + quyền giữ nguyên) · **EDI Maersk** (`DH_EDI` — chỉ Danh sách file: theo dõi gửi, tạo file giờ, gửi lại; Văn phòng / Quản lý / Admin; số file LỖI hiện ở mục này + ô cảnh báo đầu trang mở mục này).
-- **Cài đặt chung → EDI hãng tàu** (`DM_EDI`) = Chạy thử · Thiết lập SFTP · Tự động gửi — **chỉ Admin** (trước: Văn phòng cũng xem — DEC-232).
+- **Cài đặt chung → EDI Maersk** (`DM_EDI`) = Chạy thử · Thiết lập SFTP · Tự động gửi — **chỉ Admin** (trước: Văn phòng cũng xem — DEC-232).
 
 ### DEC-242 — Mẫu in: khổ K80 / A5 / A4 cho từng loại phiếu
 

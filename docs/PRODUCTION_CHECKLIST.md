@@ -55,7 +55,7 @@
 - ☐ Admin đăng nhập app production → nhập Danh mục thật (mục A).
 - ☐ Danh mục → Vị trí: các khu + số dãy thật (DEC-238).
 - ☐ User - Role: tạo nhân viên + vai trò; Lái xe gán xe (đầu kéo / rơ moóc). Mỗi người đổi mật khẩu lần đầu.
-- ☐ EDI: Cài đặt chung → EDI hãng tàu → Thiết lập SFTP → **Thử kết nối** (chưa bật Tự động gửi — file tạo tay sẽ **không** tự gửi, DEC-244).
+- ☐ EDI: Cài đặt chung → EDI Maersk → Thiết lập SFTP → **Thử kết nối** (chưa bật Tự động gửi — file tạo tay sẽ **không** tự gửi, DEC-244).
 
 ## G. Ngày chốt sổ
 

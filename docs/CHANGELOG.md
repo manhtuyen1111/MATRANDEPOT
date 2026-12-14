@@ -5,6 +5,7 @@ Ghi lại những thay đổi quan trọng của tài liệu, thiết kế, data
 ## [0.5.0-dev] — 2026-10-27 (nhánh `agent/claude/p4-database`)
 
 ### Added
+- 2026-12-14: Menu **Cài đặt chung → EDI hãng tàu** đổi tên thành **EDI Maersk** (cùng tên với Điều hành → EDI Maersk).
 - 2026-12-14: Trả chứng từ — thanh quét bỏ nút **Xem trước** và **Xác nhận & in** (xem / trả chứng từ ngay trên từng dòng danh sách); quét súng / gõ + Enter vẫn trả chứng từ như cũ; còn nút camera.
 - 2026-12-14: Trả chứng từ — thanh cuộn danh sách dời sát mép thẻ (cách viền 4px, trước 16px) và cách các nút 8px (trước sát nút).
 - 2026-12-14: EDI Maersk — bộ lọc **Thời gian tạo** + Làm mới + **Tạo file giờ** đưa lên **bên phải hàng chip trạng thái** (1 dòng), bỏ khung bộ lọc riêng.
@@ -20,7 +21,7 @@ Ghi lại những thay đổi quan trọng của tài liệu, thiết kế, data
 - 2026-12-13 (29): **DEC-245 — cột Thanh toán thống nhất**: Tồn vỏ đổi tên cột Phương thức thanh toán → **Thanh toán**; Báo cáo Hạ vỏ / Cấp vỏ: ô Thanh toán hiển thị như Tồn vỏ (chữ đen thường, TTS ghi "TTS"), **giữ cột Mã phiếu thu**; Excel cùng chữ.
 - 2026-12-13 (28): **DEC-244 — EDI gửi Maersk đủ IN / OUT**: (A) mỗi lần nâng cont = 1 tin OUT, kể cả cont bị đổi / lệnh hủy sau khi nâng → cont cũ OUT → IN → cont mới OUT; (B) lượt chưa gửi gom tối đa **30 ngày** (trước 48 giờ) + cảnh báo lượt **quá 2 giờ** chưa vào file (kèm lý do); (C) hủy hồ sơ Hạ vỏ đã gửi IN → **OUT bù** tự động; (D) **chỉ gửi khi Tự động gửi BẬT** hoặc bấm Gửi (migration `20261213000004` + pgTAP 0053 — người dùng tự chạy); (E) tab **Đối chiếu** ở Điều hành → EDI Maersk (ĐÃ GỬI / TRONG FILE / CHƯA VÀO FILE, Excel). Sửa luôn: bản database bấm *Tạo file giờ* nay tải đủ dữ liệu 30 ngày. Q-052 / Q-054 / Q-055 đóng. `edi-send` cần deploy lại.
 - 2026-12-13 (27): Điều hành — mục **EDI Maersk** (chữ thường); nhóm Điều hành **luôn mở** các mục con (không thu gọn như nhóm khác).
-- 2026-12-13 (26): **DEC-243 — Menu**: Danh mục chung → **Cài đặt chung**; **Điều hành** thêm **Trả chứng từ** (chuyển từ Văn phòng) + **EDI MAERSK** (chỉ danh sách file gửi, Văn phòng / Quản lý / Admin; số file LỖI + ô cảnh báo mở mục này); Cài đặt chung → EDI hãng tàu chỉ còn Chạy thử / SFTP / Tự động gửi, **chỉ Admin**.
+- 2026-12-13 (26): **DEC-243 — Menu**: Danh mục chung → **Cài đặt chung**; **Điều hành** thêm **Trả chứng từ** (chuyển từ Văn phòng) + **EDI MAERSK** (chỉ danh sách file gửi, Văn phòng / Quản lý / Admin; số file LỖI + ô cảnh báo mở mục này); Cài đặt chung → EDI Maersk chỉ còn Chạy thử / SFTP / Tự động gửi, **chỉ Admin**.
 - 2026-12-13 (25): **DEC-242 — Mẫu in K80 / A5 / A4** (Cài đặt chung → **Mẫu in**, chỉ Admin, chung cả depot): chọn khổ cho 6 loại phiếu (EEIR Hạ / Cấp vỏ, EEIR Nhập / Xuất tàu, Phiếu trả khách hàng, Phiếu thu). A5 / A4 = bố cục chứng từ (đầu 2 cột, thông tin 2 cột, xác nhận | QR cạnh nhau), in đúng khổ + xuất PDF đúng khổ. Migration `20261213000003_print_formats.sql` + pgTAP 0052 (**người dùng tự chạy**). Bundle `edi-send` build lại (cần deploy lại).
 - 2026-12-13 (24): Trả chứng từ — icon sẵn sàng trả quay lại **hình chứng từ tích xanh** (`FileCheck2`).
 - 2026-12-13 (23): Trả chứng từ — mã hồ sơ chuyển sang **bên phải** số cont; dòng Xe / SĐT cách dòng trên thêm 4px.

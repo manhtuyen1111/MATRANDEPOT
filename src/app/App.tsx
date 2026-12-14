@@ -194,7 +194,7 @@ const MENU: MenuGroup[] = [
       { id: 'DM_USER', label: 'User - Role' }, // DEC-144: đổi tên menu (giữ lại)
       { id: 'DM_MAU_IN', label: 'Mẫu in' }, // DEC-242: K80 / A5 / A4 cho từng phiếu (chỉ Admin)
       { id: 'DM_DATABASE', label: 'Database' }, // DEC-189: sức khỏe database (chỉ Admin)
-      { id: 'DM_EDI', label: 'EDI hãng tàu' }, // DEC-243: cài đặt EDI — chạy thử / SFTP / tự động gửi (chỉ Admin)
+      { id: 'DM_EDI', label: 'EDI Maersk' }, // DEC-243: cài đặt EDI — chạy thử / SFTP / tự động gửi (chỉ Admin)
       { id: 'DM_TON_DAU_KY', label: 'Import tồn đầu kỳ' }, // DEC-227: chỉ Admin
     ],
   },

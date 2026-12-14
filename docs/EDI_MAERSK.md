@@ -324,7 +324,7 @@ Tài liệu nhận được: **API License Terms** (sửa 31/08/2026) + OpenAPI 
 
 ## 13. Đã làm — bản chạy thử (DEC-197, 2026-10-30)
 
-- **Cài đặt chung → EDI hãng tàu** (Admin): chọn giờ file → tạo file CODECO của giờ đó (Hạ vỏ, Cấp vỏ, Cấp sale, Xuất tàu — cont MSK), xem danh sách tin, tin bị bỏ ra + lý do, nội dung file, **tải .txt** để so với file ERPVINASHIP cùng giờ. **Chưa gửi Maersk.**
+- **Cài đặt chung → EDI Maersk** (Admin): chọn giờ file → tạo file CODECO của giờ đó (Hạ vỏ, Cấp vỏ, Cấp sale, Xuất tàu — cont MSK), xem danh sách tin, tin bị bỏ ra + lý do, nội dung file, **tải .txt** để so với file ERPVINASHIP cùng giờ. **Chưa gửi Maersk.**
 - Builder dựng lại **đúng từng ký tự** file mẫu `202610290500.txt` (test `tests/edi-codeco.test.ts`).
 - Bộ mã Size / Type chọn được: **mã app cũ** (mặc định) / **ISO 6346** (DEC-195).
 - **Cách so khớp khi chạy song song:** chọn cùng giờ → tải file → so **từng cont** (loại tin, size/type, RFF+BN, giờ) với file app cũ. Thứ tự dòng có thể khác (MATRAN sắp theo giờ); giờ có thể lệch vài phút vì MATRAN lấy giờ thao tác thật trên app (Q-051).
@@ -387,7 +387,7 @@ Tài liệu nhận được: **API License Terms** (sửa 31/08/2026) + OpenAPI 
 
 - Mỗi lượt MSK sinh 1 **phiếu eEIR**: CHỜ GỬI → ĐÃ GỬI (`inspectionId`) / LỖI (lý do, gửi lại); gửi trễ tối đa **24 giờ** → quá hạn cảnh báo đỏ.
 - Hồ sơ container: dòng "eEIR gate-in / gate-out" + `inspectionId` (+ PDF nếu làm mục 16).
-- Màn **Cài đặt chung → EDI hãng tàu** thêm tab **eEIR**: danh sách phiếu theo ngày, trạng thái, gửi lại, xem dữ liệu (JSON) đã gửi.
+- Màn **Cài đặt chung → EDI Maersk** thêm tab **eEIR**: danh sách phiếu theo ngày, trạng thái, gửi lại, xem dữ liệu (JSON) đã gửi.
 
 ### 15.4 Thứ tự làm
 
@@ -466,7 +466,7 @@ Gửi `eEIRSupport@maersk.com` / ticket developer portal, nêu mã depot 3 ký t
 - `eeirInspectionDetails(i)` — JSON theo bảng trường 6.1; `eeirTypeSize` (`40DRY 45G1` / `99XXX 99X9`); `isEeirContainer`.
 - Test: `tests/acceptance.test.ts` "eEIR chạy thử".
 
-**Việc tiếp (phiên sau):** (1) tab **eEIR** trong Cài đặt chung → EDI hãng tàu (lọc thời gian `DateRangeFilter`, bảng + `Pager`, bấm dòng mở `DetailDrawer` xem JSON); (2) migration chặn booking MSK ở database (DEC-199); (3) màn Giám định: cont MSK DRY có hư → chọn Hao mòn / Bên thứ 3 → CEDEX (DEC-200); (4) khi có khóa staging: Edge Function gọi API 1 / API 2.
+**Việc tiếp (phiên sau):** (1) tab **eEIR** trong Cài đặt chung → EDI Maersk (lọc thời gian `DateRangeFilter`, bảng + `Pager`, bấm dòng mở `DetailDrawer` xem JSON); (2) migration chặn booking MSK ở database (DEC-199); (3) màn Giám định: cont MSK DRY có hư → chọn Hao mòn / Bên thứ 3 → CEDEX (DEC-200); (4) khi có khóa staging: Edge Function gọi API 1 / API 2.
 
 ## 21. Current Move (danh sách app eEIR thật — 2026-11-01)
 
@@ -498,7 +498,7 @@ Gửi `eEIRSupport@maersk.com` / ticket developer portal, nêu mã depot 3 ký t
 
 **Chưa làm (cần khóa / quyết định):**
 1. Máy chủ gửi (Supabase Edge Function): lấy `id_token` (2 giờ) → API 1 `getEquipmentDetails` → API 2 gửi phiếu kèm ảnh → lưu `inspectionId`; hàng chờ CHỜ GỬI / ĐÃ GỬI / LỖI, gửi lại, cảnh báo quá 24 giờ.
-2. Tab **eEIR** ở Cài đặt chung → EDI hãng tàu (danh sách phiếu theo ngày, lỗi thiếu, xem JSON, gửi lại).
+2. Tab **eEIR** ở Cài đặt chung → EDI Maersk (danh sách phiếu theo ngày, lỗi thiếu, xem JSON, gửi lại).
 3. Hồ sơ container: dòng "eEIR đã gửi" + `inspectionId` (+ PDF nếu làm mục 16).
 
 **Cần người dùng chuẩn bị:**

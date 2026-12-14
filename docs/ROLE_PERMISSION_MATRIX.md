@@ -50,7 +50,7 @@ Nguồn duy nhất trong code: `src/services/permissions.ts` (`PERMISSIONS`, `ME
 | Tạo phiếu thu TTT, xác nhận tiền mặt TTT | OFFICE | DEC-047 |
 | Báo cáo Tổng hợp, cột chi phí trong báo cáo | OFFICE, MANAGER | Mục 5 (dữ liệu tài chính) |
 | Điều hành → **EDI Maersk** (`DH_EDI`) — danh sách file: xem / tạo / gửi lại | OFFICE, MANAGER (+ Admin) | DEC-232, DEC-243 |
-| Cài đặt chung → **EDI hãng tàu** (`DM_EDI`) — chạy thử, SFTP, tự động gửi | ADMIN | DEC-243 |
+| Cài đặt chung → **EDI Maersk** (`DM_EDI`) — chạy thử, SFTP, tự động gửi | ADMIN | DEC-243 |
 | Điều hành → **Trả chứng từ** (`VP_TRA_CHUNG_TU`, chuyển từ Văn phòng — quyền giữ nguyên) | OFFICE, MANAGER (+ Admin) | DEC-243 |
 | Báo cáo Văn phòng → tab **Công nợ TTS** (`BC_CONG_NO`) + **Đối soát tiền** (`BC_DOI_SOAT`) — `REPORT_FINANCE` | OFFICE, MANAGER (+ Admin) | DEC-230 |
 | Báo cáo **Giám định → Chi tiết** | INSPECTOR, OFFICE, MANAGER | DEC-179 |
@@ -78,7 +78,7 @@ Nguồn duy nhất trong code: `src/services/permissions.ts` (`PERMISSIONS`, `ME
 | Thông tin chi tiết nhân viên — xem | ADMIN (mọi người) + chính nhân viên (của mình) | DEC-191 |
 | Cài đặt chung → Database (sức khỏe database, giới hạn dung lượng) | ADMIN | DEC-189 |
 | Cài đặt chung → **Mẫu in** (`DM_MAU_IN`) — khổ K80 / A5 / A4 từng loại phiếu | ADMIN | DEC-242 |
-| Cài đặt chung → EDI hãng tàu (chạy thử CODECO, SFTP, tự động gửi) | ADMIN | DEC-197, DEC-243 |
+| Cài đặt chung → EDI Maersk (chạy thử CODECO, SFTP, tự động gửi) | ADMIN | DEC-197, DEC-243 |
 | Gửi góp ý, xem góp ý của chính mình | Mọi người dùng đang hoạt động | DEC-120 |
 | Báo cáo → Góp ý: xem, lọc, Excel, cập nhật trạng thái + phản hồi | ADMIN (`FEEDBACK_MANAGE`) | DEC-120 |
 | Hiển thị menu | Theo `MENU_ACCESS`: mỗi vai trò chỉ thấy màn của mình. Kế toán chỉ thấy Văn phòng → Phiếu thu | DEC-045, DEC-111 |
