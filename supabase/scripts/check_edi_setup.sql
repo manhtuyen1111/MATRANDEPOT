@@ -22,9 +22,9 @@ select '5. Lần chạy Cron gần nhất',
             from cron.job_run_details d join cron.job j on j.jobid = d.jobid
             where j.jobname = 'matran-edi-send' order by d.start_time desc limit 1), 'CHƯA chạy lần nào')
 union all
-select '6. Gọi hàm edi-send gần nhất (pg_net)',
-  coalesce((select format('%s · HTTP %s · %s', to_char(created at time zone 'Asia/Ho_Chi_Minh', 'DD/MM/YYYY HH24:MI:SS'), status_code, left(coalesce(content::text, error_msg, ''), 150))
-            from net._http_response order by created desc limit 1), 'Không có phản hồi (pg_net chưa gọi / đã dọn)')
+select '6. Extension pg_net (Cron gọi edi-send bằng net.http_post)',
+  case when exists (select 1 from pg_extension where extname = 'pg_net') then 'OK'
+       else 'THIẾU — Database → Extensions → bật pg_net, rồi tạo lại lịch Cron' end
 union all
 select '7. File EDI tự động gần nhất',
   coalesce((select format('%s · %s · %s tin · tạo lúc %s', file_name, status, msg_count, to_char(created_at at time zone 'Asia/Ho_Chi_Minh', 'DD/MM/YYYY HH24:MI:SS'))
