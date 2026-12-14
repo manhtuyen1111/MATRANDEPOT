@@ -78,6 +78,10 @@ export function codecoEvents(state: DepotState, range: { from: Date; to: Date },
   const out: CodecoEvent[] = [];
   const iso = (c: { size: string; type: string; isoCode?: string }) => containerIsoCode(state, c);
   const mine = (line?: string) => line === cfg.partnerCode;
+  // 2026-12-14 (thử tải): chỉ mục trước — trước đây mỗi cont dò lại toàn bộ hồ sơ (30 ngày ~24.000 lượt mất ~4 giây, quá giới hạn CPU Edge Function)
+  const cancelledVisits = new Set(state.gateInOrders.filter((g) => g.status === 'CANCELLED').map((g) => g.masterDossierCode));
+  const contByVisitNo = new Map(state.containers.map((x) => [`${x.masterDossierCode}|${x.containerNo}`, x] as const));
+  const contById = new Map(state.containers.map((x) => [x.id, x] as const));
 
   // Gate-in: Hạ vỏ (GATE IN OK — giờ vào bãi) + Nhập tàu (DEC-232); bỏ cont TỒN ĐẦU KỲ (DEC-227)
   const gateInEvent = (c: (typeof state.containers)[number], key: string, source: CodecoSource, at: string, dossierCode: string): CodecoEvent => {
@@ -91,7 +95,7 @@ export function codecoEvents(state: DepotState, range: { from: Date; to: Date },
   };
   for (const c of state.containers) {
     if (c.openingStock || !mine(c.shippingLineCode) || !inRange(c.gateInAt, from, to)) continue;
-    if (state.gateInOrders.some((g) => g.masterDossierCode === c.masterDossierCode && g.status === 'CANCELLED')) continue; // hồ sơ Hạ vỏ đã hủy (DEC-229)
+    if (cancelledVisits.has(c.masterDossierCode)) continue; // hồ sơ Hạ vỏ đã hủy (DEC-229)
     const hv = c.masterDossierCode.startsWith('HV-');
     if (!hv && !c.masterDossierCode.startsWith('NT-')) continue;
     out.push(gateInEvent(c, `IN-${c.id}`, hv ? 'HA_VO' : 'NHAP_TAU', c.gateInAt, c.masterDossierCode));
@@ -100,7 +104,7 @@ export function codecoEvents(state: DepotState, range: { from: Date; to: Date },
   //   Giờ = lúc hủy (cont rời khỏi bãi trên sổ). RFF+BN = mã hồ sơ HV- (không có booking). Chưa gửi IN thì không gửi gì.
   for (const c of state.containers) {
     if (c.openingStock || !mine(c.shippingLineCode) || !c.masterDossierCode.startsWith('HV-') || !inRange(c.gateOutAt, from, to)) continue;
-    if (!state.gateInOrders.some((g) => g.masterDossierCode === c.masterDossierCode && g.status === 'CANCELLED')) continue;
+    if (!cancelledVisits.has(c.masterDossierCode)) continue;
     out.push({
       key: `CXL-${c.id}`, source: 'HUY_HA_VO', gateIn: false, containerNo: c.containerNo, size: c.size, type: c.type, isoCode: iso(c),
       at: c.gateOutAt!, ref: c.masterDossierCode, eqdStatus: '2', dossierCode: c.masterDossierCode, requires: `IN-${c.id}`,
@@ -110,7 +114,7 @@ export function codecoEvents(state: DepotState, range: { from: Date; to: Date },
   // Gate-in lại: cont đã gate-out rồi quay về bãi do HỦY LỆNH (DEC-229) / ĐỔI CONT (DEC-185) — giờ Xe nâng hạ lại
   for (const h of state.locationHistory) {
     if (h.actionType !== 'SWAP_RETURN' || !inRange(h.performedAt, from, to)) continue;
-    const c = state.containers.find((x) => x.masterDossierCode === h.masterDossierCode && x.containerNo === h.containerNo);
+    const c = contByVisitNo.get(`${h.masterDossierCode}|${h.containerNo}`);
     if (!c || !mine(c.shippingLineCode)) continue;
     out.push(gateInEvent(c, `RET-${h.id}`, 'TRA_LAI', h.performedAt, c.masterDossierCode));
   }
@@ -126,7 +130,7 @@ export function codecoEvents(state: DepotState, range: { from: Date; to: Date },
     ];
     lifts.forEach((l, i) => {
       if (!inRange(l.at, from, to)) return;
-      const c = state.containers.find((x) => x.masterDossierCode === l.dossier && x.containerNo === l.no);
+      const c = contByVisitNo.get(`${l.dossier}|${l.no}`);
       if (!c || !mine(c.shippingLineCode)) return;
       const sale = o.releasePurpose === 'SALE';
       out.push({
@@ -142,7 +146,7 @@ export function codecoEvents(state: DepotState, range: { from: Date; to: Date },
     if (l.mode !== 'XUAT_TAU') continue;
     for (const i of l.items) {
       if (i.status !== 'DONE' || !inRange(i.doneAt, from, to)) continue;
-      const c = state.containers.find((x) => x.id === i.containerId);
+      const c = i.containerId ? contById.get(i.containerId) : undefined;
       if (!c || !mine(c.shippingLineCode)) continue;
       out.push({
         key: `XT-${i.id}`, source: 'XUAT_TAU', gateIn: false, containerNo: i.containerNo, size: c.size, type: c.type, isoCode: iso(c),

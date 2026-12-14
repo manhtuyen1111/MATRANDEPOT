@@ -1729,6 +1729,9 @@ function codecoEvents(state, range, cfg) {
   const out = [];
   const iso = (c) => containerIsoCode(state, c);
   const mine = (line) => line === cfg.partnerCode;
+  const cancelledVisits = new Set(state.gateInOrders.filter((g) => g.status === "CANCELLED").map((g) => g.masterDossierCode));
+  const contByVisitNo = new Map(state.containers.map((x) => [`${x.masterDossierCode}|${x.containerNo}`, x]));
+  const contById = new Map(state.containers.map((x) => [x.id, x]));
   const gateInEvent = (c, key, source, at, dossierCode) => {
     const damaged = c.conditionClass === "DAMAGE";
     const grade = damaged ? "D" : c.stuffingClass || "";
@@ -1750,14 +1753,14 @@ function codecoEvents(state, range, cfg) {
   };
   for (const c of state.containers) {
     if (c.openingStock || !mine(c.shippingLineCode) || !inRange(c.gateInAt, from, to)) continue;
-    if (state.gateInOrders.some((g) => g.masterDossierCode === c.masterDossierCode && g.status === "CANCELLED")) continue;
+    if (cancelledVisits.has(c.masterDossierCode)) continue;
     const hv = c.masterDossierCode.startsWith("HV-");
     if (!hv && !c.masterDossierCode.startsWith("NT-")) continue;
     out.push(gateInEvent(c, `IN-${c.id}`, hv ? "HA_VO" : "NHAP_TAU", c.gateInAt, c.masterDossierCode));
   }
   for (const c of state.containers) {
     if (c.openingStock || !mine(c.shippingLineCode) || !c.masterDossierCode.startsWith("HV-") || !inRange(c.gateOutAt, from, to)) continue;
-    if (!state.gateInOrders.some((g) => g.masterDossierCode === c.masterDossierCode && g.status === "CANCELLED")) continue;
+    if (!cancelledVisits.has(c.masterDossierCode)) continue;
     out.push({
       key: `CXL-${c.id}`,
       source: "HUY_HA_VO",
@@ -1775,7 +1778,7 @@ function codecoEvents(state, range, cfg) {
   }
   for (const h of state.locationHistory) {
     if (h.actionType !== "SWAP_RETURN" || !inRange(h.performedAt, from, to)) continue;
-    const c = state.containers.find((x) => x.masterDossierCode === h.masterDossierCode && x.containerNo === h.containerNo);
+    const c = contByVisitNo.get(`${h.masterDossierCode}|${h.containerNo}`);
     if (!c || !mine(c.shippingLineCode)) continue;
     out.push(gateInEvent(c, `RET-${h.id}`, "TRA_LAI", h.performedAt, c.masterDossierCode));
   }
@@ -1786,7 +1789,7 @@ function codecoEvents(state, range, cfg) {
     ];
     lifts.forEach((l, i) => {
       if (!inRange(l.at, from, to)) return;
-      const c = state.containers.find((x) => x.masterDossierCode === l.dossier && x.containerNo === l.no);
+      const c = contByVisitNo.get(`${l.dossier}|${l.no}`);
       if (!c || !mine(c.shippingLineCode)) return;
       const sale = o.releasePurpose === "SALE";
       out.push({
@@ -1809,7 +1812,7 @@ function codecoEvents(state, range, cfg) {
     if (l.mode !== "XUAT_TAU") continue;
     for (const i of l.items) {
       if (i.status !== "DONE" || !inRange(i.doneAt, from, to)) continue;
-      const c = state.containers.find((x) => x.id === i.containerId);
+      const c = i.containerId ? contById.get(i.containerId) : void 0;
       if (!c || !mine(c.shippingLineCode)) continue;
       out.push({
         key: `XT-${i.id}`,
