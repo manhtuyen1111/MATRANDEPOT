@@ -126,18 +126,19 @@ export const DocumentReturnWorkspace: React.FC<{
                     const nextStep = nextRouteStep(state, t);
                     const canReturn = nextStep?.key === 'OFFICE_RETURN'; // chỉ khi các bộ phận trước đã xong (gồm DEC-198 chụp ảnh cấp vỏ)
                     return (
-                    <li key={t.ticketCode} className="flex h-16 items-center gap-2">
+                    <li key={t.ticketCode} className="flex h-12 items-center gap-2">
+                      {/* 2026-12-14: đầu dòng = nút XEM TRƯỚC (mắt) → icon việc đang chờ; nút tác nghiệp 1 hàng; dòng cao 48px */}
+                      <button type="button" onClick={() => showPreview(t.qrCode)} title="Xem trước chứng từ" aria-label="Xem trước" className={`${miniBtn.neutral} !h-7 w-7 !px-0`}><Eye className="h-3.5 w-3.5" /></button>
                       <NextStepIcon state={state} ticket={t} />
-                      {/* 2026-12-13: 2 dòng — số cont như Tồn vỏ + mã hồ sơ (link) bên phải; dòng dưới xe / SĐT chữ mờ. Mọi thẻ cao 64px (2 danh sách bằng nhau) */}
+                      {/* 2 dòng sát nhau — số cont như Tồn vỏ + mã hồ sơ (link) bên phải; dòng dưới xe / SĐT chữ mờ */}
                       <span className="min-w-0 flex-1">
                         <span className="flex items-baseline gap-2">
                           <span className="font-mono text-sm font-bold text-ink">{t.containerNo}</span>
                           <button type="button" onClick={() => onOpenDossier?.(t.outDossierCode || t.masterDossierCode)} className={`${linkCls} text-xs`}>{t.outDossierCode || t.masterDossierCode}</button>
                         </span>
-                        <span className="mt-1 block truncate text-[11px] text-ink-muted">Xe {t.truckNo || '-'} • {t.driverPhone || '-'}</span>
+                        <span className="block truncate text-[11px] leading-tight text-ink-muted">Xe {t.truckNo || '-'} • {t.driverPhone || '-'}</span>
                       </span>
-                      <span className="grid shrink-0 grid-cols-2 gap-1 [&>button]:h-7">{/* 2026-12-13: nút 2 hàng × 2 — khớp 2 dòng thông tin */}
-                        <button type="button" onClick={() => showPreview(t.qrCode)} title="Xem trước" aria-label="Xem trước" className={miniBtn.neutral}><Eye className="h-3.5 w-3.5" /></button>
+                      <span className="flex shrink-0 items-center gap-1 [&>button]:!h-7">
                         <button type="button" onClick={() => confirm(t.qrCode)} disabled={!canReturn} title={canReturn ? undefined : nextStep?.key === 'FORKLIFT_RELEASE' ? 'Chưa nâng hạ — chờ Xe nâng cấp cont' : `Chờ ${nextStep?.dept} — ${nextStep?.action}`} className={miniBtn.primary}><FileCheck2 className="h-3.5 w-3.5" />Trả chứng từ</button>
                         {outOrder && canSwapGateOut(outOrder) && (
                           <button type="button" onClick={() => setSwapOrderId(outOrder.id)} title="Đổi container" className={miniBtn.accent}><Repeat className="h-3.5 w-3.5" />Đổi</button>
