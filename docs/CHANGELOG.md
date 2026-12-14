@@ -5,6 +5,8 @@ Ghi lại những thay đổi quan trọng của tài liệu, thiết kế, data
 ## [0.5.0-dev] — 2026-10-27 (nhánh `agent/claude/p4-database`)
 
 ### Added
+- 2026-12-14: **Giám định mobile — nút +**: bàn phím CHỮ hiện ngay (mở bàn phím ngay trong lần chạm bằng ô ẩn `primeMobileKeyboard`, cả nút + màn ngoài); đủ 4 chữ → nhảy ô 7 số, bàn phím SỐ hiện ngay (bỏ khóa ô số + bỏ chờ setTimeout).
+- 2026-12-14: Bài thử tải local `tests/load.edi.local.test.ts` — EDI theo giờ / dò lại 30 ngày / đối chiếu, báo cáo Văn phòng, Đảo chuyển (400 HV + 100 NT + 300 CV + 200 đảo chuyển / ngày).
 - 2026-12-14: **EDI nhanh hơn khi nhiều dữ liệu** — `codecoEvents` lập chỉ mục trước (bỏ vòng lặp lồng): 30 ngày ~24.000 lượt 4,1 giây → 57 ms; dò tin bị kẹt 2,4 giây → 0,15 giây (tránh quá giới hạn CPU Edge Function `edi-send`). File EDI không đổi (test file mẫu app cũ pass). Bundle `edi-send` build lại — cần deploy lại.
 - 2026-12-14: **Hồ sơ cont tồn đầu kỳ** (DEC-227 bổ sung): chỉ 1 dòng **Văn phòng — Tồn đầu kỳ** (thay Giám định / Văn phòng Hạ vỏ / GATE IN OK); bỏ dòng chờ **Trả chứng từ Hạ vỏ** và **Chờ xe nâng hạ vỏ** (trước đó làm tưởng Trả chứng từ Cấp vỏ chưa cập nhật — VD TCLU8869278). Mã HV- giữ để cập nhật cấp vỏ.
 - 2026-12-14: Hồ sơ container — **nút copy số container** (icon) cạnh số cont ở đầu hồ sơ; bấm → chép, icon chuyển ✓ 1,5 giây; ẩn khi in.

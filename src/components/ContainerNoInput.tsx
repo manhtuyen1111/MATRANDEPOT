@@ -52,6 +52,28 @@ export function suggestPrefixes(typed: string, recent: string[] = [], learned: s
   return typed ? all.filter((p) => p.startsWith(typed)).slice(0, 8) : uniq([...recent, ...learned, ...COMMON_PREFIXES]).slice(0, 8);
 }
 
+// 2026-12-14 (người dùng — Giám định mobile): bấm + → bàn phím CHỮ hiện ngay; đủ 4 chữ → nhảy ô số, bàn phím SỐ hiện ngay.
+// Điện thoại (nhất là iPhone) chỉ mở bàn phím khi focus() chạy NGAY TRONG lần chạm. Cửa sổ nhập mở SAU lần chạm
+// → nút + gọi primeMobileKeyboard() (focus 1 ô ẩn ngay lúc chạm để bàn phím lên), ô 4 chữ vừa hiện thì nhận focus thay
+// (đổi focus giữa 2 ô khi bàn phím đang mở thì trình duyệt giữ bàn phím).
+const PROXY_ID = 'kb-proxy-input';
+export function primeMobileKeyboard(): void {
+  if (typeof document === 'undefined') return;
+  let el = document.getElementById(PROXY_ID) as HTMLInputElement | null;
+  if (!el) {
+    el = document.createElement('input');
+    el.id = PROXY_ID;
+    el.setAttribute('aria-hidden', 'true');
+    el.setAttribute('autocapitalize', 'characters');
+    el.tabIndex = -1;
+    el.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;';
+    document.body.appendChild(el);
+  }
+  el.focus({ preventScroll: true });
+  setTimeout(() => document.getElementById(PROXY_ID)?.remove(), 8000); // không ô nào nhận (màn tải chậm) → tự dọn
+}
+const dropProxy = () => { if (typeof document !== 'undefined') document.getElementById(PROXY_ID)?.remove(); };
+
 // Chữ 28px (class input-xl: không bị quy tắc chữ 16px trên điện thoại đè — DEC-116)
 const base = 'input-xl h-16 w-full min-w-0 rounded-xl border-2 px-2 text-center font-mono text-[28px] font-bold leading-none tracking-[0.12em] text-ink placeholder:text-ink-muted/30 focus:outline-hidden focus:ring-4 transition-colors';
 const cls = (done: boolean) =>
@@ -73,7 +95,10 @@ export const ContainerNoInput: React.FC<{
   const learned = useMemo(() => rankPrefixes(learnFrom || []).slice(0, 60), [learnFrom]);
   useEffect(() => {
     // mở bàn phím ngay: đã có 4 chữ → ô 7 số (bàn phím số), chưa có → ô tiếp đầu ngữ
-    if (autoFocus) (prefix.length === 4 ? numRef : preRef).current?.focus({ preventScroll: true });
+    if (autoFocus) {
+      (prefix.length === 4 ? numRef : preRef).current?.focus({ preventScroll: true });
+      dropProxy();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoFocus]);
   // Tải sẵn bộ nhận diện khi rảnh → bấm Quét là đọc ngay
@@ -86,9 +111,13 @@ export const ContainerNoInput: React.FC<{
   const setPrefix = (raw: string) => {
     const p = raw.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
     onChange(p + (p.length === 4 ? digits : ''));
-    if (p.length === 4) setTimeout(() => numRef.current?.focus(), 0);
+    // focus NGAY trong lần gõ / chạm (không setTimeout) → bàn phím số hiện ngay
+    if (p.length === 4) numRef.current?.focus({ preventScroll: true });
   };
-  const setDigits = (raw: string) => onChange(prefix + raw.replace(/\D/g, '').slice(0, 7));
+  const setDigits = (raw: string) => {
+    if (prefix.length < 4) { preRef.current?.focus(); return; } // chưa đủ 4 chữ → quay lại ô chữ
+    onChange(prefix + raw.replace(/\D/g, '').slice(0, 7));
+  };
   const hints = suggestPrefixes(prefix, recent, learned);
   const done = prefix.length === 4 && digits.length === 7;
 
@@ -108,13 +137,13 @@ export const ContainerNoInput: React.FC<{
       )}
       <div className="grid grid-cols-[4fr_6fr] gap-2">
         <input ref={preRef} value={prefix} onChange={(e) => setPrefix(e.target.value)} placeholder="ABCU" data-testid="inspector-cont-no"
-          autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} maxLength={4}
+          autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} maxLength={4} inputMode="text" enterKeyHint="next"
           aria-label="4 chữ tiếp đầu ngữ" className={cls(done)} />
         <div className="relative">
           <input ref={numRef} value={digits} onChange={(e) => setDigits(e.target.value)} placeholder="1234567"
-            inputMode="numeric" pattern="[0-9]*" autoComplete="off" maxLength={7} disabled={prefix.length < 4}
+            inputMode="numeric" pattern="[0-9]*" autoComplete="off" maxLength={7} enterKeyHint="done" onFocus={() => { if (prefix.length < 4) preRef.current?.focus(); }}
             onKeyDown={(e) => { if (e.key === 'Backspace' && !digits) { e.preventDefault(); onChange(prefix.slice(0, 3)); preRef.current?.focus(); } }}
-            aria-label="7 chữ số" className={`${cls(done)} disabled:opacity-40`} />
+            aria-label="7 chữ số" className={`${cls(done)} ${prefix.length < 4 ? 'opacity-40' : ''}`} />
           {value && (
             <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => { onChange(''); preRef.current?.focus(); }}
               aria-label="Xóa số container" title="Xóa để nhập lại"

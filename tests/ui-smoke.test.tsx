@@ -2051,3 +2051,17 @@ describe('Hồ sơ container: nút copy số container cạnh số cont', () => 
     expect(html).toMatch(/Copy số container [A-Z]{4}\d{7}/);
   });
 });
+
+describe('Giám định mobile: bấm + → bàn phím chữ ngay; đủ 4 chữ → bàn phím số ngay (2026-12-14)', () => {
+  it('ô 7 số không bị khóa (để chuyển focus ngay trong lần gõ), bàn phím số; nút + gọi primeMobileKeyboard', async () => {
+    const { ContainerNoInput, primeMobileKeyboard } = await import('../src/components/ContainerNoInput');
+    expect(typeof primeMobileKeyboard).toBe('function');
+    const html = renderToString(<ContainerNoInput value="MSK" onChange={noop} />);
+    const num = html.match(/<input[^>]*aria-label="7 chữ số"[^>]*>/)![0];
+    expect(num).not.toContain('disabled');
+    expect(num).toContain('inputMode="numeric"');
+    const fs = await import('node:fs');
+    expect(fs.readFileSync('src/features/inspector/InspectorHaVoMobile.tsx', 'utf8')).toContain("primeMobileKeyboard(); handleCreateNewKey('IN')");
+    expect(fs.readFileSync('src/app/App.tsx', 'utf8')).toContain("primeMobileKeyboard(); selectMenu('GD_HA_VO')");
+  });
+});

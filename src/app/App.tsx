@@ -1,3 +1,4 @@
+import { primeMobileKeyboard } from '../components/ContainerNoInput'; // bàn phím mở ngay khi bấm + (Giám định mobile)
 import React, { lazy, startTransition, Suspense, useEffect, useMemo, useState } from 'react';
 import {
   Boxes,
@@ -677,7 +678,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
               <DeptHome title={mobileHomeGroup.label} icon={mobileHomeGroup.icon}
                 top={mobileHomeGroup.key === 'GD' ? <InspectorQuickPanel state={state} onOpenVessel={(m, no) => { setHomeGroup(null); if (m === 'NHAP_TAU') { setGdIntent({ kind: 'NEW', no, nonce: Date.now() }); selectMenu('GD_HA_VO'); return; } setVesselFocus(no); selectMenu('GD_XUAT_TAU'); }}
                   onIntent={(i) => { setGdIntent(i); selectMenu(i.kind === 'OUT' ? 'GD_CAP_VO' : 'GD_HA_VO'); setHomeGroup(null); }} /> : undefined}
-                plus={mobileHomeGroup.key === 'GD' && canOpenMenu(state.currentUser, 'GD_HA_VO') ? { label: 'Giám định hạ vỏ mới', onClick: () => { selectMenu('GD_HA_VO'); setHomeGroup(null); setGdNewKey(Date.now()); } } : undefined}
+                plus={mobileHomeGroup.key === 'GD' && canOpenMenu(state.currentUser, 'GD_HA_VO') ? { label: 'Giám định hạ vỏ mới', onClick: () => { primeMobileKeyboard(); selectMenu('GD_HA_VO'); setHomeGroup(null); setGdNewKey(Date.now()); } } : undefined}
                 onOpen={(id) => { setVesselFocus(''); selectMenu(id as WorkspaceMenuId); setHomeGroup(null); }}
                 tasks={[
                   // DEC-212: Văn phòng điện thoại có ô ĐIỀU HÀNH đầu tiên

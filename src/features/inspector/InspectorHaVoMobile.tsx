@@ -10,7 +10,7 @@ import { InspectionPhotoSet } from '../../components/InspectionPhotoSet';
 import { EeirMoveLine } from '../../components/EeirMoveLine';
 import { eeirCurrentMove } from '../../services/carriers/maersk/eeir';
 import { PhotoCamera } from '../../components/PhotoCamera';
-import { ContainerNoInput, rememberPrefix } from '../../components/ContainerNoInput';
+import { ContainerNoInput, primeMobileKeyboard, rememberPrefix } from '../../components/ContainerNoInput';
 import { ContainerScanner } from '../../components/ContainerScanner';
 import { PhotoThumbs } from '../../components/EeirSurveyFields';
 import { InspectionHistoryList, MoveBox } from './InspectionHistoryList';
@@ -684,7 +684,7 @@ export const InspectorHaVoMobile: React.FC<Props> = ({
       {/* Cấp vỏ: KHÔNG có nút + — theo quy trình, cont Xe nâng đã cấp (DEC-198) tự vào Danh sách chờ chụp ảnh cấp vỏ */}
       {section !== 'CAP_VO' && <button data-section={section}
         type="button"
-        onClick={() => handleCreateNewKey('IN')}
+        onClick={() => { primeMobileKeyboard(); handleCreateNewKey('IN'); }} // bàn phím chữ hiện ngay khi bấm +
         title="Tạo tác nghiệp mới"
         className={` ${section === 'HA_VO' ? 'max-lg:hidden' : ''}`}
       >
