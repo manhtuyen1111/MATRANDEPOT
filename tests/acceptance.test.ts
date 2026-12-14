@@ -4231,3 +4231,40 @@ describe('CODE CEDEX: File mẫu Excel nhập lại được (2026-12-14)', () =
     await expect(readRepairExcel(rbuf).then((p) => p.rows.length)).resolves.toBe(0);
   });
 });
+
+describe('Cài đặt chung → Sửa chữa: Admin thêm / sửa / xóa mọi mã (2026-12-14)', () => {
+  it('Tổ: sửa tên; xóa khi chưa có phiếu sửa chữa, đã có → chặn; chỉ Admin', async () => {
+    const { renameRepairTeam, deleteRepairTeam } = await import('../src/services/repairCatalog');
+    const { addRepairTeamsByCount } = await import('../src/services/depotOperations');
+    let s = addRepairTeamsByCount(as(createInitialState(), 'usr-admin'), { count: 1 });
+    const t = s.repairTeams.find((x) => x.code === 'SC002')!;
+    s = renameRepairTeam(s, { teamId: t.id, name: 'TỔ HÀN' });
+    expect(s.repairTeams.find((x) => x.id === t.id)!.name).toBe('TỔ HÀN');
+    expect(() => renameRepairTeam(s, { teamId: t.id, name: ' ' })).toThrow(/tên tổ/);
+    expect(() => deleteRepairTeam(as(s, 'usr-office'), t.id)).toThrow(/ADMIN/);
+    const used = { ...s, workOrders: [...s.workOrders, { ...(s.workOrders[0] || {}), id: 'wo-x', repairTeamCode: 'SC002' } as (typeof s.workOrders)[number]] };
+    expect(() => deleteRepairTeam(used, t.id)).toThrow(/đã có phiếu sửa chữa/);
+    expect(deleteRepairTeam(s, t.id).repairTeams.some((x) => x.id === t.id)).toBe(false);
+  });
+  it('Bậc thợ: xóa khi chưa gán cho thợ; đang gán → chặn', async () => {
+    const { deleteRepairGrade } = await import('../src/services/repairCatalog');
+    const { upsertRepairGrade } = await import('../src/services/depotOperations');
+    let s = upsertRepairGrade(as(createInitialState(), 'usr-admin'), { name: 'Bậc 1', hourlyRate: 30000 });
+    const g = s.repairGrades[0];
+    const assigned = { ...s, repairTeams: s.repairTeams.map((t, i) => (i === 0 ? { ...t, members: t.members.map((m, j) => (j === 0 ? { ...m, gradeId: g.id } : m)) } : t)) };
+    expect(() => deleteRepairGrade(assigned, g.id)).toThrow(/đang gán cho thợ/);
+    s = deleteRepairGrade(s, g.id);
+    expect(s.repairGrades).toHaveLength(0);
+  });
+  it('Mã CEDEX / mã sửa chữa: xóa (chỉ Admin), mã không có → báo', async () => {
+    const { deleteCedexCode, deleteRepairCode } = await import('../src/services/cedexCatalog');
+    let s = upsertCedexCodes(as(createDemoState(), 'usr-admin'), { shippingLineCode: 'MSK', kind: 'DAMAGE', rows: [{ code: 'ZZ', name: 'Hư thử' }] });
+    s = upsertRepairCodes(s, { shippingLineCode: 'MSK', rows: [{ itemName: 'ZZ001', repairMode: '01', repairName: 'Sửa thử', manHour: 1, repairCode: '01', materialRate: 0 }] });
+    expect(() => deleteCedexCode(as(s, 'usr-office'), { shippingLineCode: 'MSK', kind: 'DAMAGE', code: 'ZZ' })).toThrow(/ADMIN/);
+    s = deleteCedexCode(s, { shippingLineCode: 'MSK', kind: 'DAMAGE', code: 'zz' });
+    expect(s.cedexCodes.some((c) => c.code === 'ZZ' && c.kind === 'DAMAGE')).toBe(false);
+    s = deleteRepairCode(s, { shippingLineCode: 'MSK', itemName: 'ZZ001' });
+    expect(s.repairCodes.some((c) => c.itemName === 'ZZ001')).toBe(false);
+    expect(() => deleteRepairCode(s, { shippingLineCode: 'MSK', itemName: 'ZZ001' })).toThrow(/Không tìm thấy/);
+  });
+});

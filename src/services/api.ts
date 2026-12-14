@@ -16,6 +16,7 @@ import * as fb from './feedback';
 import * as route from './driverRoute';
 import * as rp from './releasePhoto';
 import * as cdx from './cedexCatalog';
+import * as rcat from './repairCatalog';
 import * as aems from './aemsQuotation';
 import * as opening from './openingStock';
 import * as cancel from './cancellation';
@@ -405,6 +406,19 @@ export const updateCompanyProfile = wrap(ops.updateCompanyProfile, ([, p]) => as
 // DEC-242: mẫu in K80 / A5 / A4 từng loại phiếu (chỉ Admin)
 export const updatePrintFormats = wrap(pfmt.updatePrintFormats, ([, f]) => async (c) => {
   await rpc(c, 'catalog_update_print_formats', { p_formats: f });
+});
+// 2026-12-14: Cài đặt chung → Sửa chữa — sửa tên tổ (upsert theo mã), xóa tổ / bậc thợ / mã CEDEX / mã sửa chữa (database kiểm tra đã dùng)
+export const renameRepairTeam = wrap(rcat.renameRepairTeam, ([s, i]) => {
+  const t = s.repairTeams.find((x) => x.id === i.teamId);
+  return async (c) => { await rpc(c, 'catalog_upsert_repair_team', { p_code: t?.code, p_name: i.name.trim(), p_active: t?.isActive ?? true }); };
+});
+export const deleteRepairTeam = wrap(rcat.deleteRepairTeam, ([, id]) => async (c) => { await rpc(c, 'catalog_delete_repair_team', { p_id: id }); });
+export const deleteRepairGrade = wrap(rcat.deleteRepairGrade, ([, id]) => async (c) => { await rpc(c, 'catalog_delete_repair_grade', { p_id: id }); });
+export const deleteCedexCode = wrap(cdx.deleteCedexCode, ([, i]) => async (c) => {
+  await rpc(c, 'catalog_delete_cedex_code', { p_shipping_line_code: i.shippingLineCode, p_kind: i.kind, p_code: i.code });
+});
+export const deleteRepairCode = wrap(cdx.deleteRepairCode, ([, i]) => async (c) => {
+  await rpc(c, 'catalog_delete_repair_code', { p_shipping_line_code: i.shippingLineCode, p_item_name: i.itemName });
 });
 export const addRepairTeam = wrap(ops.addRepairTeam, ([, i]) => async (c) => {
   await rpc(c, 'catalog_upsert_repair_team', { p_code: i.code, p_name: i.name, p_active: true });

@@ -137,6 +137,24 @@ export function upsertRepairCodes(state: DepotState, input: { shippingLineCode: 
     `[Admin Danh mục chung] MÃ SỬA CHỮA hãng ${line}: lưu ${rows.length} mã${rows.length <= 3 ? ` (${rows.map((r) => r.itemName).join(', ')})` : ''}`);
 }
 
+// 2026-12-14 (người dùng): XÓA 1 mã (chỉ Admin) — không bảng nào trỏ tới mã CEDEX / mã sửa chữa (báo giá chụp lại tên + giá)
+export function deleteCedexCode(state: DepotState, input: { shippingLineCode: string; kind: CedexCodeKind; code: string }): DepotState {
+  assertAdmin(state);
+  const code = up(input.code);
+  const hit = (state.cedexCodes || []).find((c) => c.shippingLineCode === input.shippingLineCode && c.kind === input.kind && c.code === code);
+  if (!hit) throw new Error(`Không tìm thấy mã ${code}.`);
+  return appendAudit({ ...state, cedexCodes: state.cedexCodes.filter((c) => c !== hit) }, 'ADMIN_DELETE_CEDEX', 'CATALOG', `${input.shippingLineCode}-${input.kind}`,
+    `[Admin Cài đặt chung] Xóa ${CEDEX_CODE_KIND_LABELS[input.kind]} ${code} (${hit.name}) — hãng ${input.shippingLineCode}`);
+}
+export function deleteRepairCode(state: DepotState, input: { shippingLineCode: string; itemName: string }): DepotState {
+  assertAdmin(state);
+  const item = up(input.itemName);
+  const hit = (state.repairCodes || []).find((c) => c.shippingLineCode === input.shippingLineCode && c.itemName === item);
+  if (!hit) throw new Error(`Không tìm thấy mã sửa chữa ${item}.`);
+  return appendAudit({ ...state, repairCodes: state.repairCodes.filter((c) => c !== hit) }, 'ADMIN_DELETE_REPAIR_CODE', 'CATALOG', `${input.shippingLineCode}-REPAIR`,
+    `[Admin Cài đặt chung] Xóa MÃ SỬA CHỮA ${item} (${hit.repairName}) — hãng ${input.shippingLineCode}`);
+}
+
 // Danh sách theo hãng (+ loại), sắp theo mã
 export const cedexCodesOf = (state: DepotState, line: string, kind: CedexCodeKind) =>
   (state.cedexCodes || []).filter((c) => c.shippingLineCode === line && c.kind === kind).sort((a, b) => a.code.localeCompare(b.code));
