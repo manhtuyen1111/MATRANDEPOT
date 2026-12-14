@@ -75,6 +75,22 @@ export function findTicketByQr(state: DepotState, rawCode: string): K80InternalT
   );
 }
 
+// 2026-12-14 (người dùng): Giám định / Xe nâng / Vệ sinh — nút QUÉT QR cạnh ô 7 số seri.
+// Mã quét được → SỐ CONT của phiếu tác nghiệp: K80 (QR-HV- / QR-CV- / mã hồ sơ), Nhập / Xuất tàu (QR-NT- / QR-XT-),
+// hoặc chính số cont (súng quét mã vạch số cont). Cấp vỏ đã đổi cont → cont hiện tại của lệnh. Không nhận ra → undefined.
+export function containerNoFromQr(state: DepotState, raw: string): string | undefined {
+  const t = findTicketByQr(state, raw);
+  if (t) {
+    if (t.operationMode === 'CAP_VO') return state.gateOutOrders.find((o) => o.gateOutCode === t.outDossierCode)?.containerNo || t.containerNo || undefined;
+    return state.gateInOrders.find((g) => g.masterDossierCode === t.masterDossierCode)?.containerNo || t.containerNo || undefined;
+  }
+  const code = raw.trim().toUpperCase().replace(/^QR-/, '');
+  if (!code) return undefined;
+  const item = (state.vesselLists || []).flatMap((l) => l.items).find((i) => (i.dossierCode || '').toUpperCase() === code);
+  if (item) return item.containerNo;
+  return /^[A-Z]{4}\d{7}$/.test(code) ? code : undefined;
+}
+
 export interface DocumentPack {
   ticket: K80InternalTicket;
   dossierCode: string; // HV-... hoặc CV-...

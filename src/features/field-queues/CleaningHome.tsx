@@ -4,6 +4,7 @@ import type { DepotState } from '../../services/depotStore';
 import type { ContainerRecord } from '../../types/depot';
 import { completeCleaningTask } from '../../services/api';
 import { matchContainerNo, normalizeContainerQuery } from '../../services/containerSearch';
+import { containerNoFromQr } from '../../services/driverRoute';
 import { formatDateTime, parseDateTime, QUICK_RANGE_OPTIONS, quickRange, type QuickRangeKey } from '../../services/datetime';
 import { OpTile } from '../../components/DeptHome';
 import {
@@ -95,7 +96,14 @@ export const CleaningHome: React.FC<{ state: DepotState; queue: ContainerRecord[
         <span className="ml-auto font-mono text-xs text-ink-muted">{queue.length} việc chờ</span>
       </div>
       {/* Tìm nhanh 7 số seri → chạm cont để hoàn tất (như Giám định / Xe nâng) */}
-      <ContSearch value={q} onChange={setQ} ariaLabel="Tìm nhanh cont chờ vệ sinh" />
+      {/* 2026-12-14: QUÉT QR phiếu → chỉ còn thẻ cont đó (chạm thẻ = HOÀN TẤT ngay nên không tự ghi — chạm 1 lần để xác nhận) */}
+      <ContSearch value={q} onChange={setQ} ariaLabel="Tìm nhanh cont chờ vệ sinh" onScanQr={(raw) => {
+        setError(null); setSuccess(null);
+        const no = containerNoFromQr(state, raw);
+        if (!no) return setError(`Mã "${raw}" không phải phiếu tác nghiệp.`);
+        setQ(no);
+        if (!queue.some((c) => c.containerNo === no)) setError(`Cont ${no} không có trong danh sách chờ vệ sinh.`);
+      }} />
       {term && (
         <ul className={cardListCls} data-testid="cleaning-quick-hits">
           {hits.map((c) => (

@@ -1117,9 +1117,12 @@ export const ContSearch: React.FC<{
   right?: React.ReactNode;
   className?: string;
   sticky?: boolean; // (không còn dùng — chỉ danh sách cuộn, phần đầu đứng yên)
-}> = ({ value, onChange, onSubmit, placeholder = 'Nhập 7 số seri', ariaLabel = 'Tìm số container', numeric = true, autoFocus, right, className = '', sticky }) => (
+  // 2026-12-14 (người dùng — Giám định / Xe nâng / Vệ sinh): nút QUÉT QR phiếu tác nghiệp bên phải ô (camera — CameraScanButton)
+  onScanQr?: (code: string) => void;
+}> = ({ value, onChange, onSubmit, placeholder = 'Nhập 7 số seri', ariaLabel = 'Tìm số container', numeric = true, autoFocus, right, className = '', sticky, onScanQr }) => (
+  <div className={`flex items-center gap-2 ${className}`}>
   <form
-    className={`relative ${className}`}
+    className="relative min-w-0 flex-1"
     onSubmit={(e) => {
       e.preventDefault();
       onSubmit?.();
@@ -1150,6 +1153,12 @@ export const ContSearch: React.FC<{
       )}
     </span>
   </form>
+  {onScanQr && (
+    <span data-testid="cont-search-qr" title="Quét QR phiếu tác nghiệp">
+      <CameraScanButton onResult={onScanQr} className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-navy-900 text-white active:bg-navy-700" />
+    </span>
+  )}
+  </div>
 );
 
 

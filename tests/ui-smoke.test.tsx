@@ -2065,3 +2065,15 @@ describe('Giám định mobile: bấm + → bàn phím chữ ngay; đủ 4 chữ
     expect(fs.readFileSync('src/app/App.tsx', 'utf8')).toContain("primeMobileKeyboard(); selectMenu('GD_HA_VO')");
   });
 });
+
+describe('Nút QUÉT QR phiếu tác nghiệp cạnh ô 7 số seri (Giám định / Xe nâng / Vệ sinh)', () => {
+  it('ContSearch có onScanQr → hiện nút camera; 3 màn chính đều truyền onScanQr', async () => {
+    const { ContSearch } = await import('../src/components/shared');
+    expect(renderToString(<ContSearch value="" onChange={noop} onScanQr={noop} />)).toContain('data-testid="cont-search-qr"');
+    expect(renderToString(<ContSearch value="" onChange={noop} />)).not.toContain('cont-search-qr');
+    const fs = await import('node:fs');
+    for (const f of ['src/features/inspector/InspectorQuickPanel.tsx', 'src/features/forklift/ForkliftQuickPanel.tsx', 'src/features/field-queues/CleaningHome.tsx']) {
+      expect(fs.readFileSync(f, 'utf8')).toMatch(/onScanQr=\{/);
+    }
+  });
+});

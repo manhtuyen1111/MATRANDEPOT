@@ -6,6 +6,7 @@ import { pendingRackInspections } from '../../services/depotOperations';
 import { pendingReleasePhotos } from '../../services/releasePhoto';
 import { openVesselLists, vesselStepInfo } from '../../services/vessel';
 import { matchContainerNo, normalizeContainerQuery } from '../../services/containerSearch';
+import { containerNoFromQr } from '../../services/driverRoute';
 
 // ============================================================================
 // GIÁM ĐỊNH — TÌM CONT RỒI LÀM (người dùng 2026-12-06: "Giám định cũng như xe nâng — việc chính là CHỤP ẢNH giám định").
@@ -34,7 +35,8 @@ export const InspectorQuickPanel: React.FC<{
 }> = ({ state, onIntent, onOpenVessel }) => {
   const [q, setQ] = useState('');
   const term = normalizeContainerQuery(q);
-  const hits: Hit[] = useMemo(() => {
+  const [msg, setMsg] = useState<string | null>(null);
+  const findHits = (term: string): Hit[] => {
     if (term.length < 3) return [];
     const out: Hit[] = [];
     for (const o of pendingReleasePhotos(state)) if (matchContainerNo(o.containerNo, term)) {
@@ -60,7 +62,9 @@ export const InspectorQuickPanel: React.FC<{
       out.push({ key: `s-${c.id}`, no: c.containerNo, sizeType: `${c.size}${c.type}`, dossier: c.masterDossierCode, kind: 'STOCK', label: LOOK.STOCK.label, id: c.id });
     }
     return out.slice(0, 8);
-  }, [term, state]);
+  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const hits: Hit[] = useMemo(() => findHits(term), [term, state]);
 
   const open = (h: Hit) => {
     setQ('');
@@ -69,10 +73,21 @@ export const InspectorQuickPanel: React.FC<{
     else if (h.kind === 'STOCK') onIntent({ kind: 'NEW', no: h.no, nonce: Date.now() });
     else onOpenVessel(h.kind === 'XT' ? 'XUAT_TAU' : 'NHAP_TAU', h.no);
   };
+  // 2026-12-14: QUÉT QR phiếu tác nghiệp → đúng 1 việc chờ Giám định của cont → mở ngay; nhiều việc → hiện để chọn
+  const scan = (raw: string) => {
+    setMsg(null);
+    const no = containerNoFromQr(state, raw);
+    if (!no) return setMsg(`Mã "${raw}" không phải phiếu tác nghiệp.`);
+    const pending = findHits(normalizeContainerQuery(no)).filter((h) => h.no === no && h.kind !== 'STOCK');
+    if (pending.length === 1) return open(pending[0]);
+    setQ(no);
+    if (!pending.length) setMsg(`Cont ${no} không có việc chờ Giám định.`);
+  };
 
   return (
     <div className="space-y-2" data-testid="inspector-quick">
-      <ContSearch value={q} onChange={setQ} ariaLabel="Tìm container giám định" numeric={false} />
+      <ContSearch value={q} onChange={(v) => { setQ(v); setMsg(null); }} ariaLabel="Tìm container giám định" numeric={false} onScanQr={scan} />
+      {msg && <p className="rounded-lg bg-warn-bg px-3 py-2 text-xs font-semibold text-ink" role="status" data-testid="qr-scan-msg">{msg}</p>}
       {term.length >= 3 && (
         <ul className={cardListCls} data-testid="inspector-quick-results">
           {hits.map((h) => {

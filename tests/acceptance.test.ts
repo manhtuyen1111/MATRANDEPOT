@@ -4165,3 +4165,22 @@ describe('DEC-178: ghép hồ sơ đã tải — giữ thay đổi mới hơn', 
     expect(mergeDossier(after, loaded, base).gateInOrders[0].documentsReturnedAt).toBe('2026-12-14T08:00:00.000Z');
   });
 });
+
+// 2026-12-14: nút QUÉT QR cạnh ô 7 số seri (Giám định / Xe nâng / Vệ sinh) — mã phiếu → số cont của phiếu
+describe('containerNoFromQr: mã QR phiếu tác nghiệp → số cont', () => {
+  it('K80 Hạ vỏ / Cấp vỏ (QR + mã hồ sơ), số cont trực tiếp; mã lạ → không nhận', async () => {
+    const { containerNoFromQr } = await import('../src/services/driverRoute');
+    const s = createDemoState();
+    const hv = s.k80Tickets.find((t) => t.operationMode === 'HA_VO')!;
+    const hvNo = s.gateInOrders.find((g) => g.masterDossierCode === hv.masterDossierCode)!.containerNo;
+    expect(containerNoFromQr(s, hv.qrCode)).toBe(hvNo);
+    expect(containerNoFromQr(s, ` ${hv.qrCode.toLowerCase()} `)).toBe(hvNo);
+    const cv = s.k80Tickets.find((t) => t.operationMode === 'CAP_VO')!;
+    const cvNo = s.gateOutOrders.find((o) => o.gateOutCode === cv.outDossierCode)!.containerNo;
+    expect(containerNoFromQr(s, cv.qrCode)).toBe(cvNo);
+    expect(containerNoFromQr(s, cv.outDossierCode!)).toBe(cvNo);
+    expect(containerNoFromQr(s, 'MSKU1234565')).toBe('MSKU1234565');
+    expect(containerNoFromQr(s, 'QR-XX-000')).toBeUndefined();
+    expect(containerNoFromQr(s, '')).toBeUndefined();
+  });
+});

@@ -8,6 +8,7 @@ import { swapPlacementBlocker } from '../../services/depotOperations';
 import { pendingRepairPlacement, REPAIR_PLACE_NOTE } from '../../services/repairPlacement';
 import { matchContainerNo, normalizeContainerQuery } from '../../services/containerSearch';
 import { openVesselLists } from '../../services/vessel';
+import { containerNoFromQr } from '../../services/driverRoute';
 import { EMPTY_SLOT, Feedback, isSlotComplete, LocationText, SlotPicker, SlotValue , ConditionBadge, ContSearch, cardListCls, cardRowCls } from '../../components/shared';
 import { getFieldQueue } from '../field-queues/FieldQueueWorkspaces';
 import type { ForkliftTaskId } from '../../components/ForkliftHome';
@@ -60,7 +61,7 @@ export const ForkliftQuickPanel: React.FC<{
   const term = normalizeContainerQuery(q);
   const busy = Boolean(sel) || term.length >= 3;
   React.useEffect(() => { onFocusChange?.(busy); }, [busy, onFocusChange]);
-  const hits: Hit[] = useMemo(() => {
+  const findHits = (term: string): Hit[] => {
     if (term.length < 3) return [];
     const out: Hit[] = [];
     for (const c of state.containers) {
@@ -72,7 +73,9 @@ export const ForkliftQuickPanel: React.FC<{
     }
     const order: Action[] = ['CAP', 'HA', 'HA_SC', 'TAU', 'DOI'];
     return out.sort((a, b) => order.indexOf(a.action) - order.indexOf(b.action) || a.c.containerNo.localeCompare(b.c.containerNo)).slice(0, MAX);
-  }, [term, state.containers, actionOf, vesselNos]);
+  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const hits: Hit[] = useMemo(() => findHits(term), [term, state.containers, actionOf, vesselNos]);
 
   const waitingImport = useMemo(() => term.length < 3 ? [] : openVesselLists(state, 'NHAP_TAU').flatMap((l) => l.items)
     .filter((i) => i.status === 'PENDING' && matchContainerNo(i.containerNo, term) && !hits.some((h) => h.c.containerNo === i.containerNo)).map((i) => i.containerNo).slice(0, 5), [term, state, hits]);
@@ -80,6 +83,17 @@ export const ForkliftQuickPanel: React.FC<{
     setError(null); setSuccess(null);
     if (h.action === 'TAU' && h.vesselTask) return onOpenTask(h.vesselTask, h.c.containerNo); // mở màn tàu, chọn sẵn cont
     setSel(h); setSlot(EMPTY_SLOT);
+  };
+  // 2026-12-14: QUÉT QR phiếu tác nghiệp → việc chờ Xe nâng của cont (cấp / hạ / hạ sửa chữa / tàu) → mở ngay màn xác nhận
+  //   (chưa ghi gì — vẫn phải bấm xác nhận). Cont chỉ đang nằm bãi (ĐỔI VỊ TRÍ) không phải việc chờ → chỉ hiện để chọn.
+  const scan = (raw: string) => {
+    setError(null); setSuccess(null);
+    const no = containerNoFromQr(state, raw);
+    if (!no) return setError(`Mã "${raw}" không phải phiếu tác nghiệp.`);
+    const pending = findHits(normalizeContainerQuery(no)).filter((h) => h.c.containerNo === no && h.action !== 'DOI');
+    if (pending.length === 1) return pick(pending[0]);
+    setQ(no);
+    if (!pending.length) setError(`Cont ${no} không có việc chờ Xe nâng.`);
   };
   const run = (fn: () => DepotState, msg: string) => {
     setError(null);
@@ -144,7 +158,7 @@ export const ForkliftQuickPanel: React.FC<{
   return (
     <div className="space-y-2" data-testid="forklift-quick">
       <Feedback error={error} success={success} onClose={() => { setError(null); setSuccess(null); }} />
-      <ContSearch sticky value={q} onChange={setQ} ariaLabel="Tìm container xe nâng" />
+      <ContSearch sticky value={q} onChange={setQ} ariaLabel="Tìm container xe nâng" onScanQr={scan} />
       {term.length >= 3 && (
         <ul className={cardListCls} data-testid="forklift-quick-results">
           {hits.map((h) => {
