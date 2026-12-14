@@ -91,7 +91,7 @@ describe('UI smoke — render các màn hình với dữ liệu mẫu', () => {
   it('DEC-109: Danh mục Vị trí có cột / ô đánh dấu Kệ giám định', () => {
     const html = renderToString(<MasterCatalogWorkspace state={as(base, 'usr-admin')} onUpdateState={noop} tab="VI_TRI" />);
     expect(html).toContain('Kệ giám định');
-    expect(html).toContain('Đây là KỆ GIÁM ĐỊNH');
+    expect(html).toContain('data-testid="catalog-add"'); // 2026-12-14: form thêm (có ô Đây là KỆ GIÁM ĐỊNH) mở bằng nút +
     expect(html).toContain('aria-label="Kệ giám định BLOCK-DAMAGE"');
   });
 
@@ -1992,13 +1992,26 @@ describe('2026-12-14: Cài đặt chung → Biểu giá — thiết kế lại',
     const demo = createDemoState();
     const props = { onUpdateState: noop, containerSizes: ['20', '40'], containerTypes: ['DC', 'HC'], shippingLineCodes: ['MSK'] };
     const admin = renderToString(<FeeCatalogTab state={as(demo, 'usr-admin')} isAdmin {...props} />);
-    expect(admin).toContain('data-testid="fee-add"');
+    expect(admin).toContain('data-testid="catalog-add"');
     expect(admin).toContain('data-table');
     expect(admin.match(/data-testid="fee-row"/g)!.length).toBeGreaterThan(0);
     const office = renderToString(<FeeCatalogTab state={as(demo, 'usr-office')} isAdmin={false} {...props} />);
-    expect(office).not.toContain('data-testid="fee-add"');
+    expect(office).not.toContain('data-testid="catalog-add"');
     const empty = renderToString(<FeeCatalogTab state={{ ...as(demo, 'usr-admin'), feeCatalog: [] }} isAdmin {...props} />);
     expect(empty).not.toContain('data-testid="fee-row"');
     expect(empty).toContain('Chưa có biểu giá');
+  });
+});
+
+describe('2026-12-14: Cài đặt chung — 5 màn cùng 1 khung (tìm + [+] + chip, bảng cuộn + phân trang)', () => {
+  it('Khách hàng / Hãng tàu / Vị trí / Container / Biểu giá đều có thanh công cụ chung; nút + chỉ Admin', () => {
+    for (const tab of ['KHACH_HANG', 'HANG_TAU', 'VI_TRI', 'CONTAINER', 'BIEU_GIA'] as const) {
+      const admin = renderToString(<MasterCatalogWorkspace state={as(base, 'usr-admin')} onUpdateState={noop} tab={tab} />);
+      expect(admin, tab).toContain('data-testid="catalog-toolbar"');
+      expect(admin, tab).toContain('data-testid="catalog-add"');
+      expect(admin, tab).toContain('data-table');
+      const office = renderToString(<MasterCatalogWorkspace state={as(base, 'usr-office')} onUpdateState={noop} tab={tab} />);
+      expect(office, tab).not.toContain('data-testid="catalog-add"');
+    }
   });
 });

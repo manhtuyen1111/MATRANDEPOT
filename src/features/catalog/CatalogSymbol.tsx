@@ -29,7 +29,7 @@ export interface StandardCatalogRow {
 // CHUẨN DANH MỤC (người dùng 2026-12-06): Mã | Tên viết tắt | Tên đầy đủ | Mô tả | [cột riêng] | Thao tác
 //   Mã tự sinh không sửa; Sửa = sửa cả dòng tại chỗ (tên viết tắt không trùng → service cập nhật dữ liệu liên quan).
 export function StandardCatalogTable<R extends StandardCatalogRow>({
-  state, kind, rows, isAdmin, extraHeads = [], renderExtra, renderActions, onDelete, deleteLabel = 'Xóa', onUpdateState, onError, emptyText = 'Chưa có dữ liệu.',
+  state, kind, rows, isAdmin, extraHeads = [], renderExtra, renderActions, onDelete, deleteLabel = 'Xóa', onUpdateState, onError, emptyText = 'Chưa có dữ liệu.', bare,
 }: {
   state: DepotState;
   kind: CatalogSymbolKind;
@@ -43,6 +43,7 @@ export function StandardCatalogTable<R extends StandardCatalogRow>({
   onUpdateState: (s: DepotState) => void;
   onError: (msg: string) => void;
   emptyText?: string;
+  bare?: boolean; // 2026-12-14: chỉ <table> — đặt trong CatalogTableFrame (khung cuộn + phân trang chung)
 }) {
   const [editKey, setEditKey] = useState<string | null>(null);
   const [draft, setDraft] = useState({ symbol: '', name: '', description: '' });
@@ -62,13 +63,12 @@ export function StandardCatalogTable<R extends StandardCatalogRow>({
       onError(err instanceof Error ? err.message : 'Lỗi cập nhật danh mục');
     }
   };
-  const cell = 'px-3 py-2';
+  const cell = 'px-2 py-2.5'; // 2026-12-14: cùng chuẩn bảng Tồn vỏ
   const inp = 'w-full rounded border border-line-strong bg-white px-1.5 py-0.5 text-xs';
-  return (
-    <div className="overflow-x-auto rounded-lg border border-line">
+  const table = (
       <table className="data-table w-full whitespace-nowrap text-left text-xs">
-        <thead>
-          <tr className="border-b border-line bg-navy-50 text-[11px] font-bold uppercase text-ink-muted">
+        <thead className="border-b border-line bg-canvas text-[11px] uppercase text-ink-muted">
+          <tr>
             <th className={`${cell} w-20`}>Mã</th>
             <th className={`${cell} w-28`}>Tên viết tắt</th>
             <th className={cell}>Tên đầy đủ</th>
@@ -79,7 +79,7 @@ export function StandardCatalogTable<R extends StandardCatalogRow>({
         </thead>
         <tbody className="divide-y divide-line">
           {rows.length === 0 && (
-            <tr><td colSpan={5 + extraHeads.length} className="px-3 py-6 text-center text-ink-muted">{emptyText}</td></tr>
+            <tr><td colSpan={(isAdmin ? 5 : 4) + extraHeads.length} className="px-3 py-6 text-center text-ink-muted">{emptyText}</td></tr>
           )}
           {rows.map((r) => {
             const editing = editKey === r.key;
@@ -127,6 +127,6 @@ export function StandardCatalogTable<R extends StandardCatalogRow>({
           })}
         </tbody>
       </table>
-    </div>
   );
+  return bare ? table : <div className="overflow-x-auto rounded-lg border border-line">{table}</div>;
 }

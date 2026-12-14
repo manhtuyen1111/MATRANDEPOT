@@ -71,6 +71,7 @@ Còn giữ màu Tailwind có sẵn cho trạng thái phụ (`emerald-*`, `red-*`
 | Phân trang, chi tiết | `Pager` + `usePageSize`, `DetailDrawer` |
 | Khung cuộn bảng (máy tính): tiêu đề cột đứng yên, chỉ danh sách cuộn, mép dưới = dòng phân trang, thanh cuộn mảnh navy | `ScrollTable` (bọc `<table>`, `Pager` đặt ngay sau) |
 | Nút nhỏ tác nghiệp trong dòng danh sách (32px, màu theo sắc thái) | `miniBtn.plain` (nút thường nền trắng) / `.neutral` (chỉ icon) / `.primary` / `.accent` / `.danger` |
+| Màn danh mục (Cài đặt chung): tìm + nút [+] + chip lọc → bảng cuộn + phân trang → thêm / sửa ở cửa sổ phải | `CatalogToolbar`, `CatalogTableFrame`, `useCatalogPaging` (`features/catalog/CatalogListShell.tsx`) |
 | Khung phiếu in theo mẫu in K80 / A5 / A4 | `sheetCls(printFormatOf(state, key))` (`printSheet.ts`, DEC-242) |
 | Thời gian | `DateTimeField`, `DateRangeFilter` |
 | Nhãn tác nghiệp | `OperationBadge` (`src/features/vessel/VesselShared.tsx`) |

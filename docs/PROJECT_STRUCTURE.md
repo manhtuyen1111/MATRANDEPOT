@@ -140,6 +140,7 @@ src/
 │   ├── yard/                  Tồn vỏ
 │   ├── reports/               Báo cáo theo bộ phận (tab), Góp ý
 │   ├── catalog/               Cài đặt chung (Khách / Hãng tàu / Vị trí / Container / Phân loại / Biểu giá — FeeCatalogTab.tsx / Công ty /
+│   │                          khung chung 5 màn: CatalogListShell.tsx (tìm + [+] + chip, bảng cuộn + phân trang); CatalogTabs.tsx (Khách hàng, Hãng tàu, Vị trí, Container);
 │   │                          Sửa chữa + CODE CEDEX / User - Role / Database / EDI / Import tồn đầu kỳ — OpeningStockImport.tsx / Mẫu in — PrintFormatCatalog.tsx;
 │   │                          EDI: EdiWorkspace.tsx (cài đặt + EdiFilesWorkspace cho Điều hành), EdiTransferTabs.tsx, EdiReconcileTab.tsx — Đối chiếu DEC-244)
 │   └── auth/                  Màn đăng nhập (chế độ database)

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Plus, Search, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
+import { CatalogToolbar, catalogTheadCls } from './CatalogListShell';
 import { addDepotFeeCatalogItem, deleteDepotFeeCatalogItem } from '../../services/api';
 import { DepotState, formatVnd } from '../../services/depotStore';
 import type { FeeTariffCategory } from '../../types/depot';
@@ -76,36 +77,16 @@ export const FeeCatalogTab: React.FC<{
   return (
     <div className="space-y-3" data-testid="fee-catalog">
       <Feedback error={error} success={success} onClose={() => { setError(null); setSuccess(null); }} />
-      {/* 1 thanh: tìm + [+] | chip nhóm | tổng */}
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="flex items-center gap-1.5">
-          <div className="relative w-72 max-w-full">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted" />
-            <input value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder="Tìm tên / size / type / hãng tàu…" aria-label="Tìm biểu giá" className={`${inputCls} pl-8`} />
-          </div>
-          {isAdmin && (
-            <button type="button" onClick={() => { setF(blank()); setAdding(true); }} title="Thêm biểu giá" aria-label="Thêm biểu giá" data-testid="fee-add"
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-navy-900 text-white hover:bg-navy-700">
-              <Plus className="h-5 w-5" />
-            </button>
-          )}
-        </div>
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Lọc nhóm biểu giá">
-          {([['ALL', 'Tất cả', fees.length], ...(['NANG_HA', 'THU_GOM_RAC', 'KHAC'] as FeeTariffCategory[]).map((c) => [c, CAT_LABEL[c], countOf(c)])] as [string, string, number][]).map(([k, label, n]) => (
-            <button key={k} type="button" onClick={() => { setCat(k as typeof cat); setPage(1); }} aria-pressed={cat === k}
-              className={`inline-flex h-10 items-center gap-2 rounded-lg border px-3 text-xs font-semibold ${cat === k ? 'border-navy-900 bg-navy-900 text-white' : 'border-line bg-white text-ink hover:border-line-strong'}`}>
-              {label}
-              <span className={`min-w-6 rounded-full px-1.5 text-center font-mono text-[11px] font-bold ${cat === k ? 'bg-white/20' : 'bg-canvas'}`}>{n}</span>
-            </button>
-          ))}
-        </div>
-        <span className="ml-auto text-[11px] text-ink-muted">Đơn giá đã bao gồm VAT{isAdmin ? '' : ' · chỉ Admin thêm / xóa'}</span>
-      </div>
+      {/* 2026-12-14: khung chung Cài đặt chung (CatalogListShell) — tìm + [+] | chip nhóm | ghi chú */}
+      <CatalogToolbar search={q} onSearch={(v) => { setQ(v); setPage(1); }} placeholder="Tìm tên / size / type / hãng tàu…"
+        onAdd={isAdmin ? () => { setF(blank()); setAdding(true); } : undefined} addLabel="Thêm biểu giá"
+        chips={[{ key: 'ALL', label: 'Tất cả', count: fees.length }, ...(['NANG_HA', 'THU_GOM_RAC', 'KHAC'] as FeeTariffCategory[]).map((c) => ({ key: c, label: CAT_LABEL[c], count: countOf(c) }))]}
+        chip={cat} onChip={(k) => { setCat(k as typeof cat); setPage(1); }} note={`Đơn giá đã bao gồm VAT${isAdmin ? '' : ' · chỉ Admin thêm / xóa'}`} />
 
       <div className="rounded-lg border border-line bg-white">
         <ScrollTable bottomGap={28} deps={[shown.length, cur, pageSize]}>
           <table className="data-table w-full whitespace-nowrap text-left text-xs">
-            <thead className="border-b border-line bg-canvas text-[11px] uppercase text-ink-muted">
+            <thead className={catalogTheadCls}>
               <tr>
                 <th className="w-32 whitespace-nowrap px-2 py-2.5">Nhóm</th>
                 <th className="w-16 whitespace-nowrap px-2 py-2.5 text-center">Size</th>
