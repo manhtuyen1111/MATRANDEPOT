@@ -4,11 +4,11 @@ import type { DepotState } from '../../services/depotStore';
 import type { ContainerRecord } from '../../types/depot';
 import { completeCleaningTask } from '../../services/api';
 import { matchContainerNo, normalizeContainerQuery } from '../../services/containerSearch';
-import { containerNoFromQr } from '../../services/driverRoute';
+import { containerNoFromQr, qrNextStep, type QrNextStep } from '../../services/driverRoute';
 import { formatDateTime, parseDateTime, QUICK_RANGE_OPTIONS, quickRange, type QuickRangeKey } from '../../services/datetime';
 import { OpTile } from '../../components/DeptHome';
 import {
-  cardLeadCls, cardLine1Cls, cardLine2Cls, cardListCls, cardRowCls, CompactSelect, ContSearch, Feedback, LocationText, mScreenCls, mScrollCls, Pager, QUEUE_PAGE_SIZE,
+  cardLeadCls, cardLine1Cls, cardLine2Cls, cardListCls, cardRowCls, CompactSelect, ContSearch, Feedback, QrGuideBox, LocationText, mScreenCls, mScrollCls, Pager, QUEUE_PAGE_SIZE,
 } from '../../components/shared';
 
 // ============================================================================
@@ -22,6 +22,7 @@ export const CleaningHome: React.FC<{ state: DepotState; queue: ContainerRecord[
   const [page, setPage] = useState(1);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [guide, setGuide] = useState<QrNextStep | null>(null);
   const term = normalizeContainerQuery(q);
   const hits = term ? queue.filter((c) => matchContainerNo(c.containerNo, term)).slice(0, 8) : [];
 
@@ -98,12 +99,16 @@ export const CleaningHome: React.FC<{ state: DepotState; queue: ContainerRecord[
       {/* Tìm nhanh 7 số seri → chạm cont để hoàn tất (như Giám định / Xe nâng) */}
       {/* 2026-12-14: QUÉT QR phiếu → chỉ còn thẻ cont đó (chạm thẻ = HOÀN TẤT ngay nên không tự ghi — chạm 1 lần để xác nhận) */}
       <ContSearch value={q} onChange={setQ} ariaLabel="Tìm nhanh cont chờ vệ sinh" onScanQr={(raw) => {
-        setError(null); setSuccess(null);
+        setError(null); setSuccess(null); setGuide(null);
         const no = containerNoFromQr(state, raw);
         if (!no) return setError(`Mã "${raw}" không phải phiếu tác nghiệp.`);
+        if (!queue.some((c) => c.containerNo === no)) {
+          const g = qrNextStep(state, raw); // không phải việc Vệ sinh → chỉ đường bộ phận kế tiếp
+          return g ? setGuide(g) : setError(`Cont ${no} không có trong danh sách chờ vệ sinh.`);
+        }
         setQ(no);
-        if (!queue.some((c) => c.containerNo === no)) setError(`Cont ${no} không có trong danh sách chờ vệ sinh.`);
       }} />
+      {guide && <QrGuideBox guide={guide} myDept="Vệ sinh" onClose={() => setGuide(null)} />}
       {term && (
         <ul className={cardListCls} data-testid="cleaning-quick-hits">
           {hits.map((c) => (

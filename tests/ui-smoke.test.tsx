@@ -2077,3 +2077,14 @@ describe('Nút QUÉT QR phiếu tác nghiệp cạnh ô 7 số seri (Giám đị
     }
   });
 });
+
+describe('Khung hướng dẫn sau khi quét QR (không phải việc của bộ phận)', () => {
+  it('hiện bộ phận cần đến chữ to + việc; hết bước → đã hoàn tất', async () => {
+    const { QrGuideBox } = await import('../src/components/shared');
+    const html = renderToString(<QrGuideBox guide={{ containerNo: 'MSKU1234565', code: 'HV-261214-001', next: { dept: 'VĂN PHÒNG', action: 'Quét mã • nhận EEIR / phiếu thu' } }} myDept="Xe nâng" />).replace(/<!-- -->/g, '');
+    expect(html).toContain('Hướng dẫn lái xe đến');
+    expect(html).toContain('VĂN PHÒNG');
+    expect(html).toContain('không phải việc của Xe nâng');
+    expect(renderToString(<QrGuideBox guide={{ containerNo: 'MSKU1234565', code: 'HV-1' }} myDept="Xe nâng" />)).toContain('Đã hoàn tất lộ trình');
+  });
+});

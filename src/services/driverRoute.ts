@@ -3,6 +3,7 @@ import type { DepotState } from './depotStore';
 import { appendAudit, assertPermission, nowIso } from './core';
 import { formatDateTime } from './datetime';
 import { hasReleasePhoto, needsReleasePhoto } from './releasePhoto';
+import { getVesselRoute } from './vessel';
 
 // ============================================================================
 // LỘ TRÌNH LÁI XE TRÊN PHIẾU K80 & TRẢ CHỨNG TỪ (DEC-052)
@@ -89,6 +90,39 @@ export function containerNoFromQr(state: DepotState, raw: string): string | unde
   const item = (state.vesselLists || []).flatMap((l) => l.items).find((i) => (i.dossierCode || '').toUpperCase() === code);
   if (item) return item.containerNo;
   return /^[A-Z]{4}\d{7}$/.test(code) ? code : undefined;
+}
+
+// 2026-12-14 (người dùng): quét QR phiếu KHÔNG phải việc của bộ phận mình → chỉ đường: bước tiếp theo ở bộ phận nào
+//   (người quét hướng dẫn lái xe / khách). Lộ trình lấy đúng như phiếu K80 (getDriverRoute) / phiếu tàu (getVesselRoute).
+export interface QrNextStep {
+  containerNo: string;
+  code: string; // mã hồ sơ của phiếu (HV- / CV- / NT- / XT-)
+  next?: { dept: string; action: string }; // không có = đã xong lộ trình
+}
+export function qrNextStep(state: DepotState, raw: string): QrNextStep | undefined {
+  const t = findTicketByQr(state, raw);
+  if (t) {
+    const step = getDriverRoute(state, t).find((s) => !s.done);
+    return {
+      containerNo: containerNoFromQr(state, raw) || t.containerNo,
+      code: t.operationMode === 'CAP_VO' ? t.outDossierCode || t.masterDossierCode : t.masterDossierCode,
+      next: step && { dept: step.dept, action: step.action },
+    };
+  }
+  const code = raw.trim().toUpperCase().replace(/^QR-/, '');
+  for (const l of state.vesselLists || []) {
+    const item = l.items.find((i) => (i.dossierCode || '').toUpperCase() === code);
+    if (!item) continue;
+    const step = getVesselRoute(state, l, item).find((s) => !s.done);
+    return { containerNo: item.containerNo, code: item.dossierCode || code, next: step && { dept: step.dept, action: step.action } };
+  }
+  return undefined;
+}
+
+// Câu hướng dẫn hiển thị cho người quét (dept = bộ phận đang quét — để nói rõ "không phải việc của bộ phận này")
+export function qrGuideText(g: QrNextStep, myDept: string): string {
+  if (!g.next) return `Cont ${g.containerNo} (${g.code}) đã hoàn tất lộ trình — không còn bước nào.`;
+  return `Cont ${g.containerNo} (${g.code}) không phải việc của ${myDept}. Hướng dẫn lái xe đến ${g.next.dept}: ${g.next.action}.`;
 }
 
 export interface DocumentPack {

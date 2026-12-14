@@ -4184,3 +4184,20 @@ describe('containerNoFromQr: mã QR phiếu tác nghiệp → số cont', () => 
     expect(containerNoFromQr(s, '')).toBeUndefined();
   });
 });
+
+describe('qrNextStep: quét phiếu không phải việc của bộ phận → chỉ đường bước tiếp theo', () => {
+  it('bước kế = bước chưa xong đầu tiên của lộ trình phiếu; đã trả chứng từ → hết bước; mã lạ → không nhận', async () => {
+    const { qrNextStep, qrGuideText, getDriverRoute, confirmDocumentsReturn } = await import('../src/services/driverRoute');
+    let s = createDemoState();
+    const t = s.k80Tickets.find((k) => getDriverRoute(s, k).some((x) => !x.done))!;
+    const want = getDriverRoute(s, t).find((x) => !x.done)!;
+    const g = qrNextStep(s, t.qrCode)!;
+    expect(g.next).toEqual({ dept: want.dept, action: want.action });
+    expect(qrGuideText(g, 'Vệ sinh')).toContain(`Hướng dẫn lái xe đến ${want.dept}`);
+    s = { ...s, currentUser: s.staffUsers.find((u) => u.id === 'usr-office')! };
+    const r = s.k80Tickets.find((k) => getDriverRoute(s, k).find((x) => !x.done)?.key === 'OFFICE_RETURN')!;
+    s = confirmDocumentsReturn(s, { scannedQrCode: r.qrCode }).state;
+    expect(qrNextStep(s, r.qrCode)!.next).toBeUndefined();
+    expect(qrNextStep(s, 'QR-KHONG-CO')).toBeUndefined();
+  });
+});

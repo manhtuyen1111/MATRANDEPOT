@@ -8,8 +8,8 @@ import { swapPlacementBlocker } from '../../services/depotOperations';
 import { pendingRepairPlacement, REPAIR_PLACE_NOTE } from '../../services/repairPlacement';
 import { matchContainerNo, normalizeContainerQuery } from '../../services/containerSearch';
 import { openVesselLists } from '../../services/vessel';
-import { containerNoFromQr } from '../../services/driverRoute';
-import { EMPTY_SLOT, Feedback, isSlotComplete, LocationText, SlotPicker, SlotValue , ConditionBadge, ContSearch, cardListCls, cardRowCls } from '../../components/shared';
+import { containerNoFromQr, qrNextStep, type QrNextStep } from '../../services/driverRoute';
+import { EMPTY_SLOT, Feedback, isSlotComplete, LocationText, SlotPicker, SlotValue , ConditionBadge, ContSearch, cardListCls, cardRowCls, QrGuideBox } from '../../components/shared';
 import { getFieldQueue } from '../field-queues/FieldQueueWorkspaces';
 import type { ForkliftTaskId } from '../../components/ForkliftHome';
 
@@ -41,6 +41,7 @@ export const ForkliftQuickPanel: React.FC<{
   const [slot, setSlot] = useState<SlotValue>(EMPTY_SLOT);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [guide, setGuide] = useState<QrNextStep | null>(null);
 
   // việc của từng cont
   const actionOf = useMemo(() => {
@@ -87,13 +88,16 @@ export const ForkliftQuickPanel: React.FC<{
   // 2026-12-14: QUÉT QR phiếu tác nghiệp → việc chờ Xe nâng của cont (cấp / hạ / hạ sửa chữa / tàu) → mở ngay màn xác nhận
   //   (chưa ghi gì — vẫn phải bấm xác nhận). Cont chỉ đang nằm bãi (ĐỔI VỊ TRÍ) không phải việc chờ → chỉ hiện để chọn.
   const scan = (raw: string) => {
-    setError(null); setSuccess(null);
+    setError(null); setSuccess(null); setGuide(null);
     const no = containerNoFromQr(state, raw);
     if (!no) return setError(`Mã "${raw}" không phải phiếu tác nghiệp.`);
     const pending = findHits(normalizeContainerQuery(no)).filter((h) => h.c.containerNo === no && h.action !== 'DOI');
     if (pending.length === 1) return pick(pending[0]);
+    if (!pending.length) {
+      const g = qrNextStep(state, raw); // không phải việc Xe nâng → chỉ đường bộ phận kế tiếp
+      return g ? setGuide(g) : (setQ(no), setError(`Cont ${no} không có việc chờ Xe nâng.`));
+    }
     setQ(no);
-    if (!pending.length) setError(`Cont ${no} không có việc chờ Xe nâng.`);
   };
   const run = (fn: () => DepotState, msg: string) => {
     setError(null);
@@ -158,7 +162,8 @@ export const ForkliftQuickPanel: React.FC<{
   return (
     <div className="space-y-2" data-testid="forklift-quick">
       <Feedback error={error} success={success} onClose={() => { setError(null); setSuccess(null); }} />
-      <ContSearch sticky value={q} onChange={setQ} ariaLabel="Tìm container xe nâng" onScanQr={scan} />
+      <ContSearch sticky value={q} onChange={(v) => { setQ(v); setGuide(null); }} ariaLabel="Tìm container xe nâng" onScanQr={scan} />
+      {guide && <QrGuideBox guide={guide} myDept="Xe nâng" onClose={() => setGuide(null)} />}
       {term.length >= 3 && (
         <ul className={cardListCls} data-testid="forklift-quick-results">
           {hits.map((h) => {

@@ -5,6 +5,7 @@ Ghi lại những thay đổi quan trọng của tài liệu, thiết kế, data
 ## [0.5.0-dev] — 2026-10-27 (nhánh `agent/claude/p4-database`)
 
 ### Added
+- 2026-12-14: Quét QR phiếu **không phải việc của bộ phận mình** (Giám định / Xe nâng / Vệ sinh) → khung hướng dẫn `QrGuideBox`: **bộ phận cần đến** (chữ to) + việc cần làm, theo đúng lộ trình phiếu K80 / phiếu tàu (`qrNextStep`); hết bước → báo đã hoàn tất lộ trình.
 - 2026-12-14: **Nút QUÉT QR phiếu tác nghiệp** bên phải ô 7 số seri (`ContSearch onScanQr`) ở màn chính Giám định / Xe nâng / Vệ sinh. Mã → số cont (`containerNoFromQr`: K80 HV- / CV-, mã hồ sơ, NT- / XT-, số cont). Giám định / Xe nâng: đúng 1 việc chờ của bộ phận → mở ngay màn thao tác (chưa ghi, vẫn bấm xác nhận); nhiều việc → hiện để chọn; không có → báo. Vệ sinh: lọc còn thẻ cont đó (chạm thẻ = hoàn tất nên không tự ghi).
 - 2026-12-14: **Giám định mobile — nút +**: bàn phím CHỮ hiện ngay (mở bàn phím ngay trong lần chạm bằng ô ẩn `primeMobileKeyboard`, cả nút + màn ngoài); đủ 4 chữ → nhảy ô 7 số, bàn phím SỐ hiện ngay (bỏ khóa ô số + bỏ chờ setTimeout).
 - 2026-12-14: Bài thử tải local `tests/load.edi.local.test.ts` — EDI theo giờ / dò lại 30 ngày / đối chiếu, báo cáo Văn phòng, Đảo chuyển (400 HV + 100 NT + 300 CV + 200 đảo chuyển / ngày).

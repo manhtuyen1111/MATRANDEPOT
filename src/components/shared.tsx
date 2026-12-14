@@ -1219,3 +1219,30 @@ export const miniBtn = {
   accent: `${miniBase} border-accent/50 bg-accent-soft text-navy-700 hover:border-accent`, // đổi / sửa
   danger: `${miniBase} border-danger-fg/30 bg-danger-bg text-danger-fg hover:border-danger-fg/60`, // hủy
 };
+
+// ============================================================================
+// HƯỚNG DẪN SAU KHI QUÉT QR (2026-12-14): phiếu không phải việc của bộ phận đang quét → chỉ đường bước tiếp theo
+//   (bộ phận + việc, chữ to) để người quét hướng dẫn lái xe / khách. Dữ liệu: qrNextStep (services/driverRoute).
+// ============================================================================
+export const QrGuideBox: React.FC<{ guide: { containerNo: string; code: string; next?: { dept: string; action: string } }; myDept: string; onClose?: () => void }> = ({ guide, myDept, onClose }) => (
+  <div className="relative space-y-1 rounded-xl border-2 border-amber-400 bg-amber-50 p-3 text-ink" role="status" data-testid="qr-guide">
+    {onClose && (
+      <button type="button" onClick={onClose} aria-label="Đóng hướng dẫn" className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-md text-ink-muted hover:bg-white">
+        <X className="h-4 w-4" />
+      </button>
+    )}
+    <p className="pr-8 text-xs text-ink-muted">
+      <span className="font-mono font-bold text-ink">{guide.containerNo}</span> · {guide.code}
+      {guide.next ? ` — không phải việc của ${myDept}` : ''}
+    </p>
+    {guide.next ? (
+      <>
+        <p className="text-[11px] font-bold uppercase text-ink-muted">Hướng dẫn lái xe đến</p>
+        <p className="text-xl font-black tracking-wide text-ink">{guide.next.dept}</p>
+        <p className="text-sm font-semibold text-ink">{guide.next.action}</p>
+      </>
+    ) : (
+      <p className="text-sm font-bold text-success-fg">Đã hoàn tất lộ trình — không còn bước nào.</p>
+    )}
+  </div>
+);

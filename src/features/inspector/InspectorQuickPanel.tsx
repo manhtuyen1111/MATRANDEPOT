@@ -1,4 +1,4 @@
-import { ContSearch, cardListCls, cardRowCls } from '../../components/shared';
+import { ContSearch, cardListCls, cardRowCls, QrGuideBox } from '../../components/shared';
 import React, { useMemo, useState } from 'react';
 import { ArrowUpFromLine, Boxes, Camera, ClipboardCheck, Ship } from 'lucide-react';
 import type { DepotState } from '../../services/depotStore';
@@ -6,7 +6,7 @@ import { pendingRackInspections } from '../../services/depotOperations';
 import { pendingReleasePhotos } from '../../services/releasePhoto';
 import { openVesselLists, vesselStepInfo } from '../../services/vessel';
 import { matchContainerNo, normalizeContainerQuery } from '../../services/containerSearch';
-import { containerNoFromQr } from '../../services/driverRoute';
+import { containerNoFromQr, qrNextStep, type QrNextStep } from '../../services/driverRoute';
 
 // ============================================================================
 // GIÁM ĐỊNH — TÌM CONT RỒI LÀM (người dùng 2026-12-06: "Giám định cũng như xe nâng — việc chính là CHỤP ẢNH giám định").
@@ -36,6 +36,7 @@ export const InspectorQuickPanel: React.FC<{
   const [q, setQ] = useState('');
   const term = normalizeContainerQuery(q);
   const [msg, setMsg] = useState<string | null>(null);
+  const [guide, setGuide] = useState<QrNextStep | null>(null);
   const findHits = (term: string): Hit[] => {
     if (term.length < 3) return [];
     const out: Hit[] = [];
@@ -75,18 +76,22 @@ export const InspectorQuickPanel: React.FC<{
   };
   // 2026-12-14: QUÉT QR phiếu tác nghiệp → đúng 1 việc chờ Giám định của cont → mở ngay; nhiều việc → hiện để chọn
   const scan = (raw: string) => {
-    setMsg(null);
+    setMsg(null); setGuide(null);
     const no = containerNoFromQr(state, raw);
     if (!no) return setMsg(`Mã "${raw}" không phải phiếu tác nghiệp.`);
     const pending = findHits(normalizeContainerQuery(no)).filter((h) => h.no === no && h.kind !== 'STOCK');
     if (pending.length === 1) return open(pending[0]);
+    if (!pending.length) {
+      const g = qrNextStep(state, raw); // không phải việc Giám định → chỉ đường bộ phận kế tiếp
+      return g ? setGuide(g) : (setQ(no), setMsg(`Cont ${no} không có việc chờ Giám định.`));
+    }
     setQ(no);
-    if (!pending.length) setMsg(`Cont ${no} không có việc chờ Giám định.`);
   };
 
   return (
     <div className="space-y-2" data-testid="inspector-quick">
-      <ContSearch value={q} onChange={(v) => { setQ(v); setMsg(null); }} ariaLabel="Tìm container giám định" numeric={false} onScanQr={scan} />
+      <ContSearch value={q} onChange={(v) => { setQ(v); setMsg(null); setGuide(null); }} ariaLabel="Tìm container giám định" numeric={false} onScanQr={scan} />
+      {guide && <QrGuideBox guide={guide} myDept="Giám định" onClose={() => setGuide(null)} />}
       {msg && <p className="rounded-lg bg-warn-bg px-3 py-2 text-xs font-semibold text-ink" role="status" data-testid="qr-scan-msg">{msg}</p>}
       {term.length >= 3 && (
         <ul className={cardListCls} data-testid="inspector-quick-results">
