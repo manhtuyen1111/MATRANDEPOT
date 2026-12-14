@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { Plus, Search } from 'lucide-react';
-import { upsertCedexCodes, upsertRepairCodes } from '../../services/api';
+import { Plus, Search, Trash2 } from 'lucide-react';
+import { deleteCedexCode, deleteRepairCode, upsertCedexCodes, upsertRepairCodes } from '../../services/api';
 import type { DepotState } from '../../services/depotStore';
 import {
   activeText,
@@ -17,7 +17,7 @@ import {
   type RepairCodeInput,
 } from '../../services/cedexCatalog';
 import { CEDEX_CODE_KIND_LABELS, EEIR_DAMAGE_TYPES, type CedexCode, type CedexCodeKind, type RepairCode } from '../../types/depot';
-import { CellText, CELL_MAX, DetailDrawer, ExcelMenu, inputCls, labelCls, Pager, primaryBtn, usePageSize } from '../../components/shared';
+import { CellText, CELL_MAX, DetailDrawer, ExcelMenu, inputCls, labelCls, Pager, primaryBtn, secondaryBtn, usePageSize } from '../../components/shared';
 
 // DEC-206: Cài đặt chung → Sửa chữa → CODE CEDEX theo hãng tàu. Chỉ Admin thêm / sửa / nhập Excel; khối Văn phòng xem.
 type Kind = CedexCodeKind | 'REPAIR';
@@ -212,6 +212,16 @@ export const CedexCatalog: React.FC<{ state: DepotState; isAdmin: boolean; run: 
                   : run(() => upsertCedexCodes(state, { shippingLineCode: line, kind: editing.kind as CedexCodeKind, rows: [row as CedexCodeInput] }), `Đã lưu mã ${(row as CedexCodeInput).code}.`);
               if (ok) setEditing(null);
             }}
+            onDelete={editing.item ? () => {
+              // 2026-12-14 (người dùng): Admin xóa được mọi mã
+              const it = editing.item!;
+              const label = 'itemName' in it ? it.itemName : it.code;
+              if (!window.confirm(`Xóa mã ${label} — hãng ${line}?`)) return;
+              const ok = 'itemName' in it
+                ? run(() => deleteRepairCode(state, { shippingLineCode: line, itemName: it.itemName }), `Đã xóa MÃ SỬA CHỮA ${it.itemName}.`)
+                : run(() => deleteCedexCode(state, { shippingLineCode: line, kind: editing.kind as CedexCodeKind, code: it.code }), `Đã xóa mã ${it.code}.`);
+              if (ok) setEditing(null);
+            } : undefined}
           />
         )}
       </DetailDrawer>
@@ -244,7 +254,7 @@ export const CedexCatalog: React.FC<{ state: DepotState; isAdmin: boolean; run: 
 };
 
 // Form 1 mã (thêm / sửa / ngừng dùng). Kiểm tra lại ở service khi lưu.
-const CodeForm: React.FC<{ editing: NonNullable<Editing>; readOnly: boolean; onSave: (row: CedexCodeInput | RepairCodeInput) => void }> = ({ editing, readOnly, onSave }) => {
+const CodeForm: React.FC<{ editing: NonNullable<Editing>; readOnly: boolean; onSave: (row: CedexCodeInput | RepairCodeInput) => void; onDelete?: () => void }> = ({ editing, readOnly, onSave, onDelete }) => {
   const repair = editing.kind === 'REPAIR';
   const it = editing.item as (CedexCode & RepairCode) | undefined;
   const [f, setF] = useState({
@@ -332,6 +342,11 @@ const CodeForm: React.FC<{ editing: NonNullable<Editing>; readOnly: boolean; onS
         <span>Đang dùng (bỏ chọn = ngừng dùng)</span>
       </label>
       {!readOnly && <button type="submit" className={`${primaryBtn} w-full`}>LƯU</button>}
+      {!readOnly && onDelete && (
+        <button type="button" onClick={onDelete} data-testid="delete-code" className={`${secondaryBtn} w-full text-danger-fg`}>
+          <Trash2 className="h-4 w-4" />XÓA MÃ
+        </button>
+      )}
     </form>
   );
 };

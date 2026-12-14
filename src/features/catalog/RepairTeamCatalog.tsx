@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { addRepairTeamsByCount, assignRepairStaff, setRepairGradeActive, setRepairTeamActive, setRepairTeamMemberActive, updateRepairOvertime, upsertRepairGrade } from '../../services/api';
+import { addRepairTeamsByCount, assignRepairStaff, deleteRepairGrade, deleteRepairTeam, renameRepairTeam, setRepairGradeActive, setRepairTeamActive, setRepairTeamMemberActive, updateRepairOvertime, upsertRepairGrade } from '../../services/api';
 import { repairStaffAssignment, repairTeamsToCreate } from '../../services/depotOperations';
-import { Award, Clock, Plus, Users, Wrench } from 'lucide-react';
+import { Award, Clock, Plus, Trash2, Users, Wrench } from 'lucide-react';
 import { DepotState, formatVnd } from '../../services/depotStore';
 import type { RepairGrade, RepairTeam, StaffUser } from '../../types/depot';
 
@@ -233,7 +233,10 @@ const TeamTab: React.FC<{ state: DepotState; isAdmin: boolean; run: Run }> = ({ 
 };
 
 // Chi tiết 1 tổ: nhân viên (gán ở tab NHÂN VIÊN SỬA CHỮA), ngưng / kích hoạt tổ và nhân viên
-const TeamDetail: React.FC<{ team: RepairTeam; state: DepotState; isAdmin: boolean; run: Run }> = ({ team: t, state, isAdmin, run }) => (
+// 2026-12-14 (người dùng): Admin sửa tên / xóa tổ (xóa chỉ khi tổ chưa có phiếu sửa chữa — kiểm tra ở service + database)
+const TeamDetail: React.FC<{ team: RepairTeam; state: DepotState; isAdmin: boolean; run: Run }> = ({ team: t, state, isAdmin, run }) => {
+  const [name, setName] = React.useState(t.name);
+  return (
   <div className="space-y-4 text-xs">
     <div className="grid grid-cols-2 gap-2">
       <div className="rounded-md border border-line px-3 py-2">
@@ -246,9 +249,24 @@ const TeamDetail: React.FC<{ team: RepairTeam; state: DepotState; isAdmin: boole
       </div>
     </div>
     {isAdmin && (
-      <button type="button" onClick={() => run(() => setRepairTeamActive(state, { teamId: t.id, isActive: !t.isActive }), 'Đã cập nhật tổ.')} className={secondaryBtn}>
-        {t.isActive ? 'Ngưng tổ' : 'Kích hoạt tổ'}
-      </button>
+      <form className="flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); run(() => renameRepairTeam(state, { teamId: t.id, name }), 'Đã sửa tên tổ.'); }}>
+        <label className="flex-1">
+          <span className={labelCls}>Tên tổ *</span>
+          <input value={name} onChange={(e) => setName(e.target.value)} className={inputCls} data-testid="team-name" />
+        </label>
+        <button type="submit" disabled={!name.trim() || name.trim() === t.name} className={primaryBtn}>Lưu tên</button>
+      </form>
+    )}
+    {isAdmin && (
+      <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={() => run(() => setRepairTeamActive(state, { teamId: t.id, isActive: !t.isActive }), 'Đã cập nhật tổ.')} className={secondaryBtn}>
+          {t.isActive ? 'Ngưng tổ' : 'Kích hoạt tổ'}
+        </button>
+        <button type="button" data-testid="delete-team" className={`${secondaryBtn} text-danger-fg`}
+          onClick={() => { if (window.confirm(`Xóa tổ ${t.code} — ${t.name}? (Tổ đã có phiếu sửa chữa thì không xóa được.)`)) run(() => deleteRepairTeam(state, t.id), `Đã xóa tổ ${t.code}.`); }}>
+          <Trash2 className="h-4 w-4" />Xóa tổ
+        </button>
+      </div>
     )}
     <SectionCard title={`Nhân viên (${t.members.filter((m) => m.isActive).length})`} icon={<Users className="h-4 w-4 text-ink-muted" />}>
       <ul className="divide-y divide-line">
@@ -276,7 +294,8 @@ const TeamDetail: React.FC<{ team: RepairTeam; state: DepotState; isAdmin: boole
       </ul>
     </SectionCard>
   </div>
-);
+  );
+};
 
 // ---------------------------------------------------------------------------
 // BẬC THỢ — tên + giờ công bậc thợ (đơn giá / giờ)
@@ -345,7 +364,7 @@ const GradeTab: React.FC<{ state: DepotState; isAdmin: boolean; run: Run }> = ({
         )}
       </div>
       <DetailDrawer open={Boolean(editing)} title={editing ? `Bậc thợ ${editing.name}` : ''} onClose={() => setEditing(null)}>
-        {editing && <GradeDetail key={editing.id} grade={editing} state={state} isAdmin={isAdmin} run={run} usedBy={used(editing.id)} />}
+        {editing && <GradeDetail key={editing.id} grade={editing} state={state} isAdmin={isAdmin} run={run} usedBy={used(editing.id)} onDeleted={() => setEditing(null)} />}
       </DetailDrawer>
       <OvertimeCard key={`${state.repairOvertime.thresholdHours}|${state.repairOvertime.hourlyRate}`} state={state} isAdmin={isAdmin} run={run} />
     </>
@@ -385,7 +404,7 @@ const OvertimeCard: React.FC<{ state: DepotState; isAdmin: boolean; run: Run }> 
   );
 };
 
-const GradeDetail: React.FC<{ grade: RepairGrade; state: DepotState; isAdmin: boolean; run: Run; usedBy: number }> = ({ grade: g, state, isAdmin, run, usedBy }) => {
+const GradeDetail: React.FC<{ grade: RepairGrade; state: DepotState; isAdmin: boolean; run: Run; usedBy: number; onDeleted: () => void }> = ({ grade: g, state, isAdmin, run, usedBy, onDeleted }) => {
   const [name, setName] = useState(g.name);
   const [rate, setRate] = useState(String(g.hourlyRate));
   return (
@@ -410,6 +429,10 @@ const GradeDetail: React.FC<{ grade: RepairGrade; state: DepotState; isAdmin: bo
           <button type="submit" disabled={!name.trim() || !(Number(rate) > 0)} className={primaryBtn}>Lưu</button>
           <button type="button" onClick={() => run(() => setRepairGradeActive(state, { id: g.id, isActive: !g.isActive }), 'Đã cập nhật bậc thợ.')} className={secondaryBtn}>
             {g.isActive ? 'Ngưng' : 'Kích hoạt'}
+          </button>
+          <button type="button" data-testid="delete-grade" className={`${secondaryBtn} text-danger-fg`}
+            onClick={() => { if (window.confirm(`Xóa bậc thợ ${g.name}?`) && run(() => deleteRepairGrade(state, g.id), `Đã xóa bậc thợ ${g.name}.`)) onDeleted(); }}>
+            <Trash2 className="h-4 w-4" />Xóa
           </button>
         </div>
       )}

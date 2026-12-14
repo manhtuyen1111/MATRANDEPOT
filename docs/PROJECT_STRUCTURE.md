@@ -149,6 +149,7 @@ src/
 └── services/                  TẦNG NGHIỆP VỤ — mọi quy tắc + kiểm tra quyền
     ├── api.ts                 CỬA GHI DUY NHẤT cho giao diện: gọi hàm nghiệp vụ, chế độ database thì gửi RPC tương ứng
     ├── depotOperations.ts     Hạ vỏ, vị trí, vệ sinh, báo giá, sửa chữa, cấp vỏ, đổi cont, danh mục
+    ├── repairCatalog.ts                         Cài đặt chung → Sửa chữa: sửa tên / xóa tổ, xóa bậc thợ (chặn khi đã dùng)
     ├── feeCatalog.ts                            Biểu giá: mã BG0001, thời gian sử dụng, dừng / xóa (DEC-248)
     ├── payments.ts · invoice.ts · codes.ts      Chứng từ → giao dịch → phiếu thu · xuất hóa đơn · cấp mã hồ sơ / phiếu
     ├── vessel.ts              Nhập / Xuất tàu

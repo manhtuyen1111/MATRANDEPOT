@@ -2133,3 +2133,13 @@ describe('ExcelMenu: 1 icon Excel → File mẫu / Xuất Excel / Nhập Excel (
     expect(src).not.toContain('<ExportExcelButton');
   });
 });
+
+describe('Cài đặt chung → Sửa chữa: nút Sửa / Xóa cho mọi mã (2026-12-14)', () => {
+  it('Tổ: Lưu tên + Xóa tổ; Bậc thợ: Xóa; CODE CEDEX: XÓA MÃ (chỉ khi không phải chỉ xem)', async () => {
+    const fs = await import('node:fs');
+    const rt = fs.readFileSync('src/features/catalog/RepairTeamCatalog.tsx', 'utf8');
+    for (const id of ['data-testid="team-name"', 'data-testid="delete-team"', 'data-testid="delete-grade"']) expect(rt).toContain(id);
+    const cx = fs.readFileSync('src/features/catalog/CedexCatalog.tsx', 'utf8');
+    expect(cx).toMatch(/!readOnly && onDelete[\s\S]{0,120}data-testid="delete-code"/);
+  });
+});
