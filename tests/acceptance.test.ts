@@ -32,6 +32,7 @@ import {
 import { gateInSheet as gateInSheetOf } from '../src/services/reports';
 import { buildSummaryReport, queryGateInReport, queryGateOutReport, queryReceipts, queryRepairReport, toSpreadsheetXml, toXlsxBuffer } from '../src/services/reports';
 import { allocateCode } from '../src/services/codes';
+import { addDepotFeeCatalogItem, deleteDepotFeeCatalogItem, feeStatus, isFeeUsed, requireUsableFee, setFeeCatalogActive, updateFeeCatalogItem, usableFees } from '../src/services/feeCatalog';
 import { canOpenMenu } from '../src/services/permissions';
 
 const as = (state: DepotState, userId: string): DepotState => ({
@@ -4091,5 +4092,54 @@ describe('2026-12-14: migration — UPDATE luôn có WHERE (Supabase bật pg_sa
       for (const m of sql.matchAll(/\bupdate\s+(public\.)?[a-z_]+\s+(?:[a-z]\s+)?set\b[\s\S]*?;/gi)) if (!/\bwhere\b/i.test(m[0])) bad.push(`${f}: ${m[0].slice(0, 80)}`);
     }
     expect(bad).toEqual([]);
+  });
+});
+
+// DEC-248: Biểu giá — mã BG- tự nhảy, sửa tên / thời gian, dừng / dùng lại, xóa khi chưa dùng, chặn trùng thời gian
+describe('DEC-248: biểu giá BG-, thời gian sử dụng, dừng / xóa', () => {
+  const fee = (s: DepotState, code: string) => s.feeCatalog.find((f) => f.code === code)!;
+  const add = (s: DepotState, over: Partial<Parameters<typeof addDepotFeeCatalogItem>[1]> = {}) =>
+    addDepotFeeCatalogItem(as(s, 'usr-admin'), { category: 'KHAC', name: 'PHÍ CẮT SEAL', defaultAmountInclVat: 50000, validFrom: '2026-01-01T00:00:00.000Z', validTo: '2026-06-30T23:59:59.000Z', ...over });
+
+  it('mã BG-0001 tự nhảy, không dùng lại số sau khi xóa', () => {
+    let s = add(createInitialState());
+    expect(fee(s, 'BG-0001')).toBeTruthy();
+    s = deleteDepotFeeCatalogItem(as(s, 'usr-admin'), fee(s, 'BG-0001').id);
+    s = add(s);
+    expect(s.feeCatalog.some((f) => f.code === 'BG-0001')).toBe(false);
+    expect(fee(s, 'BG-0002')).toBeTruthy();
+  });
+
+  it('chỉ Admin; chặn trùng thời gian cùng phạm vi; Đến phải sau Từ', () => {
+    const s = add(createInitialState());
+    expect(() => addDepotFeeCatalogItem(as(s, 'usr-office'), { category: 'KHAC', name: 'X', defaultAmountInclVat: 1 })).toThrow(/ADMIN/);
+    expect(() => add(s, { validFrom: '2026-06-01T00:00:00.000Z', validTo: undefined })).toThrow(/Trùng thời gian/);
+    expect(() => add(s, { validFrom: '2026-07-01T00:00:00.000Z', validTo: '2026-07-01T00:00:00.000Z' })).toThrow(/phải sau/);
+    expect(add(s, { validFrom: '2026-07-01T00:00:00.000Z', validTo: undefined }).feeCatalog).toHaveLength(s.feeCatalog.length + 1);
+    // khác tên (nhóm Khác) → không coi là trùng
+    expect(() => add(s, { name: 'PHÍ KHÁC', validTo: undefined })).not.toThrow();
+  });
+
+  it('sửa tên + thời gian (không đổi giá); dùng lại bị chặn khi trùng', () => {
+    let s = add(createInitialState());
+    const id = fee(s, 'BG-0001').id;
+    s = updateFeeCatalogItem(as(s, 'usr-admin'), id, { name: 'PHÍ CẮT SEAL MỚI', validFrom: '2026-01-01T00:00:00.000Z', validTo: '2026-03-31T23:59:59.000Z' });
+    expect(fee(s, 'BG-0001')).toMatchObject({ name: 'PHÍ CẮT SEAL MỚI', defaultAmountInclVat: 50000 });
+    s = setFeeCatalogActive(as(s, 'usr-admin'), id, false);
+    expect(feeStatus(fee(s, 'BG-0001'))).toBe('STOPPED');
+    s = add(s, { name: 'PHÍ CẮT SEAL MỚI', validFrom: '2026-02-01T00:00:00.000Z', validTo: undefined, defaultAmountInclVat: 60000 });
+    expect(() => setFeeCatalogActive(as(s, 'usr-admin'), id, true)).toThrow(/Trùng thời gian/);
+  });
+
+  it('đã dừng / ngoài thời gian → không lập chi phí; đã dùng → không xóa, chỉ dừng', () => {
+    let s = gateInTts(createInitialState(), 'MSKU7777770').state;
+    expect(isFeeUsed(s, fee(s, s.feeCatalog.find((f) => f.id === FEE_LOLO_40HC_MSK)!.code).code)).toBe(true);
+    expect(() => deleteDepotFeeCatalogItem(as(s, 'usr-admin'), FEE_LOLO_40HC_MSK)).toThrow(/Dừng sử dụng/);
+    s = setFeeCatalogActive(as(s, 'usr-admin'), FEE_LOLO_40HC_MSK, false);
+    expect(usableFees(s.feeCatalog).some((f) => f.id === FEE_LOLO_40HC_MSK)).toBe(false);
+    expect(() => requireUsableFee(s, FEE_LOLO_40HC_MSK)).toThrow(/đã dừng hoặc ngoài thời gian/);
+    const expired = { ...s, feeCatalog: s.feeCatalog.map((f) => (f.id === FEE_RAC_40 ? { ...f, validTo: '2020-01-01T00:00:00.000Z' } : f)) };
+    expect(() => requireUsableFee(expired, FEE_RAC_40)).toThrow(/ngoài thời gian/);
+    expect(feeStatus(expired.feeCatalog.find((f) => f.id === FEE_RAC_40)!)).toBe('EXPIRED');
   });
 });

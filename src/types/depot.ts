@@ -326,6 +326,9 @@ export interface DepotFeeCatalogItem {
   type?: ContainerType;
   shippingLineCode?: string;
   defaultAmountInclVat: number;
+  active?: boolean; // DEC-248: false = đã dừng sử dụng (không có = đang dùng)
+  validFrom?: string; // DEC-248: ISO — bắt đầu sử dụng
+  validTo?: string; // DEC-248: ISO — kết thúc (trống = không thời hạn)
 }
 
 // Dòng chi phí của từng hồ sơ: chụp lại tên & đơn giá biểu giá tại thời điểm lập chứng từ (Đã BAO GỒM VAT)

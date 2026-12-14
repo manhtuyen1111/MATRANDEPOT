@@ -10,6 +10,7 @@ import {
 } from '../types/depot';
 import { allocateCode } from './codes';
 import { generateInvoiceSecret } from './invoice';
+import { requireUsableFee } from './feeCatalog';
 import { appendAudit, assertPermission, newId, nowIso, SYSTEM_ACTOR } from './core';
 import type { DepotState } from './depotStore';
 
@@ -489,8 +490,7 @@ export function receiptOperationOf(
 // DEC-077: dòng chi phí phiếu thu trước — chỉ lấy từ BIỂU GIÁ, số lượng nguyên dương; chụp đơn giá lúc lập
 function buildPrepaidFeeLines(state: DepotState, items: { catalogId: string; quantity: number }[]): FeeLineItem[] {
   return items.map((it) => {
-    const cat = state.feeCatalog.find((f) => f.id === it.catalogId);
-    if (!cat) throw new Error('Biểu giá đã chọn không còn trong Danh mục chung. Vui lòng chọn lại.');
+    const cat = requireUsableFee(state, it.catalogId); // DEC-248
     const qty = Number(it.quantity);
     if (!Number.isInteger(qty) || qty < 1 || qty > 9999) throw new Error(`Số lượng của "${cat.name}" phải là số nguyên từ 1 đến 9999.`);
     const unit = Number(cat.defaultAmountInclVat);

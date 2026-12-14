@@ -7,7 +7,6 @@ import {
   ContainerSize,
   ContainerType,
   FeeLineItem,
-  FeeTariffCategory,
   FieldCleaningItem,
   FieldConditionClass,
   FieldStuffingClass,
@@ -34,6 +33,7 @@ import { withCatalogCodes } from './catalogCodes'; // DEC-219
 import { addYardEvent } from './yardEvents'; // DEC-221
 import { DepotState, hasRolePermission } from './depotStore';
 import { allocateCode } from './codes';
+import { requireUsableFee } from './feeCatalog';
 import { markVesselImportPlaced, pendingVesselImportFor } from './vessel';
 import { resolveStuffing } from './stuffing';
 import { ASSIGNABLE_ROLES } from './permissions';
@@ -104,8 +104,7 @@ function buildFeeLines(state: DepotState, feeCatalogIds: string[]): FeeLineItem[
     throw new Error('Vui lòng thêm ít nhất 1 khoản CHI PHÍ (đã bao gồm VAT) từ biểu giá.');
   }
   return feeCatalogIds.map((catalogId) => {
-    const cat = state.feeCatalog.find((f) => f.id === catalogId);
-    if (!cat) throw new Error('Biểu giá đã chọn không còn trong Danh mục chung. Vui lòng chọn lại.');
+    const cat = requireUsableFee(state, catalogId); // DEC-248: đã dừng / ngoài thời gian → từ chối
     return {
       id: newId('fl'),
       catalogCode: cat.code,
@@ -2180,93 +2179,9 @@ export function deleteContainerTypeCatalogItem(
   );
 }
 
-// 13.4. Thêm / Xóa BIỂU GIÁ (NÂNG HẠ theo từng Size - Type - Hãng tàu, THU GOM RÁC, và Biểu giá khác) — CHỈ ADMIN
-export function addDepotFeeCatalogItem(
-  state: DepotState,
-  input: {
-    name?: string;
-    category?: FeeTariffCategory;
-    size?: ContainerSize;
-    type?: ContainerType;
-    shippingLineCode?: string;
-    defaultAmountInclVat: number;
-  }
-): DepotState {
-  assertAdmin(state);
-  if (input.defaultAmountInclVat < 0) {
-    throw new Error('Vui lòng nhập đơn giá (đã bao gồm VAT) hợp lệ.');
-  }
 
-  const category: FeeTariffCategory = input.category || 'NANG_HA';
-  const size = input.size?.trim() || undefined;
-  const type = input.type?.trim() || undefined;
-  const shippingLineCode = input.shippingLineCode?.trim() || undefined;
-
-  const seq = String((state.feeCatalog || []).length + 1).padStart(2, '0');
-  let code = `BG_${seq}`;
-  let autoName = input.name?.trim() || '';
-
-  if (category === 'NANG_HA') {
-    code = `LOLO_${size || 'ALL'}_${type || 'ALL'}_${shippingLineCode || 'ALL'}_${seq}`;
-    if (!autoName) {
-      autoName = `Nâng hạ vỏ ${size ? `${size}'` : ''} ${type || ''} — Hãng tàu ${
-        shippingLineCode === 'ALL' || !shippingLineCode ? 'Tất cả' : shippingLineCode
-      } (Đã gồm VAT)`.replace(/\s+/g, ' ');
-    }
-  } else if (category === 'THU_GOM_RAC') {
-    code = `RAC_${size || 'CHUNG'}_${seq}`;
-    if (!autoName) {
-      autoName = `Phí thu gom rác ${size ? `cont ${size}'` : 'tiêu chuẩn bãi'} (Đã gồm VAT)`;
-    }
-  } else {
-    code = `DV_${seq}`;
-    if (!autoName) {
-      throw new Error('Vui lòng nhập tên biểu giá dịch vụ.');
-    }
-  }
-
-  const newItem = {
-    id: newId('fee'),
-    code,
-    name: autoName,
-    category,
-    size,
-    type,
-    shippingLineCode,
-    defaultAmountInclVat: Number(input.defaultAmountInclVat),
-  };
-
-  return appendAudit(
-    {
-      ...state,
-      feeCatalog: [...(state.feeCatalog || []), newItem],
-    },
-    'ADMIN_ADD_FEE_CATALOG',
-    'FEE_CATALOG',
-    code,
-    `[Admin Danh mục chung] Thêm BIỂU GIÁ: ${newItem.name} (${newItem.defaultAmountInclVat.toLocaleString('vi-VN')}đ — Đã gồm VAT)`
-  );
-}
-
-export function deleteDepotFeeCatalogItem(
-  state: DepotState,
-  feeId: string
-): DepotState {
-  assertAdmin(state);
-  const target = (state.feeCatalog || []).find((f) => f.id === feeId);
-  if (!target) return state;
-
-  return appendAudit(
-    {
-      ...state,
-      feeCatalog: (state.feeCatalog || []).filter((f) => f.id !== feeId),
-    },
-    'ADMIN_DELETE_FEE_CATALOG',
-    'FEE_CATALOG',
-    target.code,
-    `[Admin Danh mục chung] Xóa BIỂU GIÁ [${target.code}] ${target.name}`
-  );
-}
+// DEC-248: biểu giá (thêm / sửa / dừng / xóa / thời gian sử dụng) chuyển sang feeCatalog.ts
+export { addDepotFeeCatalogItem, deleteDepotFeeCatalogItem, setFeeCatalogActive, updateFeeCatalogItem } from './feeCatalog';
 
 // ============================================================================
 // 14. GHI CHÚ CỦA NHÂN VIÊN VĂN PHÒNG TRONG DANH SÁCH TỒN VỎ

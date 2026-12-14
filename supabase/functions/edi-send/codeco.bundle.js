@@ -960,7 +960,8 @@ async function loadCatalogState(client, me) {
       client.from("yard_blocks").select("code, name, max_bay, max_row, max_tier, capacity, description, is_inspection_rack, catalog_code").eq("is_active", true).order("code")
     ),
     rows(
-      client.from("fee_catalog").select("id, code, name, category, size, type, shipping_line_code, amount").eq("is_active", true).order("code")
+      client.from("fee_catalog").select("id, code, name, category, size, type, shipping_line_code, amount, is_active, valid_from, valid_to").order("code")
+      /* DEC-248: tải cả biểu giá đã dừng để quản lý */
     ),
     rows(
       client.from("repair_teams").select("id, code, name, is_active, repair_team_members(id, full_name, is_active, staff_id, grade_id)").order("code")
@@ -1045,7 +1046,10 @@ async function loadCatalogState(client, me) {
       size: f.size || void 0,
       type: f.type || void 0,
       shippingLineCode: f.shipping_line_code || "ALL",
-      defaultAmountInclVat: Number(f.amount)
+      defaultAmountInclVat: Number(f.amount),
+      active: f.is_active,
+      validFrom: f.valid_from || void 0,
+      validTo: f.valid_to || void 0
     })),
     repairTeams: teams.map((t) => ({
       id: t.id,

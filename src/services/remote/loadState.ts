@@ -59,8 +59,8 @@ export async function loadCatalogState(client: SupabaseClient, me: StaffSession)
     rows<{ code: string; name: string; max_bay: number; max_row: number; max_tier: number; capacity: number; description: string; is_inspection_rack: boolean; catalog_code: string | null }>(
       client.from('yard_blocks').select('code, name, max_bay, max_row, max_tier, capacity, description, is_inspection_rack, catalog_code').eq('is_active', true).order('code')
     ),
-    rows<{ id: string; code: string; name: string; category: DepotFeeCatalogItem['category']; size: string | null; type: string | null; shipping_line_code: string | null; amount: number }>(
-      client.from('fee_catalog').select('id, code, name, category, size, type, shipping_line_code, amount').eq('is_active', true).order('code')
+    rows<{ id: string; code: string; name: string; category: DepotFeeCatalogItem['category']; size: string | null; type: string | null; shipping_line_code: string | null; amount: number; is_active: boolean; valid_from: string | null; valid_to: string | null }>(
+      client.from('fee_catalog').select('id, code, name, category, size, type, shipping_line_code, amount, is_active, valid_from, valid_to').order('code') /* DEC-248: tải cả biểu giá đã dừng để quản lý */
     ),
     rows<{ id: string; code: string; name: string; is_active: boolean; repair_team_members: { id: string; full_name: string; is_active: boolean; staff_id: string | null; grade_id: string | null }[] }>(
       client.from('repair_teams').select('id, code, name, is_active, repair_team_members(id, full_name, is_active, staff_id, grade_id)').order('code')
@@ -121,6 +121,7 @@ export async function loadCatalogState(client: SupabaseClient, me: StaffSession)
     feeCatalog: fees.map((f): DepotFeeCatalogItem => ({
       id: f.id, code: f.code, name: f.name, category: f.category, size: f.size || undefined, type: f.type || undefined,
       shippingLineCode: f.shipping_line_code || 'ALL', defaultAmountInclVat: Number(f.amount),
+      active: f.is_active, validFrom: f.valid_from || undefined, validTo: f.valid_to || undefined,
     })),
     repairTeams: teams.map((t): RepairTeam => ({
       id: t.id, code: t.code, name: t.name, isActive: t.is_active,

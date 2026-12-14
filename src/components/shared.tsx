@@ -35,6 +35,7 @@ import { can } from '../services/permissions';
 import { isSupabaseConfigured } from '../lib/env';
 import { cachedPhotoUrl, photoUrl } from '../services/remote/photoLink';
 import { DATETIME_PLACEHOLDER, formatDateTime, maskDateTimeInput, parseDateTime, QUICK_RANGE_OPTIONS, quickRange, QuickRangeKey } from '../services/datetime';
+import { usableFees } from '../services/feeCatalog';
 import { PAGE_SIZE_OPTIONS, SheetData, toXlsxBuffer, XLSX_MIME } from '../services/reports';
 import { blockDimensions, formatLocation, SLOT_DIMENSION_LABELS, SlotDimension } from '../services/core';
 
@@ -193,7 +194,7 @@ export function suggestLoloFee(
   type?: string,
   line?: string
 ): DepotFeeCatalogItem | undefined {
-  const lolo = catalog.filter((f) => f.category === 'NANG_HA');
+  const lolo = usableFees(catalog).filter((f) => f.category === 'NANG_HA'); // DEC-248
   return (
     lolo.find((f) => f.size === size && f.type === type && f.shippingLineCode === line) ||
     lolo.find((f) => f.size === size && f.type === type && f.shippingLineCode === 'ALL')
@@ -217,10 +218,11 @@ export const FeeLinesEditor: React.FC<{
     if (suggestedId) setPickId(suggestedId);
   }, [suggestedId]);
 
+  const pickable = usableFees(catalog); // DEC-248: đã dừng / ngoài thời gian không chọn được
   const groups: { label: string; items: DepotFeeCatalogItem[] }[] = [
-    { label: 'Nâng hạ', items: catalog.filter((f) => f.category === 'NANG_HA') },
-    { label: 'Thu gom rác', items: catalog.filter((f) => f.category === 'THU_GOM_RAC') },
-    { label: 'Khác', items: catalog.filter((f) => f.category !== 'NANG_HA' && f.category !== 'THU_GOM_RAC') },
+    { label: 'Nâng hạ', items: pickable.filter((f) => f.category === 'NANG_HA') },
+    { label: 'Thu gom rác', items: pickable.filter((f) => f.category === 'THU_GOM_RAC') },
+    { label: 'Khác', items: pickable.filter((f) => f.category !== 'NANG_HA' && f.category !== 'THU_GOM_RAC') },
   ];
   const lines = selectedIds
     .map((id, index) => ({ index, item: catalog.find((c) => c.id === id) }))

@@ -379,14 +379,21 @@ export const updateCatalogInfo = wrap(catalogCodes.updateCatalogInfo, ([, i]) =>
 export const setContainerIsoCode = wrap(ops.setContainerIsoCode, ([, i]) => async (c) => {
   await rpc(c, 'catalog_set_iso_code', { p_size: i.size, p_type: i.type, p_iso_code: i.isoCode });
 });
+// DEC-248: biểu giá — mã BG- cấp trong database; thêm / sửa tên + thời gian / dừng / xóa (chưa dùng)
 export const addDepotFeeCatalogItem = wrap(ops.addDepotFeeCatalogItem, ([, i]) => async (c) => {
-  await rpc(c, 'catalog_add_fee', {
+  await rpc(c, 'catalog_add_fee_v2', {
     p_category: i.category || 'NANG_HA', p_amount: Math.round(Number(i.defaultAmountInclVat)), p_name: nul(i.name), p_size: nul(i.size),
-    p_type: nul(i.type), p_shipping_line_code: nul(i.shippingLineCode),
+    p_type: nul(i.type), p_shipping_line_code: nul(i.shippingLineCode), p_valid_from: nul(i.validFrom), p_valid_to: nul(i.validTo),
   });
 });
+export const updateFeeCatalogItem = wrap(ops.updateFeeCatalogItem, ([, id, i]) => async (c) => {
+  await rpc(c, 'catalog_update_fee', { p_id: id, p_name: i.name, p_valid_from: i.validFrom, p_valid_to: nul(i.validTo) });
+});
+export const setFeeCatalogActive = wrap(ops.setFeeCatalogActive, ([, id, active]) => async (c) => {
+  await rpc(c, 'catalog_set_fee_active', { p_id: id, p_active: active });
+});
 export const deleteDepotFeeCatalogItem = wrap(ops.deleteDepotFeeCatalogItem, ([, id]) => async (c) => {
-  await rpc(c, 'catalog_set_fee_active', { p_id: id, p_active: false });
+  await rpc(c, 'catalog_delete_fee', { p_id: id });
 });
 export const updateCompanyProfile = wrap(ops.updateCompanyProfile, ([, p]) => async (c) => {
   await rpc(c, 'catalog_update_company', {
