@@ -41,6 +41,8 @@
 | 1 | ~~Deploy Edge Function~~ ✅ 2026-12-13 | Người dùng | `npx supabase functions deploy edi-send` (sửa bộ CODECO → build:edge + deploy lại) |
 | 2 | Nhập mật khẩu (hoặc khóa) SFTP — **không** đưa ai, không ghi vào app | Người dùng | `npx supabase secrets set EDI_MSK_SFTP_PASSWORD=…` (hoặc `EDI_MSK_SFTP_KEY`) |
 | 3 | **Thử kết nối** | Admin | App → Cài đặt chung → EDI Maersk → Thiết lập SFTP → *Thử kết nối*. Lỗi → gửi nguyên câu lỗi cho agent |
+| 3b | Bật extension **pg_net** + **pg_cron** (1 lần) | Người dùng | Database → Extensions. Thiếu pg_net → lịch lỗi `function net.http_post does not exist` |
+| 3c | Thêm 2 khóa Vault (1 lần) | Người dùng | SQL Editor: `select vault.create_secret('https://<mã-project>.supabase.co', 'project_url');` và `select vault.create_secret('<service_role key>', 'service_role_key');` — **bắt buộc có tên ở cuối** (thiếu tên → lịch lỗi `null value in column "url"`). Kiểm tra: `select name from vault.secrets` ra đủ 2 tên |
 | 4 | Đặt lịch 5 phút (1 lần) | Người dùng | SQL Editor: câu `cron.schedule('matran-edi-send', '*/5 * * * *', …)` trong `supabase/README.md` (cần 2 secret Vault `project_url`, `service_role_key` — đã có nếu đã đặt lịch xóa ảnh) |
 | 4b | Chạy migration `20261213000004_edi_send_gate.sql` (DEC-244 D) + deploy lại `edi-send` | Người dùng | `npx supabase db push --remote` · `npx supabase functions deploy edi-send` |
 | 4c | Chạy migration `20261214000001_edi_auto_create.sql` (DEC-247) + deploy lại `edi-send` | Người dùng | `npx supabase db push --remote` · `npx supabase functions deploy edi-send` |
@@ -60,5 +62,6 @@
 |---|---|
 | File **LỖI** | Bấm file → xem *Theo dõi gửi* (câu lỗi) → sửa nguyên nhân (mật khẩu / mạng / thư mục) → **Gửi lại** |
 | Maersk báo thiếu file đã ĐÃ GỬI | Bấm file → **Gửi lại** → xác nhận + nhập lý do (Maersk sẽ nhận trùng) |
+| Kiểm tra cài đặt đủ chưa | Chạy `supabase/scripts/check_edi_setup.sql` (chỉ đọc, 7 dòng). Máy chủ trả lời: `select created, status_code, content from net._http_response order by created desc limit 5;` — 200 là tốt |
 | Không thấy file giờ nào đó | Giờ đó không có lượt hạ / cấp (bình thường) — hoặc kiểm *Tự động gửi* đang bật + lịch `matran-edi-send` còn chạy (`select * from cron.job`) |
 | Muốn tạm dừng gửi | Tắt *Tự động gửi* (file đã tạo vẫn còn, không gửi thêm file mới) |
