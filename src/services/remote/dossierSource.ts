@@ -21,14 +21,23 @@ const KEYS = [
   'receiptDeductions', 'k80Tickets', 'workOrders', 'locationHistory', 'vesselLists',
 ] as const;
 
-export function mergeDossier(state: DepotState, extra: DepotState | null): DepotState {
+// base = dữ liệu lúc bấm tải hồ sơ. Dòng nào đã đổi SAU lúc tải (VD vừa Trả chứng từ, sửa sai) → giữ bản đang có
+// (mới hơn); còn lại dùng bản vừa tải (đủ trường). Trước đây bản tải luôn đè → hồ sơ vẫn hiện "đang chờ" sau khi đã làm.
+export function mergeDossier(state: DepotState, extra: DepotState | null, base?: DepotState): DepotState {
   if (!extra) return state;
   const next: DepotState = { ...state };
   for (const key of KEYS) {
     const fresh = (extra[key] || []) as { id: string }[];
     if (!fresh.length) continue;
+    const cur = (state[key] || []) as { id: string }[];
+    const old = new Map(((base?.[key] || []) as { id: string }[]).map((x) => [x.id, x]));
+    const curById = new Map(cur.map((x) => [x.id, x]));
+    const picked = fresh.map((f) => {
+      const c = curById.get(f.id);
+      return base && c && old.get(f.id) !== c ? c : f;
+    });
     const ids = new Set(fresh.map((x) => x.id));
-    (next[key] as unknown as { id: string }[]) = [...fresh, ...((state[key] || []) as { id: string }[]).filter((x) => !ids.has(x.id))];
+    (next[key] as unknown as { id: string }[]) = [...picked, ...cur.filter((x) => !ids.has(x.id))];
   }
   return next;
 }

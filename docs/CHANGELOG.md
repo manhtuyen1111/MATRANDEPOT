@@ -5,6 +5,7 @@ Ghi lại những thay đổi quan trọng của tài liệu, thiết kế, data
 ## [0.5.0-dev] — 2026-10-27 (nhánh `agent/claude/p4-database`)
 
 ### Added
+- 2026-12-14: **Sửa lỗi** Hồ sơ container (database) vẫn hiện "Chờ trả chứng từ" dù đã trả: bản hồ sơ tải lúc mở đè lên thay đổi mới. `mergeDossier` giữ dòng đã đổi sau lúc tải.
 - 2026-12-14: **Biểu giá (DEC-248)** — mã tự nhảy **BG0001**; sửa tên + thời gian sử dụng (không sửa giá — nút *Tạo biểu giá thay thế*); **Dừng sử dụng / Dùng lại**; xóa chỉ khi chưa dùng trong chứng từ; **thời gian sử dụng Từ → Đến**, chặn trùng thời gian; biểu giá đã dừng / ngoài thời gian không chọn được khi lập chi phí. Migration `20261214000003_fee_catalog_validity`, pgTAP 0055.
 - 2026-12-14: Cài đặt chung — nút thêm mới ở 5 màn đổi từ ô **[+]** thành nút **"+ Thêm"** giống màn Phân loại (`primaryBtn`).
 - 2026-12-14: **Cài đặt chung — 5 màn đồng bộ** (Khách hàng / Hãng tàu / Vị trí bãi / Container / Biểu giá) cùng khung `CatalogListShell`: trên cùng **ô tìm + nút [+]** (chỉ Admin) + chip lọc có số (Khách hàng / Hãng tàu: Tất cả · Được TTS · Không TTS; Vị trí: Tất cả · Khu bãi · Kệ giám định; Container: Size · Type · Mã ISO); bảng chuẩn Tồn vỏ (tiêu đề đứng yên, chỉ danh sách cuộn, phân trang); **thêm / sửa ở cửa sổ bên phải** (bỏ form chiếm 1/3 màn). Giữ đủ chức năng: sửa tại chỗ tên / mô tả, Ưu tiên, Ảnh cấp vỏ, Kệ giám định, mã ISO; xóa hỏi lại. Bỏ khung tiêu đề to "DANH MỤC CHUNG HỆ THỐNG" (còn dòng "Chế độ chỉ xem" khi không phải Admin).

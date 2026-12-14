@@ -4143,3 +4143,18 @@ describe('DEC-248: biểu giá BG0001, thời gian sử dụng, dừng / xóa', 
     expect(feeStatus(expired.feeCatalog.find((f) => f.id === FEE_RAC_40)!)).toBe('EXPIRED');
   });
 });
+
+// Hồ sơ container (database): việc làm SAU lúc tải hồ sơ (VD Trả chứng từ) không bị bản tải cũ đè
+describe('DEC-178: ghép hồ sơ đã tải — giữ thay đổi mới hơn', () => {
+  it('Trả chứng từ sau khi mở hồ sơ → hồ sơ thấy đã trả; dòng chưa đổi dùng bản tải', async () => {
+    const { mergeDossier } = await import('../src/services/remote/dossierSource');
+    const base = gateInTts(createInitialState(), 'MSKU7777771').state;
+    const order = base.gateInOrders[0];
+    const loaded: DepotState = { ...base, gateInOrders: [{ ...order, note: 'đủ trường' } as typeof order] };
+    // chưa đổi gì → dùng bản tải
+    expect((mergeDossier(base, loaded, base).gateInOrders[0] as { note?: string }).note).toBe('đủ trường');
+    // trả chứng từ sau khi tải → giữ bản đang có
+    const after = { ...base, gateInOrders: [{ ...order, documentsReturnedAt: '2026-12-14T08:00:00.000Z' }] };
+    expect(mergeDossier(after, loaded, base).gateInOrders[0].documentsReturnedAt).toBe('2026-12-14T08:00:00.000Z');
+  });
+});

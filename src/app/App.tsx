@@ -274,7 +274,7 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
   const [activeK80Ticket, setActiveK80Ticket] = useState<K80InternalTicket | null>(null);
   const [activeDossierCode, setActiveDossierCode] = useState<string | null>(null);
   // DEC-178: chế độ database — hồ sơ tải đủ khi bấm mở rồi ghép vào dữ liệu đang có
-  const [dossierExtra, setDossierExtra] = useState<{ code: string; data: DepotState | null; error?: string } | null>(null);
+  const [dossierExtra, setDossierExtra] = useState<{ code: string; data: DepotState | null; base?: DepotState; error?: string } | null>(null);
   useEffect(() => {
     if (!activeDossierCode || !dossierLoaderActive()) {
       setDossierExtra(null);
@@ -282,15 +282,16 @@ export const App: React.FC<{ initialState?: DepotState; remote?: RemoteSessionPr
     }
     let alive = true;
     setDossierExtra({ code: activeDossierCode, data: null });
+    const base = state; // dữ liệu lúc tải — để biết dòng nào đổi sau đó
     loadDossier(state, activeDossierCode)
-      .then((data) => alive && setDossierExtra({ code: activeDossierCode, data }))
+      .then((data) => alive && setDossierExtra({ code: activeDossierCode, data, base }))
       .catch((err) => alive && setDossierExtra({ code: activeDossierCode, data: null, error: err instanceof Error ? err.message : 'Không tải được hồ sơ.' }));
     return () => {
       alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ tải lại khi đổi hồ sơ
   }, [activeDossierCode]);
-  const dossierState = useMemo(() => mergeDossier(state, dossierExtra?.data ?? null), [state, dossierExtra]);
+  const dossierState = useMemo(() => mergeDossier(state, dossierExtra?.data ?? null, dossierExtra?.base), [state, dossierExtra]);
   const [simulatedQr, setSimulatedQr] = useState('');
   const [receiptFocus, setReceiptFocus] = useState<{ key: string; nonce: number } | null>(null);
   // DEC-051, DEC-105: mở thẳng Văn phòng → Phiếu thu (chỉ khi user được vào menu Phiếu thu)
