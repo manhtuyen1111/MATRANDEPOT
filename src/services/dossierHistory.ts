@@ -191,8 +191,29 @@ export function dossierHistory(state: DepotState, d: DossierContext): DossierHis
     }
   };
 
+  // ===================== TỒN ĐẦU KỲ (DEC-227, người dùng 2026-12-14) =====================
+  // Cont import tồn đầu: KHÔNG có giám định / văn phòng / thanh toán / K80 / trả chứng từ hạ vỏ — chỉ 1 dòng "Tồn đầu kỳ".
+  // Mã HV- vẫn giữ để cập nhật các bước sau (đảo chuyển, cấp vỏ, trả chứng từ cấp vỏ…).
+  if (gateIn?.openingStock) {
+    add({
+      at: gateIn.gateInOkAt || gateIn.officeVerifiedAt || '',
+      operation: 'Văn phòng — Tồn đầu kỳ',
+      action: 'TẠO MỚI',
+      detail: join([
+        'Import TỒN ĐẦU KỲ',
+        gateIn.containerNo && `Số cont ${gateIn.containerNo} ${gateIn.size || ''}${gateIn.type || ''}`.trim(),
+        gateIn.shippingLineCode && `Hãng tàu ${gateIn.shippingLineCode}`,
+        `Trạng thái ${inspectText(gateIn.conditionClass, gateIn.damageRemarks)}`,
+        gateIn.stuffingClass && `Đóng hàng ${gateIn.stuffingClass}`,
+        gateIn.manufactureYear && `AGE ${gateIn.manufactureYear}`,
+        gateIn.orderDocNo && `Booking ${gateIn.orderDocNo}`,
+      ]),
+      staff: gateIn.officeStaffName,
+    });
+  }
+
   // ===================== HẠ VỎ =====================
-  if (gateIn) {
+  if (gateIn && !gateIn.openingStock) {
     add({
       at: gateIn.fieldRecordedAt,
       operation: 'Giám định — Hạ vỏ',
@@ -314,7 +335,7 @@ export function dossierHistory(state: DepotState, d: DossierContext): DossierHis
       task: l.actionType === 'SWAP_RETURN' ? SWAP_TASK.RETURN : undefined,
     });
   }
-  if (stillInYard && (gateIn?.officeVerifiedAt || importHit?.item.inspectedAt) && !d.locations.some((l) => l.actionType === 'INITIAL_BLOCK' || l.actionType === 'SHIFT_INSPECTION_RACK')) {
+  if (stillInYard && !gateIn?.openingStock && (gateIn?.officeVerifiedAt || importHit?.item.inspectedAt) && !d.locations.some((l) => l.actionType === 'INITIAL_BLOCK' || l.actionType === 'SHIFT_INSPECTION_RACK')) { // tồn đầu kỳ: xếp vị trí bằng Sửa vị trí / Đảo chuyển (DEC-227)
     pend('Xe nâng', 'Hạ vỏ', 'Chờ xe nâng hạ vỏ');
   }
   if (container?.swapReturn) {
@@ -386,7 +407,7 @@ export function dossierHistory(state: DepotState, d: DossierContext): DossierHis
     }
   }
 
-  if (gateIn?.officeVerifiedAt) {
+  if (gateIn?.officeVerifiedAt && !gateIn.openingStock) {
     if (gateIn.documentsReturnedAt) {
       add({ at: gateIn.documentsReturnedAt, operation: 'Văn phòng — Trả chứng từ Hạ vỏ', action: 'TẠO MỚI', detail: 'Trả Phiếu EEIR (K80) + phiếu thu cho lái xe', staff: gateIn.documentsReturnedBy });
     } else pend('Văn phòng', 'Trả chứng từ Hạ vỏ', 'Chờ lái xe quay về trả chứng từ hạ vỏ');

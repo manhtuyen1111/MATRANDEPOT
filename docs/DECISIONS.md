@@ -1707,6 +1707,7 @@ Quy ước trạng thái:
 - Làm thử trên staging → đối chiếu tổng số theo Hãng / Size / Type → reset → import thật.
 - **Báo cáo (người dùng 2026-12-09):** cont tồn đầu kỳ **vẫn nằm trong Báo cáo Hạ vỏ / Giám định** (theo ngày vào bãi) nhưng **gắn nhãn TỒN ĐẦU KỲ** (cột Hồ sơ / Tác nghiệp, Excel cùng). Xe nâng → Đảo chuyển hiện cont tồn đầu kỳ chưa có vị trí (lên đầu) để xếp ô.
 
+- **Bổ sung 2026-12-14 (người dùng):** hồ sơ cont tồn đầu kỳ chỉ có 1 dòng **Tồn đầu kỳ** — không dòng giám định / văn phòng hạ vỏ / thanh toán, **không chờ Trả chứng từ Hạ vỏ**, không chờ Xe nâng hạ vỏ. Vẫn có mã HV- để cập nhật cấp vỏ / đảo chuyển (`dossierHistory`).
 ### DEC-226 — Danh mục Vị trí bãi: Thêm – Sửa cấu hình – Xóa; vị trí + tài khoản thật trong Demo
 
 - Trạng thái: CONFIRMED (2026-12-08, người dùng: "Vị trí bãi cho phép Thêm - sửa cấu hình - xóa"; "Thêm vào bản demo thông tin chuyển khoản TCB 29356868 VND-TGTT-CTCP MATRAN; vị trí BLOCK-AV / BLOCK-DAMAGE / BLOCK-GD / BLOCK-SC").

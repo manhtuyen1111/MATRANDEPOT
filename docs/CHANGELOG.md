@@ -5,6 +5,7 @@ Ghi lại những thay đổi quan trọng của tài liệu, thiết kế, data
 ## [0.5.0-dev] — 2026-10-27 (nhánh `agent/claude/p4-database`)
 
 ### Added
+- 2026-12-14: **Hồ sơ cont tồn đầu kỳ** (DEC-227 bổ sung): chỉ 1 dòng **Văn phòng — Tồn đầu kỳ** (thay Giám định / Văn phòng Hạ vỏ / GATE IN OK); bỏ dòng chờ **Trả chứng từ Hạ vỏ** và **Chờ xe nâng hạ vỏ** (trước đó làm tưởng Trả chứng từ Cấp vỏ chưa cập nhật — VD TCLU8869278). Mã HV- giữ để cập nhật cấp vỏ.
 - 2026-12-14: Hồ sơ container — **nút copy số container** (icon) cạnh số cont ở đầu hồ sơ; bấm → chép, icon chuyển ✓ 1,5 giây; ẩn khi in.
 - 2026-12-14: **Sửa lỗi** Cài đặt chung → EDI Maersk không tải thiết lập đã lưu (database) → vào lại luôn thấy Tự động TẠO file / SFTP ở mặc định, bấm Lưu còn ghi đè TẮT. Nay tải thiết lập trước khi hiện form.
 - 2026-12-14: **Sửa lỗi** cửa sổ Phiếu EEIR tác nghiệp (Văn phòng hoàn thiện Hạ vỏ / Cấp vỏ) cố định 350px → phiếu A5 / A4 bị bóp méo; nay rộng theo khổ Mẫu in (K80 350px / A5 620px / A4 820px).

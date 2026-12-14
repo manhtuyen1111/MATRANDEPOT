@@ -3452,6 +3452,13 @@ describe('DEC-227: Import TỒN VỎ ĐẦU KỲ', () => {
     expect(s.workOrders.length).toBe(d.workOrders.length);
     expect(s.vouchers.length).toBe(d.vouchers.length);
     expect(() => importOpeningStock(s, p.rows)).toThrow(/đang có trong bãi/);
+    // 2026-12-14: hồ sơ cont tồn đầu chỉ 1 dòng "Tồn đầu kỳ" — không giám định / văn phòng hạ vỏ, không chờ trả chứng từ hạ vỏ
+    const { dossierHistory, resolveDossier } = await import('../src/services/dossierHistory');
+    const h = dossierHistory(s, resolveDossier(s, ca.masterDossierCode)!);
+    const ops = h.rows.map((r) => r.operation);
+    expect(ops).toContain('Văn phòng — Tồn đầu kỳ');
+    expect(ops.some((o) => /Giám định — Hạ vỏ|Văn phòng — Hạ vỏ|GATE IN OK/.test(o))).toBe(false);
+    expect(h.pending).toEqual([]);
   });
   it('Sửa AGE ở Tồn vỏ: chỉ cont tồn đầu kỳ, Văn phòng / Quản lý, năm hợp lệ', async () => {
     const { parseOpeningStockGrid, importOpeningStock, updateOpeningStockAge } = await import('../src/services/openingStock');
