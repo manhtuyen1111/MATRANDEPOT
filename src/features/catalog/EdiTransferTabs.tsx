@@ -23,16 +23,16 @@ const STATUS_TONE: Record<EdiFileStatus, string> = {
   SENT: 'bg-success-bg text-success-fg',
   FAILED: 'bg-danger-bg text-danger-fg',
 };
-// 2026-12-14: thẻ tổng hợp — vạch trái + ô biểu tượng + số theo màu trạng thái (token)
-const STATUS_CARD: Record<EdiFileStatus, { bar: string; tile: string; num: string; ring: string }> = {
-  PENDING: { bar: 'bg-pending', tile: 'bg-warn-bg text-ink', num: 'text-ink', ring: 'border-pending ring-pending/40' },
-  SENDING: { bar: 'bg-navy-700', tile: 'bg-navy-50 text-navy-700', num: 'text-navy-700', ring: 'border-navy-700 ring-navy-700/30' },
-  SENT: { bar: 'bg-success-fg', tile: 'bg-success-bg text-success-fg', num: 'text-success-fg', ring: 'border-success-fg ring-success-fg/30' },
-  FAILED: { bar: 'bg-danger-fg', tile: 'bg-danger-bg text-danger-fg', num: 'text-danger-fg', ring: 'border-danger-fg ring-danger-fg/30' },
+// 2026-12-14 (v2): chip lọc trạng thái — icon + nhãn + số trong ô tròn, màu theo trạng thái (token)
+const STATUS_CHIP: Record<EdiFileStatus, { icon: string; count: string; on: string }> = {
+  PENDING: { icon: 'text-pending', count: 'bg-pending text-ink', on: 'border-pending bg-warn-bg' },
+  SENDING: { icon: 'text-navy-700', count: 'bg-navy-700 text-white', on: 'border-navy-700 bg-navy-50' },
+  SENT: { icon: 'text-success-fg', count: 'bg-success-fg text-white', on: 'border-success-fg bg-success-bg' },
+  FAILED: { icon: 'text-danger-fg', count: 'bg-danger-fg text-white', on: 'border-danger-fg bg-danger-bg' },
 };
 // 2026-12-14 (người dùng): ĐANG GỬI = icon mũi tên tròn ĐỨNG YÊN (không quay liên tục — mỏi mắt); bỏ chấm nhấp nháy ở thẻ Tự động gửi
-const StatusIcon: React.FC<{ s: EdiFileStatus }> = ({ s }) =>
-  s === 'SENT' ? <CheckCircle2 className="h-3.5 w-3.5" /> : s === 'FAILED' ? <XCircle className="h-3.5 w-3.5" /> : s === 'SENDING' ? <RefreshCw className="h-3.5 w-3.5" /> : <Clock className="h-3.5 w-3.5" />;
+const StatusIcon: React.FC<{ s: EdiFileStatus; className?: string }> = ({ s, className = 'h-3.5 w-3.5' }) =>
+  s === 'SENT' ? <CheckCircle2 className={className} /> : s === 'FAILED' ? <XCircle className={className} /> : s === 'SENDING' ? <RefreshCw className={className} /> : <Clock className={className} />;
 export const EdiStatusBadge: React.FC<{ s: EdiFileStatus }> = ({ s }) => (
   <span className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-bold ${STATUS_TONE[s]}`} data-testid={`edi-status-${s}`}>
     <StatusIcon s={s} />{EDI_STATUS_LABELS[s]}
@@ -109,43 +109,33 @@ export const EdiFilesTab: React.FC<{ state: DepotState; onUpdateState: (s: Depot
   return (
     <div className="space-y-3" data-testid="edi-files">
       <Feedback error={error} success={success} onClose={() => (setError(null), setSuccess(null))} />
-      {/* 2026-12-14: 4 thẻ tổng hợp trạng thái (bấm = lọc) + tình trạng tự động gửi. Cảnh báo "quá 2 giờ" bỏ — kiểm ở tab Đối chiếu */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5" data-testid="edi-summary">
+      {/* 2026-12-14 (v2): 1 hàng chip lọc trạng thái (bấm = lọc) + nhãn Tự động gửi bên phải */}
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Lọc theo trạng thái gửi" data-testid="edi-summary">
+        <button type="button" onClick={() => { setStatus('ALL'); setPage(1); }} aria-pressed={status === 'ALL'}
+          className={`inline-flex h-10 items-center gap-2 rounded-lg border px-3 text-xs font-semibold transition ${status === 'ALL' ? 'border-navy-900 bg-navy-900 text-white' : 'border-line bg-white text-ink hover:border-line-strong'}`}>
+          Tất cả
+          <span className={`min-w-6 rounded-full px-1.5 text-center font-mono text-[11px] font-bold ${status === 'ALL' ? 'bg-white/20' : 'bg-canvas text-ink'}`}>{(state.ediFiles || []).filter((f) => f.carrier === CFG.partnerCode).length}</span>
+        </button>
         {(['PENDING', 'SENDING', 'SENT', 'FAILED'] as EdiFileStatus[]).map((s) => {
-          const t = STATUS_CARD[s];
+          const t = STATUS_CHIP[s];
           const on = status === s;
+          const n = counts[s] || 0;
           return (
             <button key={s} type="button" onClick={() => { setStatus(on ? 'ALL' : s); setPage(1); }} aria-pressed={on} data-testid={`edi-card-${s}`}
-              className={`group relative flex items-center gap-3 overflow-hidden rounded-xl border bg-white px-4 py-3 text-left transition hover:shadow-sm ${on ? `${t.ring} ring-2` : 'border-line hover:border-line-strong'}`}>
-              <span className={`absolute inset-y-0 left-0 w-1 ${t.bar}`} aria-hidden />
-              <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${t.tile}`}><StatusIcon s={s} /></span>
-              <span className="min-w-0">
-                <span className="block text-[11px] font-semibold uppercase tracking-wide text-ink-muted">{EDI_STATUS_LABELS[s]}</span>
-                <span className={`block font-mono text-2xl font-bold leading-tight ${(counts[s] || 0) > 0 ? t.num : 'text-ink-muted'}`}>{counts[s] || 0}</span>
-              </span>
-              {on && <span className="ml-auto text-[10px] font-semibold uppercase text-ink-muted">đang lọc</span>}
+              className={`inline-flex h-10 items-center gap-2 rounded-lg border px-3 text-xs font-semibold text-ink transition ${on ? t.on : 'border-line bg-white hover:border-line-strong'}`}>
+              <StatusIcon s={s} className={`h-5 w-5 ${t.icon}`} />
+              {EDI_STATUS_LABELS[s]}
+              <span className={`min-w-6 rounded-full px-1.5 text-center font-mono text-[11px] font-bold ${n > 0 ? t.count : 'bg-canvas text-ink-muted'}`}>{n}</span>
             </button>
           );
         })}
-        <div className={`col-span-2 flex items-center gap-3 rounded-xl border px-4 py-3 lg:col-span-1 ${settings.autoSend ? 'border-success-fg/30 bg-success-bg' : 'border-line bg-canvas'}`} data-testid="edi-auto-state">
-          <span className="relative flex h-3 w-3 shrink-0">
-            <span className={`relative inline-flex h-3 w-3 rounded-full ${settings.autoSend ? 'bg-success-fg' : 'bg-line-strong'}`} />
-          </span>
-          <span className="min-w-0">
-            <span className="block text-[11px] font-semibold uppercase tracking-wide text-ink-muted">Tự động gửi</span>
-            <span className={`block text-sm font-bold ${settings.autoSend ? 'text-success-fg' : 'text-ink-muted'}`}>{settings.autoSend ? 'Đang bật · mỗi giờ xx:00' : 'Tắt · bấm Gửi từng file'}</span>
-          </span>
-        </div>
+        <span className={`ml-auto inline-flex h-10 items-center gap-2 rounded-lg border px-3 text-xs font-semibold ${settings.autoSend ? 'border-success-fg/30 bg-success-bg text-success-fg' : 'border-line bg-canvas text-ink-muted'}`} data-testid="edi-auto-state">
+          <span className={`h-2.5 w-2.5 rounded-full ${settings.autoSend ? 'bg-success-fg' : 'bg-line-strong'}`} />
+          Tự động gửi: {settings.autoSend ? 'BẬT · mỗi giờ xx:00' : 'TẮT · bấm Gửi từng file'}
+        </span>
       </div>
       <div className="flex flex-wrap items-end gap-2 rounded-lg border border-line bg-white p-3">
         <DateRangeFilter label="Thời gian tạo" value={range} onChange={(r) => { setRange(r); setPage(1); }} />
-        <label>
-          <span className={labelCls}>Trạng thái</span>
-          <select value={status} onChange={(e) => { setStatus(e.target.value as 'ALL' | EdiFileStatus); setPage(1); }} className={inputCls}>
-            <option value="ALL">Tất cả</option>
-            {(Object.keys(EDI_STATUS_LABELS) as EdiFileStatus[]).map((s) => <option key={s} value={s}>{EDI_STATUS_LABELS[s]}</option>)}
-          </select>
-        </label>
         {ediTransferRemote() && <button type="button" onClick={refresh} disabled={loading} className={`${secondaryBtn} ml-auto`}><RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />Làm mới</button>}
         {canManage && <button type="button" onClick={createNow} className={`${primaryBtn} ${ediTransferRemote() ? '' : 'ml-auto'}`}><Send className="h-3.5 w-3.5" />Tạo file giờ {formatDateTime(hourStart(new Date())).slice(11, 16)}</button>}
       </div>

@@ -5,6 +5,7 @@ Ghi lại những thay đổi quan trọng của tài liệu, thiết kế, data
 ## [0.5.0-dev] — 2026-10-27 (nhánh `agent/claude/p4-database`)
 
 ### Added
+- 2026-12-14: EDI Maersk — phần tổng hợp làm lại thành **1 hàng chip lọc** gọn (cao 40px): Tất cả · Chờ gửi · Đang gửi · Đã gửi · Lỗi — icon 20px màu theo trạng thái + số trong ô tròn màu (0 = xám), chip đang lọc nền màu; nhãn Tự động gửi BẬT / TẮT bên phải. Bỏ ô chọn Trạng thái trùng ở hàng bộ lọc.
 - 2026-12-14: Trả chứng từ — khung quét gọn thành **1 thanh**: tiêu đề **"Trả chứng từ"** + ô quét / tìm + Xem trước · Xác nhận & in · camera cùng 1 dòng; bỏ dòng hướng dẫn dài (chuyển vào chú thích khi rê chuột ô quét) → danh sách chờ có thêm chiều cao.
 - 2026-12-14: EDI Maersk — trạng thái **ĐANG GỬI** dùng icon mũi tên tròn **đứng yên** (bỏ quay liên tục); thẻ Tự động gửi bỏ chấm nhấp nháy.
 - 2026-12-14: Trả chứng từ — nút **Trả chứng từ** và **Đổi** về nút thường nền trắng (`miniBtn.plain`), bỏ nền navy / xanh nhạt; Hủy giữ đỏ nhạt.
