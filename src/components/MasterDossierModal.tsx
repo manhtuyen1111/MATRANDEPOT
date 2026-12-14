@@ -1,7 +1,7 @@
 import React from 'react';
 import { correctGateInInfo, correctReleaseOrderInfo, correctVesselImportInfo } from '../services/api';
 import { can } from '../services/permissions';
-import { CheckCircle2, Clock, Eye, EyeOff, FileDown, FileText, Pencil, Printer, ReceiptText, X } from 'lucide-react';
+import { Check, CheckCircle2, Clock, Copy, Eye, EyeOff, FileDown, FileText, Pencil, Printer, ReceiptText, X } from 'lucide-react';
 import { ContainerStatus, K80InternalTicket, VesselList, VesselListItem } from '../types/depot';
 import { DepotState } from '../services/depotStore';
 import { containerIsoCode } from '../services/depotOperations';
@@ -189,6 +189,20 @@ export const HistoryTable: React.FC<{ history: DossierHistory; onOpenReceipt?: (
 // ---------------------------------------------------------------------------
 // HỒ SƠ CONTAINER: thông tin container ở đầu (DEC-058) → LỊCH SỬ HỒ SƠ dạng bảng, cũ trên – mới dưới (DEC-181)
 // ---------------------------------------------------------------------------
+// 2026-12-14 (người dùng): nút copy nhanh số container cạnh số cont ở đầu hồ sơ
+const CopyContainerNo: React.FC<{ value: string }> = ({ value }) => {
+  const [done, setDone] = React.useState(false);
+  const copy = () => {
+    navigator.clipboard?.writeText(value).then(() => { setDone(true); setTimeout(() => setDone(false), 1500); }).catch(() => undefined);
+  };
+  return (
+    <button type="button" onClick={copy} title={done ? 'Đã copy' : 'Copy số container'} aria-label={`Copy số container ${value}`} data-testid="copy-container-no"
+      className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border bg-white print:hidden ${done ? 'border-success-fg/40 text-success-fg' : 'border-line-strong text-ink-muted hover:border-navy-700 hover:text-navy-900'}`}>
+      {done ? <Check className="h-5 w-5" /> : <Copy className="h-5 w-5" />}
+    </button>
+  );
+};
+
 export const MasterDossierModal: React.FC<Props> = ({ masterDossierCode, state, onClose, onOpenK80Ticket, onOpenReceipt, onUpdateState }) => {
   // HỒ SƠ CONTAINER khổ A4 (DEC-161): toàn bộ hồ sơ tới thời điểm in — mở cửa sổ xem, trong đó IN / XUẤT PDF
   const [viewDossier, setViewDossier] = React.useState(false);
@@ -292,7 +306,10 @@ export const MasterDossierModal: React.FC<Props> = ({ masterDossierCode, state, 
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-wide text-ink-muted">Hồ sơ container</p>
-              <p className="font-mono text-3xl font-black tracking-wider text-navy-900">{containerNo || 'CHƯA CÓ SỐ CONT'}</p>
+              <p className="flex items-center gap-2 font-mono text-3xl font-black tracking-wider text-navy-900">
+                {containerNo || 'CHƯA CÓ SỐ CONT'}
+                {containerNo && <CopyContainerNo value={containerNo} />}
+              </p>
               <p className="mt-1 flex flex-wrap gap-1.5 font-mono text-[11px]">
                 <span className="rounded border border-line bg-white px-1.5 py-0.5 text-ink">{importHit ? 'NHẬP TÀU' : 'HẠ VỎ'} {visitCode}</span>
                 {activeOut && <span className="rounded border border-line bg-white px-1.5 py-0.5 text-ink">CẤP VỎ {activeOut.gateOutCode}</span>}

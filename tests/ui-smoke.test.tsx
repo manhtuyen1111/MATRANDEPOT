@@ -2043,3 +2043,11 @@ describe('EDI Maersk (Cài đặt chung): tải thiết lập đã lưu trước
     }
   });
 });
+
+describe('Hồ sơ container: nút copy số container cạnh số cont', () => {
+  it('có nút copy (ẩn khi in)', () => {
+    const html = renderToString(<MasterDossierModal masterDossierCode="HV-261019-001" state={createInitialState()} onClose={noop} />);
+    expect(html).toContain('data-testid="copy-container-no"');
+    expect(html).toMatch(/Copy số container [A-Z]{4}\d{7}/);
+  });
+});
