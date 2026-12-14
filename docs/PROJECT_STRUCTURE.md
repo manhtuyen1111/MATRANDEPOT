@@ -139,7 +139,7 @@ src/
 │   ├── invoice/               Trang khách yêu cầu xuất hóa đơn
 │   ├── yard/                  Tồn vỏ
 │   ├── reports/               Báo cáo theo bộ phận (tab), Góp ý
-│   ├── catalog/               Cài đặt chung (Khách / Hãng tàu / Vị trí / Container / Phân loại / Biểu giá / Công ty /
+│   ├── catalog/               Cài đặt chung (Khách / Hãng tàu / Vị trí / Container / Phân loại / Biểu giá — FeeCatalogTab.tsx / Công ty /
 │   │                          Sửa chữa + CODE CEDEX / User - Role / Database / EDI / Import tồn đầu kỳ — OpeningStockImport.tsx / Mẫu in — PrintFormatCatalog.tsx;
 │   │                          EDI: EdiWorkspace.tsx (cài đặt + EdiFilesWorkspace cho Điều hành), EdiTransferTabs.tsx, EdiReconcileTab.tsx — Đối chiếu DEC-244)
 │   └── auth/                  Màn đăng nhập (chế độ database)
@@ -183,7 +183,7 @@ supabase/
 ├── migrations/                Migration theo thứ tự thời gian (bảng tiến độ ở supabase/README.md) — người dùng tự db push
 ├── tests/                     pgTAP 00xx_*.test.sql (+ edge-functions.local.cjs)
 ├── functions/                 Edge Function: admin-create-staff, admin-reset-password, purge-expired-photos, edi-send (DEC-240 — codeco.bundle.js tự sinh), _shared
-├── scripts/                   Script chạy tay (reset_operational_data.sql — người dùng tự chạy)
+├── scripts/                   Script chạy tay (reset_operational_data.sql, reset_fee_catalog.sql — người dùng tự chạy)
 └── test-data/                 Dữ liệu danh mục test + Admin đầu tiên
 tests/                         acceptance (nghiệp vụ) · ui-smoke (màn hình) · edi-codeco · vessel · invoice · feedback · auth ·
                                demo-data · *.local.test.ts (chạy thật trên Supabase local)

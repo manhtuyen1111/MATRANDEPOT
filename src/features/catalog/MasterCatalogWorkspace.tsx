@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { lineRequiresReleasePhoto } from '../../services/releasePhoto';
-import { setShippingLinePriority, setShippingLineReleasePhoto, addContainerSizeCatalogItem, addContainerTypeCatalogItem, addDepotFeeCatalogItem, addPartnerCatalogItem, addYardBlockCatalogItem, deleteContainerSizeCatalogItem, deleteContainerTypeCatalogItem, deleteDepotFeeCatalogItem, deletePartnerCatalogItem, deleteYardBlockCatalogItem, setYardBlockInspectionRack, updateYardBlockCatalogItem } from '../../services/api';
+import { setShippingLinePriority, setShippingLineReleasePhoto, addContainerSizeCatalogItem, addContainerTypeCatalogItem, addPartnerCatalogItem, addYardBlockCatalogItem, deleteContainerSizeCatalogItem, deleteContainerTypeCatalogItem, deletePartnerCatalogItem, deleteYardBlockCatalogItem, setYardBlockInspectionRack, updateYardBlockCatalogItem } from '../../services/api';
 import {
   Box,
   CheckCircle2,
@@ -17,14 +17,12 @@ import {
 } from 'lucide-react';
 import {
   DepotState,
-  formatVnd,
   INITIAL_CONTAINER_SIZES,
   INITIAL_CONTAINER_TYPES,
-  INITIAL_FEE_CATALOG,
 } from '../../services/depotStore';
 
-import { FeeTariffCategory } from '../../types/depot';
 import { ContainerIsoCodeCard } from './ContainerIsoCodeCard';
+import { FeeCatalogTab } from './FeeCatalogTab';
 import { blockDimensions, SLOT_DIMENSION_LABELS } from '../../services/core';
 import { StandardCatalogTable } from './CatalogSymbol'; // DEC-219: chuẩn Mã | Tên viết tắt | Tên đầy đủ | Mô tả
 import { sizeTypeInfo } from '../../services/catalogCodes';
@@ -63,10 +61,6 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
     state.containerTypes && state.containerTypes.length > 0
       ? state.containerTypes
       : INITIAL_CONTAINER_TYPES;
-  const feeCatalog =
-    state.feeCatalog && state.feeCatalog.length > 0
-      ? state.feeCatalog
-      : INITIAL_FEE_CATALOG;
 
   const customers = state.partners.filter((p) => p.isCustomer);
   const shippingLines = state.partners.filter((p) => p.isShippingLine);
@@ -94,19 +88,6 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
   const [newSize, setNewSize] = useState('');
   const [newType, setNewType] = useState('');
 
-  // State form BIỂU GIÁ (NÂNG HẠ theo từng Size - Type - Hãng tàu & THU GOM RÁC)
-  const [tariffCategory, setTariffCategory] =
-    useState<FeeTariffCategory>('NANG_HA');
-  const [tariffSize, setTariffSize] = useState<string>(containerSizes[0] || '20');
-  const [tariffType, setTariffType] = useState<string>(containerTypes[0] || 'DC');
-  const [tariffShippingLine, setTariffShippingLine] = useState<string>(
-    shippingLines[0]?.code || 'MAERSK'
-  );
-  const [tariffName, setTariffName] = useState<string>('');
-  const [tariffAmount, setTariffAmount] = useState<number>(450000);
-  const [filterTariffCat, setFilterTariffCat] = useState<
-    'ALL' | FeeTariffCategory
-  >('ALL');
 
   const clearFeedback = () => {
     setErrorMsg(null);
@@ -230,28 +211,6 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
     }
   };
 
-  // 5. Xử lý thêm BIỂU GIÁ (NÂNG HẠ theo Size - Type - Hãng tàu / THU GOM RÁC / KHÁC)
-  const handleAddTariff = (e: React.FormEvent) => {
-    e.preventDefault();
-    clearFeedback();
-    try {
-      const next = addDepotFeeCatalogItem(state, {
-        category: tariffCategory,
-        size: tariffCategory !== 'KHAC' ? tariffSize : undefined,
-        type: tariffCategory === 'NANG_HA' ? tariffType : undefined,
-        shippingLineCode:
-          tariffCategory === 'NANG_HA' ? tariffShippingLine : undefined,
-        name: tariffName,
-        defaultAmountInclVat: Number(tariffAmount),
-      });
-      onUpdateState(next);
-      setTariffName('');
-      setSuccessMsg('Đã thêm BIỂU GIÁ mới (Đã bao gồm VAT) vào Danh mục chung.');
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Lỗi thêm Biểu giá');
-    }
-  };
-
   return (
     <div className="space-y-4">
       {/* HEADER & QUYỀN ADMIN */}
@@ -335,7 +294,7 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
             {
               id: 'BIEU_GIA',
               label: '+ BIỂU GIÁ (NÂNG HẠ & THU GOM RÁC)',
-              count: feeCatalog.length,
+              count: (state.feeCatalog || []).length, // 2026-12-14: không đếm biểu giá mặc định (không dữ liệu giả)
               icon: Receipt,
             },
           ] as const
@@ -827,276 +786,8 @@ export const MasterCatalogWorkspace: React.FC<Props> = ({
       {/* TAB 5: + BIỂU GIÁ (NÂNG HẠ THEO SIZE - TYPE - HÃNG TÀU & THU GOM RÁC) */}
       {/* ===================================================================== */}
       {activeTab === 'BIEU_GIA' && (
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          {/* FORM THÊM NHIỀU BIỂU GIÁ KHÁC NHAU (CHỈ ADMIN) */}
-          <div className="lg:col-span-4 rounded-xl border border-line bg-white p-4 text-xs space-y-3">
-            <div>
-              <h3 className="text-sm font-bold text-ink">
-                Thêm Biểu Giá Mới (Admin)
-              </h3>
-              <p className="text-[11px] text-ink-muted">
-                Cho phép thêm nhiều biểu giá khác nhau (Đơn giá ĐÃ BAO GỒM VAT)
-              </p>
-            </div>
-
-            <form onSubmit={handleAddTariff} className="space-y-3">
-              <div>
-                <label className="mb-1 block font-bold text-ink">
-                  Nhóm Biểu Giá *
-                </label>
-                <select
-                  value={tariffCategory}
-                  onChange={(e) =>
-                    setTariffCategory(e.target.value as FeeTariffCategory)
-                  }
-                  disabled={!isAdmin}
-                  className="w-full rounded-lg border border-line-strong px-3 py-2 font-bold text-ink disabled:bg-navy-50"
-                >
-                  <option value="NANG_HA">
-                    - NÂNG HẠ (Theo từng Size - Type - Hãng tàu)
-                  </option>
-                  <option value="THU_GOM_RAC">- THU GOM RÁC</option>
-                  <option value="KHAC">
-                    - BIỂU GIÁ KHÁC (Vệ sinh / Dịch vụ bãi)
-                  </option>
-                </select>
-              </div>
-
-              {tariffCategory === 'NANG_HA' && (
-                <div className="grid grid-cols-3 gap-2 rounded-lg border border-line-strong bg-navy-50/50 p-2.5">
-                  <div>
-                    <label className="mb-1 block font-bold text-ink">
-                      SIZE *
-                    </label>
-                    <select
-                      value={tariffSize}
-                      onChange={(e) => setTariffSize(e.target.value)}
-                      disabled={!isAdmin}
-                      className="w-full rounded border border-line-strong bg-white px-2 py-1.5 font-mono font-bold"
-                    >
-                      {containerSizes.map((s) => (
-                        <option key={s} value={s}>
-                          {s}&apos;
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="mb-1 block font-bold text-ink">
-                      TYPE *
-                    </label>
-                    <select
-                      value={tariffType}
-                      onChange={(e) => setTariffType(e.target.value)}
-                      disabled={!isAdmin}
-                      className="w-full rounded border border-line-strong bg-white px-2 py-1.5 font-mono font-bold"
-                    >
-                      {containerTypes.map((t) => (
-                        <option key={t} value={t}>
-                          {t}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="mb-1 block font-bold text-ink">
-                      HÃNG TÀU *
-                    </label>
-                    <select
-                      value={tariffShippingLine}
-                      onChange={(e) => setTariffShippingLine(e.target.value)}
-                      disabled={!isAdmin}
-                      className="w-full rounded border border-line-strong bg-white px-2 py-1.5 font-mono font-bold"
-                    >
-                      {shippingLines.map((l) => (
-                        <option key={l.id} value={l.code}>
-                          {l.code}
-                        </option>
-                      ))}
-                      <option value="ALL">Tất cả (ALL)</option>
-                    </select>
-                  </div>
-                </div>
-              )}
-
-              {tariffCategory === 'THU_GOM_RAC' && (
-                <div className="rounded-lg border border-success-fg/30 bg-success-bg p-2.5">
-                  <label className="mb-1 block font-bold text-ink">
-                    Áp dụng theo SIZE (Tùy chọn)
-                  </label>
-                  <select
-                    value={tariffSize}
-                    onChange={(e) => setTariffSize(e.target.value)}
-                    disabled={!isAdmin}
-                    className="w-full rounded border border-line-strong bg-white px-2.5 py-1.5 font-mono font-bold"
-                  >
-                    <option value="">Áp dụng chung mọi Size</option>
-                    {containerSizes.map((s) => (
-                      <option key={s} value={s}>
-                        Cont {s}&apos;
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-
-              <div>
-                <label className="mb-1 block font-bold text-ink">
-                  Tên hiển thị Biểu Giá (Để trống sẽ tự sinh theo cấu hình)
-                </label>
-                <input
-                  type="text"
-                  value={tariffName}
-                  onChange={(e) => setTariffName(e.target.value)}
-                  placeholder={
-                    tariffCategory === 'NANG_HA'
-                      ? `VD: Nâng hạ vỏ ${tariffSize}' ${tariffType} — Hãng tàu ${tariffShippingLine} (Đã gồm VAT)`
-                      : tariffCategory === 'THU_GOM_RAC'
-                      ? 'VD: Phí thu gom rác container (Đã gồm VAT)'
-                      : 'VD: Phí vệ sinh / phụ phí dịch vụ bãi...'
-                  }
-                  disabled={!isAdmin}
-                  className="w-full rounded-lg border border-line-strong px-3 py-2 disabled:bg-navy-50"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block font-bold text-ink">
-                  Đơn giá ĐÃ BAO GỒM VAT (VNĐ) *
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  value={tariffAmount}
-                  onChange={(e) => setTariffAmount(Number(e.target.value))}
-                  disabled={!isAdmin}
-                  className="w-full rounded-lg border border-line-strong px-3 py-2 font-mono text-sm font-black text-success-fg disabled:bg-navy-50"
-                  required
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={!isAdmin}
-                className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-navy-900 py-2.5 font-bold text-white hover:bg-navy-700 disabled:opacity-50"
-              >
-                <Plus className="h-4 w-4" />
-                Thêm Biểu Giá vào Danh Mục Chung
-              </button>
-            </form>
-          </div>
-
-          {/* DANH SÁCH BIỂU GIÁ ĐÃ CẤU HÌNH */}
-          <div className="lg:col-span-8 rounded-xl border border-line bg-white overflow-hidden">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-canvas px-4 py-2.5 text-xs">
-              <span className="font-bold text-ink">
-                Danh sách BIỂU GIÁ đã cấu hình ({feeCatalog.length} biểu giá — ĐÃ BAO GỒM VAT)
-              </span>
-              <div className="flex items-center gap-1.5">
-                {(
-                  [
-                    { id: 'ALL', label: 'Tất cả' },
-                    { id: 'NANG_HA', label: 'Nâng hạ (Size-Type-Hãng tàu)' },
-                    { id: 'THU_GOM_RAC', label: 'Thu gom rác' },
-                    { id: 'KHAC', label: 'Khác / Vệ sinh' },
-                  ] as const
-                ).map((f) => (
-                  <button
-                    key={f.id}
-                    type="button"
-                    onClick={() => setFilterTariffCat(f.id)}
-                    className={`rounded px-2.5 py-1 text-[11px] font-bold ${
-                      filterTariffCat === f.id
-                        ? 'bg-navy-900 text-white'
-                        : 'bg-white border border-line text-ink-muted hover:bg-navy-50'
-                    }`}
-                  >
-                    {f.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <table className="data-table w-full whitespace-nowrap text-left text-xs">
-              <thead>
-                <tr className="border-b border-line bg-navy-50 font-bold text-ink-muted">
-                  <th className="px-3.5 py-2.5">Nhóm</th>
-                  <th className="px-3.5 py-2.5">Cấu hình (Size - Type - Hãng tàu)</th>
-                  <th className="px-3.5 py-2.5">Tên Biểu Giá</th>
-                  <th className="px-3.5 py-2.5 text-right">Đơn giá (Đã gồm VAT)</th>
-                  <th className="px-3.5 py-2.5 text-right">Xóa</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {feeCatalog
-                  .filter(
-                    (item) =>
-                      filterTariffCat === 'ALL' ||
-                      (item.category || 'KHAC') === filterTariffCat
-                  )
-                  .map((item) => {
-                    const cat = item.category || 'KHAC';
-                    return (
-                      <tr key={item.id} className="hover:bg-canvas">
-                        <td className="px-3.5 py-2.5">
-                          <span
-                            className={`inline-block rounded px-2 py-0.5 text-[10px] font-black ${
-                              cat === 'NANG_HA'
-                                ? 'bg-navy-50 text-navy-900'
-                                : cat === 'THU_GOM_RAC'
-                                ? 'bg-success-bg text-success-fg'
-                                : 'bg-navy-50 text-ink'
-                            }`}
-                          >
-                            {cat === 'NANG_HA'
-                              ? 'NÂNG HẠ'
-                              : cat === 'THU_GOM_RAC'
-                              ? 'THU GOM RÁC'
-                              : 'DỊCH VỤ / VS'}
-                          </span>
-                        </td>
-                        <td className="px-3.5 py-2.5 font-mono text-[11px] font-bold text-ink">
-                          {cat === 'NANG_HA' ? (
-                            <span>
-                              {item.size || 'ALL'}&apos; • {item.type || 'ALL'} •{' '}
-                              <strong className="text-indigo-700">
-                                {item.shippingLineCode || 'ALL'}
-                              </strong>
-                            </span>
-                          ) : item.size ? (
-                            <span>Cont {item.size}&apos;</span>
-                          ) : (
-                            <span className="text-ink-muted">Chung</span>
-                          )}
-                        </td>
-                        <td className="px-3.5 py-2.5 font-semibold text-ink">
-                          {item.name}
-                        </td>
-                        <td className="px-3.5 py-2.5 text-right font-mono font-bold text-success-fg">
-                          {formatVnd(item.defaultAmountInclVat)}
-                        </td>
-                        <td className="px-3.5 py-2.5 text-right">
-                          <button
-                            type="button"
-                            disabled={!isAdmin}
-                            onClick={() => {
-                              clearFeedback();
-                              onUpdateState(
-                                deleteDepotFeeCatalogItem(state, item.id)
-                              );
-                            }}
-                            className="inline-flex items-center gap-1 rounded border border-danger-fg/30 bg-danger-bg px-2 py-1 text-[11px] font-bold text-danger-fg hover:opacity-80 disabled:opacity-40"
-                          >
-                            <Trash2 className="h-3 w-3" />
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        // 2026-12-14: màn Biểu giá thiết kế lại (FeeCatalogTab) — tìm + [+] | chip nhóm | bảng gọn; thêm trong cửa sổ bên phải
+        <FeeCatalogTab state={state} onUpdateState={onUpdateState} isAdmin={isAdmin} containerSizes={containerSizes} containerTypes={containerTypes} shippingLineCodes={shippingLines.map((l) => l.code)} />
       )}
     </div>
   );

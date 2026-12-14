@@ -1985,3 +1985,20 @@ describe('DEC-247: Cài đặt chung → EDI Maersk → Tự động gửi có 2
     expect(html).toContain('Tự động tạo + GỬI file EDI');
   });
 });
+
+describe('2026-12-14: Cài đặt chung → Biểu giá — thiết kế lại', () => {
+  it('thanh tìm + nút [+] (Admin) + chip nhóm; bảng data-table; danh mục trống không hiện biểu giá mặc định', async () => {
+    const { FeeCatalogTab } = await import('../src/features/catalog/FeeCatalogTab');
+    const demo = createDemoState();
+    const props = { onUpdateState: noop, containerSizes: ['20', '40'], containerTypes: ['DC', 'HC'], shippingLineCodes: ['MSK'] };
+    const admin = renderToString(<FeeCatalogTab state={as(demo, 'usr-admin')} isAdmin {...props} />);
+    expect(admin).toContain('data-testid="fee-add"');
+    expect(admin).toContain('data-table');
+    expect(admin.match(/data-testid="fee-row"/g)!.length).toBeGreaterThan(0);
+    const office = renderToString(<FeeCatalogTab state={as(demo, 'usr-office')} isAdmin={false} {...props} />);
+    expect(office).not.toContain('data-testid="fee-add"');
+    const empty = renderToString(<FeeCatalogTab state={{ ...as(demo, 'usr-admin'), feeCatalog: [] }} isAdmin {...props} />);
+    expect(empty).not.toContain('data-testid="fee-row"');
+    expect(empty).toContain('Chưa có biểu giá');
+  });
+});
