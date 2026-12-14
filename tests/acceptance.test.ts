@@ -4078,3 +4078,18 @@ describe('DEC-247: EDI — Tự động TẠO file tách khỏi Tự động G�
     expect(() => updateEdiAutoSend(as(base, 'usr-admin'), { carrier: 'MSK', autoSend: true, retryCount: 3, retryMinutes: 5 })).toThrow(/SFTP/);
   });
 });
+
+describe('2026-12-14: migration — UPDATE luôn có WHERE (Supabase bật pg_safeupdate)', () => {
+  it('không còn UPDATE thiếu WHERE (trừ 2 hàm cũ đã thay ở 20261214000002)', async () => {
+    const fs = await import('node:fs');
+    const dir = 'supabase/migrations';
+    const superseded = ['20261205000003_company_bank_qr.sql', '20261213000003_print_formats.sql'];
+    const bad: string[] = [];
+    for (const f of fs.readdirSync(dir)) {
+      if (superseded.includes(f)) continue;
+      const sql = fs.readFileSync(`${dir}/${f}`, 'utf8').replace(/--[^\n]*/g, '');
+      for (const m of sql.matchAll(/\bupdate\s+(public\.)?[a-z_]+\s+(?:[a-z]\s+)?set\b[\s\S]*?;/gi)) if (!/\bwhere\b/i.test(m[0])) bad.push(`${f}: ${m[0].slice(0, 80)}`);
+    }
+    expect(bad).toEqual([]);
+  });
+});
