@@ -2,11 +2,13 @@
 
 > Agent cập nhật file này sau mỗi việc (skill `matran-docs-sync`). Bạn chỉ cần đọc mục A, B và F.
 
-**▶ CẬP NHẬT 2026-12-14 (Sửa chữa — xóa mã)** — Người dùng chạy migration `20261214000004_repair_catalog_delete` (pgTAP 0056 chưa chạy local).
+**▶ ĐIỂM DỪNG 2026-12-14 (tối) — BÀN GIAO PHIÊN SAU** (Claude Code, nhánh `develop`)
 
-**▶ CẬP NHẬT 2026-12-14 (DEC-248)** — Biểu giá: mã BG0001 tự nhảy, thời gian sử dụng, sửa tên / dừng / xóa (chưa dùng). Người dùng chạy migration `20261214000003_fee_catalog_validity` (pgTAP 0055 chưa chạy local).
-
-**▶ CẬP NHẬT 2026-12-14** — staging: 2 migration 2026-12-13 + `edi-send` đã deploy (người dùng). **Mới: DEC-247** tách Tự động TẠO file / Tự động GỬI → người dùng chạy migration `20261214000001_edi_auto_create` (pgTAP 0054) + deploy lại `edi-send`, rồi đặt lịch `matran-edi-send` + bật *Tự động TẠO file* để chạy song song. Giao diện 2026-12-14: EDI Maersk chip lọc + lọc thời gian cùng dòng, bỏ cảnh báo 2 giờ; Trả chứng từ thanh quét 1 dòng, dòng 48px, nút nền trắng; menu Cài đặt chung → EDI Maersk.
+- **Staging (đã kiểm `migration list --linked`):** đã chạy đến `20261214000003` (biểu giá). **Còn chờ người dùng:** `20261214000004_repair_catalog_delete` (`npx supabase db push --remote`) + deploy lại `edi-send` (bản EDI nhanh — commit 106868f).
+- **EDI tự động trên staging đã chạy** (2026-12-14 15:25): bật pg_net, 2 khóa Vault `project_url` / `service_role_key` (phải có tên), lịch `matran-edi-send` */5, máy chủ trả 200. Kiểm tra bằng `supabase/scripts/check_edi_setup.sql` (chỉ đọc). Hướng dẫn: `docs/EDI_SEND_SETUP.md`.
+- **Xong hôm nay:** DEC-248 biểu giá (BG0001, thời gian, dừng / xóa) · DEC-249 quét QR hiện trường + hướng dẫn bộ phận kế · DEC-250 Sửa chữa thêm / sửa / xóa, tổ SC001, Excel 1 icon · DEC-251 đổi mật khẩu chính mình · Cài đặt chung 5 màn cùng khung + nút "+ Thêm" · hồ sơ cont tồn đầu kỳ 1 dòng (DEC-227 bổ sung) · sửa lỗi: hồ sơ bị bản tải cũ đè (Trả chứng từ), Mẫu in A5 / A4 bị bóp 350px, EDI Maersk không tải thiết lập đã lưu, biểu thức thiếu dấu gạch chéo ngược (mã BG, ô AGE) · EDI `codecoEvents` 4,1 s → 57 ms · bàn phím Giám định + · nút copy số cont · Giám định + cont tồn bãi (thời gian / ghi chú 1 dòng) · PWA `matran-v2`.
+- **Chưa kiểm thử:** pgTAP 0055 / 0056 và bài thử tải `tests/load.edi.local.test.ts` (Supabase local chưa bật đủ — lệnh ở CHANGELOG); bàn phím Giám định + chưa thử trên điện thoại thật (chờ người dùng báo iPhone / Android).
+- **Câu hỏi mở:** mẫu A5 / A4; hỏi Maersk tin OUT bù dùng mã HV- trong RFF+BN; Q-048 / Q-051.
 
 **▶ ĐIỂM DỪNG 2026-12-13 (tối) — BÀN GIAO PHIÊN SAU** (Claude Code)
 

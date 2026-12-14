@@ -1527,6 +1527,28 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-251 — User - Role: đổi mật khẩu của chính mình; người khác chỉ Đặt lại 123456
+
+- Trạng thái: CONFIRMED (2026-12-14, người dùng: "có đổi mật khẩu cho chính mình và đặt lại mật khẩu cho users khác"; nút chỉ trong cửa sổ chi tiết).
+- Cửa sổ chi tiết nhân viên: **chính mình** → nút **Đổi mật khẩu** (hộp đổi mật khẩu như menu tài khoản — mật khẩu hiện tại + mới); **người khác** → **Đặt lại mật khẩu 123456** (bắt buộc đổi ở lần đăng nhập tới).
+- Giữ DEC-143: Admin **không đặt / không xem** mật khẩu của người khác. Chỉ chế độ database (Demo không có đăng nhập).
+
+### DEC-250 — Cài đặt chung → Sửa chữa: Admin thêm / sửa / xóa mọi mã; mã tổ SC001; Excel 1 icon
+
+- Trạng thái: CONFIRMED (2026-12-14, người dùng: "mỗi mã Admin đều có quyền thêm sửa xóa"; "mã tổ tự sinh dạng SC001"; "Excel chỉ cần 1 icon: File mẫu / Xuất excel / Nhập excel").
+- **Tổ sửa chữa:** mã tự sinh **SC001…** nối tiếp số lớn nhất đã có (tính cả mã cũ TO-SC-NN; tổ cũ giữ mã). Sửa tên; **xóa chỉ khi tổ chưa có phiếu sửa chữa** — đã có → chỉ Ngưng (giữ phiếu cũ + sản lượng).
+- **Bậc thợ:** xóa chỉ khi chưa gán cho thợ nào.
+- **CODE CEDEX** (Bộ phận / Hư hỏng / PP sửa chữa / Vị trí / Vật liệu / Mã sửa chữa): thêm / sửa / **xóa** (không bảng nào trỏ tới; báo giá giữ tên + giá đã chụp).
+- **Excel:** 1 icon (`ExcelMenu`) → **File mẫu** (chỉ dòng tiêu đề đúng cột nhập — không dữ liệu mẫu; Admin) | **Xuất Excel** (người xem được) | **Nhập Excel** (Admin).
+- Nghiệp vụ `src/services/repairCatalog.ts`, `cedexCatalog.ts` (`deleteCedexCode` / `deleteRepairCode`), `repairTeamsToCreate`. Database kiểm tra "đã dùng" trên toàn bộ dữ liệu: migration `20261214000004_repair_catalog_delete`, pgTAP 0056.
+
+### DEC-249 — Quét QR phiếu tác nghiệp ở màn hiện trường + hướng dẫn bộ phận kế tiếp
+
+- Trạng thái: CONFIRMED (2026-12-14, người dùng: "bên phải ô nhập 7 số seri bổ sung nút quét QR… quét đúng mở ngay tác nghiệp đang chờ của bộ phận mình"; "nếu không phải việc của bộ phận mình hiển thị hướng dẫn cần đi tới bộ phận nào").
+- Màn chính **Giám định / Xe nâng / Vệ sinh**: nút camera bên phải `ContSearch` (prop `onScanQr`). Mã → số cont chỉ qua `containerNoFromQr` (K80 HV- / CV-, mã hồ sơ, NT- / XT-, số cont; Cấp vỏ đã đổi cont → cont hiện tại).
+- **Đúng 1 việc chờ của bộ phận → mở ngay màn thao tác** (Giám định / Xe nâng — chưa ghi, vẫn bấm xác nhận). **Vệ sinh** chỉ lọc còn thẻ cont đó (chạm thẻ = HOÀN TẤT nên không tự ghi). Nhiều việc → hiện để chọn.
+- **Không phải việc của bộ phận mình** → khung `QrGuideBox`: **bộ phận cần đến** (chữ to) + việc, theo đúng lộ trình phiếu K80 (`getDriverRoute`) / phiếu tàu (`getVesselRoute`) — `qrNextStep`. Hết bước → "Đã hoàn tất lộ trình".
+
 ### DEC-248 — Biểu giá: mã BG0001 tự nhảy, thời gian sử dụng, dừng / sửa / xóa
 
 - Trạng thái: CONFIRMED (2026-12-14, người dùng: "có mã biểu giá tự nhảy; thêm sửa xóa dừng sử dụng; cài đặt thời gian sử dụng" — chốt qua 4 câu hỏi).
