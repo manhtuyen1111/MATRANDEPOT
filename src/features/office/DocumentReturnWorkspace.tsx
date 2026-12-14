@@ -6,7 +6,7 @@ import type { K80InternalTicket } from '../../types/depot';
 import { DepotState } from '../../services/depotStore';
 
 import { DocumentPack, RouteStep, previewDocumentPack, releaseTicketsInProgress, gateInTicketsInProgress, nextRouteStep } from '../../services/driverRoute';
-import { linkCls, Feedback, miniBtn, inputCls, Pager, primaryBtn, ScrollTable, secondaryBtn, SectionCard, usePageSize } from '../../components/shared';
+import { linkCls, Feedback, miniBtn, inputCls, Pager, ScrollTable, secondaryBtn, SectionCard, usePageSize } from '../../components/shared';
 import { matchContainerNo, normalizeContainerQuery } from '../../services/containerSearch';
 import { PrintPortal } from '../../components/ReceiptPrint';
 import { CustomerSlipK80, slipPrintCount } from '../../components/K80TicketModal';
@@ -97,8 +97,7 @@ export const DocumentReturnWorkspace: React.FC<{
             placeholder="Quét mã QR phiếu EEIR (K80) / mã hồ sơ / 7 số seri / số xe..."
             title="Quét được cả phiếu Hạ vỏ và Cấp vỏ. Chỉ trả được khi lái xe đã đi đủ các bộ phận trên lộ trình — hệ thống tự in PHIẾU TRẢ KHÁCH HÀNG (K80)."
             className={`${inputCls} col-span-2 font-mono text-sm uppercase sm:col-span-1 sm:min-w-0 sm:flex-1`} />
-          <button type="button" disabled={!code.trim()} onClick={() => showPreview(code)} className={`${secondaryBtn} shrink-0`}><Eye className="h-3.5 w-3.5" />Xem trước</button>
-          <button type="submit" disabled={!code.trim()} className={`${primaryBtn} shrink-0`}>Xác nhận & in</button>
+          {/* 2026-12-14: bỏ nút Xem trước / Xác nhận & in — xem / trả chứng từ ngay trên dòng danh sách; Enter / súng quét vẫn trả chứng từ */}
           <CameraScanButton onResult={(c) => { setCode(c); confirm(c); }} />
         </form>
       </section>
