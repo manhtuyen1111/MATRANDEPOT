@@ -1204,6 +1204,7 @@ const miniBase = 'inline-flex h-8 shrink-0 items-center justify-center gap-1 rou
 export const miniBtn = {
   primary: `${miniBase} border-navy-900 bg-navy-900 text-white hover:bg-navy-700`, // việc chính
   neutral: `${miniBase} border-line-strong bg-surface text-ink-muted hover:bg-canvas hover:text-ink`, // xem
+  plain: `${miniBase} border-line-strong bg-surface text-ink hover:bg-canvas`, // nút thường nền trắng (2026-12-14: Trả chứng từ, Đổi)
   accent: `${miniBase} border-accent/50 bg-accent-soft text-navy-700 hover:border-accent`, // đổi / sửa
   danger: `${miniBase} border-danger-fg/30 bg-danger-bg text-danger-fg hover:border-danger-fg/60`, // hủy
 };

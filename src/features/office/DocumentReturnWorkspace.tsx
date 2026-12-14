@@ -139,9 +139,9 @@ export const DocumentReturnWorkspace: React.FC<{
                         <span className="block truncate text-[11px] leading-tight text-ink-muted">Xe {t.truckNo || '-'} • {t.driverPhone || '-'}</span>
                       </span>
                       <span className="flex shrink-0 items-center gap-1 [&>button]:!h-7">
-                        <button type="button" onClick={() => confirm(t.qrCode)} disabled={!canReturn} title={canReturn ? undefined : nextStep?.key === 'FORKLIFT_RELEASE' ? 'Chưa nâng hạ — chờ Xe nâng cấp cont' : `Chờ ${nextStep?.dept} — ${nextStep?.action}`} className={miniBtn.primary}><FileCheck2 className="h-3.5 w-3.5" />Trả chứng từ</button>
+                        <button type="button" onClick={() => confirm(t.qrCode)} disabled={!canReturn} title={canReturn ? undefined : nextStep?.key === 'FORKLIFT_RELEASE' ? 'Chưa nâng hạ — chờ Xe nâng cấp cont' : `Chờ ${nextStep?.dept} — ${nextStep?.action}`} className={miniBtn.plain}><FileCheck2 className="h-3.5 w-3.5" />Trả chứng từ</button>
                         {outOrder && canSwapGateOut(outOrder) && (
-                          <button type="button" onClick={() => setSwapOrderId(outOrder.id)} title="Đổi container" className={miniBtn.accent}><Repeat className="h-3.5 w-3.5" />Đổi</button>
+                          <button type="button" onClick={() => setSwapOrderId(outOrder.id)} title="Đổi container" className={miniBtn.plain}><Repeat className="h-3.5 w-3.5" />Đổi</button>
                         )}
                         {/* DEC-229: hủy lệnh / hồ sơ đã thu tiền (hoàn PHT- / cộng lại TTR / hủy công nợ) */}
                         {outOrder && canCancelReleaseOrder(outOrder) && (

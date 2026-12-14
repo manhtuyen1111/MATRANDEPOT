@@ -5,6 +5,7 @@ Ghi lại những thay đổi quan trọng của tài liệu, thiết kế, data
 ## [0.5.0-dev] — 2026-10-27 (nhánh `agent/claude/p4-database`)
 
 ### Added
+- 2026-12-14: Trả chứng từ — nút **Trả chứng từ** và **Đổi** về nút thường nền trắng (`miniBtn.plain`), bỏ nền navy / xanh nhạt; Hủy giữ đỏ nhạt.
 - 2026-12-14: **Trả chứng từ — dòng gọn**: nút 👁 Xem trước chuyển lên **đầu dòng** (trước icon trạng thái); nút tác nghiệp Trả chứng từ · Đổi · Hủy **1 hàng**; dòng cao 64 → **48px**, 2 dòng chữ sát nhau.
 - 2026-12-14: **EDI Maersk — Danh sách file**: bỏ khung cảnh báo "lượt quá 2 giờ chưa vào file" (đã có tab Đối chiếu); thiết kế lại 4 nút trạng thái thành **4 thẻ tổng hợp** CHỜ GỬI / ĐANG GỬI / ĐÃ GỬI / LỖI (vạch màu trái, ô biểu tượng màu, số lớn, bấm = lọc, viền màu khi đang lọc) + thẻ **Tự động gửi** (chấm xanh nhấp nháy khi bật).
 - 2026-12-13 (32): Tài liệu đồng bộ — bàn giao `devs/PROGRESS.md` (2 migration chờ chạy, việc tiếp theo), `supabase/README.md` (EDI DEC-244, Mẫu in), `DESIGN_SYSTEM.md` (token `nav` / `nav-line`, `ScrollTable`, `miniBtn`, `sheetCls`), `UI_DATA_LIST_STANDARD.md` (chỉ danh sách cuộn), `SO_TAY_VAN_HANH.md` (kiểm EDI hằng ngày), `PRODUCTION_CHECKLIST.md`, đổi "Danh mục chung" → "Cài đặt chung" trong tài liệu đang dùng.
