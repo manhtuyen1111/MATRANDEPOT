@@ -1527,6 +1527,16 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
+### DEC-248 — Biểu giá: mã BG- tự nhảy, thời gian sử dụng, dừng / sửa / xóa
+
+- Trạng thái: CONFIRMED (2026-12-14, người dùng: "có mã biểu giá tự nhảy; thêm sửa xóa dừng sử dụng; cài đặt thời gian sử dụng" — chốt qua 4 câu hỏi).
+- **Mã** `BG-0001`: 1 dãy chung, không dùng lại số đã cấp (kể cả sau khi xóa). Database cấp bằng sequence `fee_code_seq`. Biểu giá cũ (LOLO_ / RAC_ / DV_) giữ mã cũ.
+- **Không sửa đơn giá.** Đổi giá = tạo biểu giá mới (nút *Tạo biểu giá thay thế* — cùng phạm vi) + dừng hoặc đặt Đến cho biểu giá cũ. Chỉ sửa được **tên + thời gian sử dụng**.
+- **Dừng sử dụng / Dùng lại** bất kỳ lúc nào. **Xóa** chỉ khi biểu giá chưa từng nằm trong chứng từ / phiếu thu; đã dùng thì chỉ dừng.
+- **Thời gian sử dụng:** Từ (bắt buộc, mặc định lúc tạo) → Đến (trống = không thời hạn). **Chặn trùng thời gian** giữa 2 biểu giá đang dùng cùng Nhóm + Size + Type + Hãng tàu; nhóm Thu gom rác / Khác thêm điều kiện **cùng tên** (nhiều mức rác LV1 / LV2 cùng phạm vi là bình thường).
+- Biểu giá **đã dừng / chưa đến hạn / hết hạn không chọn được** khi lập chi phí (Hạ vỏ / Cấp vỏ / Phiếu thu trả trước) — kiểm tra ở service (`requireUsableFee`) và database (trigger `fee_lines_usable`). Chứng từ đã lập giữ tên + đơn giá đã chụp.
+- Nghiệp vụ `src/services/feeCatalog.ts`; màn `FeeCatalogTab.tsx` (chip trạng thái Đang dùng / Chưa đến hạn / Hết hạn / Đã dừng). Migration `20261214000003_fee_catalog_validity` (RPC `catalog_add_fee_v2`, `catalog_update_fee`, `catalog_set_fee_active`, `catalog_delete_fee`), pgTAP 0055.
+
 ### DEC-247 — EDI: tách Tự động TẠO file khỏi Tự động GỬI
 
 - Trạng thái: CONFIRMED (2026-12-14, người dùng: "ok làm nhé, thêm vào phần EDI trong Cài đặt chung" — đề xuất tách 2 công tắc để chạy song song app cũ).
