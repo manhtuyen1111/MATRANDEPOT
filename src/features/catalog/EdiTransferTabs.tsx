@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, Clock, Download, Loader2, PlugZap, RefreshCw, RotateCcw, Send, TriangleAlert, XCircle } from 'lucide-react';
+import { CheckCircle2, Clock, Download, PlugZap, RefreshCw, RotateCcw, Send, TriangleAlert, XCircle } from 'lucide-react';
 import type { DepotState } from '../../services/depotStore';
 import type { EdiFile, EdiFileStatus } from '../../types/depot';
 import { can } from '../../services/permissions';
@@ -30,8 +30,9 @@ const STATUS_CARD: Record<EdiFileStatus, { bar: string; tile: string; num: strin
   SENT: { bar: 'bg-success-fg', tile: 'bg-success-bg text-success-fg', num: 'text-success-fg', ring: 'border-success-fg ring-success-fg/30' },
   FAILED: { bar: 'bg-danger-fg', tile: 'bg-danger-bg text-danger-fg', num: 'text-danger-fg', ring: 'border-danger-fg ring-danger-fg/30' },
 };
+// 2026-12-14 (người dùng): ĐANG GỬI = icon mũi tên tròn ĐỨNG YÊN (không quay liên tục — mỏi mắt); bỏ chấm nhấp nháy ở thẻ Tự động gửi
 const StatusIcon: React.FC<{ s: EdiFileStatus }> = ({ s }) =>
-  s === 'SENT' ? <CheckCircle2 className="h-3.5 w-3.5" /> : s === 'FAILED' ? <XCircle className="h-3.5 w-3.5" /> : s === 'SENDING' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Clock className="h-3.5 w-3.5" />;
+  s === 'SENT' ? <CheckCircle2 className="h-3.5 w-3.5" /> : s === 'FAILED' ? <XCircle className="h-3.5 w-3.5" /> : s === 'SENDING' ? <RefreshCw className="h-3.5 w-3.5" /> : <Clock className="h-3.5 w-3.5" />;
 export const EdiStatusBadge: React.FC<{ s: EdiFileStatus }> = ({ s }) => (
   <span className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-bold ${STATUS_TONE[s]}`} data-testid={`edi-status-${s}`}>
     <StatusIcon s={s} />{EDI_STATUS_LABELS[s]}
@@ -128,7 +129,6 @@ export const EdiFilesTab: React.FC<{ state: DepotState; onUpdateState: (s: Depot
         })}
         <div className={`col-span-2 flex items-center gap-3 rounded-xl border px-4 py-3 lg:col-span-1 ${settings.autoSend ? 'border-success-fg/30 bg-success-bg' : 'border-line bg-canvas'}`} data-testid="edi-auto-state">
           <span className="relative flex h-3 w-3 shrink-0">
-            {settings.autoSend && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success-fg/40" />}
             <span className={`relative inline-flex h-3 w-3 rounded-full ${settings.autoSend ? 'bg-success-fg' : 'bg-line-strong'}`} />
           </span>
           <span className="min-w-0">
