@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { addStaffUser, resetStaffPassword, updateDriverVehicles, updateStaffProfile, updateStaffUser } from '../../services/api';
 import { isSupabaseConfigured } from '../../lib/env';
 import { DEFAULT_PASSWORD, LOGIN_EMAIL_DOMAIN, normalizeUsername, suggestUsername, usernameToEmail, USERNAME_PATTERN } from '../../services/authPassword';
-import { CheckCircle2, Search, ShieldCheck, UserPlus, X } from 'lucide-react';
+import { CheckCircle2, KeyRound, Search, ShieldCheck, UserPlus, X } from 'lucide-react';
 import { AppRole, ROLE_LABELS, STAFF_GENDER_LABELS, StaffGender, StaffUser, WorkspaceMenuId } from '../../types/depot';
 import { DepotState } from '../../services/depotStore';
 import { staffProfileMissing } from '../../services/depotOperations';
@@ -67,7 +67,8 @@ const TABS: { key: Tab; label: string }[] = [
 ];
 
 // DANH MỤC CHUNG — USER - ROLE (DEC-045, DEC-191): tab giống trang Báo cáo bộ phận. Chỉ ADMIN mở được màn này.
-export const UserRoleCatalog: React.FC<{ state: DepotState; onUpdateState: (next: DepotState) => void }> = ({ state, onUpdateState }) => {
+// onChangeOwnPassword (database): mở hộp ĐỔI MẬT KHẨU của chính người đang đăng nhập (như menu tài khoản) — 2026-12-14
+export const UserRoleCatalog: React.FC<{ state: DepotState; onUpdateState: (next: DepotState) => void; onChangeOwnPassword?: () => void }> = ({ state, onUpdateState, onChangeOwnPassword }) => {
   const [tab, setTab] = useState<Tab>('NHAN_VIEN');
   return (
     <div className="space-y-4">
@@ -85,7 +86,7 @@ export const UserRoleCatalog: React.FC<{ state: DepotState; onUpdateState: (next
           </button>
         ))}
       </div>
-      {tab === 'NHAN_VIEN' ? <StaffListTab state={state} onUpdateState={onUpdateState} /> : <RolesTab />}
+      {tab === 'NHAN_VIEN' ? <StaffListTab state={state} onUpdateState={onUpdateState} onChangeOwnPassword={onChangeOwnPassword} /> : <RolesTab />}
     </div>
   );
 };
@@ -114,7 +115,7 @@ const RolesTab: React.FC = () => (
 // ---------------------------------------------------------------------------
 // TAB DANH SÁCH NHÂN VIÊN — tạo nhân viên (chỉ cần Họ và tên + vai trò), tìm / lọc, bấm dòng mở chi tiết
 // ---------------------------------------------------------------------------
-const StaffListTab: React.FC<{ state: DepotState; onUpdateState: (next: DepotState) => void }> = ({ state, onUpdateState }) => {
+const StaffListTab: React.FC<{ state: DepotState; onUpdateState: (next: DepotState) => void; onChangeOwnPassword?: () => void }> = ({ state, onUpdateState, onChangeOwnPassword }) => {
   const remote = isSupabaseConfigured; // DEC-143 / DEC-155: database — đăng nhập bằng TÊN ĐĂNG NHẬP tự gợi ý
   const [adding, setAdding] = useState(false);
   const [form, setForm] = useState<{ fullName: string; email: string; roles: AppRole[]; department: AppRole | '' }>({ fullName: '', email: '', roles: [], department: '' });
@@ -302,6 +303,7 @@ const StaffListTab: React.FC<{ state: DepotState; onUpdateState: (next: DepotSta
             user={opened}
             remote={remote}
             run={run}
+            onChangeOwnPassword={onChangeOwnPassword}
             onReset={async () => {
               setError(null);
               setSuccess(null);
@@ -326,7 +328,8 @@ const StaffDetail: React.FC<{
   remote: boolean;
   run: (fn: () => DepotState, msg: string) => boolean;
   onReset: () => void;
-}> = ({ state, user, remote, run, onReset }) => {
+  onChangeOwnPassword?: () => void;
+}> = ({ state, user, remote, run, onReset, onChangeOwnPassword }) => {
   const [p, setP] = useState({
     department: (user.department || '') as AppRole | '',
     gender: (user.gender || '') as StaffGender | '',
@@ -420,7 +423,13 @@ const StaffDetail: React.FC<{
         </button>
         {/* DEC-143: Admin không xem được mật khẩu — chỉ đặt lại về 123456 */}
         {remote && user.id !== state.currentUser.id && (
-          <button type="button" className={secondaryBtn} data-testid="reset-password" onClick={onReset}>Đặt lại mật khẩu</button>
+          <button type="button" className={secondaryBtn} data-testid="reset-password" onClick={onReset}>Đặt lại mật khẩu {DEFAULT_PASSWORD}</button>
+        )}
+        {/* 2026-12-14 (người dùng): tài khoản CỦA CHÍNH MÌNH → Đổi mật khẩu (nhập mật khẩu hiện tại + mới — như menu tài khoản) */}
+        {remote && onChangeOwnPassword && user.id === state.currentUser.id && (
+          <button type="button" className={secondaryBtn} data-testid="change-own-password" onClick={onChangeOwnPassword}>
+            <KeyRound className="h-4 w-4" />Đổi mật khẩu
+          </button>
         )}
       </div>
       <p className="text-[11px] text-ink-muted">Thông tin chi tiết chỉ Admin và chính nhân viên xem được. Nhân viên xem của mình ở icon khiên → Thông tin chi tiết.</p>

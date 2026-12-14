@@ -2100,3 +2100,13 @@ describe('Giám định + → cont đang tồn bãi: Thời gian + Ghi chú (Kh�
     expect(block).toContain('break-words');
   });
 });
+
+describe('User - Role: Đổi mật khẩu của chính mình + Đặt lại 123456 cho người khác (2026-12-14)', () => {
+  it('chi tiết nhân viên: chính mình → Đổi mật khẩu (hộp đổi mật khẩu của app); người khác → Đặt lại; App truyền hàm mở', async () => {
+    const fs = await import('node:fs');
+    const src = fs.readFileSync('src/features/catalog/UserRoleCatalog.tsx', 'utf8');
+    expect(src).toMatch(/user\.id !== state\.currentUser\.id[\s\S]{0,200}data-testid="reset-password"/);
+    expect(src).toMatch(/user\.id === state\.currentUser\.id[\s\S]{0,200}data-testid="change-own-password"/);
+    expect(fs.readFileSync('src/app/App.tsx', 'utf8')).toContain('onChangeOwnPassword={remote?.onChangePassword}');
+  });
+});
