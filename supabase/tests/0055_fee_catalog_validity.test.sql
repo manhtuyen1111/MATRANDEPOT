@@ -1,4 +1,4 @@
--- pgTAP — DEC-248: Biểu giá mã BG-, thời gian sử dụng, chặn trùng, dừng / xóa, chi phí chỉ từ biểu giá đang dùng.
+-- pgTAP — DEC-248: Biểu giá mã BG0001, thời gian sử dụng, chặn trùng, dừng / xóa, chi phí chỉ từ biểu giá đang dùng.
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(12);
@@ -19,7 +19,7 @@ select pg_temp.login('00000000-0000-0000-0000-00000000b601');
 select throws_ok($$ select public.catalog_add_fee_v2('KHAC', 1000, 'PHÍ THỬ BG') $$, null, null, 'Văn phòng không thêm được biểu giá');
 
 select pg_temp.login('00000000-0000-0000-0000-00000000b602');
-select matches((public.catalog_add_fee_v2('KHAC', 1000, 'PHÍ THỬ BG', p_valid_from => '2026-01-01', p_valid_to => '2026-06-30')).code, '^BG-\d{4}$', 'Mã tự nhảy BG-NNNN');
+select matches((public.catalog_add_fee_v2('KHAC', 1000, 'PHÍ THỬ BG', p_valid_from => '2026-01-01', p_valid_to => '2026-06-30')).code, '^BG\d{4}$', 'Mã tự nhảy BGNNNN');
 select throws_ok($$ select public.catalog_add_fee_v2('KHAC', 2000, 'PHÍ THỬ BG', p_valid_from => '2026-06-01') $$, null, null, 'Trùng thời gian cùng phạm vi bị chặn');
 select lives_ok($$ select public.catalog_add_fee_v2('KHAC', 2000, 'PHÍ THỬ BG', p_valid_from => '2026-07-01') $$, 'Nối tiếp sau Đến ngày thì được');
 select throws_ok($$ select public.catalog_add_fee_v2('KHAC', 2000, 'PHÍ THỬ BG 2', p_valid_from => '2026-07-01', p_valid_to => '2026-07-01') $$, null, null, 'Đến phải sau Từ');

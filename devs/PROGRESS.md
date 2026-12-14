@@ -2,7 +2,7 @@
 
 > Agent cập nhật file này sau mỗi việc (skill `matran-docs-sync`). Bạn chỉ cần đọc mục A, B và F.
 
-**▶ CẬP NHẬT 2026-12-14 (DEC-248)** — Biểu giá: mã BG- tự nhảy, thời gian sử dụng, sửa tên / dừng / xóa (chưa dùng). Người dùng chạy migration `20261214000003_fee_catalog_validity` (pgTAP 0055 chưa chạy local).
+**▶ CẬP NHẬT 2026-12-14 (DEC-248)** — Biểu giá: mã BG0001 tự nhảy, thời gian sử dụng, sửa tên / dừng / xóa (chưa dùng). Người dùng chạy migration `20261214000003_fee_catalog_validity` (pgTAP 0055 chưa chạy local).
 
 **▶ CẬP NHẬT 2026-12-14** — staging: 2 migration 2026-12-13 + `edi-send` đã deploy (người dùng). **Mới: DEC-247** tách Tự động TẠO file / Tự động GỬI → người dùng chạy migration `20261214000001_edi_auto_create` (pgTAP 0054) + deploy lại `edi-send`, rồi đặt lịch `matran-edi-send` + bật *Tự động TẠO file* để chạy song song. Giao diện 2026-12-14: EDI Maersk chip lọc + lọc thời gian cùng dòng, bỏ cảnh báo 2 giờ; Trả chứng từ thanh quét 1 dòng, dòng 48px, nút nền trắng; menu Cài đặt chung → EDI Maersk.
 

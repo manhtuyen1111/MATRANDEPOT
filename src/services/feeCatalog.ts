@@ -5,7 +5,7 @@ import { formatDateTime } from './datetime';
 
 // ============================================================================
 // BIỂU GIÁ — Cài đặt chung (DEC-248, người dùng chốt 2026-12-14)
-//   - Mã tự nhảy BG-0001, 1 dãy chung, KHÔNG dùng lại số đã cấp (kể cả sau khi xóa).
+//   - Mã tự nhảy BG0001, 1 dãy chung, KHÔNG dùng lại số đã cấp (kể cả sau khi xóa).
 //   - KHÔNG sửa đơn giá: đổi giá = tạo biểu giá mới + dừng biểu giá cũ. Chỉ sửa tên + thời gian sử dụng.
 //   - Dừng sử dụng / dùng lại bất kỳ lúc nào. Xóa chỉ khi biểu giá chưa từng nằm trong chứng từ / phiếu thu.
 //   - Thời gian sử dụng: Từ (bắt buộc) → Đến (trống = không thời hạn). Cùng Nhóm + Size + Type + Hãng tàu
@@ -15,7 +15,7 @@ import { formatDateTime } from './datetime';
 // Database: supabase/migrations/20261214000003_fee_catalog_validity.sql
 // ============================================================================
 
-export const FEE_CODE_PREFIX = 'BG-';
+export const FEE_CODE_PREFIX = 'BG'; // mã BG0001
 const FEE_COUNTER_KEY = 'BG';
 
 function assertAdmin(state: DepotState): void {
@@ -96,12 +96,13 @@ function checkPeriod(validFrom?: string, validTo?: string): void {
   if (validTo && ms(validTo) <= ms(validFrom)) throw new Error('Thời gian kết thúc (Đến) phải sau thời gian bắt đầu (Từ).');
 }
 
-// Mã kế tiếp BG-NNNN: lớn hơn mọi mã BG- đã có và bộ đếm (không dùng lại số của biểu giá đã xóa)
+// Mã kế tiếp BGNNNN: lớn hơn mọi mã BG đã có và bộ đếm (không dùng lại số của biểu giá đã xóa)
 export function nextFeeCode(state: DepotState): { code: string; seq: number } {
   let seq = state.codeCounters?.[FEE_COUNTER_KEY] ?? 0;
   for (const f of state.feeCatalog || []) {
-    if (f.code?.startsWith(FEE_CODE_PREFIX)) {
-      const n = Number(f.code.slice(FEE_CODE_PREFIX.length));
+    const m = /^BG(d+)$/.exec(f.code || '');
+    if (m) {
+      const n = Number(m[1]);
       if (Number.isFinite(n) && n > seq) seq = n;
     }
   }

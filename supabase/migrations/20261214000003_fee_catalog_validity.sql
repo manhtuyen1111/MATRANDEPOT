@@ -1,6 +1,6 @@
 -- ============================================================================
--- DEC-248 — BIỂU GIÁ: mã tự nhảy BG-0001, sửa tên + thời gian sử dụng, dừng / dùng lại, xóa khi chưa dùng.
---   - Mã BG-NNNN cấp từ sequence riêng (không dùng lại số, kể cả sau xóa; script reset không đụng tới).
+-- DEC-248 — BIỂU GIÁ: mã tự nhảy BG0001, sửa tên + thời gian sử dụng, dừng / dùng lại, xóa khi chưa dùng.
+--   - Mã BGNNNN cấp từ sequence riêng (không dùng lại số, kể cả sau xóa; script reset không đụng tới).
 --   - KHÔNG sửa đơn giá (đổi giá = biểu giá mới + dừng biểu giá cũ).
 --   - valid_from bắt buộc, valid_to trống = không thời hạn. Cùng Nhóm + Size + Type + Hãng tàu (nhóm Rác / Khác: + cùng tên)
 --     không được có 2 biểu giá đang dùng có thời gian chồng nhau.
@@ -18,11 +18,11 @@ update public.fee_catalog set valid_from = created_at where valid_from > created
 alter table public.fee_catalog drop constraint if exists fee_catalog_period_chk;
 alter table public.fee_catalog add constraint fee_catalog_period_chk check (valid_to is null or valid_to > valid_from);
 
--- Dãy số mã BG- (bắt đầu sau mã BG- lớn nhất nếu đã có)
+-- Dãy số mã BG (bắt đầu sau mã BG lớn nhất nếu đã có)
 create sequence if not exists public.fee_code_seq;
 select setval('public.fee_code_seq',
-  greatest(1, coalesce((select max(substring(code from '^BG-(\d+)$')::bigint) from public.fee_catalog where code ~ '^BG-\d+$'), 0)),
-  coalesce((select max(substring(code from '^BG-(\d+)$')::bigint) from public.fee_catalog where code ~ '^BG-\d+$'), 0) > 0);
+  greatest(1, coalesce((select max(substring(code from '^BG(\d+)$')::bigint) from public.fee_catalog where code ~ '^BG\d+$'), 0)),
+  coalesce((select max(substring(code from '^BG(\d+)$')::bigint) from public.fee_catalog where code ~ '^BG\d+$'), 0) > 0);
 revoke all on sequence public.fee_code_seq from public, anon, authenticated;
 
 -- Biểu giá đang dùng có thời gian chồng nhau với khoảng mới → trả mã biểu giá trùng (null = không trùng)
@@ -84,7 +84,7 @@ begin
   if v_clash is not null then
     raise exception 'Trùng thời gian sử dụng với biểu giá %. Dừng biểu giá cũ hoặc đặt Đến ngày của biểu giá cũ trước Từ ngày của biểu giá mới.', v_clash;
   end if;
-  v_code := 'BG-' || lpad(nextval('public.fee_code_seq')::text, 4, '0');
+  v_code := 'BG' || lpad(nextval('public.fee_code_seq')::text, 4, '0');
   insert into public.fee_catalog (code, name, category, size, type, shipping_line_code, amount, valid_from, valid_to)
   values (v_code, v_name, p_category, v_size, v_type, v_line, p_amount, v_from, p_valid_to)
   returning * into v_row;

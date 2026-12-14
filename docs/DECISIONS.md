@@ -1527,10 +1527,10 @@ Quy ước trạng thái:
 
 - Trạng thái: CONFIRMED (2026-10-28, người dùng). Sửa chữa → Chờ sửa chữa: ô nhãn đầu mỗi dòng (và khung cont vừa quét) ghi **CHỜ SỬA CHỮA**, không ghi tác nghiệp (HẠ VỎ / NHẬP TÀU…). Các danh sách chờ khác giữ nhãn tác nghiệp (DEC-089).
 
-### DEC-248 — Biểu giá: mã BG- tự nhảy, thời gian sử dụng, dừng / sửa / xóa
+### DEC-248 — Biểu giá: mã BG0001 tự nhảy, thời gian sử dụng, dừng / sửa / xóa
 
 - Trạng thái: CONFIRMED (2026-12-14, người dùng: "có mã biểu giá tự nhảy; thêm sửa xóa dừng sử dụng; cài đặt thời gian sử dụng" — chốt qua 4 câu hỏi).
-- **Mã** `BG-0001`: 1 dãy chung, không dùng lại số đã cấp (kể cả sau khi xóa). Database cấp bằng sequence `fee_code_seq`. Biểu giá cũ (LOLO_ / RAC_ / DV_) giữ mã cũ.
+- **Mã** `BG0001`: 1 dãy chung, không dùng lại số đã cấp (kể cả sau khi xóa). Database cấp bằng sequence `fee_code_seq`. Biểu giá cũ (LOLO_ / RAC_ / DV_) giữ mã cũ.
 - **Không sửa đơn giá.** Đổi giá = tạo biểu giá mới (nút *Tạo biểu giá thay thế* — cùng phạm vi) + dừng hoặc đặt Đến cho biểu giá cũ. Chỉ sửa được **tên + thời gian sử dụng**.
 - **Dừng sử dụng / Dùng lại** bất kỳ lúc nào. **Xóa** chỉ khi biểu giá chưa từng nằm trong chứng từ / phiếu thu; đã dùng thì chỉ dừng.
 - **Thời gian sử dụng:** Từ (bắt buộc, mặc định lúc tạo) → Đến (trống = không thời hạn). **Chặn trùng thời gian** giữa 2 biểu giá đang dùng cùng Nhóm + Size + Type + Hãng tàu; nhóm Thu gom rác / Khác thêm điều kiện **cùng tên** (nhiều mức rác LV1 / LV2 cùng phạm vi là bình thường).

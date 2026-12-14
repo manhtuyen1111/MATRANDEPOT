@@ -4095,19 +4095,19 @@ describe('2026-12-14: migration — UPDATE luôn có WHERE (Supabase bật pg_sa
   });
 });
 
-// DEC-248: Biểu giá — mã BG- tự nhảy, sửa tên / thời gian, dừng / dùng lại, xóa khi chưa dùng, chặn trùng thời gian
-describe('DEC-248: biểu giá BG-, thời gian sử dụng, dừng / xóa', () => {
+// DEC-248: Biểu giá — mã BG0001 tự nhảy, sửa tên / thời gian, dừng / dùng lại, xóa khi chưa dùng, chặn trùng thời gian
+describe('DEC-248: biểu giá BG0001, thời gian sử dụng, dừng / xóa', () => {
   const fee = (s: DepotState, code: string) => s.feeCatalog.find((f) => f.code === code)!;
   const add = (s: DepotState, over: Partial<Parameters<typeof addDepotFeeCatalogItem>[1]> = {}) =>
     addDepotFeeCatalogItem(as(s, 'usr-admin'), { category: 'KHAC', name: 'PHÍ CẮT SEAL', defaultAmountInclVat: 50000, validFrom: '2026-01-01T00:00:00.000Z', validTo: '2026-06-30T23:59:59.000Z', ...over });
 
-  it('mã BG-0001 tự nhảy, không dùng lại số sau khi xóa', () => {
+  it('mã BG0001 tự nhảy, không dùng lại số sau khi xóa', () => {
     let s = add(createInitialState());
-    expect(fee(s, 'BG-0001')).toBeTruthy();
-    s = deleteDepotFeeCatalogItem(as(s, 'usr-admin'), fee(s, 'BG-0001').id);
+    expect(fee(s, 'BG0001')).toBeTruthy();
+    s = deleteDepotFeeCatalogItem(as(s, 'usr-admin'), fee(s, 'BG0001').id);
     s = add(s);
-    expect(s.feeCatalog.some((f) => f.code === 'BG-0001')).toBe(false);
-    expect(fee(s, 'BG-0002')).toBeTruthy();
+    expect(s.feeCatalog.some((f) => f.code === 'BG0001')).toBe(false);
+    expect(fee(s, 'BG0002')).toBeTruthy();
   });
 
   it('chỉ Admin; chặn trùng thời gian cùng phạm vi; Đến phải sau Từ', () => {
@@ -4122,11 +4122,11 @@ describe('DEC-248: biểu giá BG-, thời gian sử dụng, dừng / xóa', () 
 
   it('sửa tên + thời gian (không đổi giá); dùng lại bị chặn khi trùng', () => {
     let s = add(createInitialState());
-    const id = fee(s, 'BG-0001').id;
+    const id = fee(s, 'BG0001').id;
     s = updateFeeCatalogItem(as(s, 'usr-admin'), id, { name: 'PHÍ CẮT SEAL MỚI', validFrom: '2026-01-01T00:00:00.000Z', validTo: '2026-03-31T23:59:59.000Z' });
-    expect(fee(s, 'BG-0001')).toMatchObject({ name: 'PHÍ CẮT SEAL MỚI', defaultAmountInclVat: 50000 });
+    expect(fee(s, 'BG0001')).toMatchObject({ name: 'PHÍ CẮT SEAL MỚI', defaultAmountInclVat: 50000 });
     s = setFeeCatalogActive(as(s, 'usr-admin'), id, false);
-    expect(feeStatus(fee(s, 'BG-0001'))).toBe('STOPPED');
+    expect(feeStatus(fee(s, 'BG0001'))).toBe('STOPPED');
     s = add(s, { name: 'PHÍ CẮT SEAL MỚI', validFrom: '2026-02-01T00:00:00.000Z', validTo: undefined, defaultAmountInclVat: 60000 });
     expect(() => setFeeCatalogActive(as(s, 'usr-admin'), id, true)).toThrow(/Trùng thời gian/);
   });
