@@ -1,5 +1,5 @@
-import React, { useMemo, useRef, useState } from 'react';
-import { FileUp, Plus, Search } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Plus, Search } from 'lucide-react';
 import { upsertCedexCodes, upsertRepairCodes } from '../../services/api';
 import type { DepotState } from '../../services/depotStore';
 import {
@@ -17,7 +17,7 @@ import {
   type RepairCodeInput,
 } from '../../services/cedexCatalog';
 import { CEDEX_CODE_KIND_LABELS, EEIR_DAMAGE_TYPES, type CedexCode, type CedexCodeKind, type RepairCode } from '../../types/depot';
-import { CellText, CELL_MAX, DetailDrawer, ExportExcelButton, inputCls, labelCls, Pager, primaryBtn, secondaryBtn, usePageSize } from '../../components/shared';
+import { CellText, CELL_MAX, DetailDrawer, ExcelMenu, inputCls, labelCls, Pager, primaryBtn, usePageSize } from '../../components/shared';
 
 // DEC-206: Cài đặt chung → Sửa chữa → CODE CEDEX theo hãng tàu. Chỉ Admin thêm / sửa / nhập Excel; khối Văn phòng xem.
 type Kind = CedexCodeKind | 'REPAIR';
@@ -43,7 +43,6 @@ export const CedexCatalog: React.FC<{ state: DepotState; isAdmin: boolean; run: 
   const [editing, setEditing] = useState<Editing>(null);
   const [preview, setPreview] = useState<{ kind: Kind; data: ImportPreview<CedexCodeInput | RepairCodeInput>; file: string } | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
-  const fileRef = useRef<HTMLInputElement | null>(null);
 
   const isRepair = kind === 'REPAIR';
   const all = useMemo<(CedexCode | RepairCode)[]>(
@@ -60,10 +59,7 @@ export const CedexCatalog: React.FC<{ state: DepotState; isAdmin: boolean; run: 
   const shown = filtered.slice((Math.min(page, pageCount) - 1) * pageSize, Math.min(page, pageCount) * pageSize);
   const kindLabel = KINDS.find(([k]) => k === kind)![1];
 
-  const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const f = e.target.files?.[0];
-    e.target.value = '';
-    if (!f) return;
+  const onFile = async (f: File) => {
     setFileError(null);
     try {
       const buf = await f.arrayBuffer();
@@ -107,20 +103,21 @@ export const CedexCatalog: React.FC<{ state: DepotState; isAdmin: boolean; run: 
             <input value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder={isRepair ? 'Item Name / Repair Code / tên' : 'Mã / tên / ghi chú'} className={`${inputCls} pl-8`} />
           </span>
         </label>
-        <ExportExcelButton
+        {/* 2026-12-14 (người dùng): 1 icon Excel → File mẫu | Xuất Excel | Nhập Excel — mọi loại mã (tab đang chọn) */}
+        <ExcelMenu
           fileName={`CEDEX_${line}_${kind}.xlsx`}
-          disabled={!filtered.length}
+          exportDisabled={!filtered.length}
           getSheets={() => [isRepair
             ? { name: 'MA SUA CHUA', columns: REPAIR_COLUMNS, rows: repairSheetRows(filtered as RepairCode[]) }
             : { name: kindLabel, columns: cedexColumns(kind as CedexCodeKind), rows: cedexSheetRows(filtered as CedexCode[], kind as CedexCodeKind) }]}
+          template={isAdmin ? {
+            fileName: `MAU_CEDEX_${kind}.xlsx`,
+            sheets: () => [isRepair ? { name: 'MA SUA CHUA', columns: REPAIR_COLUMNS, rows: [] } : { name: kindLabel, columns: cedexColumns(kind as CedexCodeKind), rows: [] }],
+          } : undefined}
+          onImport={isAdmin && line ? (f) => void onFile(f) : undefined}
         />
         {isAdmin && (
           <>
-            <input ref={fileRef} type="file" accept=".xlsx" className="hidden" onChange={onFile} data-testid="cedex-file" />
-            <button type="button" onClick={() => fileRef.current?.click()} disabled={!line} className={secondaryBtn}>
-              <FileUp className="h-4 w-4" />
-              NHẬP EXCEL
-            </button>
             <button type="button" onClick={() => setEditing({ kind })} disabled={!line} className={primaryBtn}>
               <Plus className="h-4 w-4" />
               THÊM MÃ
@@ -137,7 +134,7 @@ export const CedexCatalog: React.FC<{ state: DepotState; isAdmin: boolean; run: 
 
       <div className="overflow-x-auto rounded-lg border border-line bg-white">
         {shown.length === 0 ? (
-          <p className="p-8 text-center text-xs text-ink-muted">{all.length ? 'Không có mã khớp tìm kiếm.' : `Hãng ${line || '-'} chưa có ${kindLabel}.${isAdmin ? ' Bấm NHẬP EXCEL hoặc THÊM MÃ.' : ''}`}</p>
+          <p className="p-8 text-center text-xs text-ink-muted">{all.length ? 'Không có mã khớp tìm kiếm.' : `Hãng ${line || '-'} chưa có ${kindLabel}.${isAdmin ? ' Bấm icon Excel → Nhập Excel, hoặc THÊM MÃ.' : ''}`}</p>
         ) : (
           <table className="data-table w-full whitespace-nowrap text-left text-xs">
             <thead className="border-b border-line bg-canvas text-[11px] uppercase text-ink-muted">

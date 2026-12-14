@@ -5,6 +5,7 @@ Ghi lại những thay đổi quan trọng của tài liệu, thiết kế, data
 ## [0.5.0-dev] — 2026-10-27 (nhánh `agent/claude/p4-database`)
 
 ### Added
+- 2026-12-14: **Cài đặt chung → Sửa chữa → CODE CEDEX**: gom Excel về **1 icon** (`ExcelMenu`, `shared.tsx`) → **File mẫu** (chỉ dòng tiêu đề đúng cột nhập — Admin) | **Xuất Excel** (mọi người xem được) | **Nhập Excel** (Admin) — cho cả 6 loại mã (Bộ phận / Hư hỏng / PP sửa chữa / Vị trí / Vật liệu / Mã sửa chữa). Test: file mẫu nhập lại được.
 - 2026-12-14: **Tổ sửa chữa** — mã tự sinh **SC001**, SC002… nối tiếp số lớn nhất đã có (tính cả mã cũ TO-SC-NN; tổ cũ giữ mã). **Sửa lỗi** biểu thức thiếu dấu `` : mã biểu giá BG (dữ liệu có sẵn mã BG chưa có bộ đếm có thể cấp trùng), ô AGE ở Tồn vỏ (lọc chữ D thay vì lọc ký tự không phải số); test chặn lỗi này.
 - 2026-12-14: Cài đặt chung → User - Role, cửa sổ chi tiết nhân viên: **tài khoản của chính mình** có nút **Đổi mật khẩu** (hộp đổi mật khẩu như menu tài khoản); **nhân viên khác** giữ nút **Đặt lại mật khẩu 123456** (DEC-143 — Admin không đặt / không xem mật khẩu người khác).
 - 2026-12-14: Giám định mobile (+) — cont **đang tồn bãi**: **Thời gian hạ vỏ / nhập tàu** (đủ dd/MM/yyyy HH:mm:ss) và **Ghi chú (Khóa)** (nhãn ĐANG KHÓA + ghi chú Văn phòng, xuống dòng không cắt) mỗi cái 1 dòng trải hết bề ngang.

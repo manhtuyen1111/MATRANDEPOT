@@ -8,6 +8,8 @@ import {
   ChevronLeft,
   ChevronRight,
   FileSpreadsheet,
+  FileDown,
+  FileUp,
   Clock,
   CreditCard,
   FileText,
@@ -794,6 +796,59 @@ export const ExportExcelButton: React.FC<{
         <FileSpreadsheet className={iconOnly ? 'h-5 w-5' : 'h-4 w-4 text-success-fg'} />
         {iconOnly ? null : busy ? 'Đang tạo file...' : 'Xuất Excel'}
       </button>
+      {err && <span className="text-[11px] text-danger-fg">{err}</span>}
+    </span>
+  );
+};
+
+// ---------------------------------------------------------------------------
+// MENU EXCEL 1 ICON (2026-12-14, người dùng — Cài đặt chung / CODE CEDEX): bấm icon Excel → File mẫu | Xuất Excel | Nhập Excel.
+//   File mẫu = chỉ dòng tiêu đề (đúng cột Nhập Excel đọc) — không kèm dữ liệu mẫu. Không truyền template / onImport → ẩn mục đó.
+// ---------------------------------------------------------------------------
+async function downloadSheets(sheets: SheetData[], fileName: string) {
+  const buf = await toXlsxBuffer(sheets);
+  const url = URL.createObjectURL(new Blob([buf], { type: XLSX_MIME }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+export const ExcelMenu: React.FC<{
+  getSheets: () => SheetData[] | Promise<SheetData[]>;
+  fileName: string;
+  exportDisabled?: boolean;
+  template?: { fileName: string; sheets: () => SheetData[] };
+  onImport?: (file: File) => void; // chỉ truyền khi được nhập (Admin)
+}> = ({ getSheets, fileName, exportDisabled, template, onImport }) => {
+  const [open, setOpen] = React.useState(false);
+  const [busy, setBusy] = React.useState(false);
+  const [err, setErr] = React.useState<string | null>(null);
+  const fileRef = React.useRef<HTMLInputElement | null>(null);
+  const run = (fn: () => Promise<void>) => async () => {
+    setOpen(false);
+    setErr(null);
+    setBusy(true);
+    try { await fn(); } catch (e) { setErr(e instanceof Error ? e.message : 'Không tạo được file Excel.'); } finally { setBusy(false); }
+  };
+  const item = 'flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-semibold text-ink hover:bg-canvas disabled:opacity-40';
+  return (
+    <span className="relative inline-flex items-center gap-2" data-testid="excel-menu">
+      <button type="button" onClick={() => setOpen((v) => !v)} disabled={busy} aria-haspopup="menu" aria-expanded={open} aria-label="Excel" title="Excel: file mẫu / xuất / nhập"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line-strong bg-white text-success-fg hover:bg-canvas disabled:opacity-40">
+        <FileSpreadsheet className="h-5 w-5" />
+      </button>
+      {open && (
+        <>
+          <span className="fixed inset-0 z-30" onClick={() => setOpen(false)} aria-hidden />
+          <span role="menu" className="absolute right-0 top-11 z-40 w-44 overflow-hidden rounded-lg border border-line bg-white py-1 shadow-lg">
+            {template && <button type="button" role="menuitem" className={item} data-testid="excel-template" onClick={run(() => downloadSheets(template.sheets(), template.fileName))}><FileDown className="h-4 w-4 text-ink-muted" />File mẫu</button>}
+            <button type="button" role="menuitem" className={item} data-testid="excel-export" disabled={exportDisabled} onClick={run(async () => downloadSheets(await getSheets(), fileName))}><FileSpreadsheet className="h-4 w-4 text-success-fg" />Xuất Excel</button>
+            {onImport && <button type="button" role="menuitem" className={item} data-testid="excel-import" onClick={() => { setOpen(false); fileRef.current?.click(); }}><FileUp className="h-4 w-4 text-ink-muted" />Nhập Excel</button>}
+          </span>
+        </>
+      )}
+      {onImport && <input ref={fileRef} type="file" accept=".xlsx" className="hidden" data-testid="excel-file" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onImport(f); }} />}
       {err && <span className="text-[11px] text-danger-fg">{err}</span>}
     </span>
   );

@@ -4218,3 +4218,16 @@ describe('Tổ sửa chữa: mã tự sinh SC001 (2026-12-14)', () => {
     expect(() => repairTeamsToCreate(s0, 0)).toThrow(/1 đến 50/);
   });
 });
+
+describe('CODE CEDEX: File mẫu Excel nhập lại được (2026-12-14)', () => {
+  it('mỗi loại mã: file mẫu (chỉ tiêu đề) → Nhập Excel đọc được tiêu đề, không báo thiếu cột', async () => {
+    const { cedexColumns, readCedexExcel, readRepairExcel, REPAIR_COLUMNS: RC } = await import('../src/services/cedexCatalog');
+    const { toXlsxBuffer } = await import('../src/services/reports');
+    for (const kind of ['COMPONENT', 'DAMAGE', 'METHOD', 'LOCATION', 'MATERIAL'] as const) {
+      const buf = await toXlsxBuffer([{ name: kind, columns: cedexColumns(kind), rows: [] }]);
+      await expect(readCedexExcel(buf, kind).then((p) => p.rows.length)).resolves.toBe(0);
+    }
+    const rbuf = await toXlsxBuffer([{ name: 'MA SUA CHUA', columns: RC, rows: [] }]);
+    await expect(readRepairExcel(rbuf).then((p) => p.rows.length)).resolves.toBe(0);
+  });
+});

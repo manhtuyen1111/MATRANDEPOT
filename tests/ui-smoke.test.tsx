@@ -1490,10 +1490,10 @@ describe('DEC-206: tab CODE CEDEX', () => {
     const base = createDemoState();
     const s = upsertRepairCodes(as(base, 'usr-admin'), { shippingLineCode: 'MSK', rows: [{ itemName: 'DR008', repairMode: '03', repairName: 'General - Replace missing rivets', maxQty: 7, manHour: 0.1, repairCode: '0804', materialRate: 9215.85 }] });
     const html = renderToString(<CedexCatalog state={s} isAdmin run={() => true} />).replace(/<!-- -->/g, '');
-    for (const t of ['MÃ VỊ TRÍ', 'MÃ HƯ HỎNG', 'MÃ VẬT LIỆU', 'MÃ SỬA CHỮA', 'NHẬP EXCEL', 'THÊM MÃ', 'Material Rate (Excluding VAT)', '9,215.85', '0804']) expect(html).toContain(t);
+    for (const t of ['MÃ VỊ TRÍ', 'MÃ HƯ HỎNG', 'MÃ VẬT LIỆU', 'MÃ SỬA CHỮA', 'data-testid="excel-menu"', 'THÊM MÃ', 'Material Rate (Excluding VAT)', '9,215.85', '0804']) expect(html).toContain(t);
     expect(html).toContain('data-table');
     const view = renderToString(<CedexCatalog state={as(s, 'usr-office')} isAdmin={false} run={() => true} />);
-    expect(view).not.toContain('NHẬP EXCEL');
+    expect(view).not.toContain('THÊM MÃ'); // Văn phòng: chỉ xem (menu Excel chỉ có Xuất)
     expect(view).toContain('DR008');
   });
 });
@@ -2118,5 +2118,18 @@ describe('Biểu thức lọc chữ số không bị mất dấu \ (2026-12-14)'
     const walk = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : /\.tsx?$/.test(e.name) ? [path.join(d, e.name)] : []));
     const bad = walk('src').filter((f) => /replace\(\/D\/g|\(d\+\)\$\//.test(fs.readFileSync(f, 'utf8')));
     expect(bad).toEqual([]);
+  });
+});
+
+describe('ExcelMenu: 1 icon Excel → File mẫu / Xuất Excel / Nhập Excel (2026-12-14)', () => {
+  it('icon 1 nút; CODE CEDEX dùng ExcelMenu (bỏ nút NHẬP EXCEL / Xuất Excel rời)', async () => {
+    const { ExcelMenu } = await import('../src/components/shared');
+    const html = renderToString(<ExcelMenu fileName="x.xlsx" getSheets={() => []} template={{ fileName: 'm.xlsx', sheets: () => [] }} onImport={noop} />);
+    expect(html).toContain('data-testid="excel-menu"');
+    expect(html).toContain('aria-label="Excel"');
+    const src = (await import('node:fs')).readFileSync('src/features/catalog/CedexCatalog.tsx', 'utf8');
+    expect(src).toContain('<ExcelMenu');
+    expect(src).not.toContain('NHẬP EXCEL\n');
+    expect(src).not.toContain('<ExportExcelButton');
   });
 });
